@@ -3,6 +3,8 @@
 use App\Models\PartnerLogo;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia as Assert;
 
 uses(RefreshDatabase::class);
@@ -64,15 +66,18 @@ test('admins can see partner logos', function () {
         );
 });
 
-test('admins can create partner logos', function () {
+test('admins can upload a new partner logo', function () {
+    Storage::fake('public');
     $admin = User::factory()->create(['is_admin' => true]);
+
+    $file = UploadedFile::fake()->image('partner.png', 200, 100);
 
     $response = $this
         ->actingAs($admin)
         ->from(route('admin.partner-logos.index'))
         ->post(route('admin.partner-logos.store'), [
             'name' => 'New Partner',
-            'logo_path' => '/new-partner.png',
+            'logo' => $file,
             'is_active' => true,
         ]);
 
@@ -80,17 +85,41 @@ test('admins can create partner logos', function () {
         ->assertSessionHasNoErrors()
         ->assertRedirect(route('admin.partner-logos.index'));
 
-    expect(PartnerLogo::first())
-        ->name->toBe('New Partner')
-        ->logo_path->toBe('/new-partner.png')
-        ->is_active->toBeTrue();
+    $logo = PartnerLogo::first();
+
+    expect($logo)->not->toBeNull()
+        ->and($logo->name)->toBe('New Partner')
+        ->and($logo->is_active)->toBeTrue()
+        ->and($logo->logo_path)->toStartWith('/storage/partner-logos/');
+
+    Storage::disk('public')->assertExists(
+        str_replace('/storage/', '', $logo->logo_path),
+    );
 });
 
-test('admins can update partner logos', function () {
+test('store rejects non-image uploads', function () {
+    Storage::fake('public');
+    $admin = User::factory()->create(['is_admin' => true]);
+
+    $this
+        ->actingAs($admin)
+        ->from(route('admin.partner-logos.index'))
+        ->post(route('admin.partner-logos.store'), [
+            'name' => 'Bad Upload',
+            'logo' => UploadedFile::fake()->create('document.pdf', 100, 'application/pdf'),
+            'is_active' => true,
+        ])
+        ->assertSessionHasErrors('logo');
+
+    expect(PartnerLogo::count())->toBe(0);
+});
+
+test('admins can update a partner logo without replacing the file', function () {
+    Storage::fake('public');
     $admin = User::factory()->create(['is_admin' => true]);
     $logo = PartnerLogo::factory()->create([
         'name' => 'Old Name',
-        'logo_path' => '/old.png',
+        'logo_path' => '/storage/partner-logos/old.png',
     ]);
 
     $this
@@ -98,7 +127,6 @@ test('admins can update partner logos', function () {
         ->from(route('admin.partner-logos.index'))
         ->put(route('admin.partner-logos.update', $logo), [
             'name' => 'New Name',
-            'logo_path' => '/new.png',
             'is_active' => false,
         ])
         ->assertSessionHasNoErrors()
@@ -106,13 +134,54 @@ test('admins can update partner logos', function () {
 
     expect($logo->fresh())
         ->name->toBe('New Name')
-        ->logo_path->toBe('/new.png')
+        ->logo_path->toBe('/storage/partner-logos/old.png')
         ->is_active->toBeFalse();
 });
 
-test('admins can delete partner logos', function () {
+test('admins can replace a partner logo file', function () {
+    Storage::fake('public');
     $admin = User::factory()->create(['is_admin' => true]);
-    $logo = PartnerLogo::factory()->create();
+
+    $original = UploadedFile::fake()->image('original.png');
+    $originalPath = $original->store('partner-logos', 'public');
+    $logo = PartnerLogo::factory()->create([
+        'logo_path' => '/storage/'.$originalPath,
+    ]);
+
+    Storage::disk('public')->assertExists($originalPath);
+
+    $this
+        ->actingAs($admin)
+        ->from(route('admin.partner-logos.index'))
+        ->put(route('admin.partner-logos.update', $logo), [
+            'name' => $logo->name,
+            'logo' => UploadedFile::fake()->image('replacement.png'),
+            'is_active' => true,
+        ])
+        ->assertSessionHasNoErrors()
+        ->assertRedirect(route('admin.partner-logos.index'));
+
+    $fresh = $logo->fresh();
+
+    expect($fresh->logo_path)
+        ->toStartWith('/storage/partner-logos/')
+        ->not->toBe('/storage/'.$originalPath);
+
+    Storage::disk('public')->assertMissing($originalPath);
+    Storage::disk('public')->assertExists(
+        str_replace('/storage/', '', $fresh->logo_path),
+    );
+});
+
+test('deleting a logo removes the stored file', function () {
+    Storage::fake('public');
+    $admin = User::factory()->create(['is_admin' => true]);
+
+    $file = UploadedFile::fake()->image('to-delete.png');
+    $path = $file->store('partner-logos', 'public');
+    $logo = PartnerLogo::factory()->create([
+        'logo_path' => '/storage/'.$path,
+    ]);
 
     $this
         ->actingAs($admin)
@@ -121,6 +190,7 @@ test('admins can delete partner logos', function () {
         ->assertRedirect(route('admin.partner-logos.index'));
 
     expect($logo->fresh())->toBeNull();
+    Storage::disk('public')->assertMissing($path);
 });
 
 test('non-admin users cannot access partner logo admin', function () {

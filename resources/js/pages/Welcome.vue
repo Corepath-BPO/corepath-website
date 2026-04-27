@@ -1879,15 +1879,23 @@ onUnmounted(() => {
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .ticker,
-    .brands-marquee,
-    .stats-marquee {
-        animation: none;
+    /* Marquees keep moving but slow way down — gentle ambient motion */
+    .ticker {
+        animation-duration: 95s;
     }
+    .brands-marquee {
+        animation-duration: 80s;
+    }
+    .stats-marquee {
+        animation-duration: 60s;
+    }
+    /* Stagger items fade in (opacity only); no slide */
     .stagger-grid .stagger-item {
-        animation: none !important;
-        transition: none !important;
-        opacity: 1 !important;
+        transform: none !important;
+        transition: opacity 600ms cubic-bezier(0.2, 0.8, 0.2, 1) !important;
+        transition-delay: var(--stagger-delay, 0ms);
+    }
+    .stagger-grid.is-visible .stagger-item {
         transform: none !important;
     }
 }

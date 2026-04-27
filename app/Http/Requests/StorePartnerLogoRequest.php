@@ -24,7 +24,7 @@ class StorePartnerLogoRequest extends FormRequest
     {
         return [
             'name' => ['required', 'string', 'max:255'],
-            'logo_path' => ['required', 'string', 'max:2048'],
+            'logo' => ['required', 'file', 'image', 'mimes:png,jpg,jpeg,webp,svg,gif', 'max:2048'],
             'is_active' => ['boolean'],
         ];
     }

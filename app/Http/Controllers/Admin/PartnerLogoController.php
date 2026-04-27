@@ -4,8 +4,10 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StorePartnerLogoRequest;
+use App\Http\Requests\UpdatePartnerLogoRequest;
 use App\Models\PartnerLogo;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -29,7 +31,10 @@ class PartnerLogoController extends Controller
 
     public function store(StorePartnerLogoRequest $request): RedirectResponse
     {
-        PartnerLogo::create($request->validated());
+        $data = $request->safe()->except('logo');
+        $data['logo_path'] = $this->storeLogo($request);
+
+        PartnerLogo::create($data);
 
         Inertia::flash('toast', [
             'type' => 'success',
@@ -39,9 +44,16 @@ class PartnerLogoController extends Controller
         return to_route('admin.partner-logos.index');
     }
 
-    public function update(StorePartnerLogoRequest $request, PartnerLogo $partnerLogo): RedirectResponse
+    public function update(UpdatePartnerLogoRequest $request, PartnerLogo $partnerLogo): RedirectResponse
     {
-        $partnerLogo->update($request->validated());
+        $data = $request->safe()->except('logo');
+
+        if ($request->hasFile('logo')) {
+            $this->deleteStoredLogo($partnerLogo->logo_path);
+            $data['logo_path'] = $this->storeLogo($request);
+        }
+
+        $partnerLogo->update($data);
 
         Inertia::flash('toast', [
             'type' => 'success',
@@ -53,6 +65,7 @@ class PartnerLogoController extends Controller
 
     public function destroy(PartnerLogo $partnerLogo): RedirectResponse
     {
+        $this->deleteStoredLogo($partnerLogo->logo_path);
         $partnerLogo->delete();
 
         Inertia::flash('toast', [
@@ -61,5 +74,21 @@ class PartnerLogoController extends Controller
         ]);
 
         return to_route('admin.partner-logos.index');
+    }
+
+    private function storeLogo(StorePartnerLogoRequest|UpdatePartnerLogoRequest $request): string
+    {
+        $path = $request->file('logo')->store('partner-logos', 'public');
+
+        return '/storage/'.$path;
+    }
+
+    private function deleteStoredLogo(?string $logoPath): void
+    {
+        if ($logoPath === null || ! str_starts_with($logoPath, '/storage/')) {
+            return;
+        }
+
+        Storage::disk('public')->delete(str_replace('/storage/', '', $logoPath));
     }
 }

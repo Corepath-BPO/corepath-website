@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Head, router, useForm } from '@inertiajs/vue3';
-import { Image, Pencil, Plus, Trash2 } from 'lucide-vue-next';
-import { ref } from 'vue';
+import { Image, Pencil, Plus, Trash2, Upload } from 'lucide-vue-next';
+import { computed, ref } from 'vue';
 import {
     destroy,
     store,
@@ -35,15 +35,40 @@ defineProps<{
 
 const dialogOpen = ref(false);
 const editingId = ref<number | null>(null);
+const existingLogoPath = ref<string | null>(null);
+const previewUrl = ref<string | null>(null);
 
 const form = useForm({
     name: '',
-    logo_path: '',
+    logo: null as File | null,
     is_active: true,
 });
 
+const previewSrc = computed(
+    () => previewUrl.value ?? existingLogoPath.value ?? null,
+);
+
+const resetPreview = () => {
+    if (previewUrl.value) {
+        URL.revokeObjectURL(previewUrl.value);
+    }
+    previewUrl.value = null;
+};
+
+const onFileChange = (event: Event) => {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0] ?? null;
+    resetPreview();
+    form.logo = file;
+    if (file) {
+        previewUrl.value = URL.createObjectURL(file);
+    }
+};
+
 const openCreate = () => {
     editingId.value = null;
+    existingLogoPath.value = null;
+    resetPreview();
     form.reset();
     form.is_active = true;
     dialogOpen.value = true;
@@ -51,29 +76,51 @@ const openCreate = () => {
 
 const openEdit = (logo: PartnerLogo) => {
     editingId.value = logo.id;
+    existingLogoPath.value = logo.logo_path;
+    resetPreview();
     form.name = logo.name;
-    form.logo_path = logo.logo_path;
+    form.logo = null;
     form.is_active = logo.is_active;
     dialogOpen.value = true;
 };
 
+const closeDialog = () => {
+    dialogOpen.value = false;
+    resetPreview();
+    existingLogoPath.value = null;
+    editingId.value = null;
+    form.reset();
+    form.is_active = true;
+};
+
 const submit = () => {
     const onSuccess = () => {
-        form.reset();
-        form.is_active = true;
-        editingId.value = null;
-        dialogOpen.value = false;
+        closeDialog();
     };
 
     if (editingId.value !== null) {
-        form.put(update.url(editingId.value), {
-            preserveScroll: true,
-            onSuccess,
-        });
+        form
+            .transform((data) => {
+                const payload: Record<string, unknown> = {
+                    _method: 'PUT',
+                    name: data.name,
+                    is_active: data.is_active,
+                };
+                if (data.logo) {
+                    payload.logo = data.logo;
+                }
+                return payload;
+            })
+            .post(update.url(editingId.value), {
+                forceFormData: true,
+                preserveScroll: true,
+                onSuccess,
+            });
         return;
     }
 
     form.post(store.url(), {
+        forceFormData: true,
         preserveScroll: true,
         onSuccess,
     });
@@ -170,7 +217,7 @@ defineOptions({
                                 {{ logo.is_active ? 'Active' : 'Hidden' }}
                             </span>
                         </div>
-                        <p class="mt-1 text-xs text-muted-foreground">
+                        <p class="mt-1 truncate text-xs text-muted-foreground">
                             {{ logo.logo_path }}
                         </p>
 
@@ -199,9 +246,16 @@ defineOptions({
             </article>
         </div>
 
-        <Dialog :open="dialogOpen" @update:open="dialogOpen = $event">
+        <Dialog
+            :open="dialogOpen"
+            @update:open="(value) => (value ? (dialogOpen = true) : closeDialog())"
+        >
             <DialogContent class="sm:max-w-xl">
-                <form class="space-y-5" @submit.prevent="submit">
+                <form
+                    class="space-y-5"
+                    enctype="multipart/form-data"
+                    @submit.prevent="submit"
+                >
                     <DialogHeader>
                         <DialogTitle>
                             {{
@@ -211,10 +265,8 @@ defineOptions({
                             }}
                         </DialogTitle>
                         <DialogDescription>
-                            Logos appear in the homepage trust strip. Upload
-                            files to <code>/public</code> and reference them
-                            with a leading slash (e.g.
-                            <code>/texra-realty.png</code>).
+                            Upload a PNG, JPG, WEBP, or SVG (max 2 MB). Logos
+                            display alphabetically in the homepage trust strip.
                         </DialogDescription>
                     </DialogHeader>
 
@@ -227,19 +279,58 @@ defineOptions({
                     </div>
 
                     <div>
-                        <label class="text-sm font-medium" for="logo_path">
-                            Logo Path
+                        <label class="text-sm font-medium" for="logo">
+                            Logo File
                         </label>
-                        <Input
-                            id="logo_path"
-                            v-model="form.logo_path"
-                            placeholder="/texra-realty.png"
-                            class="mt-2"
-                        />
-                        <InputError
-                            class="mt-2"
-                            :message="form.errors.logo_path"
-                        />
+
+                        <div
+                            class="mt-2 flex flex-col gap-3 sm:flex-row sm:items-center"
+                        >
+                            <div
+                                class="grid h-20 w-32 shrink-0 place-items-center overflow-hidden rounded-lg border border-dashed border-sidebar-border/70 bg-muted/40 px-3"
+                            >
+                                <img
+                                    v-if="previewSrc"
+                                    :src="previewSrc"
+                                    alt="Logo preview"
+                                    class="max-h-14 w-auto object-contain"
+                                />
+                                <Image
+                                    v-else
+                                    class="h-6 w-6 text-muted-foreground"
+                                />
+                            </div>
+
+                            <label
+                                class="inline-flex cursor-pointer items-center gap-2 rounded-md border border-input bg-transparent px-3 py-2 text-sm font-medium shadow-xs hover:bg-accent hover:text-accent-foreground"
+                            >
+                                <Upload class="h-4 w-4" />
+                                {{
+                                    editingId !== null && !form.logo
+                                        ? 'Replace file'
+                                        : 'Choose file'
+                                }}
+                                <input
+                                    id="logo"
+                                    type="file"
+                                    accept="image/png,image/jpeg,image/webp,image/svg+xml,image/gif"
+                                    class="sr-only"
+                                    @change="onFileChange"
+                                />
+                            </label>
+                        </div>
+
+                        <p class="mt-2 text-xs text-muted-foreground">
+                            <template v-if="form.logo">
+                                Selected: {{ form.logo.name }}
+                            </template>
+                            <template v-else-if="editingId !== null">
+                                Current logo will be kept unless you choose a
+                                new file.
+                            </template>
+                        </p>
+
+                        <InputError class="mt-2" :message="form.errors.logo" />
                     </div>
 
                     <label class="flex items-center gap-3 text-sm">
@@ -255,7 +346,7 @@ defineOptions({
                         <Button
                             type="button"
                             variant="outline"
-                            @click="dialogOpen = false"
+                            @click="closeDialog"
                         >
                             Cancel
                         </Button>
