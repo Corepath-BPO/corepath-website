@@ -1,0 +1,270 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Enums\EmploymentStatus;
+use App\Enums\UserRole;
+use App\Http\Controllers\Controller;
+use App\Http\Requests\AdjustLeaveCreditsRequest;
+use App\Http\Requests\StoreStaffRequest;
+use App\Http\Requests\UpdateStaffRequest;
+use App\Models\Department;
+use App\Models\Employee;
+use App\Models\LeaveRequest;
+use App\Models\Position;
+use App\Models\TimeEntry;
+use App\Models\User;
+use App\Notifications\StaffWelcomeNotification;
+use App\Support\AttendanceReport;
+use App\Support\LeaveAccrual;
+use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Http\Response as HttpResponse;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
+use Inertia\Inertia;
+use Inertia\Response;
+
+class StaffController extends Controller
+{
+    public function index(): Response
+    {
+        return Inertia::render('admin/staff/Index', [
+            'staff' => Employee::query()
+                ->with(['user:id,name,email,photo_path,onboarded_at', 'department:id,name', 'position:id,title'])
+                ->get()
+                ->sortBy(fn (Employee $employee) => $employee->user->name)
+                ->values()
+                ->map(fn (Employee $employee): array => [
+                    'id' => $employee->id,
+                    'name' => $employee->user->name,
+                    'email' => $employee->user->email,
+                    'photo' => $employee->user->photo_path,
+                    'employee_number' => $employee->employee_number,
+                    'department_id' => $employee->department_id,
+                    'department_name' => $employee->department?->name,
+                    'position_id' => $employee->position_id,
+                    'position_title' => $employee->position?->title,
+                    'phone' => $employee->phone,
+                    'hire_date' => $employee->hire_date?->toDateString(),
+                    'employment_status' => $employee->employment_status->value,
+                    'leave_balance' => $employee->leave_balance,
+                    'onboarded' => $employee->user->onboarded_at !== null,
+                ]),
+            'departments' => Department::query()->orderBy('name')->get(['id', 'name']),
+            'positions' => Position::query()->orderBy('title')->get(['id', 'title', 'department_id']),
+        ]);
+    }
+
+    public function show(Employee $employee): Response
+    {
+        $employee->load(['user:id,name,email,photo_path,onboarded_at,created_at', 'department:id,name', 'position:id,title']);
+        $user = $employee->user;
+
+        return Inertia::render('admin/staff/Show', [
+            'staff' => [
+                'id' => $employee->id,
+                'name' => $user->name,
+                'email' => $user->email,
+                'photo' => $user->photo_path,
+                'employee_number' => $employee->employee_number,
+                'department_name' => $employee->department?->name,
+                'position_title' => $employee->position?->title,
+                'phone' => $employee->phone,
+                'hire_date' => $employee->hire_date?->toFormattedDateString(),
+                'employment_status' => $employee->employment_status->value,
+                'leave_balance' => $employee->leave_balance,
+                'onboarded' => $user->onboarded_at !== null,
+                'birthdate' => $employee->birthdate?->toFormattedDateString(),
+                'gender' => $employee->gender,
+                'civil_status' => $employee->civil_status,
+                'address' => $employee->address,
+                'emergency_contact_name' => $employee->emergency_contact_name,
+                'emergency_contact_phone' => $employee->emergency_contact_phone,
+                'emergency_contact_relationship' => $employee->emergency_contact_relationship,
+                'sss_number' => $employee->sss_number,
+                'philhealth_number' => $employee->philhealth_number,
+                'pagibig_number' => $employee->pagibig_number,
+                'tin' => $employee->tin,
+            ],
+            'recentAttendance' => $user->timeEntries()
+                ->orderByDesc('work_date')
+                ->limit(10)
+                ->get()
+                ->map(fn (TimeEntry $e): array => [
+                    'work_date' => $e->work_date->toDateString(),
+                    'clock_in_at' => $e->clock_in_at?->format('g:i A'),
+                    'clock_out_at' => $e->clock_out_at?->format('g:i A'),
+                    'worked_minutes' => $e->worked_minutes,
+                ]),
+            'leaveRequests' => $user->leaveRequests()
+                ->orderByDesc('created_at')
+                ->limit(10)
+                ->get()
+                ->map(fn (LeaveRequest $l): array => [
+                    'id' => $l->id,
+                    'leave_type_label' => $l->leave_type->label(),
+                    'start_date' => $l->start_date->toDateString(),
+                    'end_date' => $l->end_date->toDateString(),
+                    'days' => $l->days,
+                    'status' => $l->status->value,
+                    'status_label' => $l->status->label(),
+                ]),
+        ]);
+    }
+
+    public function adjustLeaveCredits(AdjustLeaveCreditsRequest $request, Employee $employee): RedirectResponse
+    {
+        $newBalance = round((float) $request->validated('leave_balance'), 1);
+
+        $employee->update(['leave_balance' => $newBalance]);
+
+        Inertia::flash('toast', [
+            'type' => 'success',
+            'message' => __('Leave credits updated. New balance: :balance days.', [
+                'balance' => rtrim(rtrim(number_format($newBalance, 1), '0'), '.'),
+            ]),
+        ]);
+
+        return to_route('admin.staff.show', $employee);
+    }
+
+    public function pdf(Employee $employee): HttpResponse
+    {
+        $employee->load(['user:id,name,email,photo_path,created_at', 'department:id,name', 'position:id,title']);
+
+        $pdf = Pdf::loadView('reports/staff', [
+            'employee' => $employee,
+            'logo' => $this->brandLogo(),
+            'photo' => $this->employeePhoto($employee),
+        ])->setPaper('a4');
+
+        return $pdf->stream('Employee-'.Str::slug($employee->user->name).'.pdf');
+    }
+
+    public function attendancePdf(Request $request, Employee $employee): HttpResponse
+    {
+        $employee->load(['user:id,name', 'department:id,name', 'position:id,title']);
+
+        $from = Carbon::parse($request->date('from') ?? now()->startOfMonth())->startOfDay();
+        $to = Carbon::parse($request->date('to') ?? now())->endOfDay();
+
+        $report = AttendanceReport::forUser($employee->user_id, $from, $to);
+
+        $pdf = Pdf::loadView('reports/staff-attendance', [
+            'employee' => $employee,
+            'employeeName' => $employee->user->name,
+            'from' => $from,
+            'to' => $to,
+            'rows' => $report['rows'],
+            'totals' => $report['totals'],
+            'logo' => $this->brandLogo(),
+        ])->setPaper('a4');
+
+        return $pdf->stream('Attendance-'.Str::slug($employee->user->name).'.pdf');
+    }
+
+    private function brandLogo(): ?string
+    {
+        $path = public_path('logo.png');
+
+        return is_file($path) ? 'data:image/png;base64,'.base64_encode((string) file_get_contents($path)) : null;
+    }
+
+    private function employeePhoto(Employee $employee): ?string
+    {
+        $photoPath = $employee->user->photo_path;
+
+        if ($photoPath === null) {
+            return null;
+        }
+
+        $absolute = public_path(ltrim($photoPath, '/'));
+
+        return is_file($absolute) ? 'data:image/png;base64,'.base64_encode((string) file_get_contents($absolute)) : null;
+    }
+
+    public function store(StoreStaffRequest $request): RedirectResponse
+    {
+        $temporaryPassword = Str::password(12);
+
+        $user = DB::transaction(function () use ($request, $temporaryPassword): User {
+            $user = User::create([
+                'name' => $request->validated('name'),
+                'email' => $request->validated('email'),
+                'password' => Hash::make($temporaryPassword),
+                'is_admin' => false,
+                'role' => UserRole::Staff->value,
+                'must_change_password' => true,
+                'onboarded_at' => null,
+                'email_verified_at' => now(),
+            ]);
+
+            $user->employee()->create([
+                'employee_number' => $request->validated('employee_number'),
+                'department_id' => $request->validated('department_id'),
+                'position_id' => $request->validated('position_id'),
+                'hire_date' => $request->validated('hire_date'),
+                'phone' => $request->validated('phone'),
+                'employment_status' => EmploymentStatus::Active->value,
+                'leave_balance' => $request->validated('leave_balance') ?? 0,
+                // Start the accrual clock at the current prorated target so the
+                // new hire only earns credits going forward, not retroactively.
+                'leave_accrual_year' => now()->year,
+                'leave_accrued_ytd' => LeaveAccrual::targetForMonth(now()->month),
+            ]);
+
+            return $user;
+        });
+
+        $user->notify(new StaffWelcomeNotification($temporaryPassword));
+
+        Inertia::flash('toast', [
+            'type' => 'success',
+            'message' => __('Staff member added. A welcome email with login details has been sent.'),
+        ]);
+
+        return to_route('admin.staff.index');
+    }
+
+    public function update(UpdateStaffRequest $request, Employee $employee): RedirectResponse
+    {
+        DB::transaction(function () use ($request, $employee): void {
+            $employee->user->update([
+                'name' => $request->validated('name'),
+                'email' => $request->validated('email'),
+            ]);
+
+            $employee->update([
+                'employee_number' => $request->validated('employee_number'),
+                'department_id' => $request->validated('department_id'),
+                'position_id' => $request->validated('position_id'),
+                'hire_date' => $request->validated('hire_date'),
+                'phone' => $request->validated('phone'),
+                'employment_status' => $request->validated('employment_status'),
+            ]);
+        });
+
+        Inertia::flash('toast', [
+            'type' => 'success',
+            'message' => __('Staff member updated.'),
+        ]);
+
+        return to_route('admin.staff.index');
+    }
+
+    public function destroy(Employee $employee): RedirectResponse
+    {
+        $employee->user->delete();
+
+        Inertia::flash('toast', [
+            'type' => 'success',
+            'message' => __('Staff member removed.'),
+        ]);
+
+        return to_route('admin.staff.index');
+    }
+}

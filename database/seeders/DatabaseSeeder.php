@@ -18,6 +18,8 @@ class DatabaseSeeder extends Seeder
             ['name' => 'Test User', 'password' => 'password'],
         );
 
+        $this->call(HrSeeder::class);
+
         collect([
             [
                 'name' => 'Michael Carter',

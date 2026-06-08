@@ -1,17 +1,34 @@
 <script setup lang="ts">
 import { Link, usePage } from '@inertiajs/vue3';
 import {
+    Banknote,
     Briefcase,
+    Building2,
+    CalendarDays,
+    CalendarRange,
+    Check,
+    ChevronsUpDown,
+    ClipboardCheck,
+    Clock,
+    IdCard,
     Image,
     LayoutGrid,
     Mail,
+    Megaphone,
     MessageSquareQuote,
+    Settings2,
     Users,
 } from 'lucide-vue-next';
 import { computed } from 'vue';
 import AppLogo from '@/components/AppLogo.vue';
 import NavMain from '@/components/NavMain.vue';
 import NavUser from '@/components/NavUser.vue';
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import {
     Sidebar,
     SidebarContent,
@@ -21,55 +38,100 @@ import {
     SidebarMenuButton,
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
+import { useWorkspace } from '@/composables/useWorkspace';
+import type { Workspace } from '@/composables/useWorkspace';
+import { dashboard, leaveCalendar, myTime } from '@/routes';
+import * as adminAnnouncements from '@/routes/admin/announcements';
+import * as adminAttendance from '@/routes/admin/attendance';
 import * as adminCareers from '@/routes/admin/careers';
 import * as adminContactRequests from '@/routes/admin/contact-requests';
+import * as adminDepartments from '@/routes/admin/departments';
+import * as adminLeaveMonetizations from '@/routes/admin/leave-monetizations';
+import * as adminLeaveRequests from '@/routes/admin/leave-requests';
 import * as adminPartnerLogos from '@/routes/admin/partner-logos';
+import * as adminPositions from '@/routes/admin/positions';
+import * as adminStaff from '@/routes/admin/staff';
 import * as adminTestimonials from '@/routes/admin/testimonials';
 import * as adminUsers from '@/routes/admin/users';
-import { dashboard } from '@/routes';
+import * as leaves from '@/routes/leaves';
 import type { NavItem } from '@/types';
 
 const page = usePage();
 const isAdmin = computed(() => page.props.auth?.user?.is_admin === true);
 
-const mainNavItems: NavItem[] = [
+const { workspace, setWorkspace } = useWorkspace();
+
+const workspaces: { value: Workspace; label: string; icon: typeof Users }[] = [
+    { value: 'hr', label: 'Human Resources', icon: Users },
+    { value: 'company', label: 'Company Settings', icon: Settings2 },
+];
+
+const activeWorkspace = computed(
+    () => workspaces.find((w) => w.value === workspace.value) ?? workspaces[0],
+);
+
+const mainNavItems = computed<NavItem[]>(() => {
+    const items: NavItem[] = [
+        { title: 'Dashboard', href: dashboard(), icon: LayoutGrid },
+        { title: 'My Time', href: myTime(), icon: Clock },
+        { title: 'Calendar', href: leaveCalendar(), icon: CalendarRange },
+    ];
+
+    if (!isAdmin.value) {
+        items.splice(2, 0, {
+            title: 'My Leaves',
+            href: leaves.index(),
+            icon: CalendarDays,
+        });
+    }
+
+    return items;
+});
+
+const hrNavItems: NavItem[] = [
+    { title: 'Staff', href: adminStaff.index(), icon: IdCard },
     {
-        title: 'Dashboard',
-        href: dashboard(),
-        icon: LayoutGrid,
+        title: 'Leave Requests',
+        href: adminLeaveRequests.index(),
+        icon: ClipboardCheck,
+    },
+    {
+        title: 'Cash-Out Requests',
+        href: adminLeaveMonetizations.index(),
+        icon: Banknote,
+    },
+    { title: 'Attendance', href: adminAttendance.index(), icon: Clock },
+    { title: 'Departments', href: adminDepartments.index(), icon: Building2 },
+    { title: 'Positions', href: adminPositions.index(), icon: Briefcase },
+    {
+        title: 'Announcements',
+        href: adminAnnouncements.index(),
+        icon: Megaphone,
     },
 ];
 
+const websiteNavItems: NavItem[] = [
+    {
+        title: 'Contact Requests',
+        href: adminContactRequests.index(),
+        icon: Mail,
+    },
+    {
+        title: 'Testimonials',
+        href: adminTestimonials.index(),
+        icon: MessageSquareQuote,
+    },
+    { title: 'Partner Logos', href: adminPartnerLogos.index(), icon: Image },
+    { title: 'Users', href: adminUsers.index(), icon: Users },
+    { title: 'Careers', href: adminCareers.index(), icon: Briefcase },
+];
+
 const adminNavItems = computed<NavItem[]>(() =>
-    isAdmin.value
-        ? [
-              {
-                  title: 'Contact Requests',
-                  href: adminContactRequests.index(),
-                  icon: Mail,
-              },
-              {
-                  title: 'Testimonials',
-                  href: adminTestimonials.index(),
-                  icon: MessageSquareQuote,
-              },
-              {
-                  title: 'Partner Logos',
-                  href: adminPartnerLogos.index(),
-                  icon: Image,
-              },
-              {
-                  title: 'Users',
-                  href: adminUsers.index(),
-                  icon: Users,
-              },
-              {
-                  title: 'Careers',
-                  href: adminCareers.index(),
-                  icon: Briefcase,
-              },
-          ]
-        : [],
+    workspace.value === 'hr' ? hrNavItems : websiteNavItems,
+);
+
+const adminNavLabel = computed(() =>
+    workspace.value === 'hr' ? 'Human Resources' : 'Website',
 );
 </script>
 
@@ -85,6 +147,53 @@ const adminNavItems = computed<NavItem[]>(() =>
                     </SidebarMenuButton>
                 </SidebarMenuItem>
             </SidebarMenu>
+
+            <!-- Workspace switcher (admins only) -->
+            <DropdownMenu v-if="isAdmin">
+                <DropdownMenuTrigger as-child>
+                    <SidebarMenuButton
+                        size="lg"
+                        class="data-[state=open]:bg-sidebar-accent"
+                    >
+                        <div
+                            class="grid h-8 w-8 shrink-0 place-items-center rounded-md bg-primary/10 text-primary"
+                        >
+                            <component
+                                :is="activeWorkspace.icon"
+                                class="h-4 w-4"
+                            />
+                        </div>
+                        <div
+                            class="grid flex-1 text-left text-sm leading-tight"
+                        >
+                            <span
+                                class="truncate text-[10px] font-medium tracking-wider text-muted-foreground uppercase"
+                            >
+                                Workspace
+                            </span>
+                            <span class="truncate font-semibold">
+                                {{ activeWorkspace.label }}
+                            </span>
+                        </div>
+                        <ChevronsUpDown class="ml-auto h-4 w-4 opacity-60" />
+                    </SidebarMenuButton>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="start" side="right" class="w-56">
+                    <DropdownMenuItem
+                        v-for="option in workspaces"
+                        :key="option.value"
+                        class="gap-2"
+                        @select="setWorkspace(option.value)"
+                    >
+                        <component :is="option.icon" class="h-4 w-4" />
+                        <span class="flex-1">{{ option.label }}</span>
+                        <Check
+                            v-if="workspace === option.value"
+                            class="h-4 w-4 text-primary"
+                        />
+                    </DropdownMenuItem>
+                </DropdownMenuContent>
+            </DropdownMenu>
         </SidebarHeader>
 
         <SidebarContent>
@@ -92,7 +201,7 @@ const adminNavItems = computed<NavItem[]>(() =>
             <NavMain
                 v-if="isAdmin"
                 :items="adminNavItems"
-                label="Administration"
+                :label="adminNavLabel"
             />
         </SidebarContent>
 

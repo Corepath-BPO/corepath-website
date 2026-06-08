@@ -4,7 +4,6 @@ import {
     ArrowRight,
     BadgeDollarSign,
     Building2,
-    Check,
     CheckCircle2,
     ChevronRight,
     Phone,
@@ -110,6 +109,7 @@ onMounted(() => {
 
     if (reduceMotion) {
         targets.forEach((el) => el.classList.add('is-visible'));
+
         return;
     }
 
@@ -195,8 +195,8 @@ onUnmounted(() => {
                         class="mt-5 max-w-xl text-base leading-7 text-white/75 md:text-lg md:leading-8"
                     >
                         CorePathBPO.com Corp helps small and mid-sized U.S.
-                        businesses build dedicated teams without the cost
-                        and complexity of traditional hiring.
+                        businesses build dedicated teams without the cost and
+                        complexity of traditional hiring.
                     </p>
                 </div>
             </section>
@@ -254,8 +254,8 @@ onUnmounted(() => {
                             <p
                                 class="mt-4 text-sm leading-7 text-white/75 md:text-base md:leading-8"
                             >
-                                To be the most trusted offshore workforce partner
-                                for small and mid-sized U.S. businesses,
+                                To be the most trusted offshore workforce
+                                partner for small and mid-sized U.S. businesses,
                                 delivering reliable, high-quality results with
                                 measurable business impact.
                             </p>
@@ -265,7 +265,9 @@ onUnmounted(() => {
             </section>
 
             <!-- WHY CHOOSE US -->
-            <section class="relative overflow-hidden bg-[#f5f7f9] py-16 lg:py-20">
+            <section
+                class="relative overflow-hidden bg-[#f5f7f9] py-16 lg:py-20"
+            >
                 <DecorShape
                     variant="blob"
                     color="#7bc043"
@@ -360,7 +362,9 @@ onUnmounted(() => {
             </section>
 
             <!-- TALENT FROM PHILIPPINES -->
-            <section class="relative overflow-hidden bg-[#f5f7f9] py-16 lg:py-20">
+            <section
+                class="relative overflow-hidden bg-[#f5f7f9] py-16 lg:py-20"
+            >
                 <DecorShape
                     variant="dots"
                     color="#7bc043"
@@ -384,8 +388,8 @@ onUnmounted(() => {
                             A proven workforce for U.S. businesses
                         </h2>
                         <p class="mt-3 text-sm leading-6 text-[#4b6074]">
-                            Companies across the U.S. continue to build teams
-                            in the Philippines because of strong alignment with
+                            Companies across the U.S. continue to build teams in
+                            the Philippines because of strong alignment with
                             Western business standards — communication,
                             adaptability, and work ethic.
                         </p>
@@ -401,9 +405,7 @@ onUnmounted(() => {
                             :style="{ '--stagger-delay': `${index * 80}ms` }"
                         >
                             <CheckCircle2 class="h-6 w-6 text-[#7bc043]" />
-                            <h3
-                                class="mt-4 text-base font-bold text-[#0b2545]"
-                            >
+                            <h3 class="mt-4 text-base font-bold text-[#0b2545]">
                                 {{ item.title }}
                             </h3>
                             <p class="mt-2 text-sm leading-6 text-[#4b6074]">

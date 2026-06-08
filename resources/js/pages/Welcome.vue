@@ -358,9 +358,8 @@ const fallbackBrandLogos: PartnerLogo[] = [
 
 const brandLogos = computed<PartnerLogo[]>(() => {
     const source =
-        props.partnerLogos.length > 0
-            ? props.partnerLogos
-            : fallbackBrandLogos;
+        props.partnerLogos.length > 0 ? props.partnerLogos : fallbackBrandLogos;
+
     return [...source].sort((a, b) => a.name.localeCompare(b.name));
 });
 

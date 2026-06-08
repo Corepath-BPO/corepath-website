@@ -1,0 +1,414 @@
+<script setup lang="ts">
+import { Head, Link, router, useForm } from '@inertiajs/vue3';
+import {
+    ChevronDown,
+    Clock,
+    FileBarChart,
+    Pencil,
+    Trash2,
+} from 'lucide-vue-next';
+import { ref, watch } from 'vue';
+import AttendanceDayDetail from '@/components/AttendanceDayDetail.vue';
+import PageHeader from '@/components/PageHeader.vue';
+import { Button } from '@/components/ui/button';
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogFooter,
+    DialogHeader,
+    DialogTitle,
+} from '@/components/ui/dialog';
+import { useConfirm } from '@/composables/useConfirm';
+import { dashboard } from '@/routes';
+import * as adminAttendance from '@/routes/admin/attendance';
+
+const { confirm } = useConfirm();
+
+type Detail = {
+    work_date: string;
+    worked_minutes: number | null;
+    shift_minutes: number | null;
+    break_minutes: number;
+    meal_breaks: number;
+    rest_breaks: number;
+    punch_integrity: number;
+    geo_integrity: number | null;
+    punches: { label: string; at: string }[];
+};
+
+type Entry = {
+    id: number;
+    employee_name: string;
+    employee_number: string | null;
+    work_date: string;
+    clock_in_at: string | null;
+    meal_break_start_at: string | null;
+    meal_break_end_at: string | null;
+    clock_out_at: string | null;
+    worked_minutes: number | null;
+    status: string;
+    clock_in_time: string | null;
+    meal_break_start_time: string | null;
+    meal_break_end_time: string | null;
+    clock_out_time: string | null;
+    detail: Detail;
+};
+
+const props = defineProps<{
+    date: string;
+    entries: Entry[];
+}>();
+
+const selectedDate = ref(props.date);
+
+watch(selectedDate, (value) => {
+    if (value && value !== props.date) {
+        router.get(
+            adminAttendance.index().url,
+            { date: value },
+            { preserveState: true, preserveScroll: true, replace: true },
+        );
+    }
+});
+
+const expanded = ref<Set<number>>(new Set());
+
+const toggle = (id: number) => {
+    const next = new Set(expanded.value);
+
+    if (next.has(id)) {
+        next.delete(id);
+    } else {
+        next.add(id);
+    }
+
+    expanded.value = next;
+};
+
+// --- Edit modal ---
+const editing = ref<Entry | null>(null);
+const editForm = useForm({
+    clock_in: '',
+    meal_break_start: '',
+    meal_break_end: '',
+    clock_out: '',
+});
+
+const openEdit = (entry: Entry) => {
+    editing.value = entry;
+    editForm.clock_in = entry.clock_in_time ?? '';
+    editForm.meal_break_start = entry.meal_break_start_time ?? '';
+    editForm.meal_break_end = entry.meal_break_end_time ?? '';
+    editForm.clock_out = entry.clock_out_time ?? '';
+};
+
+const closeEdit = () => {
+    editing.value = null;
+    editForm.reset();
+};
+
+const submitEdit = () => {
+    if (!editing.value) {
+        return;
+    }
+
+    editForm.put(adminAttendance.update(editing.value.id).url, {
+        preserveScroll: true,
+        onSuccess: () => closeEdit(),
+    });
+};
+
+const resetEntry = async (entry: Entry) => {
+    const ok = await confirm({
+        title: 'Reset attendance?',
+        message: `This permanently deletes ${entry.employee_name}'s record for this day.`,
+        confirmLabel: 'Reset',
+    });
+
+    if (!ok) {
+        return;
+    }
+
+    router.delete(adminAttendance.destroy(entry.id).url, {
+        preserveScroll: true,
+    });
+};
+
+const formatHours = (minutes: number | null) => {
+    if (!minutes) {
+        return '—';
+    }
+
+    const h = Math.floor(minutes / 60);
+    const m = minutes % 60;
+
+    return `${h}h ${m}m`;
+};
+
+const statusTone = (status: string) => {
+    switch (status) {
+        case 'working':
+            return 'bg-emerald-500/10 text-emerald-600';
+        case 'on_break':
+            return 'bg-amber-500/10 text-amber-600';
+        case 'completed':
+            return 'bg-sky-500/10 text-sky-600';
+        default:
+            return 'bg-muted text-muted-foreground';
+    }
+};
+
+const statusLabel = (status: string) =>
+    ({
+        working: 'Working',
+        on_break: 'On break',
+        completed: 'Completed',
+        not_started: 'Not started',
+    })[status] ?? status;
+
+defineOptions({
+    layout: {
+        breadcrumbs: [
+            { title: 'Dashboard', href: dashboard() },
+            { title: 'Attendance', href: adminAttendance.index() },
+        ],
+    },
+});
+</script>
+
+<template>
+    <Head title="Attendance" />
+
+    <div class="flex flex-1 flex-col gap-6 p-4">
+        <PageHeader
+            title="Attendance"
+            description="Daily time-clock records across the team. Click a row for the full day detail."
+        />
+
+        <div class="flex items-end justify-end gap-2">
+            <div>
+                <label
+                    class="text-xs font-medium text-muted-foreground"
+                    for="date"
+                >
+                    Date
+                </label>
+                <input
+                    id="date"
+                    v-model="selectedDate"
+                    type="date"
+                    class="mt-1 flex h-9 rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-none"
+                />
+            </div>
+            <Link
+                :href="adminAttendance.report().url"
+                class="inline-flex h-9 items-center gap-1.5 rounded-md border border-input px-3 text-sm font-medium transition hover:bg-accent"
+            >
+                <FileBarChart class="h-4 w-4" />
+                View Report
+            </Link>
+        </div>
+
+        <div
+            v-if="entries.length === 0"
+            class="flex flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-sidebar-border/70 bg-card py-20 text-center dark:border-sidebar-border"
+        >
+            <div
+                class="grid h-12 w-12 place-items-center rounded-full bg-primary/10 text-primary"
+            >
+                <Clock class="h-5 w-5" />
+            </div>
+            <p class="text-sm font-medium">No time records for this date</p>
+        </div>
+
+        <div
+            v-else
+            class="overflow-x-auto rounded-xl border border-sidebar-border/70 bg-card dark:border-sidebar-border"
+        >
+            <table class="w-full text-sm">
+                <thead class="border-b border-sidebar-border/60 bg-muted/30">
+                    <tr class="text-xs text-muted-foreground">
+                        <th class="px-5 py-3 text-left font-semibold">
+                            Employee
+                        </th>
+                        <th class="px-5 py-3 text-left font-semibold">In</th>
+                        <th class="px-5 py-3 text-left font-semibold">
+                            Break Out
+                        </th>
+                        <th class="px-5 py-3 text-left font-semibold">
+                            Break In
+                        </th>
+                        <th class="px-5 py-3 text-left font-semibold">Out</th>
+                        <th class="px-5 py-3 text-left font-semibold">Hours</th>
+                        <th class="px-5 py-3 text-left font-semibold">
+                            Status
+                        </th>
+                        <th class="px-5 py-3 text-right font-semibold">
+                            Actions
+                        </th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-sidebar-border/60">
+                    <template v-for="entry in entries" :key="entry.id">
+                        <tr class="hover:bg-muted/20">
+                            <td class="px-5 py-3">
+                                <button
+                                    type="button"
+                                    class="flex items-center gap-2 text-left"
+                                    @click="toggle(entry.id)"
+                                >
+                                    <ChevronDown
+                                        class="h-4 w-4 shrink-0 text-muted-foreground transition"
+                                        :class="
+                                            expanded.has(entry.id)
+                                                ? 'rotate-180'
+                                                : ''
+                                        "
+                                    />
+                                    <span>
+                                        <span class="font-medium">{{
+                                            entry.employee_name
+                                        }}</span>
+                                        <span
+                                            v-if="entry.employee_number"
+                                            class="block font-mono text-xs text-muted-foreground"
+                                        >
+                                            {{ entry.employee_number }}
+                                        </span>
+                                    </span>
+                                </button>
+                            </td>
+                            <td class="px-5 py-3">
+                                {{ entry.clock_in_at ?? '—' }}
+                            </td>
+                            <td class="px-5 py-3">
+                                {{ entry.meal_break_start_at ?? '—' }}
+                            </td>
+                            <td class="px-5 py-3">
+                                {{ entry.meal_break_end_at ?? '—' }}
+                            </td>
+                            <td class="px-5 py-3">
+                                {{ entry.clock_out_at ?? '—' }}
+                            </td>
+                            <td class="px-5 py-3 font-medium tabular-nums">
+                                {{ formatHours(entry.worked_minutes) }}
+                            </td>
+                            <td class="px-5 py-3">
+                                <span
+                                    :class="[
+                                        'rounded-full px-2.5 py-1 text-xs font-medium',
+                                        statusTone(entry.status),
+                                    ]"
+                                >
+                                    {{ statusLabel(entry.status) }}
+                                </span>
+                            </td>
+                            <td class="px-5 py-3">
+                                <div class="flex justify-end gap-2">
+                                    <Button
+                                        type="button"
+                                        variant="outline"
+                                        size="sm"
+                                        @click="openEdit(entry)"
+                                    >
+                                        <Pencil class="h-4 w-4" />
+                                    </Button>
+                                    <Button
+                                        type="button"
+                                        variant="destructive"
+                                        size="sm"
+                                        @click="resetEntry(entry)"
+                                    >
+                                        <Trash2 class="h-4 w-4" />
+                                    </Button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr v-if="expanded.has(entry.id)">
+                            <td colspan="8" class="bg-muted/10 px-5 py-4">
+                                <AttendanceDayDetail :day="entry.detail" />
+                            </td>
+                        </tr>
+                    </template>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Edit modal -->
+        <Dialog
+            :open="editing !== null"
+            @update:open="(v) => (v ? null : closeEdit())"
+        >
+            <DialogContent class="sm:max-w-md">
+                <DialogHeader>
+                    <DialogTitle>Edit Attendance</DialogTitle>
+                    <DialogDescription v-if="editing">
+                        {{ editing.employee_name }} · {{ editing.work_date }}.
+                        Leave a field blank to clear it.
+                    </DialogDescription>
+                </DialogHeader>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="text-sm font-medium" for="clock_in">
+                            Clock In
+                        </label>
+                        <input
+                            id="clock_in"
+                            v-model="editForm.clock_in"
+                            type="time"
+                            class="mt-2 flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-none"
+                        />
+                    </div>
+                    <div>
+                        <label class="text-sm font-medium" for="clock_out">
+                            Clock Out
+                        </label>
+                        <input
+                            id="clock_out"
+                            v-model="editForm.clock_out"
+                            type="time"
+                            class="mt-2 flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-none"
+                        />
+                    </div>
+                    <div>
+                        <label class="text-sm font-medium" for="break_start">
+                            Break Out
+                        </label>
+                        <input
+                            id="break_start"
+                            v-model="editForm.meal_break_start"
+                            type="time"
+                            class="mt-2 flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-none"
+                        />
+                    </div>
+                    <div>
+                        <label class="text-sm font-medium" for="break_end">
+                            Break In
+                        </label>
+                        <input
+                            id="break_end"
+                            v-model="editForm.meal_break_end"
+                            type="time"
+                            class="mt-2 flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-none"
+                        />
+                    </div>
+                </div>
+
+                <DialogFooter>
+                    <Button type="button" variant="outline" @click="closeEdit">
+                        Cancel
+                    </Button>
+                    <Button
+                        type="button"
+                        :disabled="editForm.processing"
+                        @click="submitEdit"
+                    >
+                        {{ editForm.processing ? 'Saving...' : 'Save' }}
+                    </Button>
+                </DialogFooter>
+            </DialogContent>
+        </Dialog>
+    </div>
+</template>

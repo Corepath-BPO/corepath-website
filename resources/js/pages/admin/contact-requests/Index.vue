@@ -3,10 +3,14 @@ import { Head, router } from '@inertiajs/vue3';
 import { Mail, Search, Trash2 } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 import { destroy } from '@/actions/App/Http/Controllers/Admin/ContactRequestController';
+import PageHeader from '@/components/PageHeader.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { useConfirm } from '@/composables/useConfirm';
 import { dashboard } from '@/routes';
 import * as adminContactRequests from '@/routes/admin/contact-requests';
+
+const { confirm } = useConfirm();
 
 const props = defineProps<{
     requests: Array<{
@@ -46,8 +50,14 @@ const filteredRequests = computed(() => {
     );
 });
 
-const deleteRequest = (requestId: number) => {
-    if (!window.confirm('Delete this contact request?')) {
+const deleteRequest = async (requestId: number) => {
+    const ok = await confirm({
+        title: 'Delete contact request?',
+        message: 'This permanently removes the contact request.',
+        confirmLabel: 'Delete',
+    });
+
+    if (!ok) {
         return;
     }
 
@@ -73,19 +83,13 @@ defineOptions({
     <Head title="Contact Requests" />
 
     <div class="flex flex-1 flex-col gap-6 p-4">
-        <div
-            class="flex flex-col gap-4 md:flex-row md:items-end md:justify-between"
-        >
-            <div>
-                <h1 class="text-2xl font-bold tracking-tight">
-                    Contact Requests
-                </h1>
-                <p class="mt-1 text-sm text-muted-foreground">
-                    Submissions from the public contact form.
-                </p>
-            </div>
+        <PageHeader
+            title="Contact Requests"
+            description="Submissions from the public contact form."
+        />
 
-            <div class="relative w-full md:max-w-sm">
+        <div class="flex sm:justify-end">
+            <div class="relative w-full sm:max-w-sm">
                 <Search
                     class="absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted-foreground"
                 />

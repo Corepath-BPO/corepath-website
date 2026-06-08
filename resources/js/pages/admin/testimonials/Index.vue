@@ -7,6 +7,7 @@ import {
     store,
 } from '@/actions/App/Http/Controllers/Admin/TestimonialController';
 import InputError from '@/components/InputError.vue';
+import PageHeader from '@/components/PageHeader.vue';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
@@ -17,8 +18,11 @@ import {
     DialogTitle,
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
+import { useConfirm } from '@/composables/useConfirm';
 import { dashboard } from '@/routes';
 import * as adminTestimonials from '@/routes/admin/testimonials';
+
+const { confirm } = useConfirm();
 
 defineProps<{
     testimonials: Array<{
@@ -58,8 +62,14 @@ const submitTestimonial = () => {
     });
 };
 
-const deleteTestimonial = (testimonialId: number) => {
-    if (!window.confirm('Delete this testimonial?')) {
+const deleteTestimonial = async (testimonialId: number) => {
+    const ok = await confirm({
+        title: 'Delete testimonial?',
+        message: 'This permanently removes the testimonial.',
+        confirmLabel: 'Delete',
+    });
+
+    if (!ok) {
         return;
     }
 
@@ -82,21 +92,21 @@ defineOptions({
     <Head title="Testimonials" />
 
     <div class="flex flex-1 flex-col gap-6 p-4">
-        <div
-            class="flex flex-col gap-4 md:flex-row md:items-end md:justify-between"
+        <PageHeader
+            title="Testimonials"
+            description="Manage client testimonials shown on the website."
         >
-            <div>
-                <h1 class="text-2xl font-bold tracking-tight">Testimonials</h1>
-                <p class="mt-1 text-sm text-muted-foreground">
-                    Manage client testimonials shown on the website.
-                </p>
-            </div>
-
-            <Button type="button" @click="createModalOpen = true">
-                <Plus class="h-4 w-4" />
-                New Testimonial
-            </Button>
-        </div>
+            <template #actions>
+                <Button
+                    type="button"
+                    variant="secondary"
+                    @click="createModalOpen = true"
+                >
+                    <Plus class="h-4 w-4" />
+                    New Testimonial
+                </Button>
+            </template>
+        </PageHeader>
 
         <div
             v-if="testimonials.length === 0"

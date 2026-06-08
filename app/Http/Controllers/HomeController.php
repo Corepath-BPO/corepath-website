@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\PartnerLogo;
 use App\Models\Testimonial;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Schema;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -21,9 +22,9 @@ class HomeController extends Controller
     }
 
     /**
-     * @return \Illuminate\Support\Collection<int, array{name: string, src: string}>
+     * @return Collection<int, array{name: string, src: string}>
      */
-    private function partnerLogos(): \Illuminate\Support\Collection
+    private function partnerLogos(): Collection
     {
         if (! Schema::hasTable('partner_logos')) {
             return collect();
@@ -40,9 +41,9 @@ class HomeController extends Controller
     }
 
     /**
-     * @return \Illuminate\Support\Collection<int, array{id: int, name: string, title: ?string, company: ?string, quote: string, avatar_url: ?string, rating: int}>
+     * @return Collection<int, array{id: int, name: string, title: ?string, company: ?string, quote: string, avatar_url: ?string, rating: int}>
      */
-    private function testimonials(): \Illuminate\Support\Collection
+    private function testimonials(): Collection
     {
         if (! Schema::hasTable('testimonials')) {
             return collect();

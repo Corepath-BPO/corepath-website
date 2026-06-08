@@ -1,0 +1,47 @@
+<?php
+
+use App\Models\User;
+use App\Support\HolidayService;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
+use Inertia\Testing\AssertableInertia as Assert;
+
+uses(RefreshDatabase::class);
+
+test('it computes fixed and floating holidays for a month', function () {
+    $holidays = collect(HolidayService::forMonth(Carbon::create(2026, 5, 1)));
+    $dates = $holidays->pluck('date')->all();
+
+    // PH Labor Day (fixed) and US Memorial Day (last Monday of May 2026 = the 25th).
+    expect($dates)->toContain('2026-05-01')
+        ->and($dates)->toContain('2026-05-25');
+});
+
+test('it computes nth-weekday holidays like Thanksgiving', function () {
+    $dates = collect(HolidayService::forMonth(Carbon::create(2026, 11, 1)))
+        ->pluck('date')
+        ->all();
+
+    // 4th Thursday of November 2026 is the 26th.
+    expect($dates)->toContain('2026-11-26');
+});
+
+test('the calendar page includes holidays', function () {
+    $staff = User::factory()->staff()->create();
+
+    $this->actingAs($staff)
+        ->get(route('leave-calendar', ['month' => '2026-12']))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('LeaveCalendar')
+            ->has('holidays'),
+        );
+});
+
+test('the dashboard exposes upcoming holidays', function () {
+    $admin = User::factory()->admin()->create();
+
+    $this->actingAs($admin)
+        ->get(route('dashboard'))
+        ->assertInertia(fn (Assert $page) => $page->has('upcomingHolidays'));
+});

@@ -2,7 +2,9 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\TimeEntry;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Inertia\Middleware;
 
 class HandleInertiaRequests extends Middleware
@@ -41,7 +43,29 @@ class HandleInertiaRequests extends Middleware
             'auth' => [
                 'user' => $request->user(),
             ],
+            'timeClock' => fn () => $this->timeClock($request),
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
         ];
+    }
+
+    /**
+     * The current user's time-clock status for today, used by the header punch toggle.
+     *
+     * @return array{status: string}|null
+     */
+    private function timeClock(Request $request): ?array
+    {
+        $user = $request->user();
+
+        if ($user === null) {
+            return null;
+        }
+
+        $entry = TimeEntry::query()
+            ->where('user_id', $user->id)
+            ->whereDate('work_date', Carbon::today())
+            ->first();
+
+        return ['status' => $entry?->status() ?? 'not_started'];
     }
 }

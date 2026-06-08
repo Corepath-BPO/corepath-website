@@ -8,6 +8,7 @@ import {
     update,
 } from '@/actions/App/Http/Controllers/Admin/PartnerLogoController';
 import InputError from '@/components/InputError.vue';
+import PageHeader from '@/components/PageHeader.vue';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
@@ -18,8 +19,11 @@ import {
     DialogTitle,
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
+import { useConfirm } from '@/composables/useConfirm';
 import { dashboard } from '@/routes';
 import * as adminPartnerLogos from '@/routes/admin/partner-logos';
+
+const { confirm } = useConfirm();
 
 type PartnerLogo = {
     id: number;
@@ -52,6 +56,7 @@ const resetPreview = () => {
     if (previewUrl.value) {
         URL.revokeObjectURL(previewUrl.value);
     }
+
     previewUrl.value = null;
 };
 
@@ -60,6 +65,7 @@ const onFileChange = (event: Event) => {
     const file = input.files?.[0] ?? null;
     resetPreview();
     form.logo = file;
+
     if (file) {
         previewUrl.value = URL.createObjectURL(file);
     }
@@ -99,23 +105,24 @@ const submit = () => {
     };
 
     if (editingId.value !== null) {
-        form
-            .transform((data) => {
-                const payload: Record<string, unknown> = {
-                    _method: 'PUT',
-                    name: data.name,
-                    is_active: data.is_active,
-                };
-                if (data.logo) {
-                    payload.logo = data.logo;
-                }
-                return payload;
-            })
-            .post(update.url(editingId.value), {
-                forceFormData: true,
-                preserveScroll: true,
-                onSuccess,
-            });
+        form.transform((data) => {
+            const payload: Record<string, unknown> = {
+                _method: 'PUT',
+                name: data.name,
+                is_active: data.is_active,
+            };
+
+            if (data.logo) {
+                payload.logo = data.logo;
+            }
+
+            return payload;
+        }).post(update.url(editingId.value), {
+            forceFormData: true,
+            preserveScroll: true,
+            onSuccess,
+        });
+
         return;
     }
 
@@ -126,8 +133,14 @@ const submit = () => {
     });
 };
 
-const remove = (id: number) => {
-    if (!window.confirm('Delete this partner logo?')) {
+const remove = async (id: number) => {
+    const ok = await confirm({
+        title: 'Delete partner logo?',
+        message: 'This removes the logo from the homepage trust strip.',
+        confirmLabel: 'Delete',
+    });
+
+    if (!ok) {
         return;
     }
 
@@ -150,22 +163,17 @@ defineOptions({
     <Head title="Partner Logos" />
 
     <div class="flex flex-1 flex-col gap-6 p-4">
-        <div
-            class="flex flex-col gap-4 md:flex-row md:items-end md:justify-between"
+        <PageHeader
+            title="Partner Logos"
+            description="Manage the partner/client company logos shown on the homepage. Logos are displayed alphabetically by name."
         >
-            <div>
-                <h1 class="text-2xl font-bold tracking-tight">Partner Logos</h1>
-                <p class="mt-1 text-sm text-muted-foreground">
-                    Manage the partner/client company logos shown on the
-                    homepage. Logos are displayed alphabetically by name.
-                </p>
-            </div>
-
-            <Button type="button" @click="openCreate">
-                <Plus class="h-4 w-4" />
-                New Logo
-            </Button>
-        </div>
+            <template #actions>
+                <Button type="button" variant="secondary" @click="openCreate">
+                    <Plus class="h-4 w-4" />
+                    New Logo
+                </Button>
+            </template>
+        </PageHeader>
 
         <div
             v-if="partnerLogos.length === 0"
@@ -248,7 +256,9 @@ defineOptions({
 
         <Dialog
             :open="dialogOpen"
-            @update:open="(value) => (value ? (dialogOpen = true) : closeDialog())"
+            @update:open="
+                (value) => (value ? (dialogOpen = true) : closeDialog())
+            "
         >
             <DialogContent class="sm:max-w-xl">
                 <form

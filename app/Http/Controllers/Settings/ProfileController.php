@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Settings;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Settings\ProfileDeleteRequest;
 use App\Http\Requests\Settings\ProfileUpdateRequest;
+use App\Http\Requests\Settings\UpdateEmployeeDetailsRequest;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -19,10 +20,53 @@ class ProfileController extends Controller
      */
     public function edit(Request $request): Response
     {
+        $user = $request->user();
+        $employee = $user->employee;
+
         return Inertia::render('settings/Profile', [
-            'mustVerifyEmail' => $request->user() instanceof MustVerifyEmail,
+            'mustVerifyEmail' => $user instanceof MustVerifyEmail,
             'status' => $request->session()->get('status'),
+            'photo' => $user->photo_path,
+            'employee' => $employee === null ? null : [
+                'employee_number' => $employee->employee_number,
+                'department_name' => $employee->department?->name,
+                'position_title' => $employee->position?->title,
+                'phone' => $employee->phone,
+                'birthdate' => $employee->birthdate?->toDateString(),
+                'gender' => $employee->gender,
+                'civil_status' => $employee->civil_status,
+                'address' => $employee->address,
+                'emergency_contact_name' => $employee->emergency_contact_name,
+                'emergency_contact_phone' => $employee->emergency_contact_phone,
+                'emergency_contact_relationship' => $employee->emergency_contact_relationship,
+                'sss_number' => $employee->sss_number,
+                'philhealth_number' => $employee->philhealth_number,
+                'pagibig_number' => $employee->pagibig_number,
+                'tin' => $employee->tin,
+            ],
         ]);
+    }
+
+    /**
+     * Update the user's employee details and profile photo.
+     */
+    public function updateDetails(UpdateEmployeeDetailsRequest $request): RedirectResponse
+    {
+        $user = $request->user();
+        $employee = $user->employee()->firstOrCreate([]);
+
+        $data = $request->safe()->except('photo');
+
+        if ($request->hasFile('photo')) {
+            $path = $request->file('photo')->store('staff-photos', 'public');
+            $user->update(['photo_path' => '/storage/'.$path]);
+        }
+
+        $employee->update($data);
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Details updated.')]);
+
+        return to_route('profile.edit');
     }
 
     /**

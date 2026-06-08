@@ -1,41 +1,135 @@
 <?php
 
+use App\Http\Controllers\Admin\AnnouncementController;
+use App\Http\Controllers\Admin\AttendanceController;
 use App\Http\Controllers\Admin\CareerController;
 use App\Http\Controllers\Admin\ContactRequestController;
-use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
+use App\Http\Controllers\Admin\DepartmentController;
+use App\Http\Controllers\Admin\LeaveController;
+use App\Http\Controllers\Admin\LeaveMonetizationController as AdminLeaveMonetizationController;
 use App\Http\Controllers\Admin\PartnerLogoController;
+use App\Http\Controllers\Admin\PositionController;
+use App\Http\Controllers\Admin\StaffController;
 use App\Http\Controllers\Admin\TestimonialController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\ContactRequestController as PublicContactRequestController;
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\LeaveCalendarController;
+use App\Http\Controllers\LeaveFormController;
+use App\Http\Controllers\LeaveMonetizationController;
+use App\Http\Controllers\LeaveMonetizationFormController;
+use App\Http\Controllers\LeaveRequestController;
+use App\Http\Controllers\MyAttendanceReportController;
+use App\Http\Controllers\MyTimeController;
+use App\Http\Controllers\OnboardingController;
+use App\Http\Controllers\SitemapController;
+use App\Http\Controllers\TimeClockController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', HomeController::class)->name('home');
+Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');
 
-Route::inertia('/about', 'public/About')->name('about');
-Route::inertia('/services', 'public/Services')->name('services');
-Route::inertia('/how-it-works', 'public/HowItWorks')->name('how-it-works');
-Route::inertia('/faq', 'public/Faq')->name('faq');
-Route::inertia('/contact', 'public/Contact')->name('contact');
+Route::redirect('/about-2', '/about', 301);
+
+Route::middleware('track.pageview')->group(function () {
+    Route::get('/', HomeController::class)->name('home');
+    Route::inertia('/about', 'public/About')->name('about');
+    Route::inertia('/services', 'public/Services')->name('services');
+    Route::inertia('/how-it-works', 'public/HowItWorks')->name('how-it-works');
+    Route::inertia('/faq', 'public/Faq')->name('faq');
+    Route::inertia('/contact', 'public/Contact')->name('contact');
+});
+
 Route::post('/contact', [PublicContactRequestController::class, 'store'])
     ->middleware('throttle:3,10')
     ->name('contact.store');
 
-Route::middleware(['auth', 'verified', 'admin'])->group(function () {
-    Route::get('dashboard', AdminDashboardController::class)->name('dashboard');
+Route::middleware(['auth', 'verified'])->group(function () {
+    // Staff onboarding (reachable before onboarding completes).
+    Route::get('onboarding', [OnboardingController::class, 'show'])->name('onboarding.show');
+    Route::put('onboarding/password', [OnboardingController::class, 'updatePassword'])->name('onboarding.password');
+    Route::post('onboarding', [OnboardingController::class, 'store'])->name('onboarding.profile');
 
-    Route::prefix('admin')->name('admin.')->group(function () {
-        Route::get('testimonials', [TestimonialController::class, 'index'])->name('testimonials.index');
-        Route::post('testimonials', [TestimonialController::class, 'store'])->name('testimonials.store');
-        Route::delete('testimonials/{testimonial}', [TestimonialController::class, 'destroy'])->name('testimonials.destroy');
-        Route::get('partner-logos', [PartnerLogoController::class, 'index'])->name('partner-logos.index');
-        Route::post('partner-logos', [PartnerLogoController::class, 'store'])->name('partner-logos.store');
-        Route::put('partner-logos/{partnerLogo}', [PartnerLogoController::class, 'update'])->name('partner-logos.update');
-        Route::delete('partner-logos/{partnerLogo}', [PartnerLogoController::class, 'destroy'])->name('partner-logos.destroy');
-        Route::get('contact-requests', [ContactRequestController::class, 'index'])->name('contact-requests.index');
-        Route::delete('contact-requests/{contactRequest}', [ContactRequestController::class, 'destroy'])->name('contact-requests.destroy');
-        Route::get('users', [UserController::class, 'index'])->name('users.index');
-        Route::get('careers', [CareerController::class, 'index'])->name('careers.index');
+    Route::middleware('onboarded')->group(function () {
+        Route::get('dashboard', DashboardController::class)->name('dashboard');
+
+        // Self-service time clock.
+        Route::post('time-clock/punch-in', [TimeClockController::class, 'punchIn'])->name('time-clock.punch-in');
+        Route::post('time-clock/break-start', [TimeClockController::class, 'startMealBreak'])->name('time-clock.break-start');
+        Route::post('time-clock/break-end', [TimeClockController::class, 'endMealBreak'])->name('time-clock.break-end');
+        Route::post('time-clock/punch-out', [TimeClockController::class, 'punchOut'])->name('time-clock.punch-out');
+
+        // Personal time clock (available to every authenticated user, admins included).
+        Route::get('my-time', MyTimeController::class)->name('my-time');
+        Route::get('my-time/report', MyAttendanceReportController::class)->name('my-time.report');
+
+        // Self-service leave applications.
+        Route::get('leaves', [LeaveRequestController::class, 'index'])->name('leaves.index');
+        Route::post('leaves', [LeaveRequestController::class, 'store'])->name('leaves.store');
+        Route::get('leaves/{leaveRequest}/form', LeaveFormController::class)->name('leaves.form');
+        Route::delete('leaves/{leaveRequest}', [LeaveRequestController::class, 'destroy'])->name('leaves.destroy');
+        Route::post('leave-monetizations', [LeaveMonetizationController::class, 'store'])->name('leave-monetizations.store');
+        Route::get('leave-monetizations/{leaveMonetization}/form', LeaveMonetizationFormController::class)->name('leave-monetizations.form');
+        Route::delete('leave-monetizations/{leaveMonetization}', [LeaveMonetizationController::class, 'destroy'])->name('leave-monetizations.destroy');
+
+        // Shared leave calendar.
+        Route::get('leave-calendar', LeaveCalendarController::class)->name('leave-calendar');
+
+        Route::prefix('admin')->name('admin.')->middleware('admin')->group(function () {
+            Route::get('testimonials', [TestimonialController::class, 'index'])->name('testimonials.index');
+            Route::post('testimonials', [TestimonialController::class, 'store'])->name('testimonials.store');
+            Route::delete('testimonials/{testimonial}', [TestimonialController::class, 'destroy'])->name('testimonials.destroy');
+            Route::get('partner-logos', [PartnerLogoController::class, 'index'])->name('partner-logos.index');
+            Route::post('partner-logos', [PartnerLogoController::class, 'store'])->name('partner-logos.store');
+            Route::put('partner-logos/{partnerLogo}', [PartnerLogoController::class, 'update'])->name('partner-logos.update');
+            Route::delete('partner-logos/{partnerLogo}', [PartnerLogoController::class, 'destroy'])->name('partner-logos.destroy');
+            Route::get('contact-requests', [ContactRequestController::class, 'index'])->name('contact-requests.index');
+            Route::delete('contact-requests/{contactRequest}', [ContactRequestController::class, 'destroy'])->name('contact-requests.destroy');
+            Route::get('users', [UserController::class, 'index'])->name('users.index');
+            Route::post('users', [UserController::class, 'store'])->name('users.store');
+            Route::put('users/{user}', [UserController::class, 'update'])->name('users.update');
+            Route::delete('users/{user}', [UserController::class, 'destroy'])->name('users.destroy');
+            Route::get('careers', [CareerController::class, 'index'])->name('careers.index');
+
+            // HR management.
+            Route::get('departments', [DepartmentController::class, 'index'])->name('departments.index');
+            Route::post('departments', [DepartmentController::class, 'store'])->name('departments.store');
+            Route::put('departments/{department}', [DepartmentController::class, 'update'])->name('departments.update');
+            Route::delete('departments/{department}', [DepartmentController::class, 'destroy'])->name('departments.destroy');
+
+            Route::get('positions', [PositionController::class, 'index'])->name('positions.index');
+            Route::post('positions', [PositionController::class, 'store'])->name('positions.store');
+            Route::put('positions/{position}', [PositionController::class, 'update'])->name('positions.update');
+            Route::delete('positions/{position}', [PositionController::class, 'destroy'])->name('positions.destroy');
+
+            Route::get('staff', [StaffController::class, 'index'])->name('staff.index');
+            Route::get('staff/{employee}', [StaffController::class, 'show'])->name('staff.show');
+            Route::get('staff/{employee}/pdf', [StaffController::class, 'pdf'])->name('staff.pdf');
+            Route::get('staff/{employee}/attendance-pdf', [StaffController::class, 'attendancePdf'])->name('staff.attendance-pdf');
+            Route::post('staff', [StaffController::class, 'store'])->name('staff.store');
+            Route::put('staff/{employee}', [StaffController::class, 'update'])->name('staff.update');
+            Route::post('staff/{employee}/leave-credits', [StaffController::class, 'adjustLeaveCredits'])->name('staff.leave-credits');
+            Route::delete('staff/{employee}', [StaffController::class, 'destroy'])->name('staff.destroy');
+
+            Route::get('leave-requests', [LeaveController::class, 'index'])->name('leave-requests.index');
+            Route::post('leave-requests', [LeaveController::class, 'store'])->name('leave-requests.store');
+            Route::post('leave-requests/{leaveRequest}/approve', [LeaveController::class, 'approve'])->name('leave-requests.approve');
+            Route::post('leave-requests/{leaveRequest}/reject', [LeaveController::class, 'reject'])->name('leave-requests.reject');
+            Route::get('leave-monetizations', [AdminLeaveMonetizationController::class, 'index'])->name('leave-monetizations.index');
+            Route::post('leave-monetizations/{leaveMonetization}/approve', [AdminLeaveMonetizationController::class, 'approve'])->name('leave-monetizations.approve');
+            Route::post('leave-monetizations/{leaveMonetization}/reject', [AdminLeaveMonetizationController::class, 'reject'])->name('leave-monetizations.reject');
+
+            Route::get('attendance', [AttendanceController::class, 'index'])->name('attendance.index');
+            Route::get('attendance/report', [AttendanceController::class, 'report'])->name('attendance.report');
+            Route::get('attendance/report/pdf', [AttendanceController::class, 'reportPdf'])->name('attendance.report.pdf');
+            Route::put('attendance/{timeEntry}', [AttendanceController::class, 'update'])->name('attendance.update');
+            Route::delete('attendance/{timeEntry}', [AttendanceController::class, 'destroy'])->name('attendance.destroy');
+
+            Route::get('announcements', [AnnouncementController::class, 'index'])->name('announcements.index');
+            Route::post('announcements', [AnnouncementController::class, 'store'])->name('announcements.store');
+            Route::put('announcements/{announcement}', [AnnouncementController::class, 'update'])->name('announcements.update');
+            Route::delete('announcements/{announcement}', [AnnouncementController::class, 'destroy'])->name('announcements.destroy');
+        });
     });
 });
 

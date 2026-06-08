@@ -47,6 +47,7 @@ onMounted(() => {
 
     if (reduceMotion) {
         targets.forEach((el) => el.classList.add('is-visible'));
+
         return;
     }
 
@@ -101,7 +102,7 @@ onUnmounted(() => {
                 <DecorShape
                     variant="rings"
                     color="#7bc043"
-                    class="mk-spin-slow pointer-events-none absolute -bottom-16 right-1/4 h-64 w-64 opacity-15"
+                    class="mk-spin-slow pointer-events-none absolute right-1/4 -bottom-16 h-64 w-64 opacity-15"
                 />
 
                 <div
@@ -186,7 +187,9 @@ onUnmounted(() => {
             </section>
 
             <!-- SERVICES GRID -->
-            <section class="relative overflow-hidden bg-[#f5f7f9] py-16 lg:py-20">
+            <section
+                class="relative overflow-hidden bg-[#f5f7f9] py-16 lg:py-20"
+            >
                 <DecorShape
                     variant="rings"
                     color="#7bc043"
@@ -200,7 +203,7 @@ onUnmounted(() => {
                 <DecorShape
                     variant="blob"
                     color="#7bc043"
-                    class="mk-pulse-soft pointer-events-none absolute -bottom-24 -right-12 h-64 w-64 opacity-10"
+                    class="mk-pulse-soft pointer-events-none absolute -right-12 -bottom-24 h-64 w-64 opacity-10"
                 />
                 <div class="relative mx-auto max-w-7xl px-5 lg:px-8">
                     <div class="max-w-3xl">
@@ -319,9 +322,7 @@ onUnmounted(() => {
                         <article
                             class="rounded-2xl border border-[#eceee6] bg-white p-8 lg:p-10"
                         >
-                            <BadgeDollarSign
-                                class="h-7 w-7 text-[#7bc043]"
-                            />
+                            <BadgeDollarSign class="h-7 w-7 text-[#7bc043]" />
                             <h3
                                 class="mt-4 text-xl font-black tracking-tight text-[#0b2545] md:text-2xl"
                             >
@@ -329,9 +330,9 @@ onUnmounted(() => {
                             </h3>
                             <p class="mt-3 text-sm leading-6 text-[#4b6074]">
                                 Our office extension model bundles staff,
-                                workspace, equipment, IT infrastructure, HR,
-                                and admin support into one fixed hourly rate —
-                                so you pay once and scale predictably.
+                                workspace, equipment, IT infrastructure, HR, and
+                                admin support into one fixed hourly rate — so
+                                you pay once and scale predictably.
                             </p>
 
                             <div class="mt-6 grid grid-cols-2 gap-3">
@@ -343,19 +344,21 @@ onUnmounted(() => {
                                     >
                                         Typical U.S. Cost
                                     </p>
-                                    <p class="mt-2 text-2xl font-black text-[#0b2545]">
+                                    <p
+                                        class="mt-2 text-2xl font-black text-[#0b2545]"
+                                    >
                                         $25-$45+/hr
                                     </p>
                                 </div>
-                                <div
-                                    class="rounded-xl bg-[#edf7e8] p-4"
-                                >
+                                <div class="rounded-xl bg-[#edf7e8] p-4">
                                     <p
                                         class="text-[0.65rem] font-bold tracking-wider text-[#7bc043] uppercase"
                                     >
                                         With CorePathBPO
                                     </p>
-                                    <p class="mt-2 text-2xl font-black text-[#0b2545]">
+                                    <p
+                                        class="mt-2 text-2xl font-black text-[#0b2545]"
+                                    >
                                         $8-$15/hr
                                     </p>
                                 </div>

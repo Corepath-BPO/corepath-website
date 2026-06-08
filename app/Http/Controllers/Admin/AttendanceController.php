@@ -1,0 +1,192 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Models\TimeEntry;
+use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Http\Response as HttpResponse;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
+use Inertia\Inertia;
+use Inertia\Response;
+
+class AttendanceController extends Controller
+{
+    public function index(Request $request): Response
+    {
+        $date = $request->date('date') ?? Carbon::today();
+
+        $entries = TimeEntry::query()
+            ->with(['user:id,name', 'user.employee:id,user_id,employee_number'])
+            ->whereDate('work_date', $date)
+            ->get()
+            ->sortBy(fn (TimeEntry $entry) => $entry->user->name)
+            ->values()
+            ->map(fn (TimeEntry $entry): array => [
+                'id' => $entry->id,
+                'employee_name' => $entry->user->name,
+                'employee_number' => $entry->user->employee?->employee_number,
+                'work_date' => $entry->work_date->toDateString(),
+                'clock_in_at' => $entry->clock_in_at?->format('g:i A'),
+                'meal_break_start_at' => $entry->meal_break_start_at?->format('g:i A'),
+                'meal_break_end_at' => $entry->meal_break_end_at?->format('g:i A'),
+                'clock_out_at' => $entry->clock_out_at?->format('g:i A'),
+                'worked_minutes' => $entry->worked_minutes ?? $entry->calculateWorkedMinutes(),
+                'status' => $entry->status(),
+                // 24-hour values for the edit form.
+                'clock_in_time' => $entry->clock_in_at?->format('H:i'),
+                'meal_break_start_time' => $entry->meal_break_start_at?->format('H:i'),
+                'meal_break_end_time' => $entry->meal_break_end_at?->format('H:i'),
+                'clock_out_time' => $entry->clock_out_at?->format('H:i'),
+                // Day-detail card data.
+                'detail' => [
+                    'work_date' => $entry->work_date->toDateString(),
+                    'worked_minutes' => $entry->worked_minutes ?? $entry->calculateWorkedMinutes(),
+                    'shift_minutes' => $entry->shiftMinutes(),
+                    'break_minutes' => $entry->breakMinutes(),
+                    'meal_breaks' => $entry->meal_break_start_at !== null ? 1 : 0,
+                    'rest_breaks' => 0,
+                    'punch_integrity' => $entry->punchIntegrity(),
+                    'geo_integrity' => null,
+                    'punches' => $entry->punches(),
+                ],
+            ]);
+
+        return Inertia::render('admin/attendance/Index', [
+            'date' => $date->toDateString(),
+            'entries' => $entries,
+        ]);
+    }
+
+    public function update(Request $request, TimeEntry $timeEntry): RedirectResponse
+    {
+        $validated = $request->validate([
+            'clock_in' => ['nullable', 'date_format:H:i'],
+            'meal_break_start' => ['nullable', 'date_format:H:i'],
+            'meal_break_end' => ['nullable', 'date_format:H:i'],
+            'clock_out' => ['nullable', 'date_format:H:i'],
+        ]);
+
+        $date = $timeEntry->work_date->toDateString();
+        $at = fn (?string $time) => $time === null || $time === ''
+            ? null
+            : Carbon::parse($date.' '.$time);
+
+        $timeEntry->clock_in_at = $at($validated['clock_in'] ?? null);
+        $timeEntry->meal_break_start_at = $at($validated['meal_break_start'] ?? null);
+        $timeEntry->meal_break_end_at = $at($validated['meal_break_end'] ?? null);
+        $timeEntry->clock_out_at = $at($validated['clock_out'] ?? null);
+        $timeEntry->worked_minutes = $timeEntry->clock_out_at !== null
+            ? $timeEntry->calculateWorkedMinutes()
+            : null;
+        $timeEntry->save();
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Attendance updated.')]);
+
+        return back();
+    }
+
+    public function destroy(TimeEntry $timeEntry): RedirectResponse
+    {
+        $timeEntry->delete();
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Attendance record reset.')]);
+
+        return back();
+    }
+
+    public function report(Request $request): Response
+    {
+        [$from, $to] = $this->reportRange($request);
+        $rows = $this->reportRows($from, $to);
+
+        return Inertia::render('admin/attendance/Report', [
+            'from' => $from->toDateString(),
+            'to' => $to->toDateString(),
+            'rows' => $rows->all(),
+            'totals' => $this->reportTotals($rows),
+        ]);
+    }
+
+    public function reportPdf(Request $request): HttpResponse
+    {
+        [$from, $to] = $this->reportRange($request);
+        $rows = $this->reportRows($from, $to);
+
+        $logoPath = public_path('logo.png');
+        $logo = is_file($logoPath)
+            ? 'data:image/png;base64,'.base64_encode((string) file_get_contents($logoPath))
+            : null;
+
+        $pdf = Pdf::loadView('reports/attendance', [
+            'from' => $from,
+            'to' => $to,
+            'rows' => $rows->all(),
+            'totals' => $this->reportTotals($rows),
+            'logo' => $logo,
+        ])->setPaper('a4');
+
+        return $pdf->stream('Attendance-Report-'.$from->toDateString().'-to-'.$to->toDateString().'.pdf');
+    }
+
+    /**
+     * @return array{0: Carbon, 1: Carbon}
+     */
+    private function reportRange(Request $request): array
+    {
+        $from = Carbon::parse($request->date('from') ?? Carbon::today()->startOfMonth());
+        $to = Carbon::parse($request->date('to') ?? Carbon::today());
+
+        if ($from->greaterThan($to)) {
+            [$from, $to] = [$to, $from];
+        }
+
+        return [$from->startOfDay(), $to->endOfDay()];
+    }
+
+    /**
+     * Per-employee attendance summary for the range.
+     *
+     * @return Collection<int, array<string, mixed>>
+     */
+    private function reportRows(Carbon $from, Carbon $to): Collection
+    {
+        return TimeEntry::query()
+            ->with(['user:id,name', 'user.employee:id,user_id,employee_number'])
+            ->whereDate('work_date', '>=', $from)
+            ->whereDate('work_date', '<=', $to)
+            ->get()
+            ->groupBy('user_id')
+            ->map(function (Collection $entries): array {
+                $user = $entries->first()->user;
+                $worked = (int) $entries->sum(fn (TimeEntry $e): int => $e->worked_minutes ?? $e->calculateWorkedMinutes());
+                $daysPresent = $entries->filter(fn (TimeEntry $e): bool => $e->clock_in_at !== null)->count();
+
+                return [
+                    'employee_name' => $user->name,
+                    'employee_number' => $user->employee?->employee_number,
+                    'days_present' => $daysPresent,
+                    'total_minutes' => $worked,
+                    'avg_minutes' => $daysPresent > 0 ? (int) round($worked / $daysPresent) : 0,
+                ];
+            })
+            ->sortBy('employee_name')
+            ->values();
+    }
+
+    /**
+     * @param  Collection<int, array<string, mixed>>  $rows
+     * @return array{employees: int, days_present: int, total_minutes: int}
+     */
+    private function reportTotals(Collection $rows): array
+    {
+        return [
+            'employees' => $rows->count(),
+            'days_present' => (int) $rows->sum('days_present'),
+            'total_minutes' => (int) $rows->sum('total_minutes'),
+        ];
+    }
+}

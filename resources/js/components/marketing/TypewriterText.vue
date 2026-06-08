@@ -28,6 +28,7 @@ onMounted(() => {
 
     if (reduceMotion || props.words.length === 0) {
         display.value = props.words[0] ?? '';
+
         return;
     }
 
@@ -43,21 +44,27 @@ onMounted(() => {
         if (!deleting) {
             charIndex += 1;
             display.value = word.slice(0, charIndex);
+
             if (charIndex === word.length) {
                 deleting = true;
                 timer = setTimeout(tick, props.holdMs);
+
                 return;
             }
+
             timer = setTimeout(tick, props.typeSpeed);
         } else {
             charIndex -= 1;
             display.value = word.slice(0, charIndex);
+
             if (charIndex === 0) {
                 deleting = false;
                 wordIndex = (wordIndex + 1) % props.words.length;
                 timer = setTimeout(tick, 250);
+
                 return;
             }
+
             timer = setTimeout(tick, props.deleteSpeed);
         }
     };

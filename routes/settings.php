@@ -9,6 +9,7 @@ Route::middleware(['auth'])->group(function () {
 
     Route::get('settings/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('settings/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::post('settings/profile/details', [ProfileController::class, 'updateDetails'])->name('profile.details.update');
 });
 
 Route::middleware(['auth', 'verified'])->group(function () {

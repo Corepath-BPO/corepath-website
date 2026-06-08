@@ -1,12 +1,6 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
-import {
-    ArrowRight,
-    ChevronRight,
-    Minus,
-    Phone,
-    Plus,
-} from 'lucide-vue-next';
+import { ArrowRight, ChevronRight, Minus, Phone, Plus } from 'lucide-vue-next';
 import { ref } from 'vue';
 import DecorShape from '@/components/marketing/DecorShape.vue';
 import TypewriterText from '@/components/marketing/TypewriterText.vue';
@@ -16,12 +10,7 @@ import { contact, home } from '@/routes';
 
 const heroPhoto = '/faq.jpg';
 
-const rotatingActions = [
-    'building',
-    'scaling',
-    'launching',
-    'growing',
-];
+const rotatingActions = ['building', 'scaling', 'launching', 'growing'];
 
 const extendedFaqItems = [
     ...faqItems,
@@ -108,14 +97,16 @@ const toggleFaq = (index: number) => {
                         class="mt-5 max-w-xl text-base leading-7 text-white/75 md:text-lg md:leading-8"
                     >
                         Everything you need to know about pricing, team
-                        management, working hours, and how the CorePathBPO
-                        model works.
+                        management, working hours, and how the CorePathBPO model
+                        works.
                     </p>
                 </div>
             </section>
 
             <!-- FAQ ACCORDION -->
-            <section class="relative overflow-hidden bg-[#f5f7f9] py-16 lg:py-20">
+            <section
+                class="relative overflow-hidden bg-[#f5f7f9] py-16 lg:py-20"
+            >
                 <DecorShape
                     variant="dots"
                     color="#7bc043"

@@ -20,12 +20,7 @@ import { contact, home } from '@/routes';
 
 const heroPhoto = '/how-it-works.jpg';
 
-const rotatingGoals = [
-    'scaling',
-    'growing',
-    'expanding',
-    'building',
-];
+const rotatingGoals = ['scaling', 'growing', 'expanding', 'building'];
 
 const bpoSteps = [
     {
@@ -78,6 +73,7 @@ onMounted(() => {
 
     if (reduceMotion) {
         targets.forEach((el) => el.classList.add('is-visible'));
+
         return;
     }
 
@@ -132,7 +128,7 @@ onUnmounted(() => {
                 <DecorShape
                     variant="rings"
                     color="#7bc043"
-                    class="mk-spin-slow pointer-events-none absolute -bottom-20 right-1/3 h-72 w-72 opacity-15"
+                    class="mk-spin-slow pointer-events-none absolute right-1/3 -bottom-20 h-72 w-72 opacity-15"
                 />
 
                 <div
@@ -163,9 +159,9 @@ onUnmounted(() => {
                     <p
                         class="mt-5 max-w-xl text-base leading-7 text-white/75 md:text-lg md:leading-8"
                     >
-                        You manage your team. We handle recruiting,
-                        onboarding, workspace, HR, payroll, and infrastructure
-                        — everything behind the scenes.
+                        You manage your team. We handle recruiting, onboarding,
+                        workspace, HR, payroll, and infrastructure — everything
+                        behind the scenes.
                     </p>
                 </div>
             </section>
@@ -210,9 +206,7 @@ onUnmounted(() => {
                             >
                                 <component :is="step.icon" class="h-5 w-5" />
                             </div>
-                            <h3
-                                class="mt-4 text-base font-bold text-[#0b2545]"
-                            >
+                            <h3 class="mt-4 text-base font-bold text-[#0b2545]">
                                 {{ step.title }}
                             </h3>
                             <p class="mt-2 text-sm leading-6 text-[#4b6074]">
@@ -224,7 +218,9 @@ onUnmounted(() => {
             </section>
 
             <!-- OUR PROCESS — 5 STEP -->
-            <section class="relative overflow-hidden bg-[#0b2545] py-16 text-white lg:py-20">
+            <section
+                class="relative overflow-hidden bg-[#0b2545] py-16 text-white lg:py-20"
+            >
                 <DecorShape
                     variant="rings"
                     color="#7bc043"
@@ -238,7 +234,7 @@ onUnmounted(() => {
                 <DecorShape
                     variant="blob"
                     color="#7bc043"
-                    class="mk-pulse-soft pointer-events-none absolute -right-20 top-1/2 h-72 w-72 opacity-10"
+                    class="mk-pulse-soft pointer-events-none absolute top-1/2 -right-20 h-72 w-72 opacity-10"
                 />
                 <div class="relative mx-auto max-w-7xl px-5 lg:px-8">
                     <div class="text-center">
@@ -359,7 +355,9 @@ onUnmounted(() => {
             </section>
 
             <!-- COMPARATIVE TABLE -->
-            <section class="relative overflow-hidden bg-[#f5f7f9] py-16 lg:py-20">
+            <section
+                class="relative overflow-hidden bg-[#f5f7f9] py-16 lg:py-20"
+            >
                 <DecorShape
                     variant="rings"
                     color="#7bc043"
