@@ -27,9 +27,9 @@ const { confirm } = useConfirm();
 
 type Detail = {
     work_date: string;
-    worked_minutes: number | null;
-    shift_minutes: number | null;
-    break_minutes: number;
+    worked_seconds: number | null;
+    shift_seconds: number | null;
+    break_seconds: number;
     meal_breaks: number;
     rest_breaks: number;
     punch_integrity: number;
@@ -63,13 +63,15 @@ const props = defineProps<{
 const selectedDate = ref(props.date);
 
 watch(selectedDate, (value) => {
-    if (value && value !== props.date) {
-        router.get(
-            adminAttendance.index().url,
-            { date: value },
-            { preserveState: true, preserveScroll: true, replace: true },
-        );
+    if (value === props.date) {
+        return;
     }
+
+    router.get(
+        adminAttendance.index().url,
+        value ? { date: value } : {},
+        { preserveState: true, preserveScroll: true, replace: true },
+    );
 });
 
 const expanded = ref<Set<number>>(new Set());
@@ -219,7 +221,9 @@ defineOptions({
             >
                 <Clock class="h-5 w-5" />
             </div>
-            <p class="text-sm font-medium">No time records for this date</p>
+            <p class="text-sm font-medium">
+                {{ selectedDate ? 'No time records for this date' : 'No time records yet' }}
+            </p>
         </div>
 
         <div

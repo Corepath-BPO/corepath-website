@@ -17,7 +17,7 @@ class MyTimeController extends Controller
     {
         $user = $request->user();
 
-        $entry = TimeEntry::firstOrNew([
+        $entry = TimeEntry::openShiftFor($user) ?? TimeEntry::firstOrNew([
             'user_id' => $user->id,
             'work_date' => Carbon::today(),
         ]);
@@ -43,6 +43,9 @@ class MyTimeController extends Controller
                     'worked_minutes' => $e->worked_minutes ?? $e->calculateWorkedMinutes(),
                     'shift_minutes' => $e->shiftMinutes(),
                     'break_minutes' => $e->breakMinutes(),
+                    'worked_seconds' => $e->workedSeconds(),
+                    'shift_seconds' => $e->shiftSeconds(),
+                    'break_seconds' => $e->breakSeconds(),
                     'meal_breaks' => $e->meal_break_start_at !== null ? 1 : 0,
                     'rest_breaks' => 0,
                     'punch_integrity' => $e->punchIntegrity(),

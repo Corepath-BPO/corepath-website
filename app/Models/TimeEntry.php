@@ -48,6 +48,25 @@ class TimeEntry extends Model
     }
 
     /**
+     * The user's currently open shift — punched in, not yet punched out.
+     *
+     * A shift stays open until it is punched out, so a night shift keeps
+     * running across midnight. Only shifts started within the last 24 hours
+     * are treated as still running; anything older is considered an abandoned
+     * (forgotten) punch-out and is ignored so a fresh shift can begin.
+     */
+    public static function openShiftFor(User $user): ?self
+    {
+        return static::query()
+            ->where('user_id', $user->id)
+            ->whereNotNull('clock_in_at')
+            ->whereNull('clock_out_at')
+            ->where('clock_in_at', '>=', now()->subDay())
+            ->orderByDesc('clock_in_at')
+            ->first();
+    }
+
+    /**
      * The current state of this shift.
      *
      * One of: not_started, working, on_break, completed.
@@ -90,6 +109,51 @@ class TimeEntry extends Model
         }
 
         return (int) round($this->clock_in_at->diffInMinutes($this->clock_out_at));
+    }
+
+    /**
+     * Worked time in whole seconds (shift span minus the meal break).
+     *
+     * Unlike calculateWorkedMinutes(), this keeps sub-minute precision so short
+     * shifts don't round away to zero.
+     */
+    public function workedSeconds(): ?int
+    {
+        if ($this->clock_in_at === null || $this->clock_out_at === null) {
+            return null;
+        }
+
+        $seconds = $this->clock_in_at->diffInSeconds($this->clock_out_at);
+
+        if ($this->meal_break_start_at !== null && $this->meal_break_end_at !== null) {
+            $seconds -= $this->meal_break_start_at->diffInSeconds($this->meal_break_end_at);
+        }
+
+        return (int) max(0, round($seconds));
+    }
+
+    /**
+     * Total shift span (clock in to clock out), in whole seconds.
+     */
+    public function shiftSeconds(): ?int
+    {
+        if ($this->clock_in_at === null || $this->clock_out_at === null) {
+            return null;
+        }
+
+        return (int) round($this->clock_in_at->diffInSeconds($this->clock_out_at));
+    }
+
+    /**
+     * Total meal-break duration, in whole seconds.
+     */
+    public function breakSeconds(): int
+    {
+        if ($this->meal_break_start_at === null || $this->meal_break_end_at === null) {
+            return 0;
+        }
+
+        return (int) round($this->meal_break_start_at->diffInSeconds($this->meal_break_end_at));
     }
 
     /**
@@ -146,7 +210,7 @@ class TimeEntry extends Model
             ->filter(fn (array $event): bool => $event['at'] !== null)
             ->map(fn (array $event): array => [
                 'label' => $event['label'],
-                'at' => $event['at']->format('h:i A'),
+                'at' => $event['at']->format('h:i:s A'),
             ])
             ->values()
             ->all();

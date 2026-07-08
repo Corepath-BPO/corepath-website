@@ -74,9 +74,16 @@ class TimeClockController extends Controller
         return $this->success(__('Punched out. See you next shift!'));
     }
 
+    /**
+     * The shift the user is currently punching against.
+     *
+     * An open shift (punched in, not out) continues to be the active shift even
+     * after midnight, so night shifts can be completed on the next calendar day.
+     * Otherwise a shift for today is started.
+     */
     private function todayEntry(User $user): TimeEntry
     {
-        return TimeEntry::firstOrCreate([
+        return TimeEntry::openShiftFor($user) ?? TimeEntry::firstOrCreate([
             'user_id' => $user->id,
             'work_date' => Carbon::today(),
         ]);

@@ -17,13 +17,16 @@ class AttendanceController extends Controller
 {
     public function index(Request $request): Response
     {
-        $date = $request->date('date') ?? Carbon::today();
+        $date = $request->date('date');
 
         $entries = TimeEntry::query()
             ->with(['user:id,name', 'user.employee:id,user_id,employee_number'])
-            ->whereDate('work_date', $date)
+            ->when($date, fn ($query) => $query->whereDate('work_date', $date))
             ->get()
-            ->sortBy(fn (TimeEntry $entry) => $entry->user->name)
+            ->sortBy([
+                ['work_date', 'desc'],
+                ['user.name', 'asc'],
+            ])
             ->values()
             ->map(fn (TimeEntry $entry): array => [
                 'id' => $entry->id,
@@ -47,6 +50,9 @@ class AttendanceController extends Controller
                     'worked_minutes' => $entry->worked_minutes ?? $entry->calculateWorkedMinutes(),
                     'shift_minutes' => $entry->shiftMinutes(),
                     'break_minutes' => $entry->breakMinutes(),
+                    'worked_seconds' => $entry->workedSeconds(),
+                    'shift_seconds' => $entry->shiftSeconds(),
+                    'break_seconds' => $entry->breakSeconds(),
                     'meal_breaks' => $entry->meal_break_start_at !== null ? 1 : 0,
                     'rest_breaks' => 0,
                     'punch_integrity' => $entry->punchIntegrity(),
@@ -56,7 +62,7 @@ class AttendanceController extends Controller
             ]);
 
         return Inertia::render('admin/attendance/Index', [
-            'date' => $date->toDateString(),
+            'date' => $date?->toDateString() ?? '',
             'entries' => $entries,
         ]);
     }

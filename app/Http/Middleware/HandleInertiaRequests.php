@@ -61,7 +61,7 @@ class HandleInertiaRequests extends Middleware
             return null;
         }
 
-        $entry = TimeEntry::query()
+        $entry = TimeEntry::openShiftFor($user) ?? TimeEntry::query()
             ->where('user_id', $user->id)
             ->whereDate('work_date', Carbon::today())
             ->first();

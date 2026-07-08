@@ -4,9 +4,9 @@ type Punch = { label: string; at: string };
 defineProps<{
     day: {
         work_date: string;
-        worked_minutes: number | null;
-        shift_minutes: number | null;
-        break_minutes: number;
+        worked_seconds: number | null;
+        shift_seconds: number | null;
+        break_seconds: number;
         meal_breaks: number;
         rest_breaks: number;
         punch_integrity: number;
@@ -26,15 +26,16 @@ const formatDay = (iso: string) => {
     });
 };
 
-const dur = (minutes: number | null) => {
-    if (minutes === null || minutes === undefined) {
+const dur = (seconds: number | null) => {
+    if (seconds === null || seconds === undefined) {
         return '—';
     }
 
-    const h = Math.floor(minutes / 60);
-    const m = minutes % 60;
+    const h = Math.floor(seconds / 3600);
+    const m = Math.floor((seconds % 3600) / 60);
+    const s = seconds % 60;
 
-    return `${h}h ${m}m`;
+    return `${h}h ${m}m ${s}s`;
 };
 </script>
 
@@ -48,7 +49,7 @@ const dur = (minutes: number | null) => {
                 >
                     Duration Worked
                 </p>
-                <p class="mt-0.5 font-bold">{{ dur(day.worked_minutes) }}</p>
+                <p class="mt-0.5 font-bold">{{ dur(day.worked_seconds) }}</p>
             </div>
             <div>
                 <p
@@ -64,7 +65,7 @@ const dur = (minutes: number | null) => {
                 >
                     {{ day.meal_breaks }} Meal Breaks
                 </p>
-                <p class="mt-0.5 font-bold">{{ dur(day.break_minutes) }}</p>
+                <p class="mt-0.5 font-bold">{{ dur(day.break_seconds) }}</p>
             </div>
             <div>
                 <p
@@ -72,7 +73,7 @@ const dur = (minutes: number | null) => {
                 >
                     Break Duration
                 </p>
-                <p class="mt-0.5 font-bold">{{ dur(day.break_minutes) }}</p>
+                <p class="mt-0.5 font-bold">{{ dur(day.break_seconds) }}</p>
             </div>
             <div>
                 <p
@@ -147,7 +148,7 @@ const dur = (minutes: number | null) => {
                     Shift Duration
                 </p>
                 <p class="mt-0.5 text-lg font-black tabular-nums">
-                    {{ dur(day.shift_minutes) }}
+                    {{ dur(day.shift_seconds) }}
                 </p>
             </div>
             <div>
@@ -157,7 +158,7 @@ const dur = (minutes: number | null) => {
                     Break Duration
                 </p>
                 <p class="mt-0.5 text-lg font-black tabular-nums">
-                    {{ dur(day.break_minutes) }}
+                    {{ dur(day.break_seconds) }}
                 </p>
             </div>
             <div>
@@ -167,7 +168,7 @@ const dur = (minutes: number | null) => {
                     Net Duration
                 </p>
                 <p class="mt-0.5 text-lg font-black text-primary tabular-nums">
-                    {{ dur(day.worked_minutes) }}
+                    {{ dur(day.worked_seconds) }}
                 </p>
             </div>
         </div>

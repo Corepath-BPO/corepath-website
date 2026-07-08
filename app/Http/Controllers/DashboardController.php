@@ -120,7 +120,7 @@ class DashboardController extends Controller
         $user = $request->user();
         $today = Carbon::today();
 
-        $entry = TimeEntry::firstOrNew([
+        $entry = TimeEntry::openShiftFor($user) ?? TimeEntry::firstOrNew([
             'user_id' => $user->id,
             'work_date' => $today,
         ]);

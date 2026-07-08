@@ -27,6 +27,9 @@ type Day = {
     worked_minutes: number | null;
     shift_minutes: number | null;
     break_minutes: number;
+    worked_seconds: number | null;
+    shift_seconds: number | null;
+    break_seconds: number;
     meal_breaks: number;
     rest_breaks: number;
     punch_integrity: number;
