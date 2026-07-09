@@ -21,7 +21,7 @@ is readable and searchable without downloading the file.
 
 ## Dependencies to add (approved)
 
-- **Composer:** `smalot/pdfparser` (resume text extraction) and an HTML sanitizer — `mews/purifier` (HTMLPurifier wrapper) to sanitize TipTap output server-side before storage.
+- **Composer:** `smalot/pdfparser` (resume text extraction) and an HTML sanitizer — `stevebauman/purify` (actively maintained HTMLPurifier wrapper, modern-Laravel compatible) to sanitize TipTap output server-side before storage.
 - **npm:** `@tiptap/vue-3`, `@tiptap/starter-kit`, `@tiptap/pm` for the admin rich-text editor.
 
 ## Data model
