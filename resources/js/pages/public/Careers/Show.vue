@@ -147,7 +147,7 @@ const submit = () => {
 
                     <!-- Body HTML is sanitized server-side before storage. -->
                     <div
-                        class="prose prose-sm max-w-none"
+                        class="rich-text max-w-none"
                         v-html="job.description"
                     ></div>
 

@@ -19,7 +19,7 @@ const editor = useEditor({
     extensions: [StarterKit.configure({ link: { openOnClick: false } })],
     editorProps: {
         attributes: {
-            class: 'prose prose-sm dark:prose-invert max-w-none min-h-40 rounded-md border border-input bg-transparent px-3 py-2 focus:outline-none',
+            class: 'rich-text max-w-none min-h-40 rounded-md border border-input bg-transparent px-3 py-2 focus:outline-none',
         },
     },
     onUpdate: ({ editor }) => {

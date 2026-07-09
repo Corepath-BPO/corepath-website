@@ -294,3 +294,60 @@
     }
     /* .mk-caret keeps its opacity-only blink — already motion-safe */
 }
+
+/*
+  Rich-text content styling (TipTap editor output + public job description).
+  @tailwindcss/typography is not installed, so `prose` classes are no-ops and
+  Tailwind v4's Preflight resets list-style to none. This block restores the
+  formatting lists/links/headings need, independent of the typography plugin.
+*/
+.rich-text ul {
+    list-style: disc;
+    padding-left: 1.5rem;
+    margin: 0.5rem 0;
+}
+.rich-text ol {
+    list-style: decimal;
+    padding-left: 1.5rem;
+    margin: 0.5rem 0;
+}
+.rich-text li {
+    margin: 0.25rem 0;
+}
+.rich-text a {
+    text-decoration: underline;
+    color: #0b5cad;
+}
+.rich-text a:hover {
+    color: #0b2545;
+}
+.rich-text h1 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin: 1rem 0 0.5rem;
+}
+.rich-text h2 {
+    font-size: 1.25rem;
+    font-weight: 700;
+    margin: 1rem 0 0.5rem;
+}
+.rich-text h3 {
+    font-size: 1.1rem;
+    font-weight: 600;
+    margin: 0.75rem 0 0.5rem;
+}
+.rich-text p {
+    margin: 0.5rem 0;
+}
+.rich-text strong {
+    font-weight: 700;
+}
+.rich-text em {
+    font-style: italic;
+}
+.rich-text blockquote {
+    border-left: 3px solid #cbd5e1;
+    padding-left: 1rem;
+    color: #475569;
+    margin: 0.75rem 0;
+}
