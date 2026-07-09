@@ -10,6 +10,7 @@ import {
     ChevronsUpDown,
     ClipboardCheck,
     Clock,
+    FileText,
     IdCard,
     Image,
     LayoutGrid,
@@ -42,6 +43,7 @@ import { useWorkspace } from '@/composables/useWorkspace';
 import type { Workspace } from '@/composables/useWorkspace';
 import { dashboard, leaveCalendar, myTime } from '@/routes';
 import * as adminAnnouncements from '@/routes/admin/announcements';
+import * as adminApplications from '@/routes/admin/applications';
 import * as adminAttendance from '@/routes/admin/attendance';
 import * as adminCareers from '@/routes/admin/careers';
 import * as adminContactRequests from '@/routes/admin/contact-requests';
@@ -108,6 +110,12 @@ const hrNavItems: NavItem[] = [
         href: adminAnnouncements.index(),
         icon: Megaphone,
     },
+    { title: 'Careers', href: adminCareers.index(), icon: Briefcase },
+    {
+        title: 'Applications',
+        href: adminApplications.index(),
+        icon: FileText,
+    },
 ];
 
 const websiteNavItems: NavItem[] = [
@@ -123,7 +131,6 @@ const websiteNavItems: NavItem[] = [
     },
     { title: 'Partner Logos', href: adminPartnerLogos.index(), icon: Image },
     { title: 'Users', href: adminUsers.index(), icon: Users },
-    { title: 'Careers', href: adminCareers.index(), icon: Briefcase },
 ];
 
 const adminNavItems = computed<NavItem[]>(() =>

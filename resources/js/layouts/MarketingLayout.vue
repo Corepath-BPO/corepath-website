@@ -19,6 +19,7 @@ import {
     login,
     services,
 } from '@/routes';
+import * as careers from '@/routes/careers';
 
 const props = withDefaults(
     defineProps<{
@@ -65,6 +66,7 @@ const navItems = computed(() => [
     { label: 'Home', href: home.url() },
     { label: 'About', href: about.url() },
     { label: 'Services', href: services.url() },
+    { label: 'Careers', href: careers.index.url() },
     { label: 'How It Works', href: howItWorks.url() },
     { label: 'FAQ', href: faq.url() },
     { label: 'Contact', href: contact.url() },
@@ -305,6 +307,7 @@ onUnmounted(() => {
                         <div class="mt-4 flex flex-col gap-3 text-white/75">
                             <Link :href="about.url()">About</Link>
                             <Link :href="services.url()">Services</Link>
+                            <Link :href="careers.index.url()">Careers</Link>
                             <Link :href="howItWorks.url()">How It Works</Link>
                             <Link :href="faq.url()">FAQ</Link>
                         </div>
