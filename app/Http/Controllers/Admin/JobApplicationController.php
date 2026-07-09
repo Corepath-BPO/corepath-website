@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreJobApplicationNoteRequest;
 use App\Http\Requests\StoreJobApplicationRequest;
 use App\Http\Requests\UpdateJobApplicationStatusRequest;
+use App\Jobs\ScreenJobApplication;
 use App\Mail\NewJobApplicationMail;
 use App\Models\JobApplication;
 use App\Models\JobPosting;
@@ -34,6 +35,8 @@ class JobApplicationController extends Controller
             'ip_address' => $request->ip(),
             'user_agent' => $request->userAgent(),
         ]);
+
+        ScreenJobApplication::dispatch($application);
 
         $recipient = config('app.env') === 'local'
             ? 'it@texasrenters.com'

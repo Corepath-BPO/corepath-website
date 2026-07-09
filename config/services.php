@@ -35,4 +35,16 @@ return [
         ],
     ],
 
+    'resume_screening' => [
+        'provider' => env('RESUME_SCREENING_PROVIDER', 'openai'),
+        'openai' => [
+            'key' => env('OPENAI_API_KEY'),
+            'model' => env('OPENAI_SCREENING_MODEL', 'gpt-4o'),
+        ],
+        'claude' => [
+            'key' => env('ANTHROPIC_API_KEY'),
+            'model' => env('ANTHROPIC_SCREENING_MODEL', 'claude-opus-4-8'),
+        ],
+    ],
+
 ];

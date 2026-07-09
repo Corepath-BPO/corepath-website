@@ -1,11 +1,13 @@
 <?php
 
+use App\Jobs\ScreenJobApplication;
 use App\Mail\NewJobApplicationMail;
 use App\Models\JobApplication;
 use App\Models\JobPosting;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
 
 uses(RefreshDatabase::class);
@@ -13,6 +15,7 @@ uses(RefreshDatabase::class);
 beforeEach(function () {
     Storage::fake('local');
     Mail::fake();
+    Queue::fake();
 });
 
 test('a visitor can apply to an open posting', function () {
@@ -38,6 +41,7 @@ test('a visitor can apply to an open posting', function () {
 
     Storage::disk('local')->assertExists($application->resume_path);
     Mail::assertSent(NewJobApplicationMail::class);
+    Queue::assertPushed(ScreenJobApplication::class);
 });
 
 test('a visitor can apply to a posting closing today', function () {

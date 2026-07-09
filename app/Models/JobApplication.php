@@ -24,6 +24,9 @@ use Illuminate\Support\Facades\Storage;
     'status',
     'ip_address',
     'user_agent',
+    'fit_score',
+    'fit_summary',
+    'screening_status',
 ])]
 class JobApplication extends Model
 {
@@ -38,6 +41,7 @@ class JobApplication extends Model
         return [
             'status' => ApplicationStatus::class,
             'available_from' => 'date',
+            'fit_score' => 'integer',
         ];
     }
 
