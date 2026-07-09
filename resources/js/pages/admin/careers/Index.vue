@@ -119,18 +119,20 @@ const submit = () => {
 
     if (editingId.value !== null) {
         // Method spoofing so the file upload posts as multipart.
-        form.transform((data) => ({ ...data, _method: 'put' })).post(
-            update.url(editingId.value),
-            {
-                preserveScroll: true,
-                forceFormData: true,
-                onSuccess,
-            },
-        );
+        form.transform((data) => ({ ...data, _method: 'put' }));
+        form.post(update.url(editingId.value), {
+            preserveScroll: true,
+            forceFormData: true,
+            onSuccess,
+        });
 
         return;
     }
 
+    // Reset any transform left over from a prior edit submit so create
+    // posts cleanly (the transform closure persists across submits and is
+    // not cleared by form.reset()).
+    form.transform((data) => data);
     form.post(store.url(), {
         preserveScroll: true,
         forceFormData: true,
