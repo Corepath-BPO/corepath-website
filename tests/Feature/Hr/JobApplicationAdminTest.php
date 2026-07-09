@@ -55,7 +55,7 @@ test('admin can add a note authored by them', function () {
         ->and($note->user_id)->toBe($admin->id);
 });
 
-test('admin can download a resume but non-admin cannot', function () {
+test('admin can view a resume inline but non-admin cannot', function () {
     Storage::fake('local');
     $admin = User::factory()->create(['is_admin' => true]);
     Storage::disk('local')->put('resumes/test.pdf', '%PDF-1.4 fake');
@@ -64,7 +64,7 @@ test('admin can download a resume but non-admin cannot', function () {
     $this->actingAs($admin)
         ->get(route('admin.applications.resume', $application))
         ->assertOk()
-        ->assertDownload();
+        ->assertHeader('content-type', 'application/pdf');
 
     $user = User::factory()->create(['is_admin' => false]);
     $this->actingAs($user)

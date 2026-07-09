@@ -267,7 +267,6 @@ class JobPostingSeeder extends Seeder
                     'expected_salary' => $application['expected_salary'],
                     'available_from' => $application['available_from'],
                     'resume_path' => $resumePath,
-                    'extracted_text' => $application['summary'],
                     'status' => $application['status'],
                     'ip_address' => '127.0.0.1',
                     'user_agent' => 'Mozilla/5.0 (Seeder)',

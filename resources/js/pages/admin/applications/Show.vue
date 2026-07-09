@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Head, router, useForm } from '@inertiajs/vue3';
-import { Download } from 'lucide-vue-next';
+import { ExternalLink } from 'lucide-vue-next';
 import {
     storeNote,
     update,
@@ -35,7 +35,6 @@ type Application = {
     portfolio_url: string | null;
     expected_salary: string | null;
     available_from: string | null;
-    extracted_text: string | null;
     status: string;
     posting_title: string | null;
     applied_at: string | null;
@@ -89,9 +88,13 @@ defineOptions({
         >
             <template #actions>
                 <Button type="button" variant="secondary" as-child>
-                    <a :href="adminApplications.resume(application.id).url">
-                        <Download class="h-4 w-4" />
-                        Resume PDF
+                    <a
+                        :href="adminApplications.resume(application.id).url"
+                        target="_blank"
+                        rel="noopener"
+                    >
+                        <ExternalLink class="h-4 w-4" />
+                        Open in new tab
                     </a>
                 </Button>
             </template>
@@ -156,16 +159,12 @@ defineOptions({
                 <div
                     class="rounded-xl border border-sidebar-border/70 bg-card p-5 dark:border-sidebar-border"
                 >
-                    <h2 class="text-sm font-semibold">Resume text</h2>
-                    <p
-                        v-if="application.extracted_text"
-                        class="mt-3 max-h-96 overflow-y-auto text-sm whitespace-pre-wrap text-muted-foreground"
-                    >
-                        {{ application.extracted_text }}
-                    </p>
-                    <p v-else class="mt-3 text-sm text-muted-foreground">
-                        No text could be extracted. Download the PDF to review.
-                    </p>
+                    <h2 class="text-sm font-semibold">Resume</h2>
+                    <iframe
+                        :src="adminApplications.resume(application.id).url"
+                        class="mt-3 h-[600px] w-full rounded-lg border border-sidebar-border/70"
+                        title="Resume PDF"
+                    ></iframe>
                 </div>
             </div>
 

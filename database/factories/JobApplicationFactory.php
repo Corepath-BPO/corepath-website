@@ -27,7 +27,6 @@ class JobApplicationFactory extends Factory
             'expected_salary' => fake()->numerify('##,###'),
             'available_from' => now()->addWeek()->toDateString(),
             'resume_path' => 'resumes/'.fake()->uuid().'.pdf',
-            'extracted_text' => fake()->paragraph(),
             'status' => ApplicationStatus::New,
             'ip_address' => fake()->ipv4(),
             'user_agent' => fake()->userAgent(),

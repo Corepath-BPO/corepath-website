@@ -21,7 +21,6 @@ use Illuminate\Support\Facades\Storage;
     'expected_salary',
     'available_from',
     'resume_path',
-    'extracted_text',
     'status',
     'ip_address',
     'user_agent',

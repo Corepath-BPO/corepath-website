@@ -10,7 +10,6 @@ use App\Http\Requests\UpdateJobApplicationStatusRequest;
 use App\Mail\NewJobApplicationMail;
 use App\Models\JobApplication;
 use App\Models\JobPosting;
-use App\Services\ResumeTextExtractor;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
@@ -22,20 +21,15 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class JobApplicationController extends Controller
 {
-    public function store(
-        StoreJobApplicationRequest $request,
-        JobPosting $jobPosting,
-        ResumeTextExtractor $extractor
-    ): RedirectResponse {
+    public function store(StoreJobApplicationRequest $request, JobPosting $jobPosting): RedirectResponse
+    {
         abort_unless($jobPosting->isOpen(), 404);
 
         $resumePath = $request->file('resume')->store('resumes', 'local');
-        $extractedText = $extractor->extract(Storage::disk('local')->path($resumePath));
 
         $application = $jobPosting->applications()->create([
             ...$request->safe()->except('resume'),
             'resume_path' => $resumePath,
-            'extracted_text' => $extractedText,
             'status' => ApplicationStatus::New,
             'ip_address' => $request->ip(),
             'user_agent' => $request->userAgent(),
@@ -96,7 +90,6 @@ class JobApplicationController extends Controller
                 'portfolio_url' => $jobApplication->portfolio_url,
                 'expected_salary' => $jobApplication->expected_salary,
                 'available_from' => $jobApplication->available_from?->toFormattedDateString(),
-                'extracted_text' => $jobApplication->extracted_text,
                 'status' => $jobApplication->status->value,
                 'posting_title' => $jobApplication->jobPosting?->title,
                 'applied_at' => $jobApplication->created_at?->toFormattedDateString(),
@@ -146,8 +139,10 @@ class JobApplicationController extends Controller
     {
         abort_unless(Storage::disk('local')->exists($jobApplication->resume_path), 404);
 
-        $filename = Str::slug($jobApplication->full_name).'-resume.pdf';
-
-        return Storage::disk('local')->download($jobApplication->resume_path, $filename);
+        return Storage::disk('local')->response(
+            $jobApplication->resume_path,
+            Str::slug($jobApplication->full_name).'-resume.pdf',
+            ['Content-Type' => 'application/pdf'],
+        );
     }
 }
