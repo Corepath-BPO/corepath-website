@@ -38,6 +38,9 @@ type Application = {
     status: string;
     posting_title: string | null;
     applied_at: string | null;
+    fit_score: number | null;
+    fit_summary: string | null;
+    screening_status: string;
     notes: Note[];
 };
 
@@ -56,6 +59,18 @@ const changeStatus = (value: unknown) => {
         { status: value },
         { preserveScroll: true },
     );
+};
+
+const fitScoreClasses = (score: number) => {
+    if (score >= 75) {
+        return 'text-emerald-600';
+    }
+
+    if (score >= 50) {
+        return 'text-amber-600';
+    }
+
+    return 'text-rose-600';
 };
 
 const noteForm = useForm({ body: '' });
@@ -102,6 +117,43 @@ defineOptions({
 
         <div class="grid gap-6 lg:grid-cols-3">
             <div class="space-y-6 lg:col-span-2">
+                <div
+                    class="rounded-xl border border-sidebar-border/70 bg-card p-5 dark:border-sidebar-border"
+                >
+                    <h2 class="text-sm font-semibold">AI fit assessment</h2>
+                    <div
+                        v-if="
+                            application.screening_status === 'completed' &&
+                            application.fit_score !== null
+                        "
+                        class="mt-3 flex items-start gap-4"
+                    >
+                        <p
+                            :class="[
+                                'text-3xl font-bold',
+                                fitScoreClasses(application.fit_score),
+                            ]"
+                        >
+                            {{ application.fit_score }}%
+                        </p>
+                        <p class="mt-1 text-sm text-muted-foreground">
+                            {{ application.fit_summary }}
+                        </p>
+                    </div>
+                    <p
+                        v-else-if="
+                            application.screening_status === 'pending' ||
+                            application.screening_status === 'processing'
+                        "
+                        class="mt-3 text-sm text-muted-foreground"
+                    >
+                        Screening in progress…
+                    </p>
+                    <p v-else class="mt-3 text-sm text-muted-foreground">
+                        Automated screening unavailable
+                    </p>
+                </div>
+
                 <div
                     class="rounded-xl border border-sidebar-border/70 bg-card p-5 dark:border-sidebar-border"
                 >

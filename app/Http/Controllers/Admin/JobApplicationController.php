@@ -71,6 +71,8 @@ class JobApplicationController extends Controller
                     'posting_title' => $a->jobPosting?->title,
                     'status' => $a->status->value,
                     'applied_at' => $a->created_at?->diffForHumans(),
+                    'fit_score' => $a->fit_score,
+                    'screening_status' => $a->screening_status,
                 ]),
             'postings' => JobPosting::query()->orderBy('title')->get(['id', 'title']),
             'statuses' => collect(ApplicationStatus::cases())
@@ -96,6 +98,9 @@ class JobApplicationController extends Controller
                 'status' => $jobApplication->status->value,
                 'posting_title' => $jobApplication->jobPosting?->title,
                 'applied_at' => $jobApplication->created_at?->toFormattedDateString(),
+                'fit_score' => $jobApplication->fit_score,
+                'fit_summary' => $jobApplication->fit_summary,
+                'screening_status' => $jobApplication->screening_status,
                 'notes' => $jobApplication->notes->map(fn ($n): array => [
                     'id' => $n->id,
                     'body' => $n->body,

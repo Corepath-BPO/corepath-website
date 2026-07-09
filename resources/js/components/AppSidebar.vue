@@ -110,12 +110,11 @@ const hrNavItems: NavItem[] = [
         href: adminAnnouncements.index(),
         icon: Megaphone,
     },
+];
+
+const careersNavItems: NavItem[] = [
     { title: 'Careers', href: adminCareers.index(), icon: Briefcase },
-    {
-        title: 'Applications',
-        href: adminApplications.index(),
-        icon: FileText,
-    },
+    { title: 'Applications', href: adminApplications.index(), icon: FileText },
 ];
 
 const websiteNavItems: NavItem[] = [
@@ -209,6 +208,11 @@ const adminNavLabel = computed(() =>
                 v-if="isAdmin"
                 :items="adminNavItems"
                 :label="adminNavLabel"
+            />
+            <NavMain
+                v-if="isAdmin && workspace === 'hr'"
+                :items="careersNavItems"
+                label="Careers"
             />
         </SidebarContent>
 
