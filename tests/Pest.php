@@ -18,12 +18,21 @@ pest()->extend(TestCase::class)
     ->use(RefreshDatabase::class)
     ->beforeEach(function () {
         // Feature tests assert on server-side Inertia responses, not the built
-        // frontend: stub the Vite directive and skip the page-file existence
-        // check so backend tests don't depend on compiled Vue pages.
+        // frontend, so stub the Vite directive globally. (The page-existence
+        // check stays on; tests whose Vue page is not built yet opt out
+        // locally via withoutInertiaPageCheck().)
         $this->withoutVite();
-        config()->set('inertia.testing.ensure_pages_exist', false);
     })
     ->in('Feature');
+
+/**
+ * Skip Inertia's page-file existence assertion for a single test whose Vue
+ * page has not been built yet (backend implemented ahead of its frontend).
+ */
+function withoutInertiaPageCheck(): void
+{
+    config()->set('inertia.testing.ensure_pages_exist', false);
+}
 
 /*
 |--------------------------------------------------------------------------

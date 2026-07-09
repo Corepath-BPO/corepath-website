@@ -6,6 +6,10 @@ use Inertia\Testing\AssertableInertia as Assert;
 
 uses(RefreshDatabase::class);
 
+// The public/Careers Vue pages are built in a later task; assert the
+// server-side Inertia response without requiring the compiled page files.
+beforeEach(fn () => withoutInertiaPageCheck());
+
 test('careers index lists only open postings', function () {
     $open = JobPosting::factory()->create(['title' => 'Open Role']);
     JobPosting::factory()->draft()->create(['title' => 'Draft Role']);
