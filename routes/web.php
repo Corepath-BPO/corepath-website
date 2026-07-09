@@ -102,6 +102,13 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::put('careers/{jobPosting:id}', [CareerController::class, 'update'])->name('careers.update');
             Route::delete('careers/{jobPosting:id}', [CareerController::class, 'destroy'])->name('careers.destroy');
 
+            Route::get('applications', [JobApplicationController::class, 'index'])->name('applications.index');
+            Route::get('applications/{jobApplication}', [JobApplicationController::class, 'show'])->name('applications.show');
+            Route::get('applications/{jobApplication}/resume', [JobApplicationController::class, 'resume'])->name('applications.resume');
+            Route::put('applications/{jobApplication}', [JobApplicationController::class, 'update'])->name('applications.update');
+            Route::post('applications/{jobApplication}/notes', [JobApplicationController::class, 'storeNote'])->name('applications.notes.store');
+            Route::delete('applications/{jobApplication}', [JobApplicationController::class, 'destroy'])->name('applications.destroy');
+
             // HR management.
             Route::get('departments', [DepartmentController::class, 'index'])->name('departments.index');
             Route::post('departments', [DepartmentController::class, 'store'])->name('departments.store');
