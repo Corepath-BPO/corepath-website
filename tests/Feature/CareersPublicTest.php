@@ -41,3 +41,31 @@ test('careers show 404s for a draft posting', function () {
 
     $this->get(route('careers.show', $posting))->assertNotFound();
 });
+
+test('a posting closing today is listed and viewable', function () {
+    $posting = JobPosting::factory()->create([
+        'title' => 'Closes Today Role',
+        'closes_at' => now()->toDateString(),
+    ]);
+
+    $this->get(route('careers.index'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('public/Careers/Index')
+            ->has('jobs', 1)
+            ->where('jobs.0.slug', $posting->slug)
+        );
+
+    $this->get(route('careers.show', $posting))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('public/Careers/Show')
+            ->where('job.title', 'Closes Today Role')
+        );
+});
+
+test('careers show 404s for a posting that closed yesterday', function () {
+    $posting = JobPosting::factory()->closed()->create();
+
+    $this->get(route('careers.show', $posting))->assertNotFound();
+});

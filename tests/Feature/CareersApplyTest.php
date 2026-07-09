@@ -40,6 +40,31 @@ test('a visitor can apply to an open posting', function () {
     Mail::assertSent(NewJobApplicationMail::class);
 });
 
+test('a visitor can apply to a posting closing today', function () {
+    $posting = JobPosting::factory()->create(['closes_at' => now()->toDateString()]);
+
+    $response = $this->post(route('careers.apply', $posting), [
+        'full_name' => 'Jane Doe',
+        'email' => 'jane@example.com',
+        'phone' => '09171234567',
+        'linkedin_url' => 'https://linkedin.com/in/jane',
+        'portfolio_url' => null,
+        'expected_salary' => '45,000',
+        'available_from' => now()->addWeek()->toDateString(),
+        'resume' => UploadedFile::fake()->create('resume.pdf', 200, 'application/pdf'),
+    ]);
+
+    $response->assertRedirect();
+
+    $application = JobApplication::query()->first();
+    expect($application)->not->toBeNull()
+        ->and($application->full_name)->toBe('Jane Doe')
+        ->and($application->job_posting_id)->toBe($posting->id);
+
+    Storage::disk('local')->assertExists($application->resume_path);
+    Mail::assertSent(NewJobApplicationMail::class);
+});
+
 test('application requires a pdf resume and core fields', function () {
     $posting = JobPosting::factory()->create();
 

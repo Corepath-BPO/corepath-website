@@ -27,11 +27,7 @@ class JobApplicationController extends Controller
         JobPosting $jobPosting,
         ResumeTextExtractor $extractor
     ): RedirectResponse {
-        abort_unless($jobPosting->is_published, 404);
-
-        if ($jobPosting->closes_at !== null && $jobPosting->closes_at->isPast()) {
-            abort(404);
-        }
+        abort_unless($jobPosting->isOpen(), 404);
 
         $resumePath = $request->file('resume')->store('resumes', 'local');
         $extractedText = $extractor->extract(Storage::disk('local')->path($resumePath));

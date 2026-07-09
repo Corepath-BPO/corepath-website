@@ -53,6 +53,20 @@ class JobPosting extends Model
             });
     }
 
+    /**
+     * Whether this posting is published and has not closed.
+     *
+     * Mirrors scopeOpen()'s semantics for a single model.
+     */
+    public function isOpen(): bool
+    {
+        if (! $this->is_published) {
+            return false;
+        }
+
+        return $this->closes_at === null || ! $this->closes_at->isBefore(now()->startOfDay());
+    }
+
     public function getRouteKeyName(): string
     {
         return 'slug';
