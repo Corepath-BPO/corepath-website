@@ -12,6 +12,7 @@ use App\Http\Controllers\Admin\PositionController;
 use App\Http\Controllers\Admin\StaffController;
 use App\Http\Controllers\Admin\TestimonialController;
 use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\CareerController as PublicCareerController;
 use App\Http\Controllers\ContactRequestController as PublicContactRequestController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\HomeController;
@@ -38,6 +39,8 @@ Route::middleware('track.pageview')->group(function () {
     Route::inertia('/how-it-works', 'public/HowItWorks')->name('how-it-works');
     Route::inertia('/faq', 'public/Faq')->name('faq');
     Route::inertia('/contact', 'public/Contact')->name('contact');
+    Route::get('/careers', [PublicCareerController::class, 'index'])->name('careers.index');
+    Route::get('/careers/{jobPosting:slug}', [PublicCareerController::class, 'show'])->name('careers.show');
 });
 
 Route::post('/contact', [PublicContactRequestController::class, 'store'])
