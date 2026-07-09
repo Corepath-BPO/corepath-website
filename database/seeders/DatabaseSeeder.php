@@ -19,6 +19,7 @@ class DatabaseSeeder extends Seeder
         );
 
         $this->call(HrSeeder::class);
+        $this->call(JobPostingSeeder::class);
 
         collect([
             [
