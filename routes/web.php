@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin\AttendanceController;
 use App\Http\Controllers\Admin\CareerController;
 use App\Http\Controllers\Admin\ContactRequestController;
 use App\Http\Controllers\Admin\DepartmentController;
+use App\Http\Controllers\Admin\JobApplicationController;
 use App\Http\Controllers\Admin\LeaveController;
 use App\Http\Controllers\Admin\LeaveMonetizationController as AdminLeaveMonetizationController;
 use App\Http\Controllers\Admin\PartnerLogoController;
@@ -42,6 +43,10 @@ Route::middleware('track.pageview')->group(function () {
     Route::get('/careers', [PublicCareerController::class, 'index'])->name('careers.index');
     Route::get('/careers/{jobPosting:slug}', [PublicCareerController::class, 'show'])->name('careers.show');
 });
+
+Route::post('/careers/{jobPosting:slug}/apply', [JobApplicationController::class, 'store'])
+    ->middleware('throttle:3,10')
+    ->name('careers.apply');
 
 Route::post('/contact', [PublicContactRequestController::class, 'store'])
     ->middleware('throttle:3,10')
