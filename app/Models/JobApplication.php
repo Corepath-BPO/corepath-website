@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\Storage;
 
 #[Fillable([
     'job_posting_id',
@@ -55,5 +56,14 @@ class JobApplication extends Model
     public function notes(): HasMany
     {
         return $this->hasMany(JobApplicationNote::class)->latest();
+    }
+
+    protected static function booted(): void
+    {
+        static::deleting(function (JobApplication $application): void {
+            if ($application->resume_path !== null) {
+                Storage::disk('local')->delete($application->resume_path);
+            }
+        });
     }
 }

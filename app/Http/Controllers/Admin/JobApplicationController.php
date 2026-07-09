@@ -135,7 +135,6 @@ class JobApplicationController extends Controller
 
     public function destroy(JobApplication $jobApplication): RedirectResponse
     {
-        Storage::disk('local')->delete($jobApplication->resume_path);
         $jobApplication->delete();
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Application deleted.')]);

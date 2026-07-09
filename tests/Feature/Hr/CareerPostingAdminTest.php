@@ -66,6 +66,22 @@ test('admin can update and delete a posting', function () {
     expect(JobPosting::query()->count())->toBe(0);
 });
 
+test('deleting a posting removes its applications resume files', function () {
+    Storage::fake('local');
+    $admin = User::factory()->create(['is_admin' => true]);
+    $posting = JobPosting::factory()->create(['created_by' => $admin->id]);
+    Storage::disk('local')->put('resumes/x.pdf', '%PDF fake');
+    $application = JobApplication::factory()->create([
+        'job_posting_id' => $posting->id,
+        'resume_path' => 'resumes/x.pdf',
+    ]);
+
+    $this->actingAs($admin)->delete(route('admin.careers.destroy', $posting))->assertRedirect();
+
+    expect(JobApplication::query()->find($application->id))->toBeNull();
+    Storage::disk('local')->assertMissing('resumes/x.pdf');
+});
+
 test('index exposes postings with application counts', function () {
     $admin = User::factory()->create(['is_admin' => true]);
     JobPosting::factory()->has(JobApplication::factory()->count(2), 'applications')

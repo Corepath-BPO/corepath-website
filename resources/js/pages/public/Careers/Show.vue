@@ -5,6 +5,7 @@ import DecorShape from '@/components/marketing/DecorShape.vue';
 import InputError from '@/components/InputError.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import MarketingLayout from '@/layouts/MarketingLayout.vue';
 import { home } from '@/routes';
 import * as careers from '@/routes/careers';
@@ -161,12 +162,7 @@ const submit = () => {
                             @submit.prevent="submit"
                         >
                             <div>
-                                <label
-                                    class="text-sm font-medium"
-                                    for="full_name"
-                                >
-                                    Full name
-                                </label>
+                                <Label for="full_name"> Full name </Label>
                                 <Input
                                     id="full_name"
                                     v-model="form.full_name"
@@ -178,9 +174,7 @@ const submit = () => {
                                 />
                             </div>
                             <div>
-                                <label class="text-sm font-medium" for="email">
-                                    Email
-                                </label>
+                                <Label for="email"> Email </Label>
                                 <Input
                                     id="email"
                                     v-model="form.email"
@@ -193,9 +187,7 @@ const submit = () => {
                                 />
                             </div>
                             <div>
-                                <label class="text-sm font-medium" for="phone">
-                                    Phone
-                                </label>
+                                <Label for="phone"> Phone </Label>
                                 <Input
                                     id="phone"
                                     v-model="form.phone"
@@ -207,12 +199,9 @@ const submit = () => {
                                 />
                             </div>
                             <div>
-                                <label
-                                    class="text-sm font-medium"
-                                    for="expected_salary"
-                                >
+                                <Label for="expected_salary">
                                     Expected salary
-                                </label>
+                                </Label>
                                 <Input
                                     id="expected_salary"
                                     v-model="form.expected_salary"
@@ -224,12 +213,7 @@ const submit = () => {
                                 />
                             </div>
                             <div>
-                                <label
-                                    class="text-sm font-medium"
-                                    for="linkedin_url"
-                                >
-                                    LinkedIn URL
-                                </label>
+                                <Label for="linkedin_url"> LinkedIn URL </Label>
                                 <Input
                                     id="linkedin_url"
                                     v-model="form.linkedin_url"
@@ -243,12 +227,9 @@ const submit = () => {
                                 />
                             </div>
                             <div>
-                                <label
-                                    class="text-sm font-medium"
-                                    for="portfolio_url"
-                                >
+                                <Label for="portfolio_url">
                                     Portfolio URL
-                                </label>
+                                </Label>
                                 <Input
                                     id="portfolio_url"
                                     v-model="form.portfolio_url"
@@ -262,12 +243,9 @@ const submit = () => {
                                 />
                             </div>
                             <div>
-                                <label
-                                    class="text-sm font-medium"
-                                    for="available_from"
-                                >
+                                <Label for="available_from">
                                     Available from
-                                </label>
+                                </Label>
                                 <Input
                                     id="available_from"
                                     v-model="form.available_from"
@@ -280,9 +258,7 @@ const submit = () => {
                                 />
                             </div>
                             <div>
-                                <label class="text-sm font-medium" for="resume">
-                                    Resume (PDF)
-                                </label>
+                                <Label for="resume"> Resume (PDF) </Label>
                                 <input
                                     id="resume"
                                     type="file"

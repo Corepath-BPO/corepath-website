@@ -78,6 +78,7 @@ class CareerController extends Controller
     public function destroy(JobPosting $jobPosting): RedirectResponse
     {
         $this->deleteBanner($jobPosting->banner_path);
+        $jobPosting->applications()->get()->each->delete();
         $jobPosting->delete();
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Job posting deleted.')]);
