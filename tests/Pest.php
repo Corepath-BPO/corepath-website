@@ -16,6 +16,13 @@ use Tests\TestCase;
 
 pest()->extend(TestCase::class)
     ->use(RefreshDatabase::class)
+    ->beforeEach(function () {
+        // Feature tests assert on server-side Inertia responses, not the built
+        // frontend: stub the Vite directive and skip the page-file existence
+        // check so backend tests don't depend on compiled Vue pages.
+        $this->withoutVite();
+        config()->set('inertia.testing.ensure_pages_exist', false);
+    })
     ->in('Feature');
 
 /*
