@@ -26,6 +26,17 @@ class StoreJobApplicationRequest extends FormRequest
             'expected_salary' => ['nullable', 'string', 'max:100'],
             'available_from' => ['nullable', 'date', 'after_or_equal:today'],
             'resume' => ['required', 'file', 'mimes:pdf', 'max:5120'],
+            'website' => ['prohibited'],
+        ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function attributes(): array
+    {
+        return [
+            'website' => 'submission',
         ];
     }
 }

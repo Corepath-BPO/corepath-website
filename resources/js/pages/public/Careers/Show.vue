@@ -33,6 +33,7 @@ const form = useForm<{
     expected_salary: string;
     available_from: string;
     resume: File | null;
+    website: string;
 }>({
     full_name: '',
     email: '',
@@ -42,6 +43,7 @@ const form = useForm<{
     expected_salary: '',
     available_from: '',
     resume: null,
+    website: '',
 });
 
 const onResume = (event: Event) => {
@@ -161,6 +163,21 @@ const submit = () => {
                             class="mt-5 grid gap-4 sm:grid-cols-2"
                             @submit.prevent="submit"
                         >
+                            <div
+                                aria-hidden="true"
+                                class="pointer-events-none absolute -left-[9999px] h-0 w-0 overflow-hidden"
+                            >
+                                <label for="website">
+                                    Do not fill this field
+                                </label>
+                                <input
+                                    id="website"
+                                    v-model="form.website"
+                                    type="text"
+                                    tabindex="-1"
+                                    autocomplete="off"
+                                />
+                            </div>
                             <div>
                                 <Label for="full_name"> Full name </Label>
                                 <Input

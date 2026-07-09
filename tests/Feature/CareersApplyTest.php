@@ -88,6 +88,20 @@ test('cannot apply to a draft posting', function () {
     ])->assertNotFound();
 });
 
+test('a filled honeypot is rejected as spam', function () {
+    $posting = JobPosting::factory()->create();
+
+    $this->post(route('careers.apply', $posting), [
+        'full_name' => 'Spam Bot',
+        'email' => 'bot@example.com',
+        'phone' => '000',
+        'website' => 'http://spam.example',
+        'resume' => UploadedFile::fake()->create('resume.pdf', 100, 'application/pdf'),
+    ])->assertSessionHasErrors('website');
+
+    expect(JobApplication::query()->count())->toBe(0);
+});
+
 test('applications are throttled', function () {
     $posting = JobPosting::factory()->create();
 
