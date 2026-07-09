@@ -1,0 +1,143 @@
+<script setup lang="ts">
+import { Head, router } from '@inertiajs/vue3';
+import { FileText, Users } from 'lucide-vue-next';
+import { ref } from 'vue';
+import PageHeader from '@/components/PageHeader.vue';
+import { Button } from '@/components/ui/button';
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '@/components/ui/select';
+import { dashboard } from '@/routes';
+import * as adminApplications from '@/routes/admin/applications';
+import * as adminCareers from '@/routes/admin/careers';
+
+type Application = {
+    id: number;
+    full_name: string;
+    email: string;
+    posting_title: string | null;
+    status: string;
+    applied_at: string | null;
+};
+
+const props = defineProps<{
+    applications: Application[];
+    postings: { id: number; title: string }[];
+    statuses: { value: string; label: string }[];
+    filters: { status: string | null; posting: number | null };
+}>();
+
+const statusFilter = ref(props.filters.status ?? 'all');
+const postingFilter = ref(
+    props.filters.posting ? String(props.filters.posting) : 'all',
+);
+
+const applyFilters = () => {
+    router.get(
+        adminApplications.index().url,
+        {
+            status: statusFilter.value === 'all' ? undefined : statusFilter.value,
+            posting: postingFilter.value === 'all' ? undefined : postingFilter.value,
+        },
+        { preserveState: true, preserveScroll: true, replace: true },
+    );
+};
+
+const statusClasses = (status: string) =>
+    ({
+        new: 'bg-blue-500/10 text-blue-600',
+        reviewing: 'bg-amber-500/10 text-amber-600',
+        shortlisted: 'bg-emerald-500/10 text-emerald-600',
+        rejected: 'bg-rose-500/10 text-rose-600',
+        hired: 'bg-violet-500/10 text-violet-600',
+    })[status] ?? 'bg-muted text-muted-foreground';
+
+defineOptions({
+    layout: {
+        breadcrumbs: [
+            { title: 'Dashboard', href: dashboard() },
+            { title: 'Careers', href: adminCareers.index() },
+            { title: 'Applications', href: adminApplications.index() },
+        ],
+    },
+});
+</script>
+
+<template>
+    <Head title="Applications" />
+
+    <div class="flex flex-1 flex-col gap-6 p-4">
+        <PageHeader title="Applications" description="Review and track job applicants." />
+
+        <div class="flex flex-wrap gap-3">
+            <Select v-model="statusFilter" @update:model-value="applyFilters">
+                <SelectTrigger class="w-44"><SelectValue placeholder="All statuses" /></SelectTrigger>
+                <SelectContent>
+                    <SelectItem value="all">All statuses</SelectItem>
+                    <SelectItem v-for="s in statuses" :key="s.value" :value="s.value">{{ s.label }}</SelectItem>
+                </SelectContent>
+            </Select>
+            <Select v-model="postingFilter" @update:model-value="applyFilters">
+                <SelectTrigger class="w-56"><SelectValue placeholder="All postings" /></SelectTrigger>
+                <SelectContent>
+                    <SelectItem value="all">All postings</SelectItem>
+                    <SelectItem v-for="p in postings" :key="p.id" :value="String(p.id)">{{ p.title }}</SelectItem>
+                </SelectContent>
+            </Select>
+        </div>
+
+        <div
+            v-if="applications.length === 0"
+            class="flex flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-sidebar-border/70 bg-card py-20 text-center dark:border-sidebar-border"
+        >
+            <div class="grid h-12 w-12 place-items-center rounded-full bg-primary/10 text-primary">
+                <Users class="h-5 w-5" />
+            </div>
+            <p class="text-sm font-medium">No applications match these filters</p>
+        </div>
+
+        <div
+            v-else
+            class="overflow-x-auto rounded-xl border border-sidebar-border/70 bg-card dark:border-sidebar-border"
+        >
+            <table class="w-full text-sm">
+                <thead class="border-b border-sidebar-border/60 bg-muted/30">
+                    <tr class="text-xs text-muted-foreground">
+                        <th class="px-5 py-3 text-left font-semibold">Applicant</th>
+                        <th class="px-5 py-3 text-left font-semibold">Posting</th>
+                        <th class="px-5 py-3 text-left font-semibold">Status</th>
+                        <th class="px-5 py-3 text-left font-semibold">Applied</th>
+                        <th class="px-5 py-3 text-right font-semibold">Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-sidebar-border/60">
+                    <tr v-for="a in applications" :key="a.id" class="hover:bg-muted/20">
+                        <td class="px-5 py-3">
+                            <p class="font-medium">{{ a.full_name }}</p>
+                            <p class="mt-0.5 text-xs text-muted-foreground">{{ a.email }}</p>
+                        </td>
+                        <td class="px-5 py-3 text-muted-foreground">{{ a.posting_title ?? '—' }}</td>
+                        <td class="px-5 py-3">
+                            <span :class="['rounded-full px-2.5 py-1 text-xs font-medium capitalize', statusClasses(a.status)]">{{ a.status }}</span>
+                        </td>
+                        <td class="px-5 py-3 text-muted-foreground">{{ a.applied_at ?? '—' }}</td>
+                        <td class="px-5 py-3">
+                            <div class="flex justify-end">
+                                <Button type="button" variant="outline" size="sm" as-child>
+                                    <a :href="adminApplications.show(a.id).url">
+                                        <FileText class="h-4 w-4" />
+                                        View
+                                    </a>
+                                </Button>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</template>
