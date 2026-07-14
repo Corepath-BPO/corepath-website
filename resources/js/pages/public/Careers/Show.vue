@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { Link, useForm } from '@inertiajs/vue3';
 import { ChevronRight, MapPin } from 'lucide-vue-next';
-import DecorShape from '@/components/marketing/DecorShape.vue';
 import InputError from '@/components/InputError.vue';
+import DecorShape from '@/components/marketing/DecorShape.vue';
 import MarketingLayout from '@/layouts/MarketingLayout.vue';
 import { home } from '@/routes';
 import * as careers from '@/routes/careers';
