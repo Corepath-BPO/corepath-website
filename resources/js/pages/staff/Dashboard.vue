@@ -3,13 +3,12 @@ import { Head, Link, usePage } from '@inertiajs/vue3';
 import {
     CalendarClock,
     CalendarDays,
-    CalendarRange,
     Megaphone,
     Pin,
 } from 'lucide-vue-next';
 import { computed } from 'vue';
 import TimeClockCard from '@/components/TimeClockCard.vue';
-import { dashboard, leaveCalendar } from '@/routes';
+import { dashboard } from '@/routes';
 import * as leaves from '@/routes/leaves';
 
 defineProps<{
@@ -37,7 +36,6 @@ defineProps<{
         clock_out_at: string | null;
         worked_minutes: number | null;
     }[];
-    onLeaveToday: { employee_name: string; leave_type_label: string }[];
     announcements: {
         id: number;
         title: string;
@@ -260,45 +258,6 @@ const statusBadgeTone = (status: string) => {
                             </p>
                         </div>
                     </div>
-                </div>
-
-                <div
-                    class="rounded-xl border border-sidebar-border/70 bg-card p-5 dark:border-sidebar-border"
-                >
-                    <div class="flex items-center gap-2">
-                        <CalendarRange class="h-5 w-5 text-primary" />
-                        <p
-                            class="text-xs font-bold tracking-wider text-muted-foreground uppercase"
-                        >
-                            Out Today
-                        </p>
-                    </div>
-                    <div
-                        v-if="onLeaveToday.length === 0"
-                        class="mt-3 text-sm text-muted-foreground"
-                    >
-                        Everyone is in today.
-                    </div>
-                    <ul v-else class="mt-3 space-y-2">
-                        <li
-                            v-for="(person, i) in onLeaveToday"
-                            :key="i"
-                            class="flex items-center justify-between gap-2 text-sm"
-                        >
-                            <span class="truncate">{{
-                                person.employee_name
-                            }}</span>
-                            <span class="text-xs text-muted-foreground">{{
-                                person.leave_type_label
-                            }}</span>
-                        </li>
-                    </ul>
-                    <Link
-                        :href="leaveCalendar().url"
-                        class="mt-3 inline-block text-xs font-medium text-primary hover:underline"
-                    >
-                        Open calendar
-                    </Link>
                 </div>
 
                 <!-- ANNOUNCEMENTS (compact) -->

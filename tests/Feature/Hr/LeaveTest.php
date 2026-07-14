@@ -119,3 +119,30 @@ test('the leave calendar renders for staff', function () {
             ->has('events'),
         );
 });
+
+test('staff only see their own leaves on the calendar, not other employees', function () {
+    $staff = User::factory()->staff()->create();
+    $coworker = User::factory()->staff()->create();
+
+    $today = now()->toDateString();
+
+    LeaveRequest::factory()->for($staff)->create([
+        'status' => LeaveStatus::Approved,
+        'start_date' => $today,
+        'end_date' => $today,
+    ]);
+    LeaveRequest::factory()->for($coworker)->create([
+        'status' => LeaveStatus::Approved,
+        'start_date' => $today,
+        'end_date' => $today,
+    ]);
+
+    $this->actingAs($staff)
+        ->get(route('leave-calendar'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->has('events', 1)
+            ->where('events.0.employee_name', $staff->name)
+            ->where('events.0.is_own', true),
+        );
+});

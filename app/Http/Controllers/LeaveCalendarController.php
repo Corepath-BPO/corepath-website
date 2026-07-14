@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Enums\LeaveStatus;
 use App\Enums\LeaveType;
 use App\Models\LeaveRequest;
 use App\Support\HolidayService;
@@ -26,11 +25,8 @@ class LeaveCalendarController extends Controller
             ->where('start_date', '<=', $rangeEnd->toDateString())
             ->where('end_date', '>=', $rangeStart->toDateString())
             ->when(! $user->isAdmin(), function ($query) use ($user): void {
-                // Staff see everyone's approved leaves plus all of their own.
-                $query->where(function ($q) use ($user): void {
-                    $q->where('status', LeaveStatus::Approved)
-                        ->orWhere('user_id', $user->id);
-                });
+                // Staff only see their own leaves; other employees' leaves are private.
+                $query->where('user_id', $user->id);
             })
             ->orderBy('start_date')
             ->get()

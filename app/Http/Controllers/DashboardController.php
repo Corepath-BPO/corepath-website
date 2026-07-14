@@ -164,16 +164,6 @@ class DashboardController extends Controller
                     'clock_out_at' => $e->clock_out_at?->format('g:i A'),
                     'worked_minutes' => $e->worked_minutes,
                 ]),
-            'onLeaveToday' => LeaveRequest::query()
-                ->with('user:id,name')
-                ->where('status', LeaveStatus::Approved->value)
-                ->whereDate('start_date', '<=', $today)
-                ->whereDate('end_date', '>=', $today)
-                ->get()
-                ->map(fn (LeaveRequest $leave): array => [
-                    'employee_name' => $leave->user->name,
-                    'leave_type_label' => $leave->leave_type->label(),
-                ]),
             'announcements' => $this->announcements(),
             'upcomingHolidays' => HolidayService::upcoming(5),
         ]);
