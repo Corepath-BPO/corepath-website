@@ -1,6 +1,14 @@
 <script setup lang="ts">
 import { Head, router, useForm } from '@inertiajs/vue3';
-import { Briefcase, Pencil, Plus, Trash2, Users } from 'lucide-vue-next';
+import {
+    Briefcase,
+    Pencil,
+    Plus,
+    Search,
+    Trash2,
+    Users,
+    X,
+} from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 import {
     destroy,
@@ -49,10 +57,63 @@ type Posting = {
     applications_count: number;
 };
 
-defineProps<{
+const props = defineProps<{
     postings: Posting[];
     departments: { id: number; name: string }[];
 }>();
+
+const search = ref('');
+const statusFilter = ref<'' | 'published' | 'draft'>('');
+const departmentFilter = ref('');
+const typeFilter = ref('');
+
+const employmentTypes = computed(() =>
+    [...new Set(props.postings.map((posting) => posting.employment_type))].sort(
+        (a, b) => a.localeCompare(b),
+    ),
+);
+
+const filteredPostings = computed(() => {
+    const term = search.value.trim().toLowerCase();
+
+    return props.postings.filter((posting) => {
+        const matchesTerm =
+            term === '' ||
+            posting.title.toLowerCase().includes(term) ||
+            (posting.location?.toLowerCase().includes(term) ?? false);
+        const matchesStatus =
+            statusFilter.value === '' ||
+            (statusFilter.value === 'published'
+                ? posting.is_published
+                : !posting.is_published);
+        const matchesDepartment =
+            departmentFilter.value === '' ||
+            String(posting.department_id ?? '') === departmentFilter.value;
+        const matchesType =
+            typeFilter.value === '' ||
+            posting.employment_type === typeFilter.value;
+
+        return matchesTerm && matchesStatus && matchesDepartment && matchesType;
+    });
+});
+
+const hasActiveFilters = computed(
+    () =>
+        search.value !== '' ||
+        statusFilter.value !== '' ||
+        departmentFilter.value !== '' ||
+        typeFilter.value !== '',
+);
+
+const resetFilters = () => {
+    search.value = '';
+    statusFilter.value = '';
+    departmentFilter.value = '';
+    typeFilter.value = '';
+};
+
+const filterSelectClass =
+    'h-9 rounded-md border border-input bg-background px-3 text-sm text-foreground focus:border-ring focus:ring-2 focus:ring-ring/30 focus:outline-none';
 
 const dialogOpen = ref(false);
 const editingId = ref<number | null>(null);
@@ -207,97 +268,205 @@ defineOptions({
             </Button>
         </div>
 
-        <div
-            v-else
-            class="overflow-x-auto rounded-xl border border-sidebar-border/70 bg-card dark:border-sidebar-border"
-        >
-            <table class="w-full text-sm">
-                <thead class="border-b border-sidebar-border/60 bg-muted/30">
-                    <tr class="text-xs text-muted-foreground">
-                        <th class="px-5 py-3 text-left font-semibold">Title</th>
-                        <th class="px-5 py-3 text-left font-semibold">
-                            Department
-                        </th>
-                        <th class="px-5 py-3 text-left font-semibold">Type</th>
-                        <th class="px-5 py-3 text-left font-semibold">
-                            Applicants
-                        </th>
-                        <th class="px-5 py-3 text-left font-semibold">
-                            Status
-                        </th>
-                        <th class="px-5 py-3 text-right font-semibold">
-                            Actions
-                        </th>
-                    </tr>
-                </thead>
-                <tbody class="divide-y divide-sidebar-border/60">
-                    <tr
-                        v-for="posting in postings"
-                        :key="posting.id"
-                        class="hover:bg-muted/20"
+        <template v-else>
+            <!-- FILTER BAR -->
+            <div
+                class="rounded-xl border border-sidebar-border/70 bg-card p-4 dark:border-sidebar-border"
+            >
+                <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                    <div class="relative">
+                        <Search
+                            class="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+                        />
+                        <input
+                            v-model="search"
+                            type="search"
+                            placeholder="Search postings…"
+                            aria-label="Search postings"
+                            class="h-9 w-full rounded-md border border-input bg-background pr-3 pl-9 text-sm text-foreground placeholder:text-muted-foreground focus:border-ring focus:ring-2 focus:ring-ring/30 focus:outline-none"
+                        />
+                    </div>
+
+                    <select
+                        v-model="statusFilter"
+                        aria-label="Filter by status"
+                        :class="filterSelectClass"
                     >
-                        <td class="px-5 py-3">
-                            <p class="font-medium">{{ posting.title }}</p>
-                            <p class="mt-0.5 text-xs text-muted-foreground">
-                                {{ posting.location ?? '—' }}
-                            </p>
-                        </td>
-                        <td class="px-5 py-3 text-muted-foreground">
-                            {{ posting.department_name ?? '—' }}
-                        </td>
-                        <td class="px-5 py-3 text-muted-foreground">
-                            {{ posting.employment_type }}
-                        </td>
-                        <td class="px-5 py-3 tabular-nums">
-                            <a
-                                :href="
-                                    adminApplications.index({
-                                        query: { posting: posting.id },
-                                    }).url
-                                "
-                                class="text-primary hover:underline"
-                            >
-                                {{ posting.applications_count }}
-                            </a>
-                        </td>
-                        <td class="px-5 py-3">
-                            <span
-                                :class="[
-                                    'rounded-full px-2.5 py-1 text-xs font-medium',
-                                    posting.is_published
-                                        ? 'bg-emerald-500/10 text-emerald-600'
-                                        : 'bg-muted text-muted-foreground',
-                                ]"
-                            >
-                                {{
-                                    posting.is_published ? 'Published' : 'Draft'
-                                }}
-                            </span>
-                        </td>
-                        <td class="px-5 py-3">
-                            <div class="flex justify-end gap-2">
-                                <Button
-                                    type="button"
-                                    variant="outline"
-                                    size="sm"
-                                    @click="openEdit(posting)"
+                        <option value="">All statuses</option>
+                        <option value="published">Published</option>
+                        <option value="draft">Draft</option>
+                    </select>
+
+                    <select
+                        v-if="departments.length > 0"
+                        v-model="departmentFilter"
+                        aria-label="Filter by department"
+                        :class="filterSelectClass"
+                    >
+                        <option value="">All departments</option>
+                        <option
+                            v-for="d in departments"
+                            :key="d.id"
+                            :value="String(d.id)"
+                        >
+                            {{ d.name }}
+                        </option>
+                    </select>
+
+                    <select
+                        v-if="employmentTypes.length > 1"
+                        v-model="typeFilter"
+                        aria-label="Filter by employment type"
+                        :class="filterSelectClass"
+                    >
+                        <option value="">All types</option>
+                        <option
+                            v-for="type in employmentTypes"
+                            :key="type"
+                            :value="type"
+                        >
+                            {{ type }}
+                        </option>
+                    </select>
+                </div>
+
+                <div class="mt-3 flex items-center justify-between gap-4">
+                    <p class="text-xs text-muted-foreground">
+                        {{ filteredPostings.length }} of {{ postings.length }}
+                        {{ postings.length === 1 ? 'posting' : 'postings' }}
+                    </p>
+                    <button
+                        v-if="hasActiveFilters"
+                        type="button"
+                        class="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground transition hover:text-foreground"
+                        @click="resetFilters"
+                    >
+                        <X class="h-3.5 w-3.5" />
+                        Clear filters
+                    </button>
+                </div>
+            </div>
+
+            <!-- TABLE -->
+            <div
+                v-if="filteredPostings.length > 0"
+                class="overflow-x-auto rounded-xl border border-sidebar-border/70 bg-card dark:border-sidebar-border"
+            >
+                <table class="w-full text-sm">
+                    <thead
+                        class="border-b border-sidebar-border/60 bg-muted/30"
+                    >
+                        <tr class="text-xs text-muted-foreground">
+                            <th class="px-5 py-3 text-left font-semibold">
+                                Title
+                            </th>
+                            <th class="px-5 py-3 text-left font-semibold">
+                                Department
+                            </th>
+                            <th class="px-5 py-3 text-left font-semibold">
+                                Type
+                            </th>
+                            <th class="px-5 py-3 text-left font-semibold">
+                                Applicants
+                            </th>
+                            <th class="px-5 py-3 text-left font-semibold">
+                                Status
+                            </th>
+                            <th class="px-5 py-3 text-right font-semibold">
+                                Actions
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-sidebar-border/60">
+                        <tr
+                            v-for="posting in filteredPostings"
+                            :key="posting.id"
+                            class="hover:bg-muted/20"
+                        >
+                            <td class="px-5 py-3">
+                                <p class="font-medium">{{ posting.title }}</p>
+                                <p class="mt-0.5 text-xs text-muted-foreground">
+                                    {{ posting.location ?? '—' }}
+                                </p>
+                            </td>
+                            <td class="px-5 py-3 text-muted-foreground">
+                                {{ posting.department_name ?? '—' }}
+                            </td>
+                            <td class="px-5 py-3 text-muted-foreground">
+                                {{ posting.employment_type }}
+                            </td>
+                            <td class="px-5 py-3 tabular-nums">
+                                <a
+                                    :href="
+                                        adminApplications.index({
+                                            query: { posting: posting.id },
+                                        }).url
+                                    "
+                                    class="text-primary hover:underline"
                                 >
-                                    <Pencil class="h-4 w-4" />
-                                </Button>
-                                <Button
-                                    type="button"
-                                    variant="destructive"
-                                    size="sm"
-                                    @click="remove(posting)"
+                                    {{ posting.applications_count }}
+                                </a>
+                            </td>
+                            <td class="px-5 py-3">
+                                <span
+                                    :class="[
+                                        'rounded-full px-2.5 py-1 text-xs font-medium',
+                                        posting.is_published
+                                            ? 'bg-emerald-500/10 text-emerald-600'
+                                            : 'bg-muted text-muted-foreground',
+                                    ]"
                                 >
-                                    <Trash2 class="h-4 w-4" />
-                                </Button>
-                            </div>
-                        </td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
+                                    {{
+                                        posting.is_published
+                                            ? 'Published'
+                                            : 'Draft'
+                                    }}
+                                </span>
+                            </td>
+                            <td class="px-5 py-3">
+                                <div class="flex justify-end gap-2">
+                                    <Button
+                                        type="button"
+                                        variant="outline"
+                                        size="sm"
+                                        @click="openEdit(posting)"
+                                    >
+                                        <Pencil class="h-4 w-4" />
+                                    </Button>
+                                    <Button
+                                        type="button"
+                                        variant="destructive"
+                                        size="sm"
+                                        @click="remove(posting)"
+                                    >
+                                        <Trash2 class="h-4 w-4" />
+                                    </Button>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- No postings match the active filters -->
+            <div
+                v-else
+                class="flex flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-sidebar-border/70 bg-card py-16 text-center dark:border-sidebar-border"
+            >
+                <Search class="h-5 w-5 text-muted-foreground" />
+                <p class="text-sm font-medium">
+                    No postings match your filters
+                </p>
+                <button
+                    type="button"
+                    class="mt-1 inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
+                    @click="resetFilters"
+                >
+                    <X class="h-3.5 w-3.5" />
+                    Clear filters
+                </button>
+            </div>
+        </template>
 
         <Dialog
             :open="dialogOpen"
