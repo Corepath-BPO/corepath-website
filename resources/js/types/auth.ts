@@ -3,6 +3,7 @@ export type User = {
     name: string;
     email: string;
     is_admin?: boolean;
+    module_access?: string[] | null;
     avatar?: string;
     email_verified_at: string | null;
     created_at: string;

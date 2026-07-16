@@ -21,7 +21,7 @@ import {
     UserPlus,
     Users,
 } from 'lucide-vue-next';
-import { computed } from 'vue';
+import { computed, onMounted, watch } from 'vue';
 import AppLogo from '@/components/AppLogo.vue';
 import NavMain from '@/components/NavMain.vue';
 import NavUser from '@/components/NavUser.vue';
@@ -62,6 +62,13 @@ import type { NavItem } from '@/types';
 const page = usePage();
 const isAdmin = computed(() => page.props.auth?.user?.is_admin === true);
 
+const moduleAccess = computed<string[]>(
+    () => page.props.auth?.user?.module_access ?? [],
+);
+
+const canAccess = (value: Workspace): boolean =>
+    !isAdmin.value || moduleAccess.value.includes(value);
+
 const { workspace, setWorkspace } = useWorkspace();
 
 const workspaces: { value: Workspace; label: string; icon: typeof Users }[] = [
@@ -70,9 +77,29 @@ const workspaces: { value: Workspace; label: string; icon: typeof Users }[] = [
     { value: 'company', label: 'Company Settings', icon: Settings2 },
 ];
 
-const activeWorkspace = computed(
-    () => workspaces.find((w) => w.value === workspace.value) ?? workspaces[0],
+const availableWorkspaces = computed(() =>
+    workspaces.filter((option) => canAccess(option.value)),
 );
+
+const activeWorkspace = computed(
+    () =>
+        availableWorkspaces.value.find((w) => w.value === workspace.value) ??
+        availableWorkspaces.value[0] ??
+        workspaces[0],
+);
+
+const ensureAccessibleWorkspace = (): void => {
+    if (isAdmin.value && !canAccess(workspace.value)) {
+        const first = availableWorkspaces.value[0];
+
+        if (first) {
+            setWorkspace(first.value);
+        }
+    }
+};
+
+onMounted(ensureAccessibleWorkspace);
+watch(moduleAccess, ensureAccessibleWorkspace);
 
 const mainNavItems = computed<NavItem[]>(() => {
     const items: NavItem[] = [
@@ -202,7 +229,7 @@ const adminNavLabel = computed(() => {
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="start" side="right" class="w-56">
                     <DropdownMenuItem
-                        v-for="option in workspaces"
+                        v-for="option in availableWorkspaces"
                         :key="option.value"
                         class="gap-2"
                         @select="setWorkspace(option.value)"
