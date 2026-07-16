@@ -36,6 +36,7 @@ const props = defineProps<{
         name: string;
         email: string;
         is_admin: boolean;
+        module_access: string[] | null;
         email_verified_at: string | null;
         created_at: string;
     }>;
@@ -47,6 +48,12 @@ const currentUserId = computed(() => page.props.auth?.user?.id ?? null);
 const { confirm } = useConfirm();
 
 const search = ref('');
+
+const moduleOptions = [
+    { value: 'hr', label: 'Human Resources' },
+    { value: 'recruitment', label: 'Recruitment' },
+    { value: 'company', label: 'Company Settings' },
+];
 
 const filteredUsers = computed(() => {
     const term = search.value.trim().toLowerCase();
@@ -70,12 +77,14 @@ const form = useForm({
     password: '',
     password_confirmation: '',
     is_admin: true,
+    module_access: ['hr', 'recruitment', 'company'] as string[],
 });
 
 const openCreate = () => {
     editingId.value = null;
     form.reset();
     form.is_admin = true;
+    form.module_access = ['hr', 'recruitment', 'company'];
     dialogOpen.value = true;
 };
 
@@ -85,6 +94,7 @@ const openEdit = (user: (typeof props.users)[number]) => {
     form.name = user.name;
     form.email = user.email;
     form.is_admin = user.is_admin;
+    form.module_access = user.module_access ?? [];
     dialogOpen.value = true;
 };
 
@@ -182,6 +192,7 @@ const formatDate = (value: string) =>
                             <th class="px-5 py-3">Email</th>
                             <th class="px-5 py-3">Verified</th>
                             <th class="px-5 py-3">Role</th>
+                            <th class="px-5 py-3">Modules</th>
                             <th class="px-5 py-3">Joined</th>
                             <th class="px-5 py-3 text-right">Actions</th>
                         </tr>
@@ -225,6 +236,30 @@ const formatDate = (value: string) =>
                                     class="text-xs text-muted-foreground"
                                 >
                                     User
+                                </span>
+                            </td>
+                            <td class="px-5 py-3">
+                                <div
+                                    v-if="user.is_admin"
+                                    class="flex flex-wrap gap-1"
+                                >
+                                    <span
+                                        v-if="(user.module_access ?? []).length === moduleOptions.length"
+                                        class="rounded-full bg-muted px-2 py-0.5 text-[10px] font-semibold text-muted-foreground"
+                                    >
+                                        All
+                                    </span>
+                                    <span
+                                        v-for="value in user.module_access ?? []"
+                                        v-else
+                                        :key="value"
+                                        class="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-semibold text-primary"
+                                    >
+                                        {{ moduleOptions.find((m) => m.value === value)?.label ?? value }}
+                                    </span>
+                                </div>
+                                <span v-else class="text-xs text-muted-foreground">
+                                    —
                                 </span>
                             </td>
                             <td class="px-5 py-3 text-muted-foreground">
@@ -358,6 +393,32 @@ const formatDate = (value: string) =>
                         />
                         Administrator access
                     </label>
+
+                    <div v-if="form.is_admin" class="space-y-2">
+                        <p class="text-sm font-medium">Module Access</p>
+                        <p class="text-xs text-muted-foreground">
+                            Which admin workspaces this user can open.
+                        </p>
+                        <div class="grid gap-2 sm:grid-cols-3">
+                            <label
+                                v-for="option in moduleOptions"
+                                :key="option.value"
+                                class="flex items-center gap-2 rounded-md border border-input px-3 py-2 text-sm"
+                            >
+                                <input
+                                    v-model="form.module_access"
+                                    type="checkbox"
+                                    :value="option.value"
+                                    class="size-4 rounded border-input"
+                                />
+                                {{ option.label }}
+                            </label>
+                        </div>
+                        <InputError
+                            class="mt-1"
+                            :message="form.errors.module_access"
+                        />
+                    </div>
 
                     <DialogFooter>
                         <Button
