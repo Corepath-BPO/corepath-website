@@ -18,6 +18,7 @@ import {
     Megaphone,
     MessageSquareQuote,
     Settings2,
+    UserPlus,
     Users,
 } from 'lucide-vue-next';
 import { computed } from 'vue';
@@ -65,6 +66,7 @@ const { workspace, setWorkspace } = useWorkspace();
 
 const workspaces: { value: Workspace; label: string; icon: typeof Users }[] = [
     { value: 'hr', label: 'Human Resources', icon: Users },
+    { value: 'recruitment', label: 'Recruitment', icon: UserPlus },
     { value: 'company', label: 'Company Settings', icon: Settings2 },
 ];
 
@@ -132,13 +134,27 @@ const websiteNavItems: NavItem[] = [
     { title: 'Users', href: adminUsers.index(), icon: Users },
 ];
 
-const adminNavItems = computed<NavItem[]>(() =>
-    workspace.value === 'hr' ? hrNavItems : websiteNavItems,
-);
+const adminNavItems = computed<NavItem[]>(() => {
+    switch (workspace.value) {
+        case 'hr':
+            return hrNavItems;
+        case 'recruitment':
+            return careersNavItems;
+        default:
+            return websiteNavItems;
+    }
+});
 
-const adminNavLabel = computed(() =>
-    workspace.value === 'hr' ? 'Human Resources' : 'Website',
-);
+const adminNavLabel = computed(() => {
+    switch (workspace.value) {
+        case 'hr':
+            return 'Human Resources';
+        case 'recruitment':
+            return 'Recruitment';
+        default:
+            return 'Website';
+    }
+});
 </script>
 
 <template>
@@ -208,11 +224,6 @@ const adminNavLabel = computed(() =>
                 v-if="isAdmin"
                 :items="adminNavItems"
                 :label="adminNavLabel"
-            />
-            <NavMain
-                v-if="isAdmin && workspace === 'hr'"
-                :items="careersNavItems"
-                label="Careers"
             />
         </SidebarContent>
 

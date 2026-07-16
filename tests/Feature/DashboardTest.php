@@ -1,7 +1,11 @@
 <?php
 
+use App\Enums\ApplicationStatus;
+use App\Models\JobApplication;
+use App\Models\JobPosting;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Inertia\Testing\AssertableInertia;
 
 uses(RefreshDatabase::class);
 
@@ -18,4 +22,30 @@ test('admin users can visit the dashboard', function () {
 
     $response = $this->get(route('dashboard'));
     $response->assertOk();
+});
+
+test('admin dashboard includes recruitment summary data', function () {
+    $admin = User::factory()->create(['is_admin' => true]);
+
+    $posting = JobPosting::factory()->create();
+    JobPosting::factory()->draft()->create();
+
+    JobApplication::factory()->for($posting, 'jobPosting')->create([
+        'status' => ApplicationStatus::New,
+        'fit_score' => 82,
+    ]);
+    JobApplication::factory()->for($posting, 'jobPosting')->create([
+        'status' => ApplicationStatus::Shortlisted,
+    ]);
+
+    $this->actingAs($admin)
+        ->get(route('dashboard'))
+        ->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('recruitment.openPostings', 1)
+            ->where('recruitment.totalPostings', 2)
+            ->where('recruitment.totalApplications', 2)
+            ->where('recruitment.newApplications', 1)
+            ->where('recruitment.shortlisted', 1)
+            ->has('recruitment.recentApplications', 2)
+        );
 });
