@@ -17,6 +17,7 @@ test('an admin can create an administrator user', function () {
             'password' => 'Secret123!',
             'password_confirmation' => 'Secret123!',
             'is_admin' => true,
+            'module_access' => ['hr', 'recruitment', 'company'],
         ])
         ->assertRedirect(route('admin.users.index'));
 
@@ -53,6 +54,7 @@ test('an admin can edit a user without changing the password', function () {
             'name' => 'New Name',
             'email' => 'newemail@example.com',
             'is_admin' => true,
+            'module_access' => ['hr', 'recruitment', 'company'],
         ])
         ->assertRedirect(route('admin.users.index'));
 
