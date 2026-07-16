@@ -18,6 +18,19 @@ class UserFactory extends Factory
     protected static ?string $password;
 
     /**
+     * Backfill full module access for any admin whose modules were not set
+     * explicitly, mirroring the migration's backfill of existing admins.
+     */
+    public function configure(): static
+    {
+        return $this->afterMaking(function (User $user): void {
+            if ($user->is_admin && $user->module_access === null) {
+                $user->module_access = ['hr', 'recruitment', 'company'];
+            }
+        });
+    }
+
+    /**
      * Define the model's default state.
      *
      * @return array<string, mixed>

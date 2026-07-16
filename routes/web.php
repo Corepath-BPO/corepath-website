@@ -83,7 +83,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         // Shared leave calendar.
         Route::get('leave-calendar', LeaveCalendarController::class)->name('leave-calendar');
 
-        Route::prefix('admin')->name('admin.')->middleware('admin')->group(function () {
+        Route::prefix('admin')->name('admin.')->middleware(['admin', 'module'])->group(function () {
             Route::get('testimonials', [TestimonialController::class, 'index'])->name('testimonials.index');
             Route::post('testimonials', [TestimonialController::class, 'store'])->name('testimonials.store');
             Route::delete('testimonials/{testimonial}', [TestimonialController::class, 'destroy'])->name('testimonials.destroy');
