@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Enums\Module;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -35,6 +36,8 @@ class UpdateUserRequest extends FormRequest
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', Rule::unique('users', 'email')->ignore($this->route('user'))],
             'password' => ['nullable', 'confirmed', Password::defaults()],
             'is_admin' => ['boolean'],
+            'module_access' => $this->boolean('is_admin') ? ['required', 'array', 'min:1'] : ['nullable', 'array'],
+            'module_access.*' => ['string', Rule::in(Module::values())],
         ];
     }
 }

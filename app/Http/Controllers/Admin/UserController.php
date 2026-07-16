@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Enums\Module;
 use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreUserRequest;
@@ -19,7 +20,7 @@ class UserController extends Controller
     {
         return Inertia::render('admin/users/Index', [
             'users' => User::orderBy('name')
-                ->get(['id', 'name', 'email', 'is_admin', 'email_verified_at', 'created_at']),
+                ->get(['id', 'name', 'email', 'is_admin', 'module_access', 'email_verified_at', 'created_at']),
         ]);
     }
 
@@ -32,6 +33,7 @@ class UserController extends Controller
             'email' => $request->validated('email'),
             'password' => Hash::make($request->validated('password')),
             'is_admin' => $isAdmin,
+            'module_access' => $isAdmin ? $request->validated('module_access') : null,
             'role' => $isAdmin ? UserRole::Admin->value : UserRole::Staff->value,
             'must_change_password' => false,
             'onboarded_at' => now(),
@@ -53,11 +55,20 @@ class UserController extends Controller
             'You cannot remove your own administrator access.',
         );
 
+        $modules = $isAdmin ? $request->validated('module_access') : null;
+
+        abort_if(
+            $user->id === $request->user()->id && ! in_array(Module::Company->value, $modules ?? [], true),
+            403,
+            'You cannot remove your own access to user management.',
+        );
+
         $data = [
             'name' => $request->validated('name'),
             'email' => $request->validated('email'),
             'is_admin' => $isAdmin,
             'role' => $isAdmin ? UserRole::Admin->value : UserRole::Staff->value,
+            'module_access' => $modules,
         ];
 
         if ($request->filled('password')) {

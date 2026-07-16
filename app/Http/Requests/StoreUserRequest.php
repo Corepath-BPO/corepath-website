@@ -2,8 +2,10 @@
 
 namespace App\Http\Requests;
 
+use App\Enums\Module;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 
 class StoreUserRequest extends FormRequest
@@ -23,6 +25,8 @@ class StoreUserRequest extends FormRequest
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:users,email'],
             'password' => ['required', 'string', 'confirmed', Password::defaults()],
             'is_admin' => ['boolean'],
+            'module_access' => $this->boolean('is_admin') ? ['required', 'array', 'min:1'] : ['nullable', 'array'],
+            'module_access.*' => ['string', Rule::in(Module::values())],
         ];
     }
 }
