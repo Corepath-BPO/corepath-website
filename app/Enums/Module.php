@@ -1,0 +1,65 @@
+<?php
+
+namespace App\Enums;
+
+enum Module: string
+{
+    case Hr = 'hr';
+    case Recruitment = 'recruitment';
+    case Company = 'company';
+
+    public function label(): string
+    {
+        return match ($this) {
+            self::Hr => 'Human Resources',
+            self::Recruitment => 'Recruitment',
+            self::Company => 'Company Settings',
+        };
+    }
+
+    /**
+     * The admin.<group> route-name segments this module owns.
+     *
+     * @return list<string>
+     */
+    public function routeGroups(): array
+    {
+        return match ($this) {
+            self::Hr => ['staff', 'leave-requests', 'leave-monetizations', 'attendance', 'announcements', 'departments', 'positions'],
+            self::Recruitment => ['careers', 'applications'],
+            self::Company => ['contact-requests', 'testimonials', 'partner-logos', 'users'],
+        };
+    }
+
+    /**
+     * Resolve the module that owns a route name such as "admin.staff.index".
+     */
+    public static function fromRouteName(string $routeName): ?self
+    {
+        if (! str_starts_with($routeName, 'admin.')) {
+            return null;
+        }
+
+        $group = explode('.', $routeName)[1] ?? null;
+
+        if ($group === null) {
+            return null;
+        }
+
+        foreach (self::cases() as $module) {
+            if (in_array($group, $module->routeGroups(), true)) {
+                return $module;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * @return list<string>
+     */
+    public static function values(): array
+    {
+        return array_map(fn (self $module): string => $module->value, self::cases());
+    }
+}

@@ -47,6 +47,21 @@ class UserFactory extends Factory
         return $this->state(fn (array $attributes) => [
             'is_admin' => true,
             'role' => 'admin',
+            'module_access' => ['hr', 'recruitment', 'company'],
+        ]);
+    }
+
+    /**
+     * Restrict an admin to specific modules.
+     *
+     * @param  list<string>  $modules
+     */
+    public function withModules(array $modules): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'is_admin' => true,
+            'role' => 'admin',
+            'module_access' => $modules,
         ]);
     }
 

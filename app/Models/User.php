@@ -3,6 +3,7 @@
 namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Enums\Module;
 use App\Enums\UserRole;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -15,7 +16,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Fortify\TwoFactorAuthenticatable;
 
-#[Fillable(['name', 'email', 'password', 'photo_path', 'is_admin', 'role', 'must_change_password', 'onboarded_at'])]
+#[Fillable(['name', 'email', 'password', 'photo_path', 'is_admin', 'module_access', 'role', 'must_change_password', 'onboarded_at'])]
 #[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'])]
 class User extends Authenticatable
 {
@@ -51,6 +52,7 @@ class User extends Authenticatable
             'password' => 'hashed',
             'two_factor_confirmed_at' => 'datetime',
             'is_admin' => 'boolean',
+            'module_access' => 'array',
             'role' => UserRole::class,
             'must_change_password' => 'boolean',
             'onboarded_at' => 'datetime',
@@ -60,6 +62,17 @@ class User extends Authenticatable
     public function isAdmin(): bool
     {
         return $this->is_admin === true;
+    }
+
+    public function canAccessModule(Module|string $module): bool
+    {
+        if (! $this->isAdmin()) {
+            return false;
+        }
+
+        $value = $module instanceof Module ? $module->value : $module;
+
+        return in_array($value, $this->module_access ?? [], true);
     }
 
     public function isStaff(): bool
