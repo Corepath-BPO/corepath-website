@@ -16,6 +16,7 @@ use App\Http\Controllers\Admin\PositionController;
 use App\Http\Controllers\Admin\StaffController;
 use App\Http\Controllers\Admin\TestimonialController;
 use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\AssetRequestController;
 use App\Http\Controllers\CareerController as PublicCareerController;
 use App\Http\Controllers\ContactRequestController as PublicContactRequestController;
 use App\Http\Controllers\DashboardController;
@@ -90,6 +91,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
         // Assigned assets & accounts.
         Route::get('my-assets', [MyAssetsController::class, 'index'])->name('my-assets');
         Route::post('my-assets/{issuance}/acknowledge', [MyAssetsController::class, 'acknowledge'])->name('my-assets.acknowledge');
+        Route::post('asset-requests', [AssetRequestController::class, 'store'])->name('asset-requests.store');
+        Route::post('asset-requests/{assetRequest}/cancel', [AssetRequestController::class, 'cancel'])->name('asset-requests.cancel');
 
         Route::prefix('admin')->name('admin.')->middleware(['admin', 'module'])->group(function () {
             Route::get('testimonials', [TestimonialController::class, 'index'])->name('testimonials.index');

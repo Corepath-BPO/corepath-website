@@ -1,12 +1,31 @@
 <script setup lang="ts">
-import { Head, useForm } from '@inertiajs/vue3';
-import { CheckCircle2, Laptop } from 'lucide-vue-next';
+import { Head, router, useForm } from '@inertiajs/vue3';
+import { CheckCircle2, Laptop, Plus, Trash2 } from 'lucide-vue-next';
 import { ref } from 'vue';
+import {
+    cancel as cancelRequest,
+    store as storeRequest,
+} from '@/actions/App/Http/Controllers/AssetRequestController';
 import { acknowledge } from '@/actions/App/Http/Controllers/MyAssetsController';
 import InputError from '@/components/InputError.vue';
 import PageHeader from '@/components/PageHeader.vue';
 import SignaturePad from '@/components/SignaturePad.vue';
 import { Button } from '@/components/ui/button';
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogFooter,
+    DialogHeader,
+    DialogTitle,
+} from '@/components/ui/dialog';
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '@/components/ui/select';
 import { dashboard, myAssets } from '@/routes';
 
 type Item = {
@@ -36,7 +55,29 @@ type Issuance = {
     accounts: Account[];
 };
 
-defineProps<{ issuances: Issuance[] }>();
+type Option = { value: string; label: string };
+type RequestLine = {
+    kind: 'asset' | 'account';
+    asset_type: string;
+    account_system: string;
+};
+type AssetRequestRow = {
+    id: number;
+    status: string;
+    status_label: string;
+    note: string | null;
+    decision_reason: string | null;
+    submitted_at: string;
+    can_cancel: boolean;
+    items: { label: string | null }[];
+};
+
+defineProps<{
+    issuances: Issuance[];
+    requests: AssetRequestRow[];
+    assetTypes: Option[];
+    accountSystems: Option[];
+}>();
 
 const signingId = ref<number | null>(null);
 
@@ -64,6 +105,58 @@ const statusClasses: Record<string, string> = {
     returned: 'bg-sky-500/10 text-sky-600',
 };
 
+const requestDialogOpen = ref(false);
+const requestForm = useForm<{ note: string; items: RequestLine[] }>({
+    note: '',
+    items: [{ kind: 'asset', asset_type: '', account_system: '' }],
+});
+
+const addLine = () =>
+    requestForm.items.push({
+        kind: 'asset',
+        asset_type: '',
+        account_system: '',
+    });
+const removeLine = (i: number) => requestForm.items.splice(i, 1);
+
+const closeRequestDialog = () => {
+    requestDialogOpen.value = false;
+    requestForm.reset();
+    requestForm.clearErrors();
+};
+
+const submitRequest = () => {
+    requestForm
+        .transform((data) => ({
+            note: data.note,
+            items: data.items.map((line) => ({
+                kind: line.kind,
+                asset_type: line.kind === 'asset' ? line.asset_type : null,
+                account_system:
+                    line.kind === 'account' ? line.account_system : null,
+            })),
+        }))
+        .post(storeRequest.url(), {
+            preserveScroll: true,
+            onSuccess: () => {
+                requestDialogOpen.value = false;
+                requestForm.reset();
+            },
+        });
+};
+
+const cancelRow = (row: AssetRequestRow) => {
+    router.post(cancelRequest.url(row.id), {}, { preserveScroll: true });
+};
+
+const requestStatusClasses: Record<string, string> = {
+    pending: 'bg-amber-500/10 text-amber-600',
+    approved: 'bg-sky-500/10 text-sky-600',
+    rejected: 'bg-rose-500/10 text-rose-600',
+    cancelled: 'bg-muted text-muted-foreground',
+    fulfilled: 'bg-emerald-500/10 text-emerald-600',
+};
+
 defineOptions({
     layout: {
         breadcrumbs: [
@@ -81,7 +174,18 @@ defineOptions({
         <PageHeader
             title="My Assets"
             description="Company equipment and accounts assigned to you."
-        />
+        >
+            <template #actions>
+                <Button
+                    type="button"
+                    variant="secondary"
+                    @click="requestDialogOpen = true"
+                >
+                    <Plus class="h-4 w-4" />
+                    Request equipment or access
+                </Button>
+            </template>
+        </PageHeader>
 
         <div
             v-if="issuances.length === 0"
@@ -247,5 +351,226 @@ defineOptions({
                 Acknowledged on {{ issuance.employee_signed_at }}
             </div>
         </div>
+
+        <section class="space-y-3">
+            <h2 class="text-sm font-semibold">My Requests</h2>
+
+            <div
+                v-if="requests.length === 0"
+                class="rounded-xl border border-dashed border-sidebar-border/70 bg-card px-5 py-10 text-center text-sm text-muted-foreground dark:border-sidebar-border"
+            >
+                You haven't submitted any requests yet.
+            </div>
+
+            <div
+                v-for="row in requests"
+                :key="row.id"
+                class="overflow-hidden rounded-xl border border-sidebar-border/70 bg-card dark:border-sidebar-border"
+            >
+                <div
+                    class="flex flex-wrap items-center justify-between gap-2 border-b border-sidebar-border/60 px-5 py-3"
+                >
+                    <div>
+                        <p class="text-sm font-semibold">
+                            Submitted {{ row.submitted_at }}
+                        </p>
+                        <p
+                            v-if="row.note"
+                            class="text-xs text-muted-foreground"
+                        >
+                            {{ row.note }}
+                        </p>
+                    </div>
+                    <span
+                        :class="[
+                            'rounded-full px-2.5 py-1 text-xs font-medium',
+                            requestStatusClasses[row.status] ??
+                                'bg-muted text-muted-foreground',
+                        ]"
+                    >
+                        {{ row.status_label }}
+                    </span>
+                </div>
+
+                <div class="space-y-3 p-5">
+                    <ul class="space-y-1 text-sm">
+                        <li v-for="(item, index) in row.items" :key="index">
+                            {{ item.label ?? 'Unspecified' }}
+                        </li>
+                    </ul>
+
+                    <p v-if="row.decision_reason" class="text-xs text-rose-600">
+                        {{ row.decision_reason }}
+                    </p>
+
+                    <Button
+                        v-if="row.can_cancel"
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        @click="cancelRow(row)"
+                    >
+                        Cancel request
+                    </Button>
+                </div>
+            </div>
+        </section>
+
+        <Dialog
+            :open="requestDialogOpen"
+            @update:open="
+                (v) => (v ? (requestDialogOpen = true) : closeRequestDialog())
+            "
+        >
+            <DialogContent class="sm:max-w-lg">
+                <form class="space-y-5" @submit.prevent="submitRequest">
+                    <DialogHeader>
+                        <DialogTitle>Request equipment or access</DialogTitle>
+                        <DialogDescription>
+                            Ask for equipment or an account. Your request will
+                            be reviewed before it's fulfilled.
+                        </DialogDescription>
+                    </DialogHeader>
+
+                    <div class="space-y-4">
+                        <div
+                            v-for="(line, index) in requestForm.items"
+                            :key="index"
+                            class="grid items-end gap-3 sm:grid-cols-[1fr_1fr_auto]"
+                        >
+                            <div>
+                                <label class="text-xs font-medium">Type</label>
+                                <Select v-model="line.kind">
+                                    <SelectTrigger class="mt-1.5 w-full">
+                                        <SelectValue placeholder="Select" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="asset">
+                                            Equipment
+                                        </SelectItem>
+                                        <SelectItem value="account">
+                                            Account
+                                        </SelectItem>
+                                    </SelectContent>
+                                </Select>
+                            </div>
+
+                            <div v-if="line.kind === 'asset'">
+                                <label class="text-xs font-medium">
+                                    Equipment type
+                                </label>
+                                <Select v-model="line.asset_type">
+                                    <SelectTrigger class="mt-1.5 w-full">
+                                        <SelectValue placeholder="Select" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem
+                                            v-for="option in assetTypes"
+                                            :key="option.value"
+                                            :value="option.value"
+                                        >
+                                            {{ option.label }}
+                                        </SelectItem>
+                                    </SelectContent>
+                                </Select>
+                                <InputError
+                                    class="mt-1.5"
+                                    :message="
+                                        requestForm.errors[
+                                            `items.${index}.asset_type`
+                                        ]
+                                    "
+                                />
+                            </div>
+
+                            <div v-else>
+                                <label class="text-xs font-medium">
+                                    Account system
+                                </label>
+                                <Select v-model="line.account_system">
+                                    <SelectTrigger class="mt-1.5 w-full">
+                                        <SelectValue placeholder="Select" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem
+                                            v-for="option in accountSystems"
+                                            :key="option.value"
+                                            :value="option.value"
+                                        >
+                                            {{ option.label }}
+                                        </SelectItem>
+                                    </SelectContent>
+                                </Select>
+                                <InputError
+                                    class="mt-1.5"
+                                    :message="
+                                        requestForm.errors[
+                                            `items.${index}.account_system`
+                                        ]
+                                    "
+                                />
+                            </div>
+
+                            <Button
+                                type="button"
+                                variant="ghost"
+                                size="sm"
+                                :disabled="requestForm.items.length === 1"
+                                @click="removeLine(index)"
+                            >
+                                <Trash2 class="h-4 w-4" />
+                            </Button>
+                        </div>
+
+                        <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            @click="addLine"
+                        >
+                            <Plus class="h-4 w-4" />
+                            Add line
+                        </Button>
+                        <InputError :message="requestForm.errors.items" />
+                    </div>
+
+                    <div>
+                        <label class="text-sm font-medium" for="request-note">
+                            Note
+                        </label>
+                        <textarea
+                            id="request-note"
+                            v-model="requestForm.note"
+                            rows="3"
+                            class="mt-2 flex w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-xs focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-none"
+                        ></textarea>
+                        <InputError
+                            class="mt-2"
+                            :message="requestForm.errors.note"
+                        />
+                    </div>
+
+                    <DialogFooter>
+                        <Button
+                            type="button"
+                            variant="outline"
+                            @click="closeRequestDialog"
+                        >
+                            Cancel
+                        </Button>
+                        <Button
+                            type="submit"
+                            :disabled="requestForm.processing"
+                        >
+                            {{
+                                requestForm.processing
+                                    ? 'Submitting…'
+                                    : 'Submit request'
+                            }}
+                        </Button>
+                    </DialogFooter>
+                </form>
+            </DialogContent>
+        </Dialog>
     </div>
 </template>

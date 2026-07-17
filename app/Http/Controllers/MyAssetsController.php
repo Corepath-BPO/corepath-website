@@ -2,9 +2,15 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\AccountSystem;
+use App\Enums\AssetType;
 use App\Enums\IssuanceStatus;
+use App\Enums\RequestItemKind;
+use App\Enums\RequestStatus;
 use App\Http\Requests\AcknowledgeIssuanceRequest;
 use App\Models\Account;
+use App\Models\AssetRequest;
+use App\Models\AssetRequestItem;
 use App\Models\Issuance;
 use App\Models\IssuanceItem;
 use App\Support\SignatureStorage;
@@ -24,6 +30,13 @@ class MyAssetsController extends Controller
             : $employee->issuances()
                 ->with(['items.asset', 'accounts', 'issuedBy:id,name'])
                 ->latest('issued_date')
+                ->latest('id')
+                ->get();
+
+        $requests = $employee === null
+            ? collect()
+            : $employee->assetRequests()
+                ->with('items')
                 ->latest('id')
                 ->get();
 
@@ -50,6 +63,28 @@ class MyAssetsController extends Controller
                     'date_revoked' => $account->date_revoked?->toDateString(),
                 ])->values(),
             ])->values(),
+            'requests' => $requests->map(fn (AssetRequest $req): array => [
+                'id' => $req->id,
+                'status' => $req->status->value,
+                'status_label' => $req->status->label(),
+                'note' => $req->note,
+                'decision_reason' => $req->decision_reason,
+                'submitted_at' => $req->created_at->toDateString(),
+                'can_cancel' => $req->status === RequestStatus::Pending,
+                'items' => $req->items->map(fn (AssetRequestItem $item): array => [
+                    'label' => $item->kind === RequestItemKind::Asset
+                        ? $item->asset_type?->label()
+                        : $item->account_system?->label(),
+                ])->values(),
+            ])->values(),
+            'assetTypes' => array_map(
+                fn (AssetType $t): array => ['value' => $t->value, 'label' => $t->label()],
+                AssetType::cases(),
+            ),
+            'accountSystems' => array_map(
+                fn (AccountSystem $s): array => ['value' => $s->value, 'label' => $s->label()],
+                AccountSystem::cases(),
+            ),
         ]);
     }
 
