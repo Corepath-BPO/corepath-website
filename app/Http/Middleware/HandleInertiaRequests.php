@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Enums\IssuanceStatus;
 use App\Models\TimeEntry;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -44,8 +45,25 @@ class HandleInertiaRequests extends Middleware
                 'user' => $request->user(),
             ],
             'timeClock' => fn () => $this->timeClock($request),
+            'pendingAgreements' => fn () => $this->pendingAgreements($request),
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
         ];
+    }
+
+    /**
+     * Number of the current user's issuances awaiting their signature.
+     */
+    private function pendingAgreements(Request $request): int
+    {
+        $employee = $request->user()?->employee;
+
+        if ($employee === null) {
+            return 0;
+        }
+
+        return $employee->issuances()
+            ->where('status', IssuanceStatus::Pending)
+            ->count();
     }
 
     /**

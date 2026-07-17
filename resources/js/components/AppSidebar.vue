@@ -75,6 +75,10 @@ const moduleAccess = computed<string[]>(
     () => page.props.auth?.user?.module_access ?? [],
 );
 
+const pendingAgreements = computed<number>(
+    () => (page.props.pendingAgreements as number | undefined) ?? 0,
+);
+
 const canAccess = (value: Workspace): boolean =>
     value === 'personal' ||
     !isAdmin.value ||
@@ -124,7 +128,12 @@ const personalNavItems = computed<NavItem[]>(() => {
     const items: NavItem[] = [
         dashboardItem,
         { title: 'My Time', href: myTime(), icon: Clock },
-        { title: 'My Assets', href: myAssets(), icon: Laptop },
+        {
+            title: 'My Assets',
+            href: myAssets(),
+            icon: Laptop,
+            badge: pendingAgreements.value || undefined,
+        },
         { title: 'Calendar', href: leaveCalendar(), icon: CalendarRange },
     ];
 

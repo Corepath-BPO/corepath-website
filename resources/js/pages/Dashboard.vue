@@ -11,6 +11,7 @@ import {
     CalendarPlus,
     ChevronRight,
     ClipboardCheck,
+    FileSignature,
     FileText,
     Image,
     Mail,
@@ -43,7 +44,7 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 import { useWorkspace } from '@/composables/useWorkspace';
-import { dashboard, leaveCalendar } from '@/routes';
+import { dashboard, leaveCalendar, myAssets } from '@/routes';
 import * as adminAnnouncements from '@/routes/admin/announcements';
 import * as adminApplications from '@/routes/admin/applications';
 import * as adminCareers from '@/routes/admin/careers';
@@ -149,6 +150,9 @@ defineOptions({
 const { workspace: view } = useWorkspace();
 
 const page = usePage();
+const pendingAgreements = computed<number>(
+    () => (page.props.pendingAgreements as number | undefined) ?? 0,
+);
 const adminId = computed(() => page.props.auth?.user?.id ?? null);
 const firstName = computed(
     () => page.props.auth?.user?.name?.split(' ')[0] ?? 'there',
@@ -326,6 +330,34 @@ const formatChartDate = (iso: string) => {
     <Head title="HR Dashboard" />
 
     <div class="flex flex-1 flex-col gap-6 p-4">
+        <!-- Pending equipment agreement alert (shown to anyone with one) -->
+        <Link
+            v-if="pendingAgreements > 0"
+            :href="myAssets().url"
+            class="group flex items-center gap-3 rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 transition hover:bg-amber-500/15"
+        >
+            <span
+                class="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-amber-500/20 text-amber-600"
+            >
+                <FileSignature class="h-5 w-5" />
+            </span>
+            <div class="flex-1">
+                <p class="text-sm font-semibold">
+                    {{ pendingAgreements }} agreement{{
+                        pendingAgreements > 1 ? 's' : ''
+                    }}
+                    awaiting your signature
+                </p>
+                <p class="text-xs text-muted-foreground">
+                    Review the equipment and accounts assigned to you, then sign
+                    to acknowledge.
+                </p>
+            </div>
+            <span class="text-sm font-medium text-amber-600"
+                >Review &amp; sign →</span
+            >
+        </Link>
+
         <!-- ============ HR VIEW ============ -->
         <template v-if="view === 'hr'">
             <!-- ALERT -->
@@ -943,10 +975,7 @@ const formatChartDate = (iso: string) => {
                 >
                     No applications received yet.
                 </div>
-                <ul
-                    v-else
-                    class="mt-3 divide-y divide-sidebar-border/60"
-                >
+                <ul v-else class="mt-3 divide-y divide-sidebar-border/60">
                     <li
                         v-for="application in recruitment.recentApplications"
                         :key="application.id"

@@ -35,6 +35,19 @@ test('an employee sees their own issuances', function () {
         );
 });
 
+test('the pending agreement count is shared to the frontend', function () {
+    $user = employeeUser();
+    Issuance::factory()->create([
+        'employee_id' => $user->employee->id,
+        'status' => IssuanceStatus::Pending,
+    ]);
+    Issuance::factory()->acknowledged()->create(['employee_id' => $user->employee->id]);
+
+    $this->actingAs($user)
+        ->get(route('dashboard'))
+        ->assertInertia(fn (Assert $page) => $page->where('pendingAgreements', 1));
+});
+
 test('an employee can acknowledge a pending issuance', function () {
     Storage::fake('local');
     $user = employeeUser();
