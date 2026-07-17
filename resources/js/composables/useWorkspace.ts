@@ -1,8 +1,14 @@
 import { ref } from 'vue';
 
-export type Workspace = 'hr' | 'recruitment' | 'company' | 'inventory';
+export type Workspace =
+    | 'personal'
+    | 'hr'
+    | 'recruitment'
+    | 'company'
+    | 'inventory';
 
 const WORKSPACES: readonly Workspace[] = [
+    'personal',
     'hr',
     'recruitment',
     'company',

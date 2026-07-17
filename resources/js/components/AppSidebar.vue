@@ -24,6 +24,7 @@ import {
     Package,
     Settings2,
     UserPlus,
+    UserRound,
     Users,
 } from 'lucide-vue-next';
 import { computed, onMounted, watch } from 'vue';
@@ -75,11 +76,14 @@ const moduleAccess = computed<string[]>(
 );
 
 const canAccess = (value: Workspace): boolean =>
-    !isAdmin.value || moduleAccess.value.includes(value);
+    value === 'personal' ||
+    !isAdmin.value ||
+    moduleAccess.value.includes(value);
 
 const { workspace, setWorkspace } = useWorkspace();
 
 const workspaces: { value: Workspace; label: string; icon: typeof Users }[] = [
+    { value: 'personal', label: 'Personal', icon: UserRound },
     { value: 'hr', label: 'Human Resources', icon: Users },
     { value: 'recruitment', label: 'Recruitment', icon: UserPlus },
     { value: 'inventory', label: 'Inventory', icon: Package },
@@ -110,9 +114,15 @@ const ensureAccessibleWorkspace = (): void => {
 onMounted(ensureAccessibleWorkspace);
 watch(moduleAccess, ensureAccessibleWorkspace);
 
-const mainNavItems = computed<NavItem[]>(() => {
+const dashboardItem: NavItem = {
+    title: 'Dashboard',
+    href: dashboard(),
+    icon: LayoutGrid,
+};
+
+const personalNavItems = computed<NavItem[]>(() => {
     const items: NavItem[] = [
-        { title: 'Dashboard', href: dashboard(), icon: LayoutGrid },
+        dashboardItem,
         { title: 'My Time', href: myTime(), icon: Clock },
         { title: 'My Assets', href: myAssets(), icon: Laptop },
         { title: 'Calendar', href: leaveCalendar(), icon: CalendarRange },
@@ -180,13 +190,15 @@ const websiteNavItems: NavItem[] = [
 const adminNavItems = computed<NavItem[]>(() => {
     switch (workspace.value) {
         case 'hr':
-            return hrNavItems;
+            return [dashboardItem, ...hrNavItems];
         case 'recruitment':
-            return careersNavItems;
+            return [dashboardItem, ...careersNavItems];
         case 'inventory':
-            return inventoryNavItems;
+            return [dashboardItem, ...inventoryNavItems];
+        case 'company':
+            return [dashboardItem, ...websiteNavItems];
         default:
-            return websiteNavItems;
+            return personalNavItems.value;
     }
 });
 
@@ -198,8 +210,10 @@ const adminNavLabel = computed(() => {
             return 'Recruitment';
         case 'inventory':
             return 'Inventory';
-        default:
+        case 'company':
             return 'Website';
+        default:
+            return 'Personal';
     }
 });
 </script>
@@ -266,12 +280,12 @@ const adminNavLabel = computed(() => {
         </SidebarHeader>
 
         <SidebarContent>
-            <NavMain :items="mainNavItems" label="Platform" />
             <NavMain
                 v-if="isAdmin"
                 :items="adminNavItems"
                 :label="adminNavLabel"
             />
+            <NavMain v-else :items="personalNavItems" label="Platform" />
         </SidebarContent>
 
         <SidebarFooter>
