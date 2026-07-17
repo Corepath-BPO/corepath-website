@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\AnnouncementController;
+use App\Http\Controllers\Admin\AssetController;
 use App\Http\Controllers\Admin\AttendanceController;
 use App\Http\Controllers\Admin\CareerController;
 use App\Http\Controllers\Admin\ContactRequestController;
@@ -147,6 +148,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::post('announcements', [AnnouncementController::class, 'store'])->name('announcements.store');
             Route::put('announcements/{announcement}', [AnnouncementController::class, 'update'])->name('announcements.update');
             Route::delete('announcements/{announcement}', [AnnouncementController::class, 'destroy'])->name('announcements.destroy');
+
+            // Inventory management.
+            Route::get('assets', [AssetController::class, 'index'])->name('assets.index');
+            Route::post('assets', [AssetController::class, 'store'])->name('assets.store');
+            Route::put('assets/{asset}', [AssetController::class, 'update'])->name('assets.update');
+            Route::delete('assets/{asset}', [AssetController::class, 'destroy'])->name('assets.destroy');
         });
     });
 });
