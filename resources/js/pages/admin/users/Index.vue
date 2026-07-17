@@ -52,6 +52,7 @@ const search = ref('');
 const moduleOptions = [
     { value: 'hr', label: 'Human Resources' },
     { value: 'recruitment', label: 'Recruitment' },
+    { value: 'inventory', label: 'Inventory' },
     { value: 'company', label: 'Company Settings' },
 ];
 
@@ -77,14 +78,14 @@ const form = useForm({
     password: '',
     password_confirmation: '',
     is_admin: true,
-    module_access: ['hr', 'recruitment', 'company'] as string[],
+    module_access: ['hr', 'recruitment', 'company', 'inventory'] as string[],
 });
 
 const openCreate = () => {
     editingId.value = null;
     form.reset();
     form.is_admin = true;
-    form.module_access = ['hr', 'recruitment', 'company'];
+    form.module_access = ['hr', 'recruitment', 'company', 'inventory'];
     dialogOpen.value = true;
 };
 
@@ -244,21 +245,32 @@ const formatDate = (value: string) =>
                                     class="flex flex-wrap gap-1"
                                 >
                                     <span
-                                        v-if="(user.module_access ?? []).length === moduleOptions.length"
+                                        v-if="
+                                            (user.module_access ?? [])
+                                                .length === moduleOptions.length
+                                        "
                                         class="rounded-full bg-muted px-2 py-0.5 text-[10px] font-semibold text-muted-foreground"
                                     >
                                         All
                                     </span>
                                     <span
-                                        v-for="value in user.module_access ?? []"
+                                        v-for="value in user.module_access ??
+                                        []"
                                         v-else
                                         :key="value"
                                         class="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-semibold text-primary"
                                     >
-                                        {{ moduleOptions.find((m) => m.value === value)?.label ?? value }}
+                                        {{
+                                            moduleOptions.find(
+                                                (m) => m.value === value,
+                                            )?.label ?? value
+                                        }}
                                     </span>
                                 </div>
-                                <span v-else class="text-xs text-muted-foreground">
+                                <span
+                                    v-else
+                                    class="text-xs text-muted-foreground"
+                                >
                                     —
                                 </span>
                             </td>

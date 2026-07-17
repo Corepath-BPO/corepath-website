@@ -11,12 +11,13 @@ test('module resolves owning module from route name', function () {
     expect(Module::fromRouteName('admin.careers.index'))->toBe(Module::Recruitment);
     expect(Module::fromRouteName('admin.applications.show'))->toBe(Module::Recruitment);
     expect(Module::fromRouteName('admin.users.index'))->toBe(Module::Company);
+    expect(Module::fromRouteName('admin.assets.index'))->toBe(Module::Inventory);
     expect(Module::fromRouteName('dashboard'))->toBeNull();
     expect(Module::fromRouteName('admin.nonexistent.index'))->toBeNull();
 });
 
 test('module values lists every case', function () {
-    expect(Module::values())->toBe(['hr', 'recruitment', 'company']);
+    expect(Module::values())->toBe(['hr', 'recruitment', 'company', 'inventory']);
 });
 
 test('canAccessModule respects admin flag and granted modules', function () {
@@ -33,5 +34,5 @@ test('canAccessModule respects admin flag and granted modules', function () {
 test('existing admins are backfilled with all modules', function () {
     $admin = User::factory()->admin()->create();
 
-    expect($admin->fresh()->module_access)->toEqual(['hr', 'recruitment', 'company']);
+    expect($admin->fresh()->module_access)->toEqual(['hr', 'recruitment', 'company', 'inventory']);
 });

@@ -25,7 +25,7 @@ class UserFactory extends Factory
     {
         return $this->afterMaking(function (User $user): void {
             if ($user->is_admin && $user->module_access === null) {
-                $user->module_access = ['hr', 'recruitment', 'company'];
+                $user->module_access = ['hr', 'recruitment', 'company', 'inventory'];
             }
         });
     }
@@ -60,7 +60,7 @@ class UserFactory extends Factory
         return $this->state(fn (array $attributes) => [
             'is_admin' => true,
             'role' => 'admin',
-            'module_access' => ['hr', 'recruitment', 'company'],
+            'module_access' => ['hr', 'recruitment', 'company', 'inventory'],
         ]);
     }
 

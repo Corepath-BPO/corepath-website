@@ -28,3 +28,18 @@ test('hr-only admin is blocked from recruitment and company', function () {
     $this->actingAs($hr)->get(route('admin.careers.index'))->assertForbidden();
     $this->actingAs($hr)->get(route('admin.contact-requests.index'))->assertForbidden();
 });
+
+test('inventory-only admin reaches inventory but not other modules', function () {
+    $it = User::factory()->withModules(['inventory'])->create();
+
+    $this->actingAs($it)->get(route('admin.assets.index'))->assertOk();
+    $this->actingAs($it)->get(route('admin.issuances.index'))->assertOk();
+    $this->actingAs($it)->get(route('admin.accounts.index'))->assertOk();
+    $this->actingAs($it)->get(route('admin.staff.index'))->assertForbidden();
+});
+
+test('hr-only admin is blocked from inventory', function () {
+    $hr = User::factory()->withModules(['hr'])->create();
+
+    $this->actingAs($hr)->get(route('admin.assets.index'))->assertForbidden();
+});

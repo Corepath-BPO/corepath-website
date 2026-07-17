@@ -7,6 +7,7 @@ enum Module: string
     case Hr = 'hr';
     case Recruitment = 'recruitment';
     case Company = 'company';
+    case Inventory = 'inventory';
 
     public function label(): string
     {
@@ -14,6 +15,7 @@ enum Module: string
             self::Hr => 'Human Resources',
             self::Recruitment => 'Recruitment',
             self::Company => 'Company Settings',
+            self::Inventory => 'Inventory',
         };
     }
 
@@ -28,6 +30,7 @@ enum Module: string
             self::Hr => ['staff', 'leave-requests', 'leave-monetizations', 'attendance', 'announcements', 'departments', 'positions'],
             self::Recruitment => ['careers', 'applications'],
             self::Company => ['contact-requests', 'testimonials', 'partner-logos', 'users'],
+            self::Inventory => ['assets', 'accounts', 'issuances'],
         };
     }
 

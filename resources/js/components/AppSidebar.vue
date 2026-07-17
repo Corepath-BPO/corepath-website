@@ -2,6 +2,7 @@
 import { Link, usePage } from '@inertiajs/vue3';
 import {
     Banknote,
+    Boxes,
     Briefcase,
     Building2,
     CalendarDays,
@@ -9,15 +10,18 @@ import {
     Check,
     ChevronsUpDown,
     ClipboardCheck,
+    ClipboardList,
     Clock,
     FileText,
     IdCard,
     Image,
+    KeyRound,
     Laptop,
     LayoutGrid,
     Mail,
     Megaphone,
     MessageSquareQuote,
+    Package,
     Settings2,
     UserPlus,
     Users,
@@ -44,12 +48,15 @@ import {
 import { useWorkspace } from '@/composables/useWorkspace';
 import type { Workspace } from '@/composables/useWorkspace';
 import { dashboard, leaveCalendar, myAssets, myTime } from '@/routes';
+import * as adminAccounts from '@/routes/admin/accounts';
 import * as adminAnnouncements from '@/routes/admin/announcements';
 import * as adminApplications from '@/routes/admin/applications';
+import * as adminAssets from '@/routes/admin/assets';
 import * as adminAttendance from '@/routes/admin/attendance';
 import * as adminCareers from '@/routes/admin/careers';
 import * as adminContactRequests from '@/routes/admin/contact-requests';
 import * as adminDepartments from '@/routes/admin/departments';
+import * as adminIssuances from '@/routes/admin/issuances';
 import * as adminLeaveMonetizations from '@/routes/admin/leave-monetizations';
 import * as adminLeaveRequests from '@/routes/admin/leave-requests';
 import * as adminPartnerLogos from '@/routes/admin/partner-logos';
@@ -75,6 +82,7 @@ const { workspace, setWorkspace } = useWorkspace();
 const workspaces: { value: Workspace; label: string; icon: typeof Users }[] = [
     { value: 'hr', label: 'Human Resources', icon: Users },
     { value: 'recruitment', label: 'Recruitment', icon: UserPlus },
+    { value: 'inventory', label: 'Inventory', icon: Package },
     { value: 'company', label: 'Company Settings', icon: Settings2 },
 ];
 
@@ -148,6 +156,12 @@ const careersNavItems: NavItem[] = [
     { title: 'Applications', href: adminApplications.index(), icon: FileText },
 ];
 
+const inventoryNavItems: NavItem[] = [
+    { title: 'Assets', href: adminAssets.index(), icon: Boxes },
+    { title: 'Issuances', href: adminIssuances.index(), icon: ClipboardList },
+    { title: 'Accounts', href: adminAccounts.index(), icon: KeyRound },
+];
+
 const websiteNavItems: NavItem[] = [
     {
         title: 'Contact Requests',
@@ -169,6 +183,8 @@ const adminNavItems = computed<NavItem[]>(() => {
             return hrNavItems;
         case 'recruitment':
             return careersNavItems;
+        case 'inventory':
+            return inventoryNavItems;
         default:
             return websiteNavItems;
     }
@@ -180,6 +196,8 @@ const adminNavLabel = computed(() => {
             return 'Human Resources';
         case 'recruitment':
             return 'Recruitment';
+        case 'inventory':
+            return 'Inventory';
         default:
             return 'Website';
     }
