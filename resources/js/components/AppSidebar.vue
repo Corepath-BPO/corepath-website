@@ -13,6 +13,7 @@ import {
     FileText,
     IdCard,
     Image,
+    Laptop,
     LayoutGrid,
     Mail,
     Megaphone,
@@ -42,7 +43,7 @@ import {
 } from '@/components/ui/sidebar';
 import { useWorkspace } from '@/composables/useWorkspace';
 import type { Workspace } from '@/composables/useWorkspace';
-import { dashboard, leaveCalendar, myTime } from '@/routes';
+import { dashboard, leaveCalendar, myAssets, myTime } from '@/routes';
 import * as adminAnnouncements from '@/routes/admin/announcements';
 import * as adminApplications from '@/routes/admin/applications';
 import * as adminAttendance from '@/routes/admin/attendance';
@@ -105,6 +106,7 @@ const mainNavItems = computed<NavItem[]>(() => {
     const items: NavItem[] = [
         { title: 'Dashboard', href: dashboard(), icon: LayoutGrid },
         { title: 'My Time', href: myTime(), icon: Clock },
+        { title: 'My Assets', href: myAssets(), icon: Laptop },
         { title: 'Calendar', href: leaveCalendar(), icon: CalendarRange },
     ];
 

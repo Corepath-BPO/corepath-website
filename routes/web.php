@@ -25,6 +25,7 @@ use App\Http\Controllers\LeaveFormController;
 use App\Http\Controllers\LeaveMonetizationController;
 use App\Http\Controllers\LeaveMonetizationFormController;
 use App\Http\Controllers\LeaveRequestController;
+use App\Http\Controllers\MyAssetsController;
 use App\Http\Controllers\MyAttendanceReportController;
 use App\Http\Controllers\MyTimeController;
 use App\Http\Controllers\OnboardingController;
@@ -85,6 +86,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
         // Shared leave calendar.
         Route::get('leave-calendar', LeaveCalendarController::class)->name('leave-calendar');
+
+        // Assigned assets & accounts.
+        Route::get('my-assets', [MyAssetsController::class, 'index'])->name('my-assets');
+        Route::post('my-assets/{issuance}/acknowledge', [MyAssetsController::class, 'acknowledge'])->name('my-assets.acknowledge');
 
         Route::prefix('admin')->name('admin.')->middleware(['admin', 'module'])->group(function () {
             Route::get('testimonials', [TestimonialController::class, 'index'])->name('testimonials.index');

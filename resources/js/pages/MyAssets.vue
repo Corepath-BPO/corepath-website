@@ -1,0 +1,251 @@
+<script setup lang="ts">
+import { Head, useForm } from '@inertiajs/vue3';
+import { CheckCircle2, Laptop } from 'lucide-vue-next';
+import { ref } from 'vue';
+import { acknowledge } from '@/actions/App/Http/Controllers/MyAssetsController';
+import InputError from '@/components/InputError.vue';
+import PageHeader from '@/components/PageHeader.vue';
+import SignaturePad from '@/components/SignaturePad.vue';
+import { Button } from '@/components/ui/button';
+import { dashboard, myAssets } from '@/routes';
+
+type Item = {
+    id: number;
+    asset_name: string | null;
+    serial_number: string | null;
+    condition_on_issuance: string | null;
+    returned_at: string | null;
+};
+
+type Account = {
+    id: number;
+    system_label: string;
+    username_or_email: string;
+    date_revoked: string | null;
+};
+
+type Issuance = {
+    id: number;
+    issued_date: string;
+    status: string;
+    status_label: string;
+    needs_acknowledgment: boolean;
+    issued_by: string | null;
+    employee_signed_at: string | null;
+    items: Item[];
+    accounts: Account[];
+};
+
+defineProps<{ issuances: Issuance[] }>();
+
+const signingId = ref<number | null>(null);
+
+const form = useForm<{ signature: string | null }>({ signature: null });
+
+const startSigning = (issuance: Issuance) => {
+    signingId.value = issuance.id;
+    form.reset();
+    form.clearErrors();
+};
+
+const submit = (issuance: Issuance) => {
+    form.post(acknowledge.url(issuance.id), {
+        preserveScroll: true,
+        onSuccess: () => {
+            signingId.value = null;
+        },
+    });
+};
+
+const statusClasses: Record<string, string> = {
+    draft: 'bg-muted text-muted-foreground',
+    pending: 'bg-amber-500/10 text-amber-600',
+    acknowledged: 'bg-emerald-500/10 text-emerald-600',
+    returned: 'bg-sky-500/10 text-sky-600',
+};
+
+defineOptions({
+    layout: {
+        breadcrumbs: [
+            { title: 'Dashboard', href: dashboard() },
+            { title: 'My Assets', href: myAssets() },
+        ],
+    },
+});
+</script>
+
+<template>
+    <Head title="My Assets" />
+
+    <div class="flex flex-1 flex-col gap-6 p-4">
+        <PageHeader
+            title="My Assets"
+            description="Company equipment and accounts assigned to you."
+        />
+
+        <div
+            v-if="issuances.length === 0"
+            class="flex flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-sidebar-border/70 bg-card py-20 text-center dark:border-sidebar-border"
+        >
+            <div
+                class="grid h-12 w-12 place-items-center rounded-full bg-primary/10 text-primary"
+            >
+                <Laptop class="h-5 w-5" />
+            </div>
+            <p class="text-sm font-medium">
+                Nothing has been assigned to you yet.
+            </p>
+        </div>
+
+        <div
+            v-for="issuance in issuances"
+            :key="issuance.id"
+            class="overflow-hidden rounded-xl border border-sidebar-border/70 bg-card dark:border-sidebar-border"
+            :class="
+                issuance.needs_acknowledgment ? 'ring-1 ring-amber-500/40' : ''
+            "
+        >
+            <div
+                class="flex flex-wrap items-center justify-between gap-2 border-b border-sidebar-border/60 px-5 py-3"
+            >
+                <div>
+                    <p class="text-sm font-semibold">
+                        Issued {{ issuance.issued_date }}
+                    </p>
+                    <p class="text-xs text-muted-foreground">
+                        by {{ issuance.issued_by ?? '—' }}
+                    </p>
+                </div>
+                <span
+                    :class="[
+                        'rounded-full px-2.5 py-1 text-xs font-medium',
+                        statusClasses[issuance.status] ??
+                            'bg-muted text-muted-foreground',
+                    ]"
+                >
+                    {{ issuance.status_label }}
+                </span>
+            </div>
+
+            <div class="grid gap-5 p-5 sm:grid-cols-2">
+                <div>
+                    <h3
+                        class="mb-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase"
+                    >
+                        Equipment
+                    </h3>
+                    <ul class="space-y-2 text-sm">
+                        <li
+                            v-for="item in issuance.items"
+                            :key="item.id"
+                            class="flex items-start justify-between gap-3"
+                        >
+                            <span>
+                                {{ item.asset_name }}
+                                <span class="text-xs text-muted-foreground">
+                                    ·
+                                    {{ item.serial_number ?? 'No serial' }}
+                                </span>
+                            </span>
+                            <span
+                                v-if="item.returned_at"
+                                class="text-xs whitespace-nowrap text-sky-600"
+                            >
+                                Returned {{ item.returned_at }}
+                            </span>
+                        </li>
+                        <li
+                            v-if="issuance.items.length === 0"
+                            class="text-xs text-muted-foreground"
+                        >
+                            None
+                        </li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h3
+                        class="mb-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase"
+                    >
+                        Accounts
+                    </h3>
+                    <ul class="space-y-2 text-sm">
+                        <li
+                            v-for="account in issuance.accounts"
+                            :key="account.id"
+                            class="flex items-start justify-between gap-3"
+                        >
+                            <span>
+                                {{ account.system_label }}
+                                <span class="text-xs text-muted-foreground">
+                                    · {{ account.username_or_email }}
+                                </span>
+                            </span>
+                            <span
+                                v-if="account.date_revoked"
+                                class="text-xs whitespace-nowrap text-muted-foreground"
+                            >
+                                Revoked
+                            </span>
+                        </li>
+                        <li
+                            v-if="issuance.accounts.length === 0"
+                            class="text-xs text-muted-foreground"
+                        >
+                            None
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <div
+                v-if="issuance.needs_acknowledgment"
+                class="border-t border-sidebar-border/60 bg-amber-500/5 px-5 py-4"
+            >
+                <p class="mb-3 text-sm font-medium">
+                    Please review and sign to acknowledge receipt of the items
+                    above.
+                </p>
+
+                <div v-if="signingId === issuance.id" class="space-y-3">
+                    <SignaturePad
+                        v-model="form.signature"
+                        label="Your signature"
+                    />
+                    <InputError :message="form.errors.signature" />
+                    <div class="flex gap-2">
+                        <Button
+                            type="button"
+                            :disabled="form.processing || !form.signature"
+                            @click="submit(issuance)"
+                        >
+                            {{
+                                form.processing ? 'Submitting…' : 'Acknowledge'
+                            }}
+                        </Button>
+                        <Button
+                            type="button"
+                            variant="outline"
+                            @click="signingId = null"
+                        >
+                            Cancel
+                        </Button>
+                    </div>
+                </div>
+
+                <Button v-else type="button" @click="startSigning(issuance)">
+                    <CheckCircle2 class="h-4 w-4" />
+                    Review &amp; sign
+                </Button>
+            </div>
+
+            <div
+                v-else-if="issuance.employee_signed_at"
+                class="flex items-center gap-2 border-t border-sidebar-border/60 px-5 py-3 text-xs text-emerald-600"
+            >
+                <CheckCircle2 class="h-4 w-4" />
+                Acknowledged on {{ issuance.employee_signed_at }}
+            </div>
+        </div>
+    </div>
+</template>
