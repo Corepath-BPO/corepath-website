@@ -1,11 +1,13 @@
 <?php
 
+use App\Http\Controllers\Admin\AccountController;
 use App\Http\Controllers\Admin\AnnouncementController;
 use App\Http\Controllers\Admin\AssetController;
 use App\Http\Controllers\Admin\AttendanceController;
 use App\Http\Controllers\Admin\CareerController;
 use App\Http\Controllers\Admin\ContactRequestController;
 use App\Http\Controllers\Admin\DepartmentController;
+use App\Http\Controllers\Admin\IssuanceController;
 use App\Http\Controllers\Admin\JobApplicationController;
 use App\Http\Controllers\Admin\LeaveController;
 use App\Http\Controllers\Admin\LeaveMonetizationController as AdminLeaveMonetizationController;
@@ -154,6 +156,16 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::post('assets', [AssetController::class, 'store'])->name('assets.store');
             Route::put('assets/{asset}', [AssetController::class, 'update'])->name('assets.update');
             Route::delete('assets/{asset}', [AssetController::class, 'destroy'])->name('assets.destroy');
+
+            Route::get('accounts', [AccountController::class, 'index'])->name('accounts.index');
+            Route::post('accounts', [AccountController::class, 'store'])->name('accounts.store');
+            Route::post('accounts/{account}/revoke', [AccountController::class, 'revoke'])->name('accounts.revoke');
+
+            Route::get('issuances', [IssuanceController::class, 'index'])->name('issuances.index');
+            Route::get('issuances/create', [IssuanceController::class, 'create'])->name('issuances.create');
+            Route::post('issuances', [IssuanceController::class, 'store'])->name('issuances.store');
+            Route::get('issuances/{issuance}', [IssuanceController::class, 'show'])->name('issuances.show');
+            Route::post('issuances/{issuance}/items/{item}/return', [IssuanceController::class, 'returnItem'])->name('issuances.items.return');
         });
     });
 });
