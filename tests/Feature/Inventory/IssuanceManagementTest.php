@@ -147,6 +147,18 @@ test('returning an item frees the asset and completes the issuance when all are 
         ->and($issuance->fresh()->status)->toBe(IssuanceStatus::Returned);
 });
 
+test('admin can download the agreement pdf', function () {
+    $admin = User::factory()->admin()->create();
+    $issuance = Issuance::factory()->create();
+    IssuanceItem::factory()->create(['issuance_id' => $issuance->id]);
+
+    $response = $this->actingAs($admin)
+        ->get(route('admin.issuances.agreement', $issuance));
+
+    $response->assertOk();
+    expect($response->headers->get('content-type'))->toContain('application/pdf');
+});
+
 test('staff cannot access issuances', function () {
     $staff = User::factory()->staff()->create();
 

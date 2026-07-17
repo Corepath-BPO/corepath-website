@@ -165,6 +165,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::get('issuances/create', [IssuanceController::class, 'create'])->name('issuances.create');
             Route::post('issuances', [IssuanceController::class, 'store'])->name('issuances.store');
             Route::get('issuances/{issuance}', [IssuanceController::class, 'show'])->name('issuances.show');
+            Route::get('issuances/{issuance}/agreement', [IssuanceController::class, 'agreement'])->name('issuances.agreement');
             Route::post('issuances/{issuance}/items/{item}/return', [IssuanceController::class, 'returnItem'])->name('issuances.items.return');
         });
     });

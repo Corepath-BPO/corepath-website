@@ -15,9 +15,13 @@ use App\Models\Employee;
 use App\Models\Issuance;
 use App\Models\IssuanceItem;
 use App\Support\SignatureStorage;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Response as HttpResponse;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -190,6 +194,44 @@ class IssuanceController extends Controller
         ]);
 
         return to_route('admin.issuances.show', $issuance);
+    }
+
+    public function agreement(Issuance $issuance): HttpResponse
+    {
+        $issuance->load([
+            'employee.user:id,name,email',
+            'employee.position:id,title',
+            'employee.department:id,name',
+            'supervisor.user:id,name',
+            'issuedBy:id,name',
+            'items.asset',
+            'accounts',
+        ]);
+
+        $pdf = Pdf::loadView('reports/issuance-agreement', [
+            'issuance' => $issuance,
+            'logo' => $this->brandLogo(),
+            'employeeSignature' => $this->signatureDataUri($issuance->employee_signature_path),
+            'issuerSignature' => $this->signatureDataUri($issuance->issuer_signature_path),
+        ])->setPaper('a4');
+
+        return $pdf->stream('Agreement-'.Str::slug($issuance->employee?->user?->name ?? 'issuance').'-'.$issuance->id.'.pdf');
+    }
+
+    private function brandLogo(): ?string
+    {
+        $path = public_path('logo.png');
+
+        return is_file($path) ? 'data:image/png;base64,'.base64_encode((string) file_get_contents($path)) : null;
+    }
+
+    private function signatureDataUri(?string $path): ?string
+    {
+        if ($path === null || ! Storage::disk('local')->exists($path)) {
+            return null;
+        }
+
+        return 'data:image/png;base64,'.base64_encode((string) Storage::disk('local')->get($path));
     }
 
     /**

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Head, useForm } from '@inertiajs/vue3';
-import { Undo2 } from 'lucide-vue-next';
+import { FileDown, Undo2 } from 'lucide-vue-next';
 import { ref } from 'vue';
 import { returnItem } from '@/actions/App/Http/Controllers/Admin/IssuanceController';
 import InputError from '@/components/InputError.vue';
@@ -140,6 +140,15 @@ defineOptions({
                 >
                     {{ issuance.status_label }}
                 </span>
+                <Button as-child variant="outline">
+                    <a
+                        :href="adminIssuances.agreement(issuance.id).url"
+                        target="_blank"
+                    >
+                        <FileDown class="h-4 w-4" />
+                        Agreement PDF
+                    </a>
+                </Button>
             </template>
         </PageHeader>
 
