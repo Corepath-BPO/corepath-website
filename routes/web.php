@@ -20,6 +20,7 @@ use App\Http\Controllers\AssetRequestController;
 use App\Http\Controllers\CareerController as PublicCareerController;
 use App\Http\Controllers\ContactRequestController as PublicContactRequestController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\Employee\EmployeeChildController;
 use App\Http\Controllers\Employee\EmployeeEducationController;
 use App\Http\Controllers\Employee\EmployeeEligibilityController;
 use App\Http\Controllers\Employee\EmployeeTrainingController;
@@ -115,6 +116,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::post('my/201-file/voluntary-works', [EmployeeVoluntaryWorkController::class, 'store'])->name('my.voluntary-works.store');
         Route::put('my/201-file/voluntary-works/{voluntaryWork}', [EmployeeVoluntaryWorkController::class, 'update'])->name('my.voluntary-works.update');
         Route::delete('my/201-file/voluntary-works/{voluntaryWork}', [EmployeeVoluntaryWorkController::class, 'destroy'])->name('my.voluntary-works.destroy');
+        Route::post('my/201-file/children', [EmployeeChildController::class, 'store'])->name('my.children.store');
+        Route::put('my/201-file/children/{child}', [EmployeeChildController::class, 'update'])->name('my.children.update');
+        Route::delete('my/201-file/children/{child}', [EmployeeChildController::class, 'destroy'])->name('my.children.destroy');
 
         Route::prefix('admin')->name('admin.')->middleware(['admin', 'module'])->group(function () {
             Route::get('testimonials', [TestimonialController::class, 'index'])->name('testimonials.index');
@@ -178,6 +182,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::post('staff/{employee}/voluntary-works', [EmployeeVoluntaryWorkController::class, 'store'])->name('staff.voluntary-works.store');
             Route::put('staff/{employee}/voluntary-works/{voluntaryWork}', [EmployeeVoluntaryWorkController::class, 'update'])->name('staff.voluntary-works.update');
             Route::delete('staff/{employee}/voluntary-works/{voluntaryWork}', [EmployeeVoluntaryWorkController::class, 'destroy'])->name('staff.voluntary-works.destroy');
+            Route::post('staff/{employee}/children', [EmployeeChildController::class, 'store'])->name('staff.children.store');
+            Route::put('staff/{employee}/children/{child}', [EmployeeChildController::class, 'update'])->name('staff.children.update');
+            Route::delete('staff/{employee}/children/{child}', [EmployeeChildController::class, 'destroy'])->name('staff.children.destroy');
 
             Route::get('leave-requests', [LeaveController::class, 'index'])->name('leave-requests.index');
             Route::post('leave-requests', [LeaveController::class, 'store'])->name('leave-requests.store');
