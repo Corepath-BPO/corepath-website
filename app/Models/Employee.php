@@ -113,6 +113,14 @@ class Employee extends Model
     }
 
     /**
+     * @return HasMany<EmployeeEducation, $this>
+     */
+    public function educations(): HasMany
+    {
+        return $this->hasMany(EmployeeEducation::class);
+    }
+
+    /**
      * The employee's PDS record, prefilling the name from the linked user on first creation.
      */
     public function pdsRecord(): EmployeePds
