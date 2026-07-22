@@ -169,6 +169,14 @@ class Employee extends Model
     }
 
     /**
+     * @return HasMany<EmployeeSkill, $this>
+     */
+    public function skills(): HasMany
+    {
+        return $this->hasMany(EmployeeSkill::class);
+    }
+
+    /**
      * The employee's PDS record, prefilling the name from the linked user on first creation.
      */
     public function pdsRecord(): EmployeePds

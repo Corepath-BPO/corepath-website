@@ -24,6 +24,7 @@ use App\Http\Controllers\Employee\EmployeeChildController;
 use App\Http\Controllers\Employee\EmployeeEducationController;
 use App\Http\Controllers\Employee\EmployeeEligibilityController;
 use App\Http\Controllers\Employee\EmployeeReferenceController;
+use App\Http\Controllers\Employee\EmployeeSkillController;
 use App\Http\Controllers\Employee\EmployeeTrainingController;
 use App\Http\Controllers\Employee\EmployeeVoluntaryWorkController;
 use App\Http\Controllers\Employee\EmployeeWorkExperienceController;
@@ -123,6 +124,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::post('my/201-file/references', [EmployeeReferenceController::class, 'store'])->name('my.references.store');
         Route::put('my/201-file/references/{reference}', [EmployeeReferenceController::class, 'update'])->name('my.references.update');
         Route::delete('my/201-file/references/{reference}', [EmployeeReferenceController::class, 'destroy'])->name('my.references.destroy');
+        Route::post('my/201-file/skills', [EmployeeSkillController::class, 'store'])->name('my.skills.store');
+        Route::put('my/201-file/skills/{skill}', [EmployeeSkillController::class, 'update'])->name('my.skills.update');
+        Route::delete('my/201-file/skills/{skill}', [EmployeeSkillController::class, 'destroy'])->name('my.skills.destroy');
 
         Route::prefix('admin')->name('admin.')->middleware(['admin', 'module'])->group(function () {
             Route::get('testimonials', [TestimonialController::class, 'index'])->name('testimonials.index');
@@ -192,6 +196,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::post('staff/{employee}/references', [EmployeeReferenceController::class, 'store'])->name('staff.references.store');
             Route::put('staff/{employee}/references/{reference}', [EmployeeReferenceController::class, 'update'])->name('staff.references.update');
             Route::delete('staff/{employee}/references/{reference}', [EmployeeReferenceController::class, 'destroy'])->name('staff.references.destroy');
+            Route::post('staff/{employee}/skills', [EmployeeSkillController::class, 'store'])->name('staff.skills.store');
+            Route::put('staff/{employee}/skills/{skill}', [EmployeeSkillController::class, 'update'])->name('staff.skills.update');
+            Route::delete('staff/{employee}/skills/{skill}', [EmployeeSkillController::class, 'destroy'])->name('staff.skills.destroy');
 
             Route::get('leave-requests', [LeaveController::class, 'index'])->name('leave-requests.index');
             Route::post('leave-requests', [LeaveController::class, 'store'])->name('leave-requests.store');
