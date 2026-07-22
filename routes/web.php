@@ -21,6 +21,7 @@ use App\Http\Controllers\CareerController as PublicCareerController;
 use App\Http\Controllers\ContactRequestController as PublicContactRequestController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Employee\EmployeeEducationController;
+use App\Http\Controllers\Employee\EmployeeWorkExperienceController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\LeaveCalendarController;
 use App\Http\Controllers\LeaveFormController;
@@ -99,6 +100,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::post('my/201-file/educations', [EmployeeEducationController::class, 'store'])->name('my.educations.store');
         Route::put('my/201-file/educations/{education}', [EmployeeEducationController::class, 'update'])->name('my.educations.update');
         Route::delete('my/201-file/educations/{education}', [EmployeeEducationController::class, 'destroy'])->name('my.educations.destroy');
+        Route::post('my/201-file/work-experiences', [EmployeeWorkExperienceController::class, 'store'])->name('my.work-experiences.store');
+        Route::put('my/201-file/work-experiences/{workExperience}', [EmployeeWorkExperienceController::class, 'update'])->name('my.work-experiences.update');
+        Route::delete('my/201-file/work-experiences/{workExperience}', [EmployeeWorkExperienceController::class, 'destroy'])->name('my.work-experiences.destroy');
 
         Route::prefix('admin')->name('admin.')->middleware(['admin', 'module'])->group(function () {
             Route::get('testimonials', [TestimonialController::class, 'index'])->name('testimonials.index');
@@ -150,6 +154,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::post('staff/{employee}/educations', [EmployeeEducationController::class, 'store'])->name('staff.educations.store');
             Route::put('staff/{employee}/educations/{education}', [EmployeeEducationController::class, 'update'])->name('staff.educations.update');
             Route::delete('staff/{employee}/educations/{education}', [EmployeeEducationController::class, 'destroy'])->name('staff.educations.destroy');
+            Route::post('staff/{employee}/work-experiences', [EmployeeWorkExperienceController::class, 'store'])->name('staff.work-experiences.store');
+            Route::put('staff/{employee}/work-experiences/{workExperience}', [EmployeeWorkExperienceController::class, 'update'])->name('staff.work-experiences.update');
+            Route::delete('staff/{employee}/work-experiences/{workExperience}', [EmployeeWorkExperienceController::class, 'destroy'])->name('staff.work-experiences.destroy');
 
             Route::get('leave-requests', [LeaveController::class, 'index'])->name('leave-requests.index');
             Route::post('leave-requests', [LeaveController::class, 'store'])->name('leave-requests.store');
