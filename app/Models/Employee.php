@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 #[Fillable([
     'user_id',
@@ -101,5 +102,38 @@ class Employee extends Model
     public function assetRequests(): HasMany
     {
         return $this->hasMany(AssetRequest::class);
+    }
+
+    /**
+     * @return HasOne<EmployeePds, $this>
+     */
+    public function pds(): HasOne
+    {
+        return $this->hasOne(EmployeePds::class);
+    }
+
+    /**
+     * The employee's PDS record, prefilling the name from the linked user on first creation.
+     */
+    public function pdsRecord(): EmployeePds
+    {
+        return $this->pds()->firstOrCreate([], $this->defaultPdsNameParts());
+    }
+
+    /**
+     * @return array{surname: ?string, first_name: ?string}
+     */
+    protected function defaultPdsNameParts(): array
+    {
+        $name = trim((string) $this->user?->name);
+
+        if ($name === '') {
+            return ['surname' => null, 'first_name' => null];
+        }
+
+        $parts = preg_split('/\s+/', $name) ?: [];
+        $surname = count($parts) > 1 ? array_pop($parts) : null;
+
+        return ['surname' => $surname, 'first_name' => implode(' ', $parts)];
     }
 }

@@ -1,0 +1,68 @@
+<?php
+
+namespace App\Models;
+
+use Database\Factories\EmployeePdsFactory;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+#[Fillable([
+    'employee_id', 'surname', 'first_name', 'middle_name', 'name_extension',
+    'place_of_birth', 'height_m', 'weight_kg', 'blood_type', 'gsis_number',
+    'agency_employee_number', 'citizenship', 'dual_citizenship_type', 'dual_citizenship_country',
+    'telephone', 'mobile', 'personal_email',
+    'res_house_lot', 'res_street', 'res_subdivision', 'res_barangay', 'res_city', 'res_province', 'res_zip',
+    'perm_same_as_residential', 'perm_house_lot', 'perm_street', 'perm_subdivision', 'perm_barangay', 'perm_city', 'perm_province', 'perm_zip',
+    'spouse_surname', 'spouse_first_name', 'spouse_middle_name', 'spouse_name_extension', 'spouse_occupation', 'spouse_employer', 'spouse_business_address', 'spouse_telephone',
+    'father_surname', 'father_first_name', 'father_middle_name', 'father_name_extension',
+    'mother_surname', 'mother_first_name', 'mother_middle_name',
+    'related_to_appointing_authority', 'related_to_appointing_authority_details',
+    'guilty_admin_offense', 'guilty_admin_offense_details',
+    'criminally_charged', 'criminally_charged_details',
+    'convicted', 'convicted_details',
+    'separated_from_service', 'separated_from_service_details',
+    'candidate_resigned', 'candidate_resigned_details',
+    'immigrant_or_resident_abroad', 'immigrant_or_resident_abroad_details',
+    'is_indigenous', 'is_indigenous_details',
+    'is_pwd', 'is_pwd_details',
+    'is_solo_parent', 'is_solo_parent_details',
+])]
+class EmployeePds extends Model
+{
+    /** @use HasFactory<EmployeePdsFactory> */
+    use HasFactory;
+
+    protected $table = 'employee_pds';
+
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'height_m' => 'float',
+            'weight_kg' => 'float',
+            'perm_same_as_residential' => 'boolean',
+            'related_to_appointing_authority' => 'boolean',
+            'guilty_admin_offense' => 'boolean',
+            'criminally_charged' => 'boolean',
+            'convicted' => 'boolean',
+            'separated_from_service' => 'boolean',
+            'candidate_resigned' => 'boolean',
+            'immigrant_or_resident_abroad' => 'boolean',
+            'is_indigenous' => 'boolean',
+            'is_pwd' => 'boolean',
+            'is_solo_parent' => 'boolean',
+        ];
+    }
+
+    /**
+     * @return BelongsTo<Employee, $this>
+     */
+    public function employee(): BelongsTo
+    {
+        return $this->belongsTo(Employee::class);
+    }
+}
