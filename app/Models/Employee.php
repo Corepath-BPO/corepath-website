@@ -145,6 +145,14 @@ class Employee extends Model
     }
 
     /**
+     * @return HasMany<EmployeeVoluntaryWork, $this>
+     */
+    public function voluntaryWorks(): HasMany
+    {
+        return $this->hasMany(EmployeeVoluntaryWork::class);
+    }
+
+    /**
      * The employee's PDS record, prefilling the name from the linked user on first creation.
      */
     public function pdsRecord(): EmployeePds
