@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\EmploymentStatus;
+use Carbon\CarbonInterface;
 use Database\Factories\EmployeeFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -101,5 +102,32 @@ class Employee extends Model
     public function assetRequests(): HasMany
     {
         return $this->hasMany(AssetRequest::class);
+    }
+
+    /**
+     * Whole years of completed service since the hire date, or null when unknown.
+     */
+    public function yearsOfService(): ?int
+    {
+        if ($this->hire_date === null) {
+            return null;
+        }
+
+        return (int) $this->hire_date->diffInYears(now());
+    }
+
+    /**
+     * A human-readable length of service, e.g. "2 years 3 months", or null when unknown.
+     */
+    public function tenureForHumans(): ?string
+    {
+        if ($this->hire_date === null) {
+            return null;
+        }
+
+        return $this->hire_date->diffForHumans(now(), [
+            'parts' => 2,
+            'syntax' => CarbonInterface::DIFF_ABSOLUTE,
+        ]);
     }
 }

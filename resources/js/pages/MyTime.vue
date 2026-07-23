@@ -17,7 +17,7 @@ import {
 import { dashboard, myTime } from '@/routes';
 import * as myTimeRoutes from '@/routes/my-time';
 
-type Punch = { label: string; at: string };
+type Punch = { label: string; date: string; at: string };
 
 type Day = {
     work_date: string;

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-type Punch = { label: string; at: string };
+type Punch = { label: string; date: string; at: string };
 
 defineProps<{
     day: {
@@ -127,7 +127,7 @@ const dur = (seconds: number | null) => {
             <tbody class="divide-y divide-sidebar-border/60">
                 <tr v-for="(punch, i) in day.punches" :key="i">
                     <td class="py-2 text-muted-foreground">
-                        {{ formatDay(day.work_date) }}
+                        {{ formatDay(punch.date) }}
                     </td>
                     <td class="py-2 font-medium tabular-nums">
                         {{ punch.at }}

@@ -34,7 +34,7 @@ type Detail = {
     rest_breaks: number;
     punch_integrity: number;
     geo_integrity: number | null;
-    punches: { label: string; at: string }[];
+    punches: { label: string; date: string; at: string }[];
 };
 
 type Entry = {

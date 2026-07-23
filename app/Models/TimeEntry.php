@@ -195,7 +195,7 @@ class TimeEntry extends Model
     /**
      * The ordered punch events for the day.
      *
-     * @return list<array{label: string, at: string}>
+     * @return list<array{label: string, date: string, at: string}>
      */
     public function punches(): array
     {
@@ -210,6 +210,7 @@ class TimeEntry extends Model
             ->filter(fn (array $event): bool => $event['at'] !== null)
             ->map(fn (array $event): array => [
                 'label' => $event['label'],
+                'date' => $event['at']->toDateString(),
                 'at' => $event['at']->format('h:i:s A'),
             ])
             ->values()
