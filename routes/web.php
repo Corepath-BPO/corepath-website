@@ -49,6 +49,13 @@ Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');
 
 Route::redirect('/about-2', '/about', 301);
 
+// Legacy self-service URLs → new /my/* paths (keep old bookmarks working).
+Route::redirect('/my-time', '/my/time', 301);
+Route::redirect('/my-time/report', '/my/time/report', 301);
+Route::redirect('/leaves', '/my/leaves', 301);
+Route::redirect('/leave-calendar', '/my/calendar', 301);
+Route::redirect('/my-assets', '/my/assets', 301);
+
 Route::middleware('track.pageview')->group(function () {
     Route::get('/', HomeController::class)->name('home');
     Route::inertia('/about', 'public/About')->name('about');
@@ -84,24 +91,24 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::post('time-clock/punch-out', [TimeClockController::class, 'punchOut'])->name('time-clock.punch-out');
 
         // Personal time clock (available to every authenticated user, admins included).
-        Route::get('my-time', MyTimeController::class)->name('my-time');
-        Route::get('my-time/report', MyAttendanceReportController::class)->name('my-time.report');
+        Route::get('my/time', MyTimeController::class)->name('my-time');
+        Route::get('my/time/report', MyAttendanceReportController::class)->name('my-time.report');
 
         // Self-service leave applications.
-        Route::get('leaves', [LeaveRequestController::class, 'index'])->name('leaves.index');
-        Route::post('leaves', [LeaveRequestController::class, 'store'])->name('leaves.store');
-        Route::get('leaves/{leaveRequest}/form', LeaveFormController::class)->name('leaves.form');
-        Route::delete('leaves/{leaveRequest}', [LeaveRequestController::class, 'destroy'])->name('leaves.destroy');
-        Route::post('leave-monetizations', [LeaveMonetizationController::class, 'store'])->name('leave-monetizations.store');
-        Route::get('leave-monetizations/{leaveMonetization}/form', LeaveMonetizationFormController::class)->name('leave-monetizations.form');
-        Route::delete('leave-monetizations/{leaveMonetization}', [LeaveMonetizationController::class, 'destroy'])->name('leave-monetizations.destroy');
+        Route::get('my/leaves', [LeaveRequestController::class, 'index'])->name('leaves.index');
+        Route::post('my/leaves', [LeaveRequestController::class, 'store'])->name('leaves.store');
+        Route::get('my/leaves/{leaveRequest}/form', LeaveFormController::class)->name('leaves.form');
+        Route::delete('my/leaves/{leaveRequest}', [LeaveRequestController::class, 'destroy'])->name('leaves.destroy');
+        Route::post('my/leave-monetizations', [LeaveMonetizationController::class, 'store'])->name('leave-monetizations.store');
+        Route::get('my/leave-monetizations/{leaveMonetization}/form', LeaveMonetizationFormController::class)->name('leave-monetizations.form');
+        Route::delete('my/leave-monetizations/{leaveMonetization}', [LeaveMonetizationController::class, 'destroy'])->name('leave-monetizations.destroy');
 
         // Shared leave calendar.
-        Route::get('leave-calendar', LeaveCalendarController::class)->name('leave-calendar');
+        Route::get('my/calendar', LeaveCalendarController::class)->name('leave-calendar');
 
         // Assigned assets & accounts.
-        Route::get('my-assets', [MyAssetsController::class, 'index'])->name('my-assets');
-        Route::post('my-assets/{issuance}/acknowledge', [MyAssetsController::class, 'acknowledge'])->name('my-assets.acknowledge');
+        Route::get('my/assets', [MyAssetsController::class, 'index'])->name('my-assets');
+        Route::post('my/assets/{issuance}/acknowledge', [MyAssetsController::class, 'acknowledge'])->name('my-assets.acknowledge');
         Route::post('asset-requests', [AssetRequestController::class, 'store'])->name('asset-requests.store');
         Route::post('asset-requests/{assetRequest}/cancel', [AssetRequestController::class, 'cancel'])->name('asset-requests.cancel');
 
