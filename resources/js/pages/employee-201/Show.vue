@@ -1,8 +1,12 @@
 <script setup lang="ts">
 import { Head } from '@inertiajs/vue3';
+import { FileDown } from 'lucide-vue-next';
 import Employee201Form from '@/components/employee-201/Employee201Form.vue';
 import PageHeader from '@/components/PageHeader.vue';
-import { show as my201File } from '@/actions/App/Http/Controllers/Employee/My201FileController';
+import {
+    pdf as pdsPdf,
+    show as my201File,
+} from '@/actions/App/Http/Controllers/Employee/My201FileController';
 import { dashboard } from '@/routes';
 
 type Option = { value: string; label: string };
@@ -52,10 +56,21 @@ defineOptions({
     <Head title="My 201 File" />
 
     <div class="flex flex-1 flex-col gap-6 p-4">
-        <PageHeader
-            title="My 201 File"
-            :description="`Personal Data Sheet — ${employee.name ?? 'Employee'}`"
-        />
+        <div class="flex flex-wrap items-start justify-between gap-3">
+            <PageHeader
+                title="My 201 File"
+                :description="`Personal Data Sheet — ${employee.name ?? 'Employee'}`"
+            />
+            <a
+                :href="pdsPdf.url()"
+                target="_blank"
+                rel="noopener"
+                class="inline-flex shrink-0 items-center gap-1.5 rounded-md border border-input bg-transparent px-3 py-1.5 text-sm font-medium shadow-xs transition hover:bg-accent"
+            >
+                <FileDown class="h-4 w-4" />
+                Download PDF
+            </a>
+        </div>
 
         <Employee201Form
             :can-edit="canEdit"

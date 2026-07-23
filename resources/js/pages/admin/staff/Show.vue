@@ -1,9 +1,16 @@
 <script setup lang="ts">
 import { Head, Link, useForm } from '@inertiajs/vue3';
-import { ArrowLeft, CalendarClock, IdCard, Wallet } from 'lucide-vue-next';
+import {
+    ArrowLeft,
+    CalendarClock,
+    FileDown,
+    IdCard,
+    Wallet,
+} from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 import Employee201Form from '@/components/employee-201/Employee201Form.vue';
 import InputError from '@/components/InputError.vue';
+import { pds201Pdf } from '@/actions/App/Http/Controllers/Admin/StaffController';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
@@ -226,6 +233,15 @@ const employmentTone = (status: string) => {
                 >
                     <IdCard class="h-4 w-4" />
                     Profile PDF
+                </a>
+                <a
+                    :href="pds201Pdf.url(staff.id)"
+                    target="_blank"
+                    rel="noopener"
+                    class="inline-flex items-center gap-1.5 rounded-md border border-input bg-transparent px-3 py-1.5 text-sm font-medium shadow-xs transition hover:bg-accent"
+                >
+                    <FileDown class="h-4 w-4" />
+                    201 PDF
                 </a>
                 <button
                     type="button"

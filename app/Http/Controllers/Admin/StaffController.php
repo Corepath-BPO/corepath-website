@@ -17,6 +17,7 @@ use App\Models\TimeEntry;
 use App\Models\User;
 use App\Notifications\StaffWelcomeNotification;
 use App\Support\AttendanceReport;
+use App\Support\Employee201Pdf;
 use App\Support\EmployeeFilePayload;
 use App\Support\LeaveAccrual;
 use Barryvdh\DomPDF\Facade\Pdf;
@@ -157,6 +158,11 @@ class StaffController extends Controller
         ])->setPaper('a4');
 
         return $pdf->stream('Employee-'.Str::slug($employee->user->name).'.pdf');
+    }
+
+    public function pds201Pdf(Employee $employee): HttpResponse
+    {
+        return Employee201Pdf::stream($employee);
     }
 
     public function attendancePdf(Request $request, Employee $employee): HttpResponse
