@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useForm } from '@inertiajs/vue3';
-import { Save } from 'lucide-vue-next';
+import { Pencil, Save, X } from 'lucide-vue-next';
+import { ref } from 'vue';
 import InputError from '@/components/InputError.vue';
 import RepeatingSection from '@/components/employee-201/RepeatingSection.vue';
 import { Button } from '@/components/ui/button';
@@ -71,8 +72,21 @@ const props = defineProps<{
 
 const form = useForm<Record<string, any>>({ ...props.pds });
 
+const editing = ref(false);
+
 function savePersonal(): void {
-    form.put(props.endpoints.pds, { preserveScroll: true });
+    form.put(props.endpoints.pds, {
+        preserveScroll: true,
+        onSuccess: () => {
+            editing.value = false;
+        },
+    });
+}
+
+function cancelEditing(): void {
+    form.reset();
+    form.clearErrors();
+    editing.value = false;
 }
 
 const personalFields: SimpleField[] = [
@@ -235,19 +249,54 @@ const skillFields = [
 
 <template>
     <div class="flex flex-col gap-6">
+        <div
+            v-if="canEdit"
+            class="flex items-center justify-between gap-2 rounded-xl border bg-card px-4 py-3"
+        >
+            <p class="text-sm text-muted-foreground">
+                {{
+                    editing
+                        ? 'Editing — make your changes and save.'
+                        : 'View only. Click Edit to make changes.'
+                }}
+            </p>
+            <div class="flex gap-2">
+                <template v-if="editing">
+                    <Button
+                        type="button"
+                        variant="outline"
+                        @click="cancelEditing"
+                    >
+                        <X class="mr-1 size-4" /> Cancel
+                    </Button>
+                    <Button
+                        type="button"
+                        :disabled="form.processing"
+                        @click="savePersonal"
+                    >
+                        <Save class="mr-1 size-4" />
+                        {{ form.processing ? 'Saving…' : 'Save' }}
+                    </Button>
+                </template>
+                <Button v-else type="button" @click="editing = true">
+                    <Pencil class="mr-1 size-4" /> Edit
+                </Button>
+            </div>
+        </div>
+
         <form class="flex flex-col gap-6" @submit.prevent="savePersonal">
             <section class="rounded-xl border bg-card p-4">
                 <h3 class="mb-4 font-semibold">Personal Information</h3>
                 <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                     <div v-for="field in personalFields" :key="field.key" class="grid gap-1.5">
                         <Label :for="field.key">{{ field.label }}</Label>
-                        <Select v-if="field.type === 'select'" v-model="form[field.key]" :disabled="!canEdit">
+                        <Select v-if="field.type === 'select'" v-model="form[field.key]" :disabled="!editing">
                             <SelectTrigger :id="field.key"><SelectValue placeholder="Select…" /></SelectTrigger>
                             <SelectContent>
                                 <SelectItem v-for="o in field.options" :key="o.value" :value="o.value">{{ o.label }}</SelectItem>
                             </SelectContent>
                         </Select>
-                        <Input v-else :id="field.key" v-model="form[field.key]" :type="field.type ?? 'text'" :step="field.type === 'number' ? 'any' : undefined" :disabled="!canEdit" />
+                        <Input v-else :id="field.key" v-model="form[field.key]" :type="field.type ?? 'text'" :step="field.type === 'number' ? 'any' : undefined" :disabled="!editing" />
                         <InputError :message="form.errors[field.key]" />
                     </div>
                 </div>
@@ -258,7 +307,7 @@ const skillFields = [
                 <div class="grid gap-4 sm:grid-cols-3">
                     <div v-for="field in contactFields" :key="field.key" class="grid gap-1.5">
                         <Label :for="field.key">{{ field.label }}</Label>
-                        <Input :id="field.key" v-model="form[field.key]" :type="field.type ?? 'text'" :disabled="!canEdit" />
+                        <Input :id="field.key" v-model="form[field.key]" :type="field.type ?? 'text'" :disabled="!editing" />
                         <InputError :message="form.errors[field.key]" />
                     </div>
                 </div>
@@ -270,7 +319,7 @@ const skillFields = [
                     <div class="grid gap-4 sm:grid-cols-2">
                         <div v-for="field in governmentIdFields" :key="field.key" class="grid gap-1.5">
                             <Label :for="field.key">{{ field.label }}</Label>
-                            <Input :id="field.key" v-model="form[field.key]" :disabled="!canEdit" />
+                            <Input :id="field.key" v-model="form[field.key]" :disabled="!editing" />
                             <InputError :message="form.errors[field.key]" />
                         </div>
                     </div>
@@ -281,7 +330,7 @@ const skillFields = [
                     <div class="grid gap-4 sm:grid-cols-2">
                         <div v-for="field in emergencyFields" :key="field.key" class="grid gap-1.5">
                             <Label :for="field.key">{{ field.label }}</Label>
-                            <Input :id="field.key" v-model="form[field.key]" :disabled="!canEdit" />
+                            <Input :id="field.key" v-model="form[field.key]" :disabled="!editing" />
                             <InputError :message="form.errors[field.key]" />
                         </div>
                     </div>
@@ -294,7 +343,7 @@ const skillFields = [
                     <div class="grid gap-4 sm:grid-cols-2">
                         <div v-for="field in residentialFields" :key="field.key" class="grid gap-1.5">
                             <Label :for="field.key">{{ field.label }}</Label>
-                            <Input :id="field.key" v-model="form[field.key]" :disabled="!canEdit" />
+                            <Input :id="field.key" v-model="form[field.key]" :disabled="!editing" />
                             <InputError :message="form.errors[field.key]" />
                         </div>
                     </div>
@@ -304,14 +353,14 @@ const skillFields = [
                     <div class="mb-4 flex items-center justify-between gap-2">
                         <h3 class="font-semibold">Permanent Address</h3>
                         <label class="flex items-center gap-2 text-sm">
-                            <Checkbox v-model="form.perm_same_as_residential" :disabled="!canEdit" />
+                            <Checkbox v-model="form.perm_same_as_residential" :disabled="!editing" />
                             Same as residential
                         </label>
                     </div>
                     <div v-if="!form.perm_same_as_residential" class="grid gap-4 sm:grid-cols-2">
                         <div v-for="field in permanentFields" :key="field.key" class="grid gap-1.5">
                             <Label :for="field.key">{{ field.label }}</Label>
-                            <Input :id="field.key" v-model="form[field.key]" :disabled="!canEdit" />
+                            <Input :id="field.key" v-model="form[field.key]" :disabled="!editing" />
                             <InputError :message="form.errors[field.key]" />
                         </div>
                     </div>
@@ -325,7 +374,7 @@ const skillFields = [
                 <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                     <div v-for="field in spouseFields" :key="field.key" class="grid gap-1.5">
                         <Label :for="field.key">{{ field.label }}</Label>
-                        <Input :id="field.key" v-model="form[field.key]" :disabled="!canEdit" />
+                        <Input :id="field.key" v-model="form[field.key]" :disabled="!editing" />
                         <InputError :message="form.errors[field.key]" />
                     </div>
                 </div>
@@ -333,7 +382,7 @@ const skillFields = [
                 <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                     <div v-for="field in fatherFields" :key="field.key" class="grid gap-1.5">
                         <Label :for="field.key">{{ field.label }}</Label>
-                        <Input :id="field.key" v-model="form[field.key]" :disabled="!canEdit" />
+                        <Input :id="field.key" v-model="form[field.key]" :disabled="!editing" />
                         <InputError :message="form.errors[field.key]" />
                     </div>
                 </div>
@@ -341,7 +390,7 @@ const skillFields = [
                 <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                     <div v-for="field in motherFields" :key="field.key" class="grid gap-1.5">
                         <Label :for="field.key">{{ field.label }}</Label>
-                        <Input :id="field.key" v-model="form[field.key]" :disabled="!canEdit" />
+                        <Input :id="field.key" v-model="form[field.key]" :disabled="!editing" />
                         <InputError :message="form.errors[field.key]" />
                     </div>
                 </div>
@@ -352,19 +401,19 @@ const skillFields = [
                 <div class="flex flex-col gap-4">
                     <div v-for="item in declarations" :key="item.key" class="rounded-lg border p-3">
                         <label class="flex items-start gap-3 text-sm">
-                            <Checkbox v-model="form[item.key]" :disabled="!canEdit" class="mt-0.5" />
+                            <Checkbox v-model="form[item.key]" :disabled="!editing" class="mt-0.5" />
                             <span>{{ item.label }}</span>
                         </label>
                         <div v-if="form[item.key]" class="mt-2 pl-7">
                             <Label :for="item.detail" class="text-xs">If yes, give details</Label>
-                            <textarea :id="item.detail" v-model="form[item.detail]" :disabled="!canEdit" rows="2" class="mt-1 w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-xs outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50" />
+                            <textarea :id="item.detail" v-model="form[item.detail]" :disabled="!editing" rows="2" class="mt-1 w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-xs outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50" />
                             <InputError :message="form.errors[item.detail]" />
                         </div>
                     </div>
                 </div>
             </section>
 
-            <div v-if="canEdit" class="sticky bottom-4 flex justify-end">
+            <div v-if="editing" class="sticky bottom-4 flex justify-end">
                 <Button type="submit" :disabled="form.processing" class="shadow-lg">
                     <Save class="mr-1 size-4" />
                     {{ form.processing ? 'Saving…' : 'Save Personal Details' }}
@@ -372,13 +421,13 @@ const skillFields = [
             </div>
         </form>
 
-        <RepeatingSection title="Educational Background" :rows="educations" :fields="(educationFields as unknown as any[])" :can-edit="canEdit" :base-url="endpoints.educations" />
-        <RepeatingSection title="Work Experience" :rows="workExperiences" :fields="(workFields as unknown as any[])" :can-edit="canEdit" :base-url="endpoints.workExperiences" />
-        <RepeatingSection title="Civil Service Eligibility" :rows="eligibilities" :fields="(eligibilityFields as unknown as any[])" :can-edit="canEdit" :base-url="endpoints.eligibilities" />
-        <RepeatingSection title="Learning & Development (Trainings)" :rows="trainings" :fields="(trainingFields as unknown as any[])" :can-edit="canEdit" :base-url="endpoints.trainings" />
-        <RepeatingSection title="Voluntary Work" :rows="voluntaryWorks" :fields="(voluntaryFields as unknown as any[])" :can-edit="canEdit" :base-url="endpoints.voluntaryWorks" />
-        <RepeatingSection title="Children" :rows="children" :fields="(childrenFields as unknown as any[])" :can-edit="canEdit" :base-url="endpoints.children" />
-        <RepeatingSection title="Character References" :rows="references" :fields="(referenceFields as unknown as any[])" :can-edit="canEdit" :base-url="endpoints.references" />
-        <RepeatingSection title="Special Skills, Hobbies, Recognitions & Memberships" :rows="skills" :fields="(skillFields as unknown as any[])" :can-edit="canEdit" :base-url="endpoints.skills" />
+        <RepeatingSection title="Educational Background" :rows="educations" :fields="(educationFields as unknown as any[])" :can-edit="editing" :base-url="endpoints.educations" />
+        <RepeatingSection title="Work Experience" :rows="workExperiences" :fields="(workFields as unknown as any[])" :can-edit="editing" :base-url="endpoints.workExperiences" />
+        <RepeatingSection title="Civil Service Eligibility" :rows="eligibilities" :fields="(eligibilityFields as unknown as any[])" :can-edit="editing" :base-url="endpoints.eligibilities" />
+        <RepeatingSection title="Learning & Development (Trainings)" :rows="trainings" :fields="(trainingFields as unknown as any[])" :can-edit="editing" :base-url="endpoints.trainings" />
+        <RepeatingSection title="Voluntary Work" :rows="voluntaryWorks" :fields="(voluntaryFields as unknown as any[])" :can-edit="editing" :base-url="endpoints.voluntaryWorks" />
+        <RepeatingSection title="Children" :rows="children" :fields="(childrenFields as unknown as any[])" :can-edit="editing" :base-url="endpoints.children" />
+        <RepeatingSection title="Character References" :rows="references" :fields="(referenceFields as unknown as any[])" :can-edit="editing" :base-url="endpoints.references" />
+        <RepeatingSection title="Special Skills, Hobbies, Recognitions & Memberships" :rows="skills" :fields="(skillFields as unknown as any[])" :can-edit="editing" :base-url="endpoints.skills" />
     </div>
 </template>

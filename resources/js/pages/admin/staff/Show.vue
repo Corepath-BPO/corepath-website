@@ -97,14 +97,14 @@ defineOptions({
 });
 
 const tabs = [
+    { key: '201', label: '201 File' },
     { key: 'employment', label: 'Employment' },
     { key: 'accounts', label: 'Accounts' },
-    { key: '201', label: '201 File' },
     { key: 'attendance', label: 'Attendance' },
     { key: 'leaves', label: 'Leave History' },
 ] as const;
 
-const activeTab = ref<(typeof tabs)[number]['key']>('employment');
+const activeTab = ref<(typeof tabs)[number]['key']>('201');
 
 // --- Attendance PDF date-range modal ---
 const pad = (n: number) => String(n).padStart(2, '0');
