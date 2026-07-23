@@ -27,6 +27,7 @@ class StoreIssuanceRequest extends FormRequest
             'supervisor_id' => ['nullable', 'integer', Rule::exists('employees', 'id')],
             'notes' => ['nullable', 'string', 'max:2000'],
             'finalize' => ['boolean'],
+            'request_id' => ['nullable', 'integer', Rule::exists('asset_requests', 'id')],
 
             'asset_ids' => ['array'],
             'asset_ids.*' => ['integer', Rule::exists('assets', 'id')->where('status', AssetStatus::Available->value)],

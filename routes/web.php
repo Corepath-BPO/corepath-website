@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\AccountController;
 use App\Http\Controllers\Admin\AnnouncementController;
 use App\Http\Controllers\Admin\AssetController;
+use App\Http\Controllers\Admin\AssetRequestController as AdminAssetRequestController;
 use App\Http\Controllers\Admin\AttendanceController;
 use App\Http\Controllers\Admin\CareerController;
 use App\Http\Controllers\Admin\ContactRequestController;
@@ -175,6 +176,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::get('issuances/{issuance}', [IssuanceController::class, 'show'])->name('issuances.show');
             Route::get('issuances/{issuance}/agreement', [IssuanceController::class, 'agreement'])->name('issuances.agreement');
             Route::post('issuances/{issuance}/items/{item}/return', [IssuanceController::class, 'returnItem'])->name('issuances.items.return');
+
+            Route::get('requests', [AdminAssetRequestController::class, 'index'])->name('requests.index');
+            Route::post('requests/{assetRequest}/approve', [AdminAssetRequestController::class, 'approve'])->name('requests.approve');
+            Route::post('requests/{assetRequest}/reject', [AdminAssetRequestController::class, 'reject'])->name('requests.reject');
         });
     });
 });

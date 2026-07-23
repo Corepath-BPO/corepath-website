@@ -3,6 +3,8 @@
 namespace App\Http\Middleware;
 
 use App\Enums\IssuanceStatus;
+use App\Enums\Module;
+use App\Models\AssetRequest;
 use App\Models\TimeEntry;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -46,6 +48,7 @@ class HandleInertiaRequests extends Middleware
             ],
             'timeClock' => fn () => $this->timeClock($request),
             'pendingAgreements' => fn () => $this->pendingAgreements($request),
+            'pendingAssetRequests' => fn () => $this->pendingAssetRequests($request),
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
         ];
     }
@@ -64,6 +67,20 @@ class HandleInertiaRequests extends Middleware
         return $employee->issuances()
             ->where('status', IssuanceStatus::Pending)
             ->count();
+    }
+
+    /**
+     * Number of pending asset requests awaiting review for Inventory admins.
+     */
+    private function pendingAssetRequests(Request $request): int
+    {
+        $user = $request->user();
+
+        if ($user === null || ! $user->canAccessModule(Module::Inventory)) {
+            return 0;
+        }
+
+        return AssetRequest::pending()->count();
     }
 
     /**

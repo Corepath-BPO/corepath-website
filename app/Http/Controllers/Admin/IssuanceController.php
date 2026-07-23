@@ -6,17 +6,21 @@ use App\Enums\AccountSystem;
 use App\Enums\AssetCondition;
 use App\Enums\AssetStatus;
 use App\Enums\IssuanceStatus;
+use App\Enums\RequestItemKind;
+use App\Enums\RequestStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\ReturnIssuanceItemRequest;
 use App\Http\Requests\StoreIssuanceRequest;
 use App\Models\Account;
 use App\Models\Asset;
+use App\Models\AssetRequest;
 use App\Models\Employee;
 use App\Models\Issuance;
 use App\Models\IssuanceItem;
 use App\Support\SignatureStorage;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Http\Response as HttpResponse;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -47,8 +51,14 @@ class IssuanceController extends Controller
         ]);
     }
 
-    public function create(): Response
+    public function create(Request $request): Response
     {
+        $assetRequest = AssetRequest::query()
+            ->with('items')
+            ->whereKey($request->integer('request'))
+            ->where('status', RequestStatus::Approved)
+            ->first();
+
         return Inertia::render('admin/issuances/Create', [
             'employees' => $this->employeeOptions(),
             'availableAssets' => Asset::available()
@@ -63,6 +73,17 @@ class IssuanceController extends Controller
                     'condition_label' => $asset->condition->label(),
                 ]),
             'accountSystems' => $this->options(AccountSystem::cases()),
+            'fromRequest' => $assetRequest === null ? null : [
+                'id' => $assetRequest->id,
+                'employee_id' => $assetRequest->employee_id,
+                'hints' => $assetRequest->items
+                    ->map(fn ($item): string => $item->kind === RequestItemKind::Asset
+                        ? ($item->asset_type?->label() ?? '')
+                        : ($item->account_system?->label() ?? ''))
+                    ->filter()
+                    ->values()
+                    ->all(),
+            ],
         ]);
     }
 
@@ -74,6 +95,17 @@ class IssuanceController extends Controller
         $signaturePath = SignatureStorage::store($data['issuer_signature'] ?? null, 'issuer');
 
         DB::transaction(function () use ($data, $finalize, $signaturePath, $request): void {
+            $assetRequest = null;
+
+            if (isset($data['request_id'])) {
+                $assetRequest = AssetRequest::query()
+                    ->lockForUpdate()
+                    ->findOrFail($data['request_id']);
+
+                abort_unless($assetRequest->status === RequestStatus::Approved, 422);
+                abort_unless($assetRequest->employee_id === $data['employee_id'], 422);
+            }
+
             $issuance = Issuance::create([
                 'employee_id' => $data['employee_id'],
                 'issued_date' => $data['issued_date'],
@@ -105,6 +137,13 @@ class IssuanceController extends Controller
                     'label' => $account['label'] ?? null,
                     'username_or_email' => $account['username_or_email'],
                     'date_granted' => $data['issued_date'],
+                ]);
+            }
+
+            if ($assetRequest !== null) {
+                $assetRequest->update([
+                    'status' => RequestStatus::Fulfilled,
+                    'issuance_id' => $issuance->id,
                 ]);
             }
         });

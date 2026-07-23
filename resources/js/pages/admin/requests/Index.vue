@@ -1,0 +1,267 @@
+<script setup lang="ts">
+import { Head, router, useForm } from '@inertiajs/vue3';
+import { Check, X } from 'lucide-vue-next';
+import { computed, ref } from 'vue';
+import {
+    approve,
+    reject,
+} from '@/actions/App/Http/Controllers/Admin/AssetRequestController';
+import InputError from '@/components/InputError.vue';
+import PageHeader from '@/components/PageHeader.vue';
+import { Button } from '@/components/ui/button';
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogFooter,
+    DialogHeader,
+    DialogTitle,
+} from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '@/components/ui/select';
+import { dashboard } from '@/routes';
+import * as adminRequests from '@/routes/admin/requests';
+
+type AssetRequestRow = {
+    id: number;
+    employee_name: string | null;
+    summary: string;
+    note: string | null;
+    submitted_at: string;
+    status: string;
+    status_label: string;
+};
+
+const props = defineProps<{ requests: AssetRequestRow[] }>();
+
+const search = ref('');
+const statusFilter = ref('all');
+const rejectingId = ref<number | null>(null);
+const rejectForm = useForm({ decision_reason: '' });
+
+const statusClasses: Record<string, string> = {
+    pending: 'bg-amber-500/10 text-amber-600',
+    approved: 'bg-sky-500/10 text-sky-600',
+    rejected: 'bg-rose-500/10 text-rose-600',
+    fulfilled: 'bg-emerald-500/10 text-emerald-600',
+    cancelled: 'bg-muted text-muted-foreground',
+};
+
+const filtered = computed(() => {
+    const term = search.value.trim().toLowerCase();
+
+    return props.requests.filter((request) => {
+        if (
+            statusFilter.value !== 'all' &&
+            request.status !== statusFilter.value
+        ) {
+            return false;
+        }
+
+        return (
+            term === '' ||
+            `${request.employee_name ?? ''} ${request.summary}`
+                .toLowerCase()
+                .includes(term)
+        );
+    });
+});
+
+const approveRequest = (request: AssetRequestRow) => {
+    router.post(approve.url(request.id));
+};
+
+const closeRejectDialog = () => {
+    rejectingId.value = null;
+    rejectForm.reset();
+    rejectForm.clearErrors();
+};
+
+const submitRejection = () => {
+    if (rejectingId.value === null) {
+        return;
+    }
+
+    rejectForm.post(reject.url(rejectingId.value), {
+        onSuccess: closeRejectDialog,
+    });
+};
+
+defineOptions({
+    layout: {
+        breadcrumbs: [
+            { title: 'Dashboard', href: dashboard() },
+            { title: 'Requests', href: adminRequests.index() },
+        ],
+    },
+});
+</script>
+
+<template>
+    <Head title="Asset Requests" />
+
+    <div class="flex flex-1 flex-col gap-6 p-4">
+        <PageHeader
+            title="Asset Requests"
+            description="Review equipment and account-access requests from staff."
+        />
+
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
+            <Input
+                v-model="search"
+                placeholder="Search requests…"
+                class="sm:max-w-xs"
+            />
+            <Select v-model="statusFilter">
+                <SelectTrigger class="sm:w-52"
+                    ><SelectValue placeholder="All statuses"
+                /></SelectTrigger>
+                <SelectContent>
+                    <SelectItem value="all">All statuses</SelectItem>
+                    <SelectItem
+                        v-for="status in [
+                            'pending',
+                            'approved',
+                            'rejected',
+                            'fulfilled',
+                            'cancelled',
+                        ]"
+                        :key="status"
+                        :value="status"
+                    >
+                        {{ status.charAt(0).toUpperCase() + status.slice(1) }}
+                    </SelectItem>
+                </SelectContent>
+            </Select>
+        </div>
+
+        <div
+            class="overflow-x-auto rounded-xl border border-sidebar-border/70 bg-card dark:border-sidebar-border"
+        >
+            <table class="w-full text-sm">
+                <thead class="border-b border-sidebar-border/60 bg-muted/30">
+                    <tr class="text-xs text-muted-foreground">
+                        <th class="px-5 py-3 text-left font-semibold">
+                            Employee
+                        </th>
+                        <th class="px-5 py-3 text-left font-semibold">
+                            Requested
+                        </th>
+                        <th class="px-5 py-3 text-left font-semibold">
+                            Submitted
+                        </th>
+                        <th class="px-5 py-3 text-left font-semibold">
+                            Status
+                        </th>
+                        <th class="px-5 py-3 text-right font-semibold">
+                            Actions
+                        </th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-sidebar-border/60">
+                    <tr
+                        v-for="request in filtered"
+                        :key="request.id"
+                        class="hover:bg-muted/20"
+                    >
+                        <td class="px-5 py-3 font-medium">
+                            {{ request.employee_name ?? '—' }}
+                        </td>
+                        <td class="px-5 py-3">
+                            <p>{{ request.summary || '—' }}</p>
+                            <p
+                                v-if="request.note"
+                                class="mt-1 text-xs text-muted-foreground"
+                            >
+                                {{ request.note }}
+                            </p>
+                        </td>
+                        <td class="px-5 py-3 text-muted-foreground">
+                            {{ request.submitted_at }}
+                        </td>
+                        <td class="px-5 py-3">
+                            <span
+                                :class="[
+                                    'rounded-full px-2.5 py-1 text-xs font-medium',
+                                    statusClasses[request.status] ??
+                                        'bg-muted text-muted-foreground',
+                                ]"
+                                >{{ request.status_label }}</span
+                            >
+                        </td>
+                        <td class="px-5 py-3">
+                            <div
+                                v-if="request.status === 'pending'"
+                                class="flex justify-end gap-2"
+                            >
+                                <Button
+                                    size="sm"
+                                    @click="approveRequest(request)"
+                                    ><Check class="h-4 w-4" />Approve</Button
+                                ><Button
+                                    size="sm"
+                                    variant="outline"
+                                    @click="rejectingId = request.id"
+                                    ><X class="h-4 w-4" />Reject</Button
+                                >
+                            </div>
+                        </td>
+                    </tr>
+                    <tr v-if="filtered.length === 0">
+                        <td
+                            colspan="5"
+                            class="px-5 py-10 text-center text-sm text-muted-foreground"
+                        >
+                            No requests match your filters.
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <Dialog
+            :open="rejectingId !== null"
+            @update:open="(open) => !open && closeRejectDialog()"
+        >
+            <DialogContent class="sm:max-w-lg"
+                ><form class="space-y-5" @submit.prevent="submitRejection">
+                    <DialogHeader
+                        ><DialogTitle>Reject request</DialogTitle
+                        ><DialogDescription
+                            >Tell the employee why this request cannot be
+                            approved.</DialogDescription
+                        ></DialogHeader
+                    >
+                    <div>
+                        <label class="text-sm font-medium" for="decision_reason"
+                            >Reason</label
+                        ><textarea
+                            id="decision_reason"
+                            v-model="rejectForm.decision_reason"
+                            class="mt-2 min-h-28 w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+                        /><InputError
+                            class="mt-2"
+                            :message="rejectForm.errors.decision_reason"
+                        />
+                    </div>
+                    <DialogFooter
+                        ><Button
+                            type="button"
+                            variant="outline"
+                            @click="closeRejectDialog"
+                            >Cancel</Button
+                        ><Button type="submit" :disabled="rejectForm.processing"
+                            >Reject request</Button
+                        ></DialogFooter
+                    >
+                </form></DialogContent
+            >
+        </Dialog>
+    </div>
+</template>

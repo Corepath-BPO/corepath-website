@@ -30,7 +30,7 @@ enum Module: string
             self::Hr => ['staff', 'leave-requests', 'leave-monetizations', 'attendance', 'announcements', 'departments', 'positions'],
             self::Recruitment => ['careers', 'applications'],
             self::Company => ['contact-requests', 'testimonials', 'partner-logos', 'users'],
-            self::Inventory => ['assets', 'accounts', 'issuances'],
+            self::Inventory => ['assets', 'accounts', 'issuances', 'requests'],
         };
     }
 

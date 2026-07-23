@@ -12,6 +12,7 @@ test('module resolves owning module from route name', function () {
     expect(Module::fromRouteName('admin.applications.show'))->toBe(Module::Recruitment);
     expect(Module::fromRouteName('admin.users.index'))->toBe(Module::Company);
     expect(Module::fromRouteName('admin.assets.index'))->toBe(Module::Inventory);
+    expect(Module::fromRouteName('admin.requests.index'))->toBe(Module::Inventory);
     expect(Module::fromRouteName('dashboard'))->toBeNull();
     expect(Module::fromRouteName('admin.nonexistent.index'))->toBeNull();
 });

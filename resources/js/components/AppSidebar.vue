@@ -15,6 +15,7 @@ import {
     FileText,
     IdCard,
     Image,
+    Inbox,
     KeyRound,
     Laptop,
     LayoutGrid,
@@ -62,6 +63,7 @@ import * as adminLeaveMonetizations from '@/routes/admin/leave-monetizations';
 import * as adminLeaveRequests from '@/routes/admin/leave-requests';
 import * as adminPartnerLogos from '@/routes/admin/partner-logos';
 import * as adminPositions from '@/routes/admin/positions';
+import * as adminRequests from '@/routes/admin/requests';
 import * as adminStaff from '@/routes/admin/staff';
 import * as adminTestimonials from '@/routes/admin/testimonials';
 import * as adminUsers from '@/routes/admin/users';
@@ -77,6 +79,10 @@ const moduleAccess = computed<string[]>(
 
 const pendingAgreements = computed<number>(
     () => (page.props.pendingAgreements as number | undefined) ?? 0,
+);
+
+const pendingAssetRequests = computed<number>(
+    () => (page.props.pendingAssetRequests as number | undefined) ?? 0,
 );
 
 const canAccess = (value: Workspace): boolean =>
@@ -175,11 +181,17 @@ const careersNavItems: NavItem[] = [
     { title: 'Applications', href: adminApplications.index(), icon: FileText },
 ];
 
-const inventoryNavItems: NavItem[] = [
+const inventoryNavItems = computed<NavItem[]>(() => [
     { title: 'Assets', href: adminAssets.index(), icon: Boxes },
     { title: 'Issuances', href: adminIssuances.index(), icon: ClipboardList },
+    {
+        title: 'Requests',
+        href: adminRequests.index(),
+        icon: Inbox,
+        badge: pendingAssetRequests.value || undefined,
+    },
     { title: 'Accounts', href: adminAccounts.index(), icon: KeyRound },
-];
+]);
 
 const websiteNavItems: NavItem[] = [
     {
@@ -203,7 +215,7 @@ const adminNavItems = computed<NavItem[]>(() => {
         case 'recruitment':
             return [dashboardItem, ...careersNavItems];
         case 'inventory':
-            return [dashboardItem, ...inventoryNavItems];
+            return [dashboardItem, ...inventoryNavItems.value];
         case 'company':
             return [dashboardItem, ...websiteNavItems];
         default:

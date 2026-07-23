@@ -29,10 +29,15 @@ type AvailableAsset = {
     condition_label: string;
 };
 
-defineProps<{
+const props = defineProps<{
     employees: EmployeeOption[];
     availableAssets: AvailableAsset[];
     accountSystems: Option[];
+    fromRequest: {
+        id: number;
+        employee_id: number;
+        hints: string[];
+    } | null;
 }>();
 
 const today = new Date().toISOString().slice(0, 10);
@@ -46,8 +51,9 @@ const form = useForm<{
     notes: string;
     issuer_signature: string | null;
     finalize: boolean;
+    request_id: number | null;
 }>({
-    employee_id: '',
+    employee_id: props.fromRequest ? String(props.fromRequest.employee_id) : '',
     issued_date: today,
     supervisor_id: 'none',
     asset_ids: [],
@@ -55,6 +61,7 @@ const form = useForm<{
     notes: '',
     issuer_signature: null,
     finalize: true,
+    request_id: props.fromRequest?.id ?? null,
 });
 
 const toggleAsset = (id: number) => {
@@ -108,6 +115,14 @@ defineOptions({
 
         <form class="grid gap-6 lg:grid-cols-3" @submit.prevent="submit(true)">
             <div class="space-y-6 lg:col-span-2">
+                <div
+                    v-if="fromRequest"
+                    class="rounded-lg border border-sky-500/30 bg-sky-500/10 px-4 py-3 text-sm"
+                >
+                    <span class="font-medium">Requested:</span>
+                    {{ fromRequest.hints.join(' · ') }}
+                </div>
+
                 <section
                     class="space-y-5 rounded-xl border border-sidebar-border/70 bg-card p-5 dark:border-sidebar-border"
                 >

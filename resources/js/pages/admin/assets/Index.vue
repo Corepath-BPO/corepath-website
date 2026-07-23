@@ -253,7 +253,9 @@ defineOptions({
                 class="overflow-x-auto rounded-xl border border-sidebar-border/70 bg-card dark:border-sidebar-border"
             >
                 <table class="w-full text-sm">
-                    <thead class="border-b border-sidebar-border/60 bg-muted/30">
+                    <thead
+                        class="border-b border-sidebar-border/60 bg-muted/30"
+                    >
                         <tr class="text-xs text-muted-foreground">
                             <th class="px-5 py-3 text-left font-semibold">
                                 Asset
@@ -364,7 +366,9 @@ defineOptions({
                 <form class="space-y-5" @submit.prevent="submit">
                     <DialogHeader>
                         <DialogTitle>
-                            {{ editingId === null ? 'New Asset' : 'Edit Asset' }}
+                            {{
+                                editingId === null ? 'New Asset' : 'Edit Asset'
+                            }}
                         </DialogTitle>
                         <DialogDescription>
                             Catalog one physical item. Retire assets with
@@ -415,7 +419,9 @@ defineOptions({
                     </div>
 
                     <div>
-                        <label class="text-sm font-medium" for="name">Name</label>
+                        <label class="text-sm font-medium" for="name"
+                            >Name</label
+                        >
                         <Input id="name" v-model="form.name" class="mt-2" />
                         <InputError class="mt-2" :message="form.errors.name" />
                     </div>
@@ -462,7 +468,9 @@ defineOptions({
                                     id="condition"
                                     class="mt-2 w-full"
                                 >
-                                    <SelectValue placeholder="Select condition" />
+                                    <SelectValue
+                                        placeholder="Select condition"
+                                    />
                                 </SelectTrigger>
                                 <SelectContent>
                                     <SelectItem
