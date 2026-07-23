@@ -167,7 +167,7 @@ function displayValue(row: Row, field: Field): string {
         </ul>
 
         <Dialog v-model:open="dialogOpen">
-            <DialogContent class="max-h-[85vh] overflow-y-auto sm:max-w-2xl">
+            <DialogContent class="sm:max-w-2xl">
                 <DialogHeader>
                     <DialogTitle>
                         {{ editingId === null ? 'Add' : 'Edit' }} — {{ title }}

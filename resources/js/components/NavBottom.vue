@@ -29,10 +29,10 @@ const { isCurrentUrl } = useCurrentUrl();
 
 const items = computed<NavItem[]>(() => [
     { title: 'Dashboard', href: dashboard(), icon: LayoutGrid },
-    { title: 'My Time', href: myTime(), icon: Clock },
+    { title: 'Time', href: myTime(), icon: Clock },
     isAdmin.value
-        ? { title: 'My Assets', href: myAssets(), icon: Laptop }
-        : { title: 'My Leaves', href: leaves.index(), icon: CalendarDays },
+        ? { title: 'Assets', href: myAssets(), icon: Laptop }
+        : { title: 'Leaves', href: leaves.index(), icon: CalendarDays },
     { title: '201 File', href: my201File(), icon: IdCard },
     { title: 'Calendar', href: leaveCalendar(), icon: CalendarRange },
     { title: 'Settings', href: editProfile(), icon: Settings },
