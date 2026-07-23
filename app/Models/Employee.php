@@ -209,23 +209,41 @@ class Employee extends Model
      */
     public function pdsRecord(): EmployeePds
     {
-        return $this->pds()->firstOrCreate([], $this->defaultPdsNameParts());
+        return $this->pds()->firstOrCreate([], $this->defaultPdsAttributes());
     }
 
     /**
-     * @return array{surname: ?string, first_name: ?string}
+     * Seed a new PDS record from the employee record so the 201 File starts
+     * pre-filled with the HR data already on file.
+     *
+     * @return array<string, mixed>
      */
-    protected function defaultPdsNameParts(): array
+    protected function defaultPdsAttributes(): array
     {
         $name = trim((string) $this->user?->name);
+        $surname = null;
+        $firstName = null;
 
-        if ($name === '') {
-            return ['surname' => null, 'first_name' => null];
+        if ($name !== '') {
+            $parts = preg_split('/\s+/', $name) ?: [];
+            $surname = count($parts) > 1 ? array_pop($parts) : null;
+            $firstName = implode(' ', $parts);
         }
 
-        $parts = preg_split('/\s+/', $name) ?: [];
-        $surname = count($parts) > 1 ? array_pop($parts) : null;
-
-        return ['surname' => $surname, 'first_name' => implode(' ', $parts)];
+        return [
+            'surname' => $surname,
+            'first_name' => $firstName,
+            'mobile' => $this->phone,
+            'date_of_birth' => $this->birthdate,
+            'sex' => $this->gender,
+            'civil_status' => $this->civil_status,
+            'sss_number' => $this->sss_number,
+            'philhealth_number' => $this->philhealth_number,
+            'pagibig_number' => $this->pagibig_number,
+            'tin' => $this->tin,
+            'emergency_contact_name' => $this->emergency_contact_name,
+            'emergency_contact_phone' => $this->emergency_contact_phone,
+            'emergency_contact_relationship' => $this->emergency_contact_relationship,
+        ];
     }
 }

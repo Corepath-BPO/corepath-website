@@ -10,9 +10,12 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 #[Fillable([
     'employee_id', 'surname', 'first_name', 'middle_name', 'name_extension',
-    'place_of_birth', 'height_m', 'weight_kg', 'blood_type', 'gsis_number',
+    'place_of_birth', 'date_of_birth', 'sex', 'civil_status',
+    'height_m', 'weight_kg', 'blood_type',
+    'gsis_number', 'sss_number', 'philhealth_number', 'pagibig_number', 'tin',
     'agency_employee_number', 'citizenship', 'dual_citizenship_type', 'dual_citizenship_country',
     'telephone', 'mobile', 'personal_email',
+    'emergency_contact_name', 'emergency_contact_phone', 'emergency_contact_relationship',
     'res_house_lot', 'res_street', 'res_subdivision', 'res_barangay', 'res_city', 'res_province', 'res_zip',
     'perm_same_as_residential', 'perm_house_lot', 'perm_street', 'perm_subdivision', 'perm_barangay', 'perm_city', 'perm_province', 'perm_zip',
     'spouse_surname', 'spouse_first_name', 'spouse_middle_name', 'spouse_name_extension', 'spouse_occupation', 'spouse_employer', 'spouse_business_address', 'spouse_telephone',
@@ -42,6 +45,7 @@ class EmployeePds extends Model
     protected function casts(): array
     {
         return [
+            'date_of_birth' => 'date',
             'height_m' => 'float',
             'weight_kg' => 'float',
             'perm_same_as_residential' => 'boolean',

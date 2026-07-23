@@ -8,6 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\AdjustLeaveCreditsRequest;
 use App\Http\Requests\StoreStaffRequest;
 use App\Http\Requests\UpdateStaffRequest;
+use App\Models\Account;
 use App\Models\Department;
 use App\Models\Employee;
 use App\Models\LeaveRequest;
@@ -16,6 +17,7 @@ use App\Models\TimeEntry;
 use App\Models\User;
 use App\Notifications\StaffWelcomeNotification;
 use App\Support\AttendanceReport;
+use App\Support\EmployeeFilePayload;
 use App\Support\LeaveAccrual;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\RedirectResponse;
@@ -113,6 +115,18 @@ class StaffController extends Controller
                     'status' => $l->status->value,
                     'status_label' => $l->status->label(),
                 ]),
+            'accounts' => $employee->accounts()
+                ->orderByDesc('date_granted')
+                ->get()
+                ->map(fn (Account $a): array => [
+                    'id' => $a->id,
+                    'system' => $a->system->label(),
+                    'label' => $a->label,
+                    'username_or_email' => $a->username_or_email,
+                    'date_granted' => $a->date_granted?->toFormattedDateString(),
+                    'date_revoked' => $a->date_revoked?->toFormattedDateString(),
+                ]),
+            'file201' => EmployeeFilePayload::for($employee, true, 'admin'),
         ]);
     }
 

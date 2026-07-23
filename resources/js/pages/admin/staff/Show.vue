@@ -2,6 +2,7 @@
 import { Head, Link, useForm } from '@inertiajs/vue3';
 import { ArrowLeft, CalendarClock, IdCard, Wallet } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
+import Employee201Form from '@/components/employee-201/Employee201Form.vue';
 import InputError from '@/components/InputError.vue';
 import { Button } from '@/components/ui/button';
 import {
@@ -15,6 +16,35 @@ import {
 import { Input } from '@/components/ui/input';
 import { dashboard } from '@/routes';
 import * as adminStaff from '@/routes/admin/staff';
+
+type File201 = {
+    canEdit: boolean;
+    pds: Record<string, any>;
+    educations: any[];
+    workExperiences: any[];
+    trainings: any[];
+    eligibilities: any[];
+    voluntaryWorks: any[];
+    children: any[];
+    references: any[];
+    skills: any[];
+    options: {
+        educationLevels: any[];
+        appointmentStatuses: any[];
+        ldTypes: any[];
+    };
+    endpoints: {
+        pds: string;
+        educations: string;
+        workExperiences: string;
+        trainings: string;
+        eligibilities: string;
+        voluntaryWorks: string;
+        children: string;
+        references: string;
+        skills: string;
+    };
+};
 
 const props = defineProps<{
     staff: {
@@ -30,17 +60,6 @@ const props = defineProps<{
         employment_status: string;
         leave_balance: number;
         onboarded: boolean;
-        birthdate: string | null;
-        gender: string | null;
-        civil_status: string | null;
-        address: string | null;
-        emergency_contact_name: string | null;
-        emergency_contact_phone: string | null;
-        emergency_contact_relationship: string | null;
-        sss_number: string | null;
-        philhealth_number: string | null;
-        pagibig_number: string | null;
-        tin: string | null;
     };
     recentAttendance: {
         work_date: string;
@@ -57,6 +76,15 @@ const props = defineProps<{
         status: string;
         status_label: string;
     }[];
+    accounts: {
+        id: number;
+        system: string;
+        label: string | null;
+        username_or_email: string | null;
+        date_granted: string | null;
+        date_revoked: string | null;
+    }[];
+    file201: File201;
 }>();
 
 defineOptions({
@@ -67,6 +95,16 @@ defineOptions({
         ],
     },
 });
+
+const tabs = [
+    { key: 'employment', label: 'Employment' },
+    { key: 'accounts', label: 'Accounts' },
+    { key: '201', label: '201 File' },
+    { key: 'attendance', label: 'Attendance' },
+    { key: 'leaves', label: 'Leave History' },
+] as const;
+
+const activeTab = ref<(typeof tabs)[number]['key']>('employment');
 
 // --- Attendance PDF date-range modal ---
 const pad = (n: number) => String(n).padStart(2, '0');
@@ -112,30 +150,12 @@ const initials = props.staff.name
     .join('')
     .toUpperCase();
 
-const personal = [
+const employment = [
     { label: 'Employee ID', value: props.staff.employee_number },
-    { label: 'Phone', value: props.staff.phone },
-    { label: 'Birthdate', value: props.staff.birthdate },
-    { label: 'Gender', value: props.staff.gender },
-    { label: 'Civil Status', value: props.staff.civil_status },
+    { label: 'Position', value: props.staff.position_title },
+    { label: 'Department', value: props.staff.department_name },
     { label: 'Hire Date', value: props.staff.hire_date },
-    { label: 'Address', value: props.staff.address },
-];
-
-const emergency = [
-    { label: 'Contact Name', value: props.staff.emergency_contact_name },
-    { label: 'Contact Phone', value: props.staff.emergency_contact_phone },
-    {
-        label: 'Relationship',
-        value: props.staff.emergency_contact_relationship,
-    },
-];
-
-const government = [
-    { label: 'SSS Number', value: props.staff.sss_number },
-    { label: 'PhilHealth Number', value: props.staff.philhealth_number },
-    { label: 'Pag-IBIG Number', value: props.staff.pagibig_number },
-    { label: 'TIN', value: props.staff.tin },
+    { label: 'Phone', value: props.staff.phone },
 ];
 
 const formatDate = (iso: string) => {
@@ -262,11 +282,7 @@ const employmentTone = (status: string) => {
                         Cancel
                     </Button>
                     <Button as-child @click="attendanceDialogOpen = false">
-                        <a
-                            :href="attendancePdfUrl"
-                            target="_blank"
-                            rel="noopener"
-                        >
+                        <a :href="attendancePdfUrl" target="_blank" rel="noopener">
                             <CalendarClock class="h-4 w-4" />
                             Download
                         </a>
@@ -368,174 +384,223 @@ const employmentTone = (status: string) => {
             </div>
         </div>
 
-        <!-- LEAVE CREDITS -->
-        <div
-            class="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-sidebar-border/70 bg-card p-5 dark:border-sidebar-border"
-        >
-            <div class="flex items-center gap-3">
-                <div
-                    class="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-primary/10 text-primary"
-                >
-                    <Wallet class="h-5 w-5" />
-                </div>
-                <div>
-                    <p class="text-sm font-medium">Leave Credits</p>
-                    <p class="text-2xl font-bold tracking-tight">
-                        {{ staff.leave_balance
-                        }}<span
-                            class="ml-1 text-sm font-normal text-muted-foreground"
-                            >days available</span
-                        >
-                    </p>
-                </div>
-            </div>
-            <Button type="button" variant="secondary" @click="openCreditsDialog">
-                Set Credits
-            </Button>
+        <!-- TABS -->
+        <div class="flex gap-1 overflow-x-auto border-b border-sidebar-border/70">
+            <button
+                v-for="tab in tabs"
+                :key="tab.key"
+                type="button"
+                :class="[
+                    '-mb-px whitespace-nowrap border-b-2 px-4 py-2 text-sm font-medium transition',
+                    activeTab === tab.key
+                        ? 'border-primary text-foreground'
+                        : 'border-transparent text-muted-foreground hover:text-foreground',
+                ]"
+                @click="activeTab = tab.key"
+            >
+                {{ tab.label }}
+            </button>
         </div>
 
-        <div class="grid gap-4 lg:grid-cols-2">
-            <!-- PERSONAL -->
-            <section
-                class="rounded-xl border border-sidebar-border/70 bg-card p-5 dark:border-sidebar-border"
+        <!-- EMPLOYMENT -->
+        <div v-show="activeTab === 'employment'" class="flex flex-col gap-4">
+            <div
+                class="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-sidebar-border/70 bg-card p-5 dark:border-sidebar-border"
             >
-                <h2
-                    class="text-xs font-bold tracking-wider text-muted-foreground uppercase"
-                >
-                    Personal Details
-                </h2>
-                <dl class="mt-4 grid gap-3 sm:grid-cols-2">
-                    <div v-for="item in personal" :key="item.label">
-                        <dt class="text-xs text-muted-foreground">
-                            {{ item.label }}
-                        </dt>
-                        <dd class="mt-0.5 text-sm font-medium">
-                            {{ item.value ?? '—' }}
-                        </dd>
-                    </div>
-                </dl>
-            </section>
-
-            <!-- EMERGENCY -->
-            <section
-                class="rounded-xl border border-sidebar-border/70 bg-card p-5 dark:border-sidebar-border"
-            >
-                <h2
-                    class="text-xs font-bold tracking-wider text-muted-foreground uppercase"
-                >
-                    Emergency Contact
-                </h2>
-                <dl class="mt-4 grid gap-3 sm:grid-cols-2">
-                    <div v-for="item in emergency" :key="item.label">
-                        <dt class="text-xs text-muted-foreground">
-                            {{ item.label }}
-                        </dt>
-                        <dd class="mt-0.5 text-sm font-medium">
-                            {{ item.value ?? '—' }}
-                        </dd>
-                    </div>
-                </dl>
-
-                <h2
-                    class="mt-6 text-xs font-bold tracking-wider text-muted-foreground uppercase"
-                >
-                    Government IDs
-                </h2>
-                <dl class="mt-4 grid gap-3 sm:grid-cols-2">
-                    <div v-for="item in government" :key="item.label">
-                        <dt class="text-xs text-muted-foreground">
-                            {{ item.label }}
-                        </dt>
-                        <dd class="mt-0.5 text-sm font-medium">
-                            {{ item.value ?? '—' }}
-                        </dd>
-                    </div>
-                </dl>
-            </section>
-        </div>
-
-        <div class="grid gap-4 lg:grid-cols-2">
-            <!-- ATTENDANCE -->
-            <section
-                class="rounded-xl border border-sidebar-border/70 bg-card p-5 dark:border-sidebar-border"
-            >
-                <h2
-                    class="text-xs font-bold tracking-wider text-muted-foreground uppercase"
-                >
-                    Recent Attendance
-                </h2>
-                <div
-                    v-if="recentAttendance.length === 0"
-                    class="mt-4 py-6 text-center text-sm text-muted-foreground"
-                >
-                    No attendance records.
-                </div>
-                <table v-else class="mt-4 w-full text-sm">
-                    <thead>
-                        <tr class="text-xs text-muted-foreground">
-                            <th class="pb-2 text-left font-medium">Date</th>
-                            <th class="pb-2 text-left font-medium">In</th>
-                            <th class="pb-2 text-left font-medium">Out</th>
-                            <th class="pb-2 text-right font-medium">Hours</th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-sidebar-border/60">
-                        <tr v-for="e in recentAttendance" :key="e.work_date">
-                            <td class="py-2">{{ formatDate(e.work_date) }}</td>
-                            <td class="py-2">{{ e.clock_in_at ?? '—' }}</td>
-                            <td class="py-2">{{ e.clock_out_at ?? '—' }}</td>
-                            <td
-                                class="py-2 text-right font-medium tabular-nums"
-                            >
-                                {{ formatHours(e.worked_minutes) }}
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
-            </section>
-
-            <!-- LEAVE HISTORY -->
-            <section
-                class="rounded-xl border border-sidebar-border/70 bg-card p-5 dark:border-sidebar-border"
-            >
-                <h2
-                    class="text-xs font-bold tracking-wider text-muted-foreground uppercase"
-                >
-                    Leave History
-                </h2>
-                <div
-                    v-if="leaveRequests.length === 0"
-                    class="mt-4 py-6 text-center text-sm text-muted-foreground"
-                >
-                    No leave applications.
-                </div>
-                <ul v-else class="mt-4 divide-y divide-sidebar-border/60">
-                    <li
-                        v-for="leave in leaveRequests"
-                        :key="leave.id"
-                        class="flex items-center justify-between gap-3 py-3"
+                <div class="flex items-center gap-3">
+                    <div
+                        class="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-primary/10 text-primary"
                     >
-                        <div class="min-w-0">
-                            <p class="truncate text-sm font-medium">
-                                {{ leave.leave_type_label }}
-                            </p>
-                            <p class="text-xs text-muted-foreground">
-                                {{ formatDate(leave.start_date) }} ·
-                                {{ leave.days }}
-                                {{ leave.days === 1 ? 'day' : 'days' }}
-                            </p>
-                        </div>
-                        <span
-                            :class="[
-                                'shrink-0 rounded-full px-2.5 py-1 text-xs font-medium',
-                                statusTone(leave.status),
-                            ]"
-                        >
-                            {{ leave.status_label }}
-                        </span>
-                    </li>
-                </ul>
+                        <Wallet class="h-5 w-5" />
+                    </div>
+                    <div>
+                        <p class="text-sm font-medium">Leave Credits</p>
+                        <p class="text-2xl font-bold tracking-tight">
+                            {{ staff.leave_balance
+                            }}<span
+                                class="ml-1 text-sm font-normal text-muted-foreground"
+                                >days available</span
+                            >
+                        </p>
+                    </div>
+                </div>
+                <Button
+                    type="button"
+                    variant="secondary"
+                    @click="openCreditsDialog"
+                >
+                    Set Credits
+                </Button>
+            </div>
+
+            <section
+                class="rounded-xl border border-sidebar-border/70 bg-card p-5 dark:border-sidebar-border"
+            >
+                <h2
+                    class="text-xs font-bold tracking-wider text-muted-foreground uppercase"
+                >
+                    Employment Details
+                </h2>
+                <dl class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                    <div v-for="item in employment" :key="item.label">
+                        <dt class="text-xs text-muted-foreground">
+                            {{ item.label }}
+                        </dt>
+                        <dd class="mt-0.5 text-sm font-medium">
+                            {{ item.value ?? '—' }}
+                        </dd>
+                    </div>
+                </dl>
             </section>
         </div>
+
+        <!-- ACCOUNTS -->
+        <section
+            v-show="activeTab === 'accounts'"
+            class="rounded-xl border border-sidebar-border/70 bg-card p-5 dark:border-sidebar-border"
+        >
+            <h2
+                class="text-xs font-bold tracking-wider text-muted-foreground uppercase"
+            >
+                System Accounts
+            </h2>
+            <div
+                v-if="accounts.length === 0"
+                class="mt-4 py-6 text-center text-sm text-muted-foreground"
+            >
+                No accounts assigned.
+            </div>
+            <ul v-else class="mt-4 divide-y divide-sidebar-border/60">
+                <li
+                    v-for="account in accounts"
+                    :key="account.id"
+                    class="flex flex-wrap items-center justify-between gap-3 py-3"
+                >
+                    <div class="min-w-0">
+                        <p class="text-sm font-medium">
+                            {{ account.system }}
+                            <span
+                                v-if="account.label"
+                                class="text-muted-foreground"
+                                >· {{ account.label }}</span
+                            >
+                        </p>
+                        <p class="text-xs text-muted-foreground">
+                            {{ account.username_or_email ?? '—' }}
+                        </p>
+                    </div>
+                    <span
+                        :class="[
+                            'shrink-0 rounded-full px-2.5 py-1 text-xs font-medium',
+                            account.date_revoked
+                                ? 'bg-muted text-muted-foreground'
+                                : 'bg-emerald-500/10 text-emerald-600',
+                        ]"
+                    >
+                        {{ account.date_revoked ? 'Revoked' : 'Active' }}
+                    </span>
+                </li>
+            </ul>
+        </section>
+
+        <!-- 201 FILE -->
+        <div v-show="activeTab === '201'">
+            <Employee201Form
+                :can-edit="file201.canEdit"
+                :pds="file201.pds"
+                :educations="file201.educations"
+                :work-experiences="file201.workExperiences"
+                :trainings="file201.trainings"
+                :eligibilities="file201.eligibilities"
+                :voluntary-works="file201.voluntaryWorks"
+                :children="file201.children"
+                :references="file201.references"
+                :skills="file201.skills"
+                :options="file201.options"
+                :endpoints="file201.endpoints"
+            />
+        </div>
+
+        <!-- ATTENDANCE -->
+        <section
+            v-show="activeTab === 'attendance'"
+            class="rounded-xl border border-sidebar-border/70 bg-card p-5 dark:border-sidebar-border"
+        >
+            <h2
+                class="text-xs font-bold tracking-wider text-muted-foreground uppercase"
+            >
+                Recent Attendance
+            </h2>
+            <div
+                v-if="recentAttendance.length === 0"
+                class="mt-4 py-6 text-center text-sm text-muted-foreground"
+            >
+                No attendance records.
+            </div>
+            <table v-else class="mt-4 w-full text-sm">
+                <thead>
+                    <tr class="text-xs text-muted-foreground">
+                        <th class="pb-2 text-left font-medium">Date</th>
+                        <th class="pb-2 text-left font-medium">In</th>
+                        <th class="pb-2 text-left font-medium">Out</th>
+                        <th class="pb-2 text-right font-medium">Hours</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-sidebar-border/60">
+                    <tr v-for="e in recentAttendance" :key="e.work_date">
+                        <td class="py-2">{{ formatDate(e.work_date) }}</td>
+                        <td class="py-2">{{ e.clock_in_at ?? '—' }}</td>
+                        <td class="py-2">{{ e.clock_out_at ?? '—' }}</td>
+                        <td class="py-2 text-right font-medium tabular-nums">
+                            {{ formatHours(e.worked_minutes) }}
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <!-- LEAVE HISTORY -->
+        <section
+            v-show="activeTab === 'leaves'"
+            class="rounded-xl border border-sidebar-border/70 bg-card p-5 dark:border-sidebar-border"
+        >
+            <h2
+                class="text-xs font-bold tracking-wider text-muted-foreground uppercase"
+            >
+                Leave History
+            </h2>
+            <div
+                v-if="leaveRequests.length === 0"
+                class="mt-4 py-6 text-center text-sm text-muted-foreground"
+            >
+                No leave applications.
+            </div>
+            <ul v-else class="mt-4 divide-y divide-sidebar-border/60">
+                <li
+                    v-for="leave in leaveRequests"
+                    :key="leave.id"
+                    class="flex items-center justify-between gap-3 py-3"
+                >
+                    <div class="min-w-0">
+                        <p class="truncate text-sm font-medium">
+                            {{ leave.leave_type_label }}
+                        </p>
+                        <p class="text-xs text-muted-foreground">
+                            {{ formatDate(leave.start_date) }} ·
+                            {{ leave.days }}
+                            {{ leave.days === 1 ? 'day' : 'days' }}
+                        </p>
+                    </div>
+                    <span
+                        :class="[
+                            'shrink-0 rounded-full px-2.5 py-1 text-xs font-medium',
+                            statusTone(leave.status),
+                        ]"
+                    >
+                        {{ leave.status_label }}
+                    </span>
+                </li>
+            </ul>
+        </section>
     </div>
 </template>

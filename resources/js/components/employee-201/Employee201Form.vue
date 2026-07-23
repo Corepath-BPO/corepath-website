@@ -7,10 +7,36 @@ import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '@/components/ui/select';
 
 type Option = { value: string; label: string };
 type Row = Record<string, unknown> & { id: number };
-type SimpleField = { key: string; label: string; type?: string };
+type SimpleField = {
+    key: string;
+    label: string;
+    type?: string;
+    options?: Option[];
+};
+
+const sexOptions: Option[] = [
+    { value: 'Male', label: 'Male' },
+    { value: 'Female', label: 'Female' },
+];
+
+const civilStatusOptions: Option[] = [
+    'Single',
+    'Married',
+    'Widowed',
+    'Separated',
+    'Annulled',
+    'Other',
+].map((v) => ({ value: v, label: v }));
 
 type Endpoints = {
     pds: string;
@@ -54,19 +80,35 @@ const personalFields: SimpleField[] = [
     { key: 'first_name', label: 'First Name' },
     { key: 'middle_name', label: 'Middle Name' },
     { key: 'name_extension', label: 'Ext. (Jr./Sr.)' },
+    { key: 'date_of_birth', label: 'Date of Birth', type: 'date' },
     { key: 'place_of_birth', label: 'Place of Birth' },
+    { key: 'sex', label: 'Sex', type: 'select', options: sexOptions },
+    { key: 'civil_status', label: 'Civil Status', type: 'select', options: civilStatusOptions },
     { key: 'blood_type', label: 'Blood Type' },
     { key: 'height_m', label: 'Height (m)', type: 'number' },
     { key: 'weight_kg', label: 'Weight (kg)', type: 'number' },
     { key: 'citizenship', label: 'Citizenship' },
-    { key: 'gsis_number', label: 'GSIS Number' },
-    { key: 'agency_employee_number', label: 'Agency Employee Number' },
 ];
 
 const contactFields: SimpleField[] = [
     { key: 'telephone', label: 'Telephone' },
     { key: 'mobile', label: 'Mobile' },
     { key: 'personal_email', label: 'Personal Email', type: 'email' },
+];
+
+const governmentIdFields: SimpleField[] = [
+    { key: 'gsis_number', label: 'GSIS Number' },
+    { key: 'sss_number', label: 'SSS Number' },
+    { key: 'philhealth_number', label: 'PhilHealth Number' },
+    { key: 'pagibig_number', label: 'Pag-IBIG Number' },
+    { key: 'tin', label: 'TIN' },
+    { key: 'agency_employee_number', label: 'Agency Employee Number' },
+];
+
+const emergencyFields: SimpleField[] = [
+    { key: 'emergency_contact_name', label: 'Contact Name' },
+    { key: 'emergency_contact_phone', label: 'Contact Phone' },
+    { key: 'emergency_contact_relationship', label: 'Relationship' },
 ];
 
 const residentialFields: SimpleField[] = [
@@ -199,7 +241,13 @@ const skillFields = [
                 <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                     <div v-for="field in personalFields" :key="field.key" class="grid gap-1.5">
                         <Label :for="field.key">{{ field.label }}</Label>
-                        <Input :id="field.key" v-model="form[field.key]" :type="field.type ?? 'text'" :step="field.type === 'number' ? 'any' : undefined" :disabled="!canEdit" />
+                        <Select v-if="field.type === 'select'" v-model="form[field.key]" :disabled="!canEdit">
+                            <SelectTrigger :id="field.key"><SelectValue placeholder="Select…" /></SelectTrigger>
+                            <SelectContent>
+                                <SelectItem v-for="o in field.options" :key="o.value" :value="o.value">{{ o.label }}</SelectItem>
+                            </SelectContent>
+                        </Select>
+                        <Input v-else :id="field.key" v-model="form[field.key]" :type="field.type ?? 'text'" :step="field.type === 'number' ? 'any' : undefined" :disabled="!canEdit" />
                         <InputError :message="form.errors[field.key]" />
                     </div>
                 </div>
@@ -215,6 +263,30 @@ const skillFields = [
                     </div>
                 </div>
             </section>
+
+            <div class="grid gap-6 lg:grid-cols-2">
+                <section class="rounded-xl border bg-card p-4">
+                    <h3 class="mb-4 font-semibold">Government IDs</h3>
+                    <div class="grid gap-4 sm:grid-cols-2">
+                        <div v-for="field in governmentIdFields" :key="field.key" class="grid gap-1.5">
+                            <Label :for="field.key">{{ field.label }}</Label>
+                            <Input :id="field.key" v-model="form[field.key]" :disabled="!canEdit" />
+                            <InputError :message="form.errors[field.key]" />
+                        </div>
+                    </div>
+                </section>
+
+                <section class="rounded-xl border bg-card p-4">
+                    <h3 class="mb-4 font-semibold">Emergency Contact</h3>
+                    <div class="grid gap-4 sm:grid-cols-2">
+                        <div v-for="field in emergencyFields" :key="field.key" class="grid gap-1.5">
+                            <Label :for="field.key">{{ field.label }}</Label>
+                            <Input :id="field.key" v-model="form[field.key]" :disabled="!canEdit" />
+                            <InputError :message="form.errors[field.key]" />
+                        </div>
+                    </div>
+                </section>
+            </div>
 
             <div class="grid gap-6 lg:grid-cols-2">
                 <section class="rounded-xl border bg-card p-4">
