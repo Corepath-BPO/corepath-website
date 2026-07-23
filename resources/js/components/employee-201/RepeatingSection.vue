@@ -38,9 +38,8 @@ const props = defineProps<{
     rows: Row[];
     fields: Field[];
     canEdit: boolean;
-    store: { url: () => string };
-    update: { url: (id: number | string) => string };
-    destroy: { url: (id: number | string) => string };
+    /** Collection endpoint, e.g. /my/201-file/educations or /admin/staff/5/educations */
+    baseUrl: string;
 }>();
 
 const dialogOpen = ref(false);
@@ -86,9 +85,9 @@ function submit(): void {
     };
 
     if (editingId.value === null) {
-        form.post(props.store.url(), options);
+        form.post(props.baseUrl, options);
     } else {
-        form.put(props.update.url(editingId.value), options);
+        form.put(`${props.baseUrl}/${editingId.value}`, options);
     }
 }
 
@@ -96,7 +95,7 @@ function remove(row: Row): void {
     if (!window.confirm('Delete this entry? This cannot be undone.')) {
         return;
     }
-    router.delete(props.destroy.url(row.id), { preserveScroll: true });
+    router.delete(`${props.baseUrl}/${row.id}`, { preserveScroll: true });
 }
 
 function displayValue(row: Row, field: Field): string {

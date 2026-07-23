@@ -12,9 +12,10 @@ class EmployeeFilePayload
     /**
      * Build the full 201-file prop tree shared by the self-service and admin pages.
      *
+     * @param  'self'|'admin'  $mode  Which endpoint set the frontend should post to.
      * @return array<string, mixed>
      */
-    public static function for(Employee $employee, bool $canEdit): array
+    public static function for(Employee $employee, bool $canEdit, string $mode = 'self'): array
     {
         $employee->loadMissing([
             'user', 'educations', 'workExperiences', 'trainings',
@@ -45,7 +46,38 @@ class EmployeeFilePayload
                 'appointmentStatuses' => self::enumOptions(AppointmentStatus::cases()),
                 'ldTypes' => self::enumOptions(LdType::cases()),
             ],
+            'endpoints' => self::endpoints($employee, $mode),
         ];
+    }
+
+    /**
+     * Collection endpoints the frontend posts to. The RepeatingSection builds
+     * item URLs as "{base}/{id}". Admin routes carry the {employee} binding.
+     *
+     * @param  'self'|'admin'  $mode
+     * @return array<string, string>
+     */
+    private static function endpoints(Employee $employee, string $mode): array
+    {
+        $sections = [
+            'pds' => 'pds.update',
+            'educations' => 'educations.store',
+            'workExperiences' => 'work-experiences.store',
+            'trainings' => 'trainings.store',
+            'eligibilities' => 'eligibilities.store',
+            'voluntaryWorks' => 'voluntary-works.store',
+            'children' => 'children.store',
+            'references' => 'references.store',
+            'skills' => 'skills.store',
+        ];
+
+        $prefix = $mode === 'admin' ? 'admin.staff.' : 'my.';
+        $params = $mode === 'admin' ? ['employee' => $employee] : [];
+
+        return array_map(
+            fn (string $name): string => route($prefix.$name, $params, absolute: false),
+            $sections,
+        );
     }
 
     /**

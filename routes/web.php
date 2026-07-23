@@ -180,6 +180,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::delete('staff/{employee}', [StaffController::class, 'destroy'])->name('staff.destroy');
 
             // 201 file — admin management.
+            Route::put('staff/{employee}/personal', [EmployeePdsController::class, 'update'])->name('staff.pds.update');
             Route::post('staff/{employee}/educations', [EmployeeEducationController::class, 'store'])->name('staff.educations.store');
             Route::put('staff/{employee}/educations/{education}', [EmployeeEducationController::class, 'update'])->name('staff.educations.update');
             Route::delete('staff/{employee}/educations/{education}', [EmployeeEducationController::class, 'destroy'])->name('staff.educations.destroy');
