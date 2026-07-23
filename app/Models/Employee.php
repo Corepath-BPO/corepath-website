@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 #[Fillable([
     'user_id',
@@ -129,5 +130,102 @@ class Employee extends Model
             'parts' => 2,
             'syntax' => CarbonInterface::DIFF_ABSOLUTE,
         ]);
+    }
+
+    /**
+     * @return HasOne<EmployeePds, $this>
+     */
+    public function pds(): HasOne
+    {
+        return $this->hasOne(EmployeePds::class);
+    }
+
+    /**
+     * @return HasMany<EmployeeEducation, $this>
+     */
+    public function educations(): HasMany
+    {
+        return $this->hasMany(EmployeeEducation::class);
+    }
+
+    /**
+     * @return HasMany<EmployeeWorkExperience, $this>
+     */
+    public function workExperiences(): HasMany
+    {
+        return $this->hasMany(EmployeeWorkExperience::class);
+    }
+
+    /**
+     * @return HasMany<EmployeeTraining, $this>
+     */
+    public function trainings(): HasMany
+    {
+        return $this->hasMany(EmployeeTraining::class);
+    }
+
+    /**
+     * @return HasMany<EmployeeEligibility, $this>
+     */
+    public function eligibilities(): HasMany
+    {
+        return $this->hasMany(EmployeeEligibility::class);
+    }
+
+    /**
+     * @return HasMany<EmployeeVoluntaryWork, $this>
+     */
+    public function voluntaryWorks(): HasMany
+    {
+        return $this->hasMany(EmployeeVoluntaryWork::class);
+    }
+
+    /**
+     * @return HasMany<EmployeeChild, $this>
+     */
+    public function children(): HasMany
+    {
+        return $this->hasMany(EmployeeChild::class);
+    }
+
+    /**
+     * @return HasMany<EmployeeReference, $this>
+     */
+    public function references(): HasMany
+    {
+        return $this->hasMany(EmployeeReference::class);
+    }
+
+    /**
+     * @return HasMany<EmployeeSkill, $this>
+     */
+    public function skills(): HasMany
+    {
+        return $this->hasMany(EmployeeSkill::class);
+    }
+
+    /**
+     * The employee's PDS record, prefilling the name from the linked user on first creation.
+     */
+    public function pdsRecord(): EmployeePds
+    {
+        return $this->pds()->firstOrCreate([], $this->defaultPdsNameParts());
+    }
+
+    /**
+     * @return array{surname: ?string, first_name: ?string}
+     */
+    protected function defaultPdsNameParts(): array
+    {
+        $name = trim((string) $this->user?->name);
+
+        if ($name === '') {
+            return ['surname' => null, 'first_name' => null];
+        }
+
+        $parts = preg_split('/\s+/', $name) ?: [];
+        $surname = count($parts) > 1 ? array_pop($parts) : null;
+
+        return ['surname' => $surname, 'first_name' => implode(' ', $parts)];
     }
 }
