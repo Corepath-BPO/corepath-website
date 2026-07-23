@@ -4,6 +4,7 @@ import {
     CalendarDays,
     CalendarRange,
     Clock,
+    IdCard,
     Laptop,
     LayoutGrid,
     Settings,
@@ -11,6 +12,7 @@ import {
 import { computed } from 'vue';
 import { useCurrentUrl } from '@/composables/useCurrentUrl';
 import { useWorkspace } from '@/composables/useWorkspace';
+import { show as my201File } from '@/actions/App/Http/Controllers/Employee/My201FileController';
 import { dashboard, leaveCalendar, myAssets, myTime } from '@/routes';
 import * as leaves from '@/routes/leaves';
 import { edit as editProfile } from '@/routes/profile';
@@ -31,6 +33,7 @@ const items = computed<NavItem[]>(() => [
     isAdmin.value
         ? { title: 'My Assets', href: myAssets(), icon: Laptop }
         : { title: 'My Leaves', href: leaves.index(), icon: CalendarDays },
+    { title: '201 File', href: my201File(), icon: IdCard },
     { title: 'Calendar', href: leaveCalendar(), icon: CalendarRange },
     { title: 'Settings', href: editProfile(), icon: Settings },
 ]);

@@ -49,6 +49,7 @@ import {
 } from '@/components/ui/sidebar';
 import { useWorkspace } from '@/composables/useWorkspace';
 import type { Workspace } from '@/composables/useWorkspace';
+import { show as my201File } from '@/actions/App/Http/Controllers/Employee/My201FileController';
 import { dashboard, leaveCalendar, myAssets, myTime } from '@/routes';
 import * as adminAccounts from '@/routes/admin/accounts';
 import * as adminAnnouncements from '@/routes/admin/announcements';
@@ -140,6 +141,7 @@ const personalNavItems = computed<NavItem[]>(() => {
             icon: Laptop,
             badge: pendingAgreements.value || undefined,
         },
+        { title: 'My 201 File', href: my201File(), icon: IdCard },
         { title: 'Calendar', href: leaveCalendar(), icon: CalendarRange },
     ];
 

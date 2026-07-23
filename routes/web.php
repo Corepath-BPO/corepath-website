@@ -24,11 +24,13 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Employee\EmployeeChildController;
 use App\Http\Controllers\Employee\EmployeeEducationController;
 use App\Http\Controllers\Employee\EmployeeEligibilityController;
+use App\Http\Controllers\Employee\EmployeePdsController;
 use App\Http\Controllers\Employee\EmployeeReferenceController;
 use App\Http\Controllers\Employee\EmployeeSkillController;
 use App\Http\Controllers\Employee\EmployeeTrainingController;
 use App\Http\Controllers\Employee\EmployeeVoluntaryWorkController;
 use App\Http\Controllers\Employee\EmployeeWorkExperienceController;
+use App\Http\Controllers\Employee\My201FileController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\LeaveCalendarController;
 use App\Http\Controllers\LeaveFormController;
@@ -104,6 +106,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::post('asset-requests/{assetRequest}/cancel', [AssetRequestController::class, 'cancel'])->name('asset-requests.cancel');
 
         // 201 file — self-service.
+        Route::get('my/201-file', [My201FileController::class, 'show'])->name('my.pds.show');
+        Route::put('my/201-file/personal', [EmployeePdsController::class, 'update'])->name('my.pds.update');
         Route::post('my/201-file/educations', [EmployeeEducationController::class, 'store'])->name('my.educations.store');
         Route::put('my/201-file/educations/{education}', [EmployeeEducationController::class, 'update'])->name('my.educations.update');
         Route::delete('my/201-file/educations/{education}', [EmployeeEducationController::class, 'destroy'])->name('my.educations.destroy');
