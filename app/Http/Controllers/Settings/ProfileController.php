@@ -31,6 +31,8 @@ class ProfileController extends Controller
                 'employee_number' => $employee->employee_number,
                 'department_name' => $employee->department?->name,
                 'position_title' => $employee->position?->title,
+                'hire_date' => $employee->hire_date?->toDateString(),
+                'tenure' => $employee->tenureForHumans(),
                 'phone' => $employee->phone,
                 'birthdate' => $employee->birthdate?->toDateString(),
                 'gender' => $employee->gender,

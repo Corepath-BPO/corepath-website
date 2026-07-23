@@ -163,7 +163,7 @@ defineOptions({
 
         <div
             v-else
-            class="overflow-hidden rounded-xl border border-sidebar-border/70 bg-card dark:border-sidebar-border"
+            class="overflow-x-auto rounded-xl border border-sidebar-border/70 bg-card dark:border-sidebar-border"
         >
             <table class="w-full text-sm">
                 <thead class="border-b border-sidebar-border/60 bg-muted/30">

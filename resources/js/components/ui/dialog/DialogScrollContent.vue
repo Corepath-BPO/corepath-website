@@ -32,7 +32,7 @@ const forwarded = useForwardPropsEmits(delegatedProps, emits)
       <DialogContent
         :class="
           cn(
-            'relative z-50 grid w-full max-w-lg my-8 gap-4 border border-border bg-background p-6 shadow-lg duration-200 sm:rounded-lg md:w-full',
+            'relative z-50 flex w-full max-w-lg max-h-[calc(100dvh-2rem)] my-8 flex-col overflow-hidden border border-border bg-background shadow-lg duration-200 sm:rounded-lg md:w-full',
             props.class,
           )
         "
@@ -45,7 +45,9 @@ const forwarded = useForwardPropsEmits(delegatedProps, emits)
           }
         }"
       >
-        <slot />
+        <div class="grid min-h-0 flex-1 gap-4 overflow-y-auto p-6">
+          <slot />
+        </div>
 
         <DialogClose
           class="absolute top-4 right-4 p-0.5 transition-colors rounded-md hover:bg-secondary"

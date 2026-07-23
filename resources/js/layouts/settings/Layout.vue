@@ -36,18 +36,21 @@ const { isCurrentOrParentUrl } = useCurrentUrl();
         />
 
         <div class="flex flex-col lg:flex-row lg:space-x-12">
-            <aside class="w-full max-w-xl lg:w-48">
+            <aside class="w-full lg:w-48">
                 <nav
-                    class="flex flex-col space-y-1 space-x-0"
+                    class="-mx-1 flex gap-1 overflow-x-auto px-1 pb-1 lg:mx-0 lg:flex-col lg:space-y-1 lg:overflow-x-visible lg:px-0 lg:pb-0"
                     aria-label="Settings"
                 >
                     <Button
                         v-for="item in sidebarNavItems"
                         :key="toUrl(item.href)"
                         variant="ghost"
+                        size="sm"
                         :class="[
-                            'w-full justify-start',
-                            { 'bg-muted': isCurrentOrParentUrl(item.href) },
+                            'shrink-0 justify-center lg:w-full lg:justify-start',
+                            isCurrentOrParentUrl(item.href)
+                                ? 'bg-muted'
+                                : 'text-muted-foreground',
                         ]"
                         as-child
                     >

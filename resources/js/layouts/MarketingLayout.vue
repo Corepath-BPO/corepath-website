@@ -348,7 +348,7 @@ onUnmounted(() => {
                             :href="login.url()"
                             class="text-white/40 transition hover:text-white/80"
                         >
-                            Staff Login
+                            Login
                         </Link>
                     </div>
                 </div>
