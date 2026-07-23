@@ -32,3 +32,6 @@ yarn-error.log
 
 # WSL artifacts
 *:Zone.Identifier
+
+# Never commit database dumps (may contain PII / password hashes)
+*.sql
