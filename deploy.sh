@@ -33,7 +33,10 @@ echo "🔄 Restarting queue workers..."
 php artisan queue:restart
 
 echo "🔒 Setting permissions..."
-chown -R www-data:www-data "$APP_DIR"
+# Code stays root-owned (read-only to the web user); only runtime dirs are
+# writable by www-data. This keeps a compromised web process from rewriting
+# application code, .git, or this deploy script.
+chown -R www-data:www-data "$APP_DIR/storage" "$APP_DIR/bootstrap/cache"
 chmod -R 775 "$APP_DIR/storage" "$APP_DIR/bootstrap/cache"
 
 echo "✅ Deployment complete!"
