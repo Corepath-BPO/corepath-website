@@ -35,6 +35,13 @@ return [
         ],
     ],
 
+    'microsoft_graph' => [
+        'tenant_id' => env('MICROSOFT_TENANT_ID'),
+        'client_id' => env('MICROSOFT_CLIENT_ID'),
+        'client_secret' => env('MICROSOFT_CLIENT_SECRET'),
+        'mailbox' => env('MICROSOFT_MAILBOX'),
+    ],
+
     'resume_screening' => [
         'provider' => env('RESUME_SCREENING_PROVIDER', 'openai'),
         'openai' => [
