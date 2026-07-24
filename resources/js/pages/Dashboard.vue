@@ -26,7 +26,9 @@ import {
 } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 import InputError from '@/components/InputError.vue';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
 import {
     Dialog,
     DialogContent,
@@ -529,9 +531,7 @@ const formatChartDate = (iso: string) => {
             </div>
 
             <!-- UPCOMING LEAVES -->
-            <div
-                class="rounded-xl border border-sidebar-border/70 bg-card p-5 dark:border-sidebar-border"
-            >
+            <Card class="gap-0 p-5">
                 <div class="flex items-center justify-between">
                     <div class="flex items-center gap-2">
                         <div
@@ -591,13 +591,11 @@ const formatChartDate = (iso: string) => {
                         </div>
                     </li>
                 </ul>
-            </div>
+            </Card>
 
             <!-- ACTION TO DO + SMALL CALENDAR -->
             <div class="grid gap-4 lg:grid-cols-3">
-                <div
-                    class="rounded-xl border border-sidebar-border/70 bg-card p-5 lg:col-span-2 dark:border-sidebar-border"
-                >
+                <Card class="gap-0 p-5 lg:col-span-2">
                     <div class="flex items-center justify-between">
                         <p
                             class="text-xs font-bold tracking-wider text-muted-foreground uppercase"
@@ -692,12 +690,10 @@ const formatChartDate = (iso: string) => {
                             </Link>
                         </li>
                     </ul>
-                </div>
+                </Card>
 
                 <!-- SMALL CALENDAR -->
-                <div
-                    class="rounded-xl border border-sidebar-border/70 bg-card p-5 dark:border-sidebar-border"
-                >
+                <Card class="gap-0 p-5">
                     <div class="flex items-center justify-between">
                         <p class="text-sm font-semibold">
                             {{ calendar.monthLabel }}
@@ -742,14 +738,12 @@ const formatChartDate = (iso: string) => {
                             </div>
                         </div>
                     </div>
-                </div>
+                </Card>
             </div>
 
             <!-- ANNOUNCEMENTS + UPCOMING HOLIDAYS -->
             <div class="grid gap-4 lg:grid-cols-2">
-                <div
-                    class="rounded-xl border border-sidebar-border/70 bg-card p-5 dark:border-sidebar-border"
-                >
+                <Card class="gap-0 p-5">
                     <div class="flex items-center justify-between">
                         <div class="flex items-center gap-2">
                             <div
@@ -801,12 +795,10 @@ const formatChartDate = (iso: string) => {
                             </p>
                         </li>
                     </ul>
-                </div>
+                </Card>
 
                 <!-- UPCOMING HOLIDAYS -->
-                <div
-                    class="rounded-xl border border-sidebar-border/70 bg-card p-5 dark:border-sidebar-border"
-                >
+                <Card class="gap-0 p-5">
                     <div class="flex items-center gap-2">
                         <div
                             class="grid h-8 w-8 place-items-center rounded-lg bg-rose-500/15 text-rose-600 dark:text-rose-400"
@@ -839,14 +831,15 @@ const formatChartDate = (iso: string) => {
                                     {{ formatDay(holiday.date) }}
                                 </p>
                             </div>
-                            <span
-                                class="shrink-0 rounded-full bg-rose-500/10 px-2 py-0.5 text-[10px] font-semibold text-rose-600"
+                            <Badge
+                                variant="secondary"
+                                class="bg-rose-500/10 text-rose-600"
                             >
                                 {{ holiday.country }}
-                            </span>
+                            </Badge>
                         </li>
                     </ul>
-                </div>
+                </Card>
             </div>
         </template>
 
@@ -950,9 +943,7 @@ const formatChartDate = (iso: string) => {
             </div>
 
             <!-- RECENT APPLICATIONS -->
-            <div
-                class="rounded-xl border border-sidebar-border/70 bg-card p-5 dark:border-sidebar-border"
-            >
+            <Card class="gap-0 p-5">
                 <div class="flex items-center justify-between">
                     <div class="flex items-center gap-2">
                         <FileText class="h-5 w-5 text-primary" />
@@ -1005,21 +996,23 @@ const formatChartDate = (iso: string) => {
                                     </template>
                                 </p>
                             </div>
-                            <span
+                            <Badge
                                 v-if="application.fit_score !== null"
-                                class="shrink-0 rounded-full bg-amber-500/10 px-2 py-0.5 text-[10px] font-semibold text-amber-600 dark:text-amber-400"
+                                variant="secondary"
+                                class="bg-amber-500/10 text-amber-600 dark:text-amber-400"
                             >
                                 Fit {{ application.fit_score }}
-                            </span>
-                            <span
-                                class="shrink-0 rounded-full bg-muted px-2 py-0.5 text-[10px] font-semibold text-muted-foreground"
+                            </Badge>
+                            <Badge
+                                variant="secondary"
+                                class="bg-muted text-muted-foreground"
                             >
                                 {{ application.status_label }}
-                            </span>
+                            </Badge>
                         </Link>
                     </li>
                 </ul>
-            </div>
+            </Card>
         </template>
 
         <!-- ============ COMPANY SETTINGS VIEW ============ -->
@@ -1139,9 +1132,7 @@ const formatChartDate = (iso: string) => {
             </div>
 
             <div class="grid gap-4 md:grid-cols-3">
-                <div
-                    class="rounded-xl border border-sidebar-border/70 bg-card p-5 dark:border-sidebar-border"
-                >
+                <Card class="gap-0 p-5">
                     <TrendingUp class="h-5 w-5 text-primary" />
                     <p
                         class="mt-4 text-xs font-bold tracking-wider text-muted-foreground uppercase"
@@ -1151,10 +1142,8 @@ const formatChartDate = (iso: string) => {
                     <p class="mt-2 text-3xl font-black">
                         {{ analytics.viewsToday.toLocaleString() }}
                     </p>
-                </div>
-                <div
-                    class="rounded-xl border border-sidebar-border/70 bg-card p-5 dark:border-sidebar-border"
-                >
+                </Card>
+                <Card class="gap-0 p-5">
                     <TrendingUp class="h-5 w-5 text-primary" />
                     <p
                         class="mt-4 text-xs font-bold tracking-wider text-muted-foreground uppercase"
@@ -1164,10 +1153,8 @@ const formatChartDate = (iso: string) => {
                     <p class="mt-2 text-3xl font-black">
                         {{ analytics.views7d.toLocaleString() }}
                     </p>
-                </div>
-                <div
-                    class="rounded-xl border border-sidebar-border/70 bg-card p-5 dark:border-sidebar-border"
-                >
+                </Card>
+                <Card class="gap-0 p-5">
                     <TrendingUp class="h-5 w-5 text-primary" />
                     <p
                         class="mt-4 text-xs font-bold tracking-wider text-muted-foreground uppercase"
@@ -1177,12 +1164,10 @@ const formatChartDate = (iso: string) => {
                     <p class="mt-2 text-3xl font-black">
                         {{ analytics.views30d.toLocaleString() }}
                     </p>
-                </div>
+                </Card>
             </div>
 
-            <div
-                class="rounded-xl border border-sidebar-border/70 bg-card p-5 dark:border-sidebar-border"
-            >
+            <Card class="gap-0 p-5">
                 <p
                     class="text-xs font-bold tracking-wider text-muted-foreground uppercase"
                 >
@@ -1226,12 +1211,10 @@ const formatChartDate = (iso: string) => {
                         </span>
                     </div>
                 </div>
-            </div>
+            </Card>
 
             <div class="grid gap-4 md:grid-cols-2">
-                <div
-                    class="rounded-xl border border-sidebar-border/70 bg-card p-5 dark:border-sidebar-border"
-                >
+                <Card class="gap-0 p-5">
                     <p
                         class="text-xs font-bold tracking-wider text-muted-foreground uppercase"
                     >
@@ -1257,11 +1240,9 @@ const formatChartDate = (iso: string) => {
                             }}</span>
                         </li>
                     </ul>
-                </div>
+                </Card>
 
-                <div
-                    class="rounded-xl border border-sidebar-border/70 bg-card p-5 dark:border-sidebar-border"
-                >
+                <Card class="gap-0 p-5">
                     <p
                         class="text-xs font-bold tracking-wider text-muted-foreground uppercase"
                     >
@@ -1285,7 +1266,7 @@ const formatChartDate = (iso: string) => {
                             }}</span>
                         </li>
                     </ul>
-                </div>
+                </Card>
             </div>
         </template>
 

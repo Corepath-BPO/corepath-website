@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StorePositionRequest;
+use App\Http\Requests\UpdateJobDescriptionRequest;
 use App\Http\Requests\UpdatePositionRequest;
 use App\Models\Department;
 use App\Models\Position;
@@ -58,6 +59,27 @@ class PositionController extends Controller
         ]);
 
         return to_route('admin.positions.index');
+    }
+
+    public function editJobDescription(Position $position): Response
+    {
+        $position->load('department:id,name');
+
+        return Inertia::render('admin/positions/JobDescription', [
+            'position' => [
+                'id' => $position->id,
+                'title' => $position->title,
+                'department_name' => $position->department?->name,
+            ],
+            'jobDescription' => $position->job_description ?? [],
+        ]);
+    }
+
+    public function updateJobDescription(UpdateJobDescriptionRequest $request, Position $position): RedirectResponse
+    {
+        $position->update(['job_description' => $request->validated('job_description')]);
+
+        return back();
     }
 
     public function destroy(Position $position): RedirectResponse

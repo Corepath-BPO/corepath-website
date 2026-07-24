@@ -17,6 +17,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
     'employee_number',
     'department_id',
     'position_id',
+    'job_description',
     'hire_date',
     'phone',
     'employment_status',
@@ -50,6 +51,7 @@ class Employee extends Model
         return [
             'hire_date' => 'date',
             'birthdate' => 'date',
+            'job_description' => 'array',
             'employment_status' => EmploymentStatus::class,
             'leave_balance' => 'float',
             'leave_accrued_ytd' => 'float',
@@ -202,6 +204,14 @@ class Employee extends Model
     public function skills(): HasMany
     {
         return $this->hasMany(EmployeeSkill::class);
+    }
+
+    /**
+     * @return HasMany<EmployeeDocument, $this>
+     */
+    public function documents(): HasMany
+    {
+        return $this->hasMany(EmployeeDocument::class);
     }
 
     /**

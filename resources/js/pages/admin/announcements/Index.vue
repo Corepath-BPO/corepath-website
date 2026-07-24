@@ -9,7 +9,9 @@ import {
 } from '@/actions/App/Http/Controllers/Admin/AnnouncementController';
 import InputError from '@/components/InputError.vue';
 import PageHeader from '@/components/PageHeader.vue';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
 import {
     Dialog,
     DialogContent,
@@ -142,10 +144,10 @@ defineOptions({
         </div>
 
         <div v-else class="grid gap-4">
-            <article
+            <Card
                 v-for="announcement in announcements"
                 :key="announcement.id"
-                class="rounded-xl border border-sidebar-border/70 bg-card p-5 dark:border-sidebar-border"
+                class="gap-0 p-5"
             >
                 <div class="flex flex-wrap items-start justify-between gap-3">
                     <div class="min-w-0">
@@ -157,12 +159,13 @@ defineOptions({
                             <h2 class="font-semibold">
                                 {{ announcement.title }}
                             </h2>
-                            <span
+                            <Badge
                                 v-if="!announcement.is_published"
-                                class="rounded-full bg-muted px-2 py-0.5 text-[10px] font-medium text-muted-foreground"
+                                variant="secondary"
+                                class="bg-muted text-muted-foreground"
                             >
                                 Draft
-                            </span>
+                            </Badge>
                         </div>
                         <p class="mt-1 text-xs text-muted-foreground">
                             {{ announcement.author_name ?? 'System' }} ·
@@ -191,7 +194,7 @@ defineOptions({
                         </Button>
                     </div>
                 </div>
-            </article>
+            </Card>
         </div>
 
         <Dialog

@@ -9,7 +9,9 @@ import {
 } from '@/actions/App/Http/Controllers/Admin/DepartmentController';
 import InputError from '@/components/InputError.vue';
 import PageHeader from '@/components/PageHeader.vue';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
 import {
     Dialog,
     DialogContent,
@@ -138,10 +140,7 @@ defineOptions({
             </Button>
         </div>
 
-        <div
-            v-else
-            class="overflow-x-auto rounded-xl border border-sidebar-border/70 bg-card dark:border-sidebar-border"
-        >
+        <Card v-else class="gap-0 overflow-x-auto py-0">
             <table class="w-full text-sm">
                 <thead class="border-b border-sidebar-border/60 bg-muted/30">
                     <tr class="text-xs text-muted-foreground">
@@ -180,18 +179,18 @@ defineOptions({
                             {{ department.employees_count }}
                         </td>
                         <td class="px-5 py-3">
-                            <span
-                                :class="[
-                                    'rounded-full px-2.5 py-1 text-xs font-medium',
+                            <Badge
+                                variant="secondary"
+                                :class="
                                     department.is_active
                                         ? 'bg-emerald-500/10 text-emerald-600'
-                                        : 'bg-muted text-muted-foreground',
-                                ]"
+                                        : 'bg-muted text-muted-foreground'
+                                "
                             >
                                 {{
                                     department.is_active ? 'Active' : 'Inactive'
                                 }}
-                            </span>
+                            </Badge>
                         </td>
                         <td class="px-5 py-3">
                             <div class="flex justify-end gap-2">
@@ -216,7 +215,7 @@ defineOptions({
                     </tr>
                 </tbody>
             </table>
-        </div>
+        </Card>
 
         <Dialog
             :open="dialogOpen"

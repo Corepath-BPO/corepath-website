@@ -21,6 +21,9 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
+import { useConfirm } from '@/composables/useConfirm';
+
+const { confirm } = useConfirm();
 
 type Option = { value: string; label: string };
 type Field = {
@@ -66,7 +69,11 @@ function openEdit(row: Row): void {
     const data = Object.fromEntries(
         props.fields.map((f) => [
             f.key,
-            f.type === 'checkbox' ? Boolean(row[f.key]) : (row[f.key] ?? ''),
+            f.type === 'checkbox'
+                ? Boolean(row[f.key])
+                : f.type === 'date'
+                  ? toDateInput(row[f.key])
+                  : (row[f.key] ?? ''),
         ]),
     );
     form.defaults(data);
@@ -91,8 +98,13 @@ function submit(): void {
     }
 }
 
-function remove(row: Row): void {
-    if (!window.confirm('Delete this entry? This cannot be undone.')) {
+async function remove(row: Row): Promise<void> {
+    const ok = await confirm({
+        title: 'Delete entry?',
+        message: 'This cannot be undone.',
+        confirmLabel: 'Delete',
+    });
+    if (!ok) {
         return;
     }
     router.delete(`${props.baseUrl}/${row.id}`, { preserveScroll: true });
@@ -109,7 +121,36 @@ function displayValue(row: Row, field: Field): string {
     if (value === null || value === undefined || value === '') {
         return '—';
     }
+    if (field.type === 'date') {
+        return formatDate(value);
+    }
     return String(value);
+}
+
+/** "January 24, 2021" from any date/ISO value. */
+function formatDate(value: unknown): string {
+    const date = new Date(String(value));
+    if (Number.isNaN(date.getTime())) {
+        return String(value);
+    }
+    return date.toLocaleDateString('en-US', {
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric',
+    });
+}
+
+/** Local YYYY-MM-DD for a native date input. */
+function toDateInput(value: unknown): string {
+    if (!value) {
+        return '';
+    }
+    const date = new Date(String(value));
+    if (Number.isNaN(date.getTime())) {
+        return String(value);
+    }
+    const pad = (n: number) => String(n).padStart(2, '0');
+    return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 }
 </script>
 
@@ -122,7 +163,12 @@ function displayValue(row: Row, field: Field): string {
                     {{ description }}
                 </p>
             </div>
-            <Button v-if="canEdit" size="sm" variant="outline" @click="openCreate">
+            <Button
+                v-if="canEdit"
+                size="sm"
+                variant="outline"
+                @click="openCreate"
+            >
                 <Plus class="mr-1 size-4" /> Add
             </Button>
         </header>
@@ -147,7 +193,7 @@ function displayValue(row: Row, field: Field): string {
                         :class="field.span ? 'sm:col-span-2' : ''"
                     >
                         <dt
-                            class="text-xs uppercase tracking-wide text-muted-foreground"
+                            class="text-xs tracking-wide text-muted-foreground uppercase"
                         >
                             {{ field.label }}
                         </dt>
@@ -172,7 +218,10 @@ function displayValue(row: Row, field: Field): string {
                         {{ editingId === null ? 'Add' : 'Edit' }} — {{ title }}
                     </DialogTitle>
                 </DialogHeader>
-                <form class="grid gap-4 sm:grid-cols-2" @submit.prevent="submit">
+                <form
+                    class="grid gap-4 sm:grid-cols-2"
+                    @submit.prevent="submit"
+                >
                     <div
                         v-for="field in fields"
                         :key="field.key"
@@ -223,7 +272,9 @@ function displayValue(row: Row, field: Field): string {
                                           ? 'date'
                                           : 'text'
                                 "
-                                :step="field.type === 'number' ? 'any' : undefined"
+                                :step="
+                                    field.type === 'number' ? 'any' : undefined
+                                "
                             />
                         </template>
 

@@ -7,6 +7,7 @@ use App\Http\Requests\StoreJobPostingRequest;
 use App\Http\Requests\UpdateJobPostingRequest;
 use App\Models\Department;
 use App\Models\JobPosting;
+use App\Models\Position;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -32,6 +33,7 @@ class CareerController extends Controller
                     'employment_type' => $posting->employment_type,
                     'department_id' => $posting->department_id,
                     'department_name' => $posting->department?->name,
+                    'position_id' => $posting->position_id,
                     'description' => $posting->description,
                     'banner_path' => $posting->banner_path,
                     'is_published' => $posting->is_published,
@@ -39,6 +41,17 @@ class CareerController extends Controller
                     'applications_count' => $posting->applications_count,
                 ]),
             'departments' => Department::query()->orderBy('name')->get(['id', 'name']),
+            'positions' => Position::query()
+                ->where('is_active', true)
+                ->withCount('employees')
+                ->orderBy('title')
+                ->get()
+                ->map(fn (Position $position): array => [
+                    'id' => $position->id,
+                    'title' => $position->title,
+                    'department_id' => $position->department_id,
+                    'is_vacant' => $position->employees_count === 0,
+                ]),
         ]);
     }
 

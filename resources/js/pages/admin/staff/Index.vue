@@ -9,7 +9,9 @@ import {
 } from '@/actions/App/Http/Controllers/Admin/StaffController';
 import InputError from '@/components/InputError.vue';
 import PageHeader from '@/components/PageHeader.vue';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
 import {
     Dialog,
     DialogContent,
@@ -207,10 +209,7 @@ defineOptions({
             </Button>
         </div>
 
-        <div
-            v-else
-            class="overflow-x-auto rounded-xl border border-sidebar-border/70 bg-card dark:border-sidebar-border"
-        >
+        <Card v-else class="gap-0 overflow-x-auto py-0">
             <table class="w-full text-sm">
                 <thead class="border-b border-sidebar-border/60 bg-muted/30">
                     <tr class="text-xs text-muted-foreground">
@@ -269,12 +268,13 @@ defineOptions({
                                         >
                                             {{ member.name }}
                                         </Link>
-                                        <span
+                                        <Badge
                                             v-if="!member.onboarded"
-                                            class="rounded-full bg-sky-500/10 px-2 py-0.5 text-[10px] font-medium text-sky-600"
+                                            variant="secondary"
+                                            class="bg-sky-500/10 text-sky-600"
                                         >
                                             Onboarding
-                                        </span>
+                                        </Badge>
                                     </div>
                                     <p class="text-xs text-muted-foreground">
                                         {{ member.email }}
@@ -300,14 +300,15 @@ defineOptions({
                             >
                         </td>
                         <td class="px-5 py-3">
-                            <span
+                            <Badge
+                                variant="secondary"
                                 :class="[
-                                    'rounded-full px-2.5 py-1 text-xs font-medium capitalize',
+                                    'capitalize',
                                     statusTone(member.employment_status),
                                 ]"
                             >
                                 {{ member.employment_status }}
-                            </span>
+                            </Badge>
                         </td>
                         <td class="px-5 py-3">
                             <div class="flex justify-end gap-2">
@@ -339,7 +340,7 @@ defineOptions({
                     </tr>
                 </tbody>
             </table>
-        </div>
+        </Card>
 
         <Dialog
             :open="dialogOpen"

@@ -7,10 +7,13 @@ use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\AdjustLeaveCreditsRequest;
 use App\Http\Requests\StoreStaffRequest;
+use App\Http\Requests\UpdateJobDescriptionRequest;
 use App\Http\Requests\UpdateStaffRequest;
 use App\Models\Account;
 use App\Models\Department;
 use App\Models\Employee;
+use App\Models\Issuance;
+use App\Models\IssuanceItem;
 use App\Models\LeaveRequest;
 use App\Models\Position;
 use App\Models\TimeEntry;
@@ -64,7 +67,7 @@ class StaffController extends Controller
 
     public function show(Employee $employee): Response
     {
-        $employee->load(['user:id,name,email,photo_path,onboarded_at,created_at', 'department:id,name', 'position:id,title']);
+        $employee->load(['user:id,name,email,photo_path,onboarded_at,created_at', 'department:id,name', 'position:id,title,job_description']);
         $user = $employee->user;
 
         return Inertia::render('admin/staff/Show', [
@@ -92,6 +95,8 @@ class StaffController extends Controller
                 'philhealth_number' => $employee->philhealth_number,
                 'pagibig_number' => $employee->pagibig_number,
                 'tin' => $employee->tin,
+                'job_description' => $employee->job_description ?? [],
+                'position_has_job_description' => filled($employee->position?->job_description),
             ],
             'recentAttendance' => $user->timeEntries()
                 ->orderByDesc('work_date')
@@ -127,6 +132,20 @@ class StaffController extends Controller
                     'date_granted' => $a->date_granted?->toFormattedDateString(),
                     'date_revoked' => $a->date_revoked?->toFormattedDateString(),
                 ]),
+            'assets' => $employee->issuances()
+                ->with(['items.asset'])
+                ->latest('issued_date')
+                ->latest('id')
+                ->get()
+                ->flatMap(fn (Issuance $issuance) => $issuance->items->map(fn (IssuanceItem $item): array => [
+                    'id' => $item->id,
+                    'asset_name' => $item->asset?->name,
+                    'serial_number' => $item->asset?->serial_number,
+                    'condition' => $item->condition_on_issuance?->label(),
+                    'issued_date' => $issuance->issued_date->toFormattedDateString(),
+                    'returned_at' => $item->returned_at?->toFormattedDateString(),
+                ]))
+                ->values(),
             'file201' => EmployeeFilePayload::for($employee, true, 'admin'),
         ]);
     }
@@ -145,6 +164,24 @@ class StaffController extends Controller
         ]);
 
         return to_route('admin.staff.show', $employee);
+    }
+
+    public function updateJobDescription(UpdateJobDescriptionRequest $request, Employee $employee): RedirectResponse
+    {
+        $employee->update(['job_description' => $request->validated('job_description')]);
+
+        return back();
+    }
+
+    public function copyJobDescriptionFromPosition(Employee $employee): RedirectResponse
+    {
+        $template = $employee->position?->job_description;
+
+        abort_if(blank($template), 404, 'This position has no job description template.');
+
+        $employee->update(['job_description' => $template]);
+
+        return back();
     }
 
     public function pdf(Employee $employee): HttpResponse

@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { Head, router, useForm } from '@inertiajs/vue3';
-import { Briefcase, Pencil, Plus, Trash2 } from 'lucide-vue-next';
+import { Head, Link, router, useForm } from '@inertiajs/vue3';
+import { Briefcase, FileText, Pencil, Plus, Trash2 } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 import {
     destroy,
@@ -9,7 +9,9 @@ import {
 } from '@/actions/App/Http/Controllers/Admin/PositionController';
 import InputError from '@/components/InputError.vue';
 import PageHeader from '@/components/PageHeader.vue';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
 import {
     Dialog,
     DialogContent,
@@ -29,6 +31,7 @@ import {
 import { useConfirm } from '@/composables/useConfirm';
 import { dashboard } from '@/routes';
 import * as adminPositions from '@/routes/admin/positions';
+import * as positionJobDescription from '@/routes/admin/positions/job-description';
 
 const { confirm } = useConfirm();
 
@@ -161,10 +164,7 @@ defineOptions({
             </Button>
         </div>
 
-        <div
-            v-else
-            class="overflow-x-auto rounded-xl border border-sidebar-border/70 bg-card dark:border-sidebar-border"
-        >
+        <Card v-else class="gap-0 overflow-x-auto py-0">
             <table class="w-full text-sm">
                 <thead class="border-b border-sidebar-border/60 bg-muted/30">
                     <tr class="text-xs text-muted-foreground">
@@ -203,19 +203,35 @@ defineOptions({
                             {{ position.employees_count }}
                         </td>
                         <td class="px-5 py-3">
-                            <span
-                                :class="[
-                                    'rounded-full px-2.5 py-1 text-xs font-medium',
+                            <Badge
+                                variant="secondary"
+                                :class="
                                     position.is_active
                                         ? 'bg-emerald-500/10 text-emerald-600'
-                                        : 'bg-muted text-muted-foreground',
-                                ]"
+                                        : 'bg-muted text-muted-foreground'
+                                "
                             >
                                 {{ position.is_active ? 'Active' : 'Inactive' }}
-                            </span>
+                            </Badge>
                         </td>
                         <td class="px-5 py-3">
                             <div class="flex justify-end gap-2">
+                                <Button
+                                    as-child
+                                    variant="outline"
+                                    size="sm"
+                                    title="Job Description"
+                                >
+                                    <Link
+                                        :href="
+                                            positionJobDescription.edit(
+                                                position.id,
+                                            ).url
+                                        "
+                                    >
+                                        <FileText class="h-4 w-4" />
+                                    </Link>
+                                </Button>
                                 <Button
                                     type="button"
                                     variant="outline"
@@ -237,7 +253,7 @@ defineOptions({
                     </tr>
                 </tbody>
             </table>
-        </div>
+        </Card>
 
         <Dialog
             :open="dialogOpen"

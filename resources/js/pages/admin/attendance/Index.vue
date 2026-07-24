@@ -10,7 +10,9 @@ import {
 import { ref, watch } from 'vue';
 import AttendanceDayDetail from '@/components/AttendanceDayDetail.vue';
 import PageHeader from '@/components/PageHeader.vue';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
 import {
     Dialog,
     DialogContent,
@@ -19,6 +21,7 @@ import {
     DialogHeader,
     DialogTitle,
 } from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
 import { useConfirm } from '@/composables/useConfirm';
 import { dashboard } from '@/routes';
 import * as adminAttendance from '@/routes/admin/attendance';
@@ -67,11 +70,11 @@ watch(selectedDate, (value) => {
         return;
     }
 
-    router.get(
-        adminAttendance.index().url,
-        value ? { date: value } : {},
-        { preserveState: true, preserveScroll: true, replace: true },
-    );
+    router.get(adminAttendance.index().url, value ? { date: value } : {}, {
+        preserveState: true,
+        preserveScroll: true,
+        replace: true,
+    });
 });
 
 const expanded = ref<Set<number>>(new Set());
@@ -196,20 +199,19 @@ defineOptions({
                 >
                     Date
                 </label>
-                <input
+                <Input
                     id="date"
                     v-model="selectedDate"
                     type="date"
-                    class="mt-1 flex h-9 rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-none"
+                    class="mt-1 w-auto"
                 />
             </div>
-            <Link
-                :href="adminAttendance.report().url"
-                class="inline-flex h-9 items-center gap-1.5 rounded-md border border-input px-3 text-sm font-medium transition hover:bg-accent"
-            >
-                <FileBarChart class="h-4 w-4" />
-                View Report
-            </Link>
+            <Button as-child variant="outline">
+                <Link :href="adminAttendance.report().url">
+                    <FileBarChart class="h-4 w-4" />
+                    View Report
+                </Link>
+            </Button>
         </div>
 
         <div
@@ -222,14 +224,15 @@ defineOptions({
                 <Clock class="h-5 w-5" />
             </div>
             <p class="text-sm font-medium">
-                {{ selectedDate ? 'No time records for this date' : 'No time records yet' }}
+                {{
+                    selectedDate
+                        ? 'No time records for this date'
+                        : 'No time records yet'
+                }}
             </p>
         </div>
 
-        <div
-            v-else
-            class="overflow-x-auto rounded-xl border border-sidebar-border/70 bg-card dark:border-sidebar-border"
-        >
+        <Card v-else class="gap-0 overflow-x-auto py-0">
             <table class="w-full text-sm">
                 <thead class="border-b border-sidebar-border/60 bg-muted/30">
                     <tr class="text-xs text-muted-foreground">
@@ -299,14 +302,12 @@ defineOptions({
                                 {{ formatHours(entry.worked_minutes) }}
                             </td>
                             <td class="px-5 py-3">
-                                <span
-                                    :class="[
-                                        'rounded-full px-2.5 py-1 text-xs font-medium',
-                                        statusTone(entry.status),
-                                    ]"
+                                <Badge
+                                    variant="secondary"
+                                    :class="statusTone(entry.status)"
                                 >
                                     {{ statusLabel(entry.status) }}
-                                </span>
+                                </Badge>
                             </td>
                             <td class="px-5 py-3">
                                 <div class="flex justify-end gap-2">
@@ -337,7 +338,7 @@ defineOptions({
                     </template>
                 </tbody>
             </table>
-        </div>
+        </Card>
 
         <!-- Edit modal -->
         <Dialog
@@ -358,44 +359,44 @@ defineOptions({
                         <label class="text-sm font-medium" for="clock_in">
                             Clock In
                         </label>
-                        <input
+                        <Input
                             id="clock_in"
                             v-model="editForm.clock_in"
                             type="time"
-                            class="mt-2 flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-none"
+                            class="mt-2"
                         />
                     </div>
                     <div>
                         <label class="text-sm font-medium" for="clock_out">
                             Clock Out
                         </label>
-                        <input
+                        <Input
                             id="clock_out"
                             v-model="editForm.clock_out"
                             type="time"
-                            class="mt-2 flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-none"
+                            class="mt-2"
                         />
                     </div>
                     <div>
                         <label class="text-sm font-medium" for="break_start">
                             Break Out
                         </label>
-                        <input
+                        <Input
                             id="break_start"
                             v-model="editForm.meal_break_start"
                             type="time"
-                            class="mt-2 flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-none"
+                            class="mt-2"
                         />
                     </div>
                     <div>
                         <label class="text-sm font-medium" for="break_end">
                             Break In
                         </label>
-                        <input
+                        <Input
                             id="break_end"
                             v-model="editForm.meal_break_end"
                             type="time"
-                            class="mt-2 flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-none"
+                            class="mt-2"
                         />
                     </div>
                 </div>

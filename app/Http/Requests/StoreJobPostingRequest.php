@@ -20,6 +20,7 @@ class StoreJobPostingRequest extends FormRequest
         return [
             'title' => ['required', 'string', 'max:255'],
             'department_id' => ['nullable', 'integer', 'exists:departments,id'],
+            'position_id' => ['nullable', 'integer', 'exists:positions,id'],
             'location' => ['nullable', 'string', 'max:255'],
             'employment_type' => ['required', 'string', 'max:100'],
             'description' => ['required', 'string', 'max:20000'],

@@ -8,7 +8,9 @@ import {
 } from '@/actions/App/Http/Controllers/Admin/LeaveMonetizationController';
 import InputError from '@/components/InputError.vue';
 import PageHeader from '@/components/PageHeader.vue';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
 import {
     Dialog,
     DialogContent,
@@ -63,7 +65,10 @@ const balancePreview = computed(() => {
     return { before, after };
 });
 
-const openReview = (item: MonetizationRequest, action: 'approve' | 'reject') => {
+const openReview = (
+    item: MonetizationRequest,
+    action: 'approve' | 'reject',
+) => {
     current.value = item;
     mode.value = action;
     form.reset();
@@ -133,37 +138,33 @@ defineOptions({
         </div>
 
         <div v-else class="space-y-3">
-            <article
-                v-for="item in requests"
-                :key="item.id"
-                class="rounded-xl border border-sidebar-border/70 bg-card p-5 dark:border-sidebar-border"
-            >
+            <Card v-for="item in requests" :key="item.id" class="gap-0 p-5">
                 <div class="flex flex-wrap items-center justify-between gap-3">
                     <div>
                         <p class="font-semibold">{{ item.employee_name }}</p>
                         <p class="text-xs text-muted-foreground">
-                            {{ item.employee_number ?? 'No employee #' }} · Filed
+                            {{ item.employee_number ?? 'No employee #' }} ·
+                            Filed
                             {{ item.filed_at }}
                         </p>
                     </div>
                     <div class="flex items-center gap-2">
-                        <span
-                            :class="[
-                                'rounded-full px-2.5 py-1 text-xs font-medium',
-                                statusTone(item.status),
-                            ]"
+                        <Badge
+                            variant="secondary"
+                            :class="statusTone(item.status)"
                         >
                             {{ item.status_label }}
-                        </span>
-                        <a
-                            :href="leaveMonetizations.form(item.id).url"
-                            target="_blank"
-                            rel="noopener"
-                            class="inline-flex items-center gap-1.5 rounded-md border border-input bg-transparent px-3 py-1.5 text-xs font-medium shadow-xs transition hover:bg-accent"
-                        >
-                            <FileDown class="h-4 w-4" />
-                            PDF
-                        </a>
+                        </Badge>
+                        <Button as-child variant="outline" size="sm">
+                            <a
+                                :href="leaveMonetizations.form(item.id).url"
+                                target="_blank"
+                                rel="noopener"
+                            >
+                                <FileDown class="h-4 w-4" />
+                                PDF
+                            </a>
+                        </Button>
                     </div>
                 </div>
 
@@ -171,7 +172,9 @@ defineOptions({
                     class="mt-4 grid gap-3 border-t border-sidebar-border/60 pt-4 text-sm sm:grid-cols-2"
                 >
                     <p>
-                        <span class="text-muted-foreground">Days to cash out:</span>
+                        <span class="text-muted-foreground"
+                            >Days to cash out:</span
+                        >
                         <span class="font-semibold">{{ item.days }}</span>
                     </p>
                     <p v-if="item.status === 'pending'">
@@ -198,7 +201,10 @@ defineOptions({
                         <span class="text-muted-foreground">Remarks:</span>
                         {{ item.review_note }}
                     </p>
-                    <p v-if="item.reviewer_name" class="sm:col-span-2 text-xs text-muted-foreground">
+                    <p
+                        v-if="item.reviewer_name"
+                        class="text-xs text-muted-foreground sm:col-span-2"
+                    >
                         Reviewed by {{ item.reviewer_name }}
                         <template v-if="item.reviewed_at"
                             >· {{ item.reviewed_at }}</template
@@ -228,7 +234,7 @@ defineOptions({
                         Approve
                     </Button>
                 </div>
-            </article>
+            </Card>
         </div>
 
         <Dialog v-model:open="dialogOpen">

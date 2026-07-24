@@ -1,17 +1,14 @@
 <script setup lang="ts">
-import { Head, Link, useForm } from '@inertiajs/vue3';
-import {
-    ArrowLeft,
-    CalendarClock,
-    FileDown,
-    IdCard,
-    Wallet,
-} from 'lucide-vue-next';
+import { Head, Link, router, useForm } from '@inertiajs/vue3';
+import { ArrowLeft, CalendarClock, Copy, Wallet } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 import Employee201Form from '@/components/employee-201/Employee201Form.vue';
 import InputError from '@/components/InputError.vue';
+import JobDescriptionEditor from '@/components/JobDescriptionEditor.vue';
 import { pds201Pdf } from '@/actions/App/Http/Controllers/Admin/StaffController';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
 import {
     Dialog,
     DialogContent,
@@ -21,8 +18,12 @@ import {
     DialogTitle,
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { useConfirm } from '@/composables/useConfirm';
 import { dashboard } from '@/routes';
 import * as adminStaff from '@/routes/admin/staff';
+
+const { confirm } = useConfirm();
 
 type File201 = {
     canEdit: boolean;
@@ -35,10 +36,12 @@ type File201 = {
     children: any[];
     references: any[];
     skills: any[];
+    documents: any[];
     options: {
         educationLevels: any[];
         appointmentStatuses: any[];
         ldTypes: any[];
+        documentCategories: any[];
     };
     endpoints: {
         pds: string;
@@ -50,6 +53,7 @@ type File201 = {
         children: string;
         references: string;
         skills: string;
+        documents: string;
     };
 };
 
@@ -67,6 +71,8 @@ const props = defineProps<{
         employment_status: string;
         leave_balance: number;
         onboarded: boolean;
+        job_description: { title: string; body: string }[];
+        position_has_job_description: boolean;
     };
     recentAttendance: {
         work_date: string;
@@ -91,6 +97,14 @@ const props = defineProps<{
         date_granted: string | null;
         date_revoked: string | null;
     }[];
+    assets: {
+        id: number;
+        asset_name: string | null;
+        serial_number: string | null;
+        condition: string | null;
+        issued_date: string;
+        returned_at: string | null;
+    }[];
     file201: File201;
 }>();
 
@@ -107,11 +121,12 @@ const tabs = [
     { key: '201', label: '201 File' },
     { key: 'employment', label: 'Employment' },
     { key: 'accounts', label: 'Accounts' },
+    { key: 'assets', label: 'Assets' },
     { key: 'attendance', label: 'Attendance' },
     { key: 'leaves', label: 'Leave History' },
 ] as const;
 
-const activeTab = ref<(typeof tabs)[number]['key']>('201');
+const activeTab = ref<string>('201');
 
 // --- Attendance PDF date-range modal ---
 const pad = (n: number) => String(n).padStart(2, '0');
@@ -147,6 +162,35 @@ const submitCredits = () => {
             creditsDialogOpen.value = false;
         },
     });
+};
+
+// --- Job description: copy the position's template into this staff record ---
+const copyingJobDesc = ref(false);
+
+const copyFromPosition = async () => {
+    const ok = await confirm({
+        title: 'Copy from position?',
+        message:
+            'This replaces this staff member’s job description with the position template.',
+        confirmLabel: 'Copy',
+        destructive: false,
+    });
+
+    if (!ok) {
+        return;
+    }
+
+    copyingJobDesc.value = true;
+    router.post(
+        adminStaff.jobDescription.copy(props.staff.id).url,
+        {},
+        {
+            preserveScroll: true,
+            onFinish: () => {
+                copyingJobDesc.value = false;
+            },
+        },
+    );
 };
 
 const initials = props.staff.name
@@ -215,44 +259,13 @@ const employmentTone = (status: string) => {
     <Head :title="staff.name" />
 
     <div class="flex flex-1 flex-col gap-6 p-4">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-            <Link
-                :href="adminStaff.index().url"
-                class="inline-flex w-fit items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
-            >
-                <ArrowLeft class="h-4 w-4" />
-                Back to staff
-            </Link>
-
-            <div class="flex flex-wrap gap-2">
-                <a
-                    :href="adminStaff.pdf(staff.id).url"
-                    target="_blank"
-                    rel="noopener"
-                    class="inline-flex items-center gap-1.5 rounded-md border border-input bg-transparent px-3 py-1.5 text-sm font-medium shadow-xs transition hover:bg-accent"
-                >
-                    <IdCard class="h-4 w-4" />
-                    Profile PDF
-                </a>
-                <a
-                    :href="pds201Pdf.url(staff.id)"
-                    target="_blank"
-                    rel="noopener"
-                    class="inline-flex items-center gap-1.5 rounded-md border border-input bg-transparent px-3 py-1.5 text-sm font-medium shadow-xs transition hover:bg-accent"
-                >
-                    <FileDown class="h-4 w-4" />
-                    201 PDF
-                </a>
-                <button
-                    type="button"
-                    class="inline-flex items-center gap-1.5 rounded-md border border-input bg-transparent px-3 py-1.5 text-sm font-medium shadow-xs transition hover:bg-accent"
-                    @click="attendanceDialogOpen = true"
-                >
-                    <CalendarClock class="h-4 w-4" />
-                    Attendance PDF
-                </button>
-            </div>
-        </div>
+        <Link
+            :href="adminStaff.index().url"
+            class="inline-flex w-fit items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
+        >
+            <ArrowLeft class="h-4 w-4" />
+            Back to staff
+        </Link>
 
         <Dialog v-model:open="attendanceDialogOpen">
             <DialogContent class="sm:max-w-md">
@@ -269,22 +282,22 @@ const employmentTone = (status: string) => {
                         <label class="text-sm font-medium" for="report_from">
                             From
                         </label>
-                        <input
+                        <Input
                             id="report_from"
                             v-model="reportFrom"
                             type="date"
-                            class="mt-2 flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-none"
+                            class="mt-2"
                         />
                     </div>
                     <div>
                         <label class="text-sm font-medium" for="report_to">
                             To
                         </label>
-                        <input
+                        <Input
                             id="report_to"
                             v-model="reportTo"
                             type="date"
-                            class="mt-2 flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-none"
+                            class="mt-2"
                         />
                     </div>
                 </div>
@@ -298,7 +311,11 @@ const employmentTone = (status: string) => {
                         Cancel
                     </Button>
                     <Button as-child @click="attendanceDialogOpen = false">
-                        <a :href="attendancePdfUrl" target="_blank" rel="noopener">
+                        <a
+                            :href="attendancePdfUrl"
+                            target="_blank"
+                            rel="noopener"
+                        >
                             <CalendarClock class="h-4 w-4" />
                             Download
                         </a>
@@ -345,7 +362,10 @@ const employmentTone = (status: string) => {
                         >
                             Cancel
                         </Button>
-                        <Button type="submit" :disabled="creditsForm.processing">
+                        <Button
+                            type="submit"
+                            :disabled="creditsForm.processing"
+                        >
                             Save Credits
                         </Button>
                     </DialogFooter>
@@ -354,8 +374,8 @@ const employmentTone = (status: string) => {
         </Dialog>
 
         <!-- HEADER -->
-        <div
-            class="flex flex-col items-start gap-4 rounded-xl border border-sidebar-border/70 bg-card p-6 sm:flex-row sm:items-center dark:border-sidebar-border"
+        <Card
+            class="flex-col items-start gap-4 p-6 sm:flex-row sm:items-center"
         >
             <div
                 class="grid h-20 w-20 shrink-0 place-items-center overflow-hidden rounded-full bg-primary/10 text-xl font-bold text-primary"
@@ -373,20 +393,22 @@ const employmentTone = (status: string) => {
                     <h1 class="text-2xl font-bold tracking-tight">
                         {{ staff.name }}
                     </h1>
-                    <span
+                    <Badge
+                        variant="secondary"
                         :class="[
-                            'rounded-full px-2.5 py-1 text-xs font-medium capitalize',
+                            'capitalize',
                             employmentTone(staff.employment_status),
                         ]"
                     >
                         {{ staff.employment_status }}
-                    </span>
-                    <span
+                    </Badge>
+                    <Badge
                         v-if="!staff.onboarded"
-                        class="rounded-full bg-sky-500/10 px-2.5 py-1 text-xs font-medium text-sky-600"
+                        variant="secondary"
+                        class="bg-sky-500/10 text-sky-600"
                     >
                         Onboarding pending
-                    </span>
+                    </Badge>
                 </div>
                 <p class="mt-1 text-sm text-muted-foreground">
                     {{ staff.position_title ?? 'No position' }}
@@ -398,225 +420,335 @@ const employmentTone = (status: string) => {
                     {{ staff.email }}
                 </p>
             </div>
-        </div>
+        </Card>
 
         <!-- TABS -->
-        <div class="flex gap-1 overflow-x-auto border-b border-sidebar-border/70">
-            <button
-                v-for="tab in tabs"
-                :key="tab.key"
-                type="button"
-                :class="[
-                    '-mb-px whitespace-nowrap border-b-2 px-4 py-2 text-sm font-medium transition',
-                    activeTab === tab.key
-                        ? 'border-primary text-foreground'
-                        : 'border-transparent text-muted-foreground hover:text-foreground',
-                ]"
-                @click="activeTab = tab.key"
-            >
-                {{ tab.label }}
-            </button>
-        </div>
+        <Tabs v-model="activeTab" class="w-full">
+            <TabsList class="w-full justify-start overflow-x-auto">
+                <TabsTrigger
+                    v-for="tab in tabs"
+                    :key="tab.key"
+                    :value="tab.key"
+                    class="cursor-pointer"
+                >
+                    {{ tab.label }}
+                </TabsTrigger>
+            </TabsList>
 
-        <!-- EMPLOYMENT -->
-        <div v-show="activeTab === 'employment'" class="flex flex-col gap-4">
-            <div
-                class="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-sidebar-border/70 bg-card p-5 dark:border-sidebar-border"
-            >
-                <div class="flex items-center gap-3">
+            <!-- EMPLOYMENT -->
+            <TabsContent value="employment" class="flex flex-col gap-4">
+                <Card class="gap-0 p-5">
+                    <h2
+                        class="text-xs font-bold tracking-wider text-muted-foreground uppercase"
+                    >
+                        Employment Details
+                    </h2>
+                    <dl class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                        <div v-for="item in employment" :key="item.label">
+                            <dt class="text-xs text-muted-foreground">
+                                {{ item.label }}
+                            </dt>
+                            <dd class="mt-0.5 text-sm font-medium">
+                                {{ item.value ?? '—' }}
+                            </dd>
+                        </div>
+                    </dl>
+                </Card>
+
+                <div class="flex flex-col gap-3">
                     <div
-                        class="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-primary/10 text-primary"
+                        class="flex flex-wrap items-center justify-between gap-2"
                     >
-                        <Wallet class="h-5 w-5" />
+                        <h2
+                            class="text-xs font-bold tracking-wider text-muted-foreground uppercase"
+                        >
+                            Job Description
+                        </h2>
+                        <Button
+                            v-if="staff.position_has_job_description"
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            :disabled="copyingJobDesc"
+                            @click="copyFromPosition"
+                        >
+                            <Copy class="mr-1 size-4" /> Copy from position
+                        </Button>
                     </div>
-                    <div>
-                        <p class="text-sm font-medium">Leave Credits</p>
-                        <p class="text-2xl font-bold tracking-tight">
-                            {{ staff.leave_balance
-                            }}<span
-                                class="ml-1 text-sm font-normal text-muted-foreground"
-                                >days available</span
-                            >
-                        </p>
-                    </div>
+                    <JobDescriptionEditor
+                        :model-value="staff.job_description"
+                        :can-edit="true"
+                        :endpoint="adminStaff.jobDescription(staff.id).url"
+                    />
                 </div>
-                <Button
-                    type="button"
-                    variant="secondary"
-                    @click="openCreditsDialog"
-                >
-                    Set Credits
-                </Button>
-            </div>
+            </TabsContent>
 
-            <section
-                class="rounded-xl border border-sidebar-border/70 bg-card p-5 dark:border-sidebar-border"
-            >
-                <h2
-                    class="text-xs font-bold tracking-wider text-muted-foreground uppercase"
-                >
-                    Employment Details
-                </h2>
-                <dl class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                    <div v-for="item in employment" :key="item.label">
-                        <dt class="text-xs text-muted-foreground">
-                            {{ item.label }}
-                        </dt>
-                        <dd class="mt-0.5 text-sm font-medium">
-                            {{ item.value ?? '—' }}
-                        </dd>
+            <!-- ACCOUNTS -->
+            <TabsContent value="accounts">
+                <Card class="gap-0 p-5">
+                    <h2
+                        class="text-xs font-bold tracking-wider text-muted-foreground uppercase"
+                    >
+                        System Accounts
+                    </h2>
+                    <div
+                        v-if="accounts.length === 0"
+                        class="mt-4 py-6 text-center text-sm text-muted-foreground"
+                    >
+                        No accounts assigned.
                     </div>
-                </dl>
-            </section>
-        </div>
-
-        <!-- ACCOUNTS -->
-        <section
-            v-show="activeTab === 'accounts'"
-            class="rounded-xl border border-sidebar-border/70 bg-card p-5 dark:border-sidebar-border"
-        >
-            <h2
-                class="text-xs font-bold tracking-wider text-muted-foreground uppercase"
-            >
-                System Accounts
-            </h2>
-            <div
-                v-if="accounts.length === 0"
-                class="mt-4 py-6 text-center text-sm text-muted-foreground"
-            >
-                No accounts assigned.
-            </div>
-            <ul v-else class="mt-4 divide-y divide-sidebar-border/60">
-                <li
-                    v-for="account in accounts"
-                    :key="account.id"
-                    class="flex flex-wrap items-center justify-between gap-3 py-3"
-                >
-                    <div class="min-w-0">
-                        <p class="text-sm font-medium">
-                            {{ account.system }}
-                            <span
-                                v-if="account.label"
-                                class="text-muted-foreground"
-                                >· {{ account.label }}</span
+                    <ul v-else class="mt-4 divide-y divide-sidebar-border/60">
+                        <li
+                            v-for="account in accounts"
+                            :key="account.id"
+                            class="flex flex-wrap items-center justify-between gap-3 py-3"
+                        >
+                            <div class="min-w-0">
+                                <p class="text-sm font-medium">
+                                    {{ account.system }}
+                                    <span
+                                        v-if="account.label"
+                                        class="text-muted-foreground"
+                                        >· {{ account.label }}</span
+                                    >
+                                </p>
+                                <p class="text-xs text-muted-foreground">
+                                    {{ account.username_or_email ?? '—' }}
+                                </p>
+                            </div>
+                            <Badge
+                                variant="secondary"
+                                :class="
+                                    account.date_revoked
+                                        ? 'bg-muted text-muted-foreground'
+                                        : 'bg-emerald-500/10 text-emerald-600'
+                                "
                             >
-                        </p>
-                        <p class="text-xs text-muted-foreground">
-                            {{ account.username_or_email ?? '—' }}
-                        </p>
-                    </div>
-                    <span
-                        :class="[
-                            'shrink-0 rounded-full px-2.5 py-1 text-xs font-medium',
-                            account.date_revoked
-                                ? 'bg-muted text-muted-foreground'
-                                : 'bg-emerald-500/10 text-emerald-600',
-                        ]"
+                                {{
+                                    account.date_revoked ? 'Revoked' : 'Active'
+                                }}
+                            </Badge>
+                        </li>
+                    </ul>
+                </Card>
+            </TabsContent>
+
+            <!-- ASSETS -->
+            <TabsContent value="assets">
+                <Card class="gap-0 p-5">
+                    <h2
+                        class="text-xs font-bold tracking-wider text-muted-foreground uppercase"
                     >
-                        {{ account.date_revoked ? 'Revoked' : 'Active' }}
-                    </span>
-                </li>
-            </ul>
-        </section>
+                        Assigned Equipment
+                    </h2>
+                    <div
+                        v-if="assets.length === 0"
+                        class="mt-4 py-6 text-center text-sm text-muted-foreground"
+                    >
+                        No equipment assigned.
+                    </div>
+                    <table v-else class="mt-4 w-full text-sm">
+                        <thead>
+                            <tr class="text-xs text-muted-foreground">
+                                <th class="pb-2 text-left font-medium">
+                                    Asset
+                                </th>
+                                <th class="pb-2 text-left font-medium">
+                                    Serial No.
+                                </th>
+                                <th class="pb-2 text-left font-medium">
+                                    Condition
+                                </th>
+                                <th class="pb-2 text-left font-medium">
+                                    Issued
+                                </th>
+                                <th class="pb-2 text-right font-medium">
+                                    Status
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-sidebar-border/60">
+                            <tr v-for="asset in assets" :key="asset.id">
+                                <td class="py-2 font-medium">
+                                    {{ asset.asset_name ?? '—' }}
+                                </td>
+                                <td class="py-2">
+                                    {{ asset.serial_number ?? '—' }}
+                                </td>
+                                <td class="py-2">
+                                    {{ asset.condition ?? '—' }}
+                                </td>
+                                <td class="py-2">{{ asset.issued_date }}</td>
+                                <td class="py-2 text-right">
+                                    <Badge
+                                        variant="secondary"
+                                        :class="
+                                            asset.returned_at
+                                                ? 'bg-muted text-muted-foreground'
+                                                : 'bg-emerald-500/10 text-emerald-600'
+                                        "
+                                    >
+                                        {{
+                                            asset.returned_at
+                                                ? `Returned ${asset.returned_at}`
+                                                : 'In possession'
+                                        }}
+                                    </Badge>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </Card>
+            </TabsContent>
 
-        <!-- 201 FILE -->
-        <div v-show="activeTab === '201'">
-            <Employee201Form
-                :can-edit="file201.canEdit"
-                :pds="file201.pds"
-                :educations="file201.educations"
-                :work-experiences="file201.workExperiences"
-                :trainings="file201.trainings"
-                :eligibilities="file201.eligibilities"
-                :voluntary-works="file201.voluntaryWorks"
-                :children="file201.children"
-                :references="file201.references"
-                :skills="file201.skills"
-                :options="file201.options"
-                :endpoints="file201.endpoints"
-            />
-        </div>
+            <!-- 201 FILE -->
+            <TabsContent value="201">
+                <Employee201Form
+                    :can-edit="file201.canEdit"
+                    :pds="file201.pds"
+                    :educations="file201.educations"
+                    :work-experiences="file201.workExperiences"
+                    :trainings="file201.trainings"
+                    :eligibilities="file201.eligibilities"
+                    :voluntary-works="file201.voluntaryWorks"
+                    :children="file201.children"
+                    :references="file201.references"
+                    :skills="file201.skills"
+                    :documents="file201.documents"
+                    :options="file201.options"
+                    :endpoints="file201.endpoints"
+                    :pdf-url="pds201Pdf.url(staff.id)"
+                />
+            </TabsContent>
 
-        <!-- ATTENDANCE -->
-        <section
-            v-show="activeTab === 'attendance'"
-            class="rounded-xl border border-sidebar-border/70 bg-card p-5 dark:border-sidebar-border"
-        >
-            <h2
-                class="text-xs font-bold tracking-wider text-muted-foreground uppercase"
-            >
-                Recent Attendance
-            </h2>
-            <div
-                v-if="recentAttendance.length === 0"
-                class="mt-4 py-6 text-center text-sm text-muted-foreground"
-            >
-                No attendance records.
-            </div>
-            <table v-else class="mt-4 w-full text-sm">
-                <thead>
-                    <tr class="text-xs text-muted-foreground">
-                        <th class="pb-2 text-left font-medium">Date</th>
-                        <th class="pb-2 text-left font-medium">In</th>
-                        <th class="pb-2 text-left font-medium">Out</th>
-                        <th class="pb-2 text-right font-medium">Hours</th>
-                    </tr>
-                </thead>
-                <tbody class="divide-y divide-sidebar-border/60">
-                    <tr v-for="e in recentAttendance" :key="e.work_date">
-                        <td class="py-2">{{ formatDate(e.work_date) }}</td>
-                        <td class="py-2">{{ e.clock_in_at ?? '—' }}</td>
-                        <td class="py-2">{{ e.clock_out_at ?? '—' }}</td>
-                        <td class="py-2 text-right font-medium tabular-nums">
-                            {{ formatHours(e.worked_minutes) }}
-                        </td>
-                    </tr>
-                </tbody>
-            </table>
-        </section>
+            <!-- ATTENDANCE -->
+            <TabsContent value="attendance">
+                <Card class="gap-0 p-5">
+                    <div class="flex items-center justify-between gap-2">
+                        <h2
+                            class="text-xs font-bold tracking-wider text-muted-foreground uppercase"
+                        >
+                            Recent Attendance
+                        </h2>
+                        <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            @click="attendanceDialogOpen = true"
+                        >
+                            <CalendarClock class="h-4 w-4" />
+                            Attendance PDF
+                        </Button>
+                    </div>
+                    <div
+                        v-if="recentAttendance.length === 0"
+                        class="mt-4 py-6 text-center text-sm text-muted-foreground"
+                    >
+                        No attendance records.
+                    </div>
+                    <table v-else class="mt-4 w-full text-sm">
+                        <thead>
+                            <tr class="text-xs text-muted-foreground">
+                                <th class="pb-2 text-left font-medium">Date</th>
+                                <th class="pb-2 text-left font-medium">In</th>
+                                <th class="pb-2 text-left font-medium">Out</th>
+                                <th class="pb-2 text-right font-medium">
+                                    Hours
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-sidebar-border/60">
+                            <tr
+                                v-for="e in recentAttendance"
+                                :key="e.work_date"
+                            >
+                                <td class="py-2">
+                                    {{ formatDate(e.work_date) }}
+                                </td>
+                                <td class="py-2">{{ e.clock_in_at ?? '—' }}</td>
+                                <td class="py-2">
+                                    {{ e.clock_out_at ?? '—' }}
+                                </td>
+                                <td
+                                    class="py-2 text-right font-medium tabular-nums"
+                                >
+                                    {{ formatHours(e.worked_minutes) }}
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </Card>
+            </TabsContent>
 
-        <!-- LEAVE HISTORY -->
-        <section
-            v-show="activeTab === 'leaves'"
-            class="rounded-xl border border-sidebar-border/70 bg-card p-5 dark:border-sidebar-border"
-        >
-            <h2
-                class="text-xs font-bold tracking-wider text-muted-foreground uppercase"
-            >
-                Leave History
-            </h2>
-            <div
-                v-if="leaveRequests.length === 0"
-                class="mt-4 py-6 text-center text-sm text-muted-foreground"
-            >
-                No leave applications.
-            </div>
-            <ul v-else class="mt-4 divide-y divide-sidebar-border/60">
-                <li
-                    v-for="leave in leaveRequests"
-                    :key="leave.id"
-                    class="flex items-center justify-between gap-3 py-3"
+            <!-- LEAVE HISTORY -->
+            <TabsContent value="leaves" class="flex flex-col gap-4">
+                <Card
+                    class="flex-row flex-wrap items-center justify-between gap-4 p-5"
                 >
-                    <div class="min-w-0">
-                        <p class="truncate text-sm font-medium">
-                            {{ leave.leave_type_label }}
-                        </p>
-                        <p class="text-xs text-muted-foreground">
-                            {{ formatDate(leave.start_date) }} ·
-                            {{ leave.days }}
-                            {{ leave.days === 1 ? 'day' : 'days' }}
-                        </p>
+                    <div class="flex items-center gap-3">
+                        <div
+                            class="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-primary/10 text-primary"
+                        >
+                            <Wallet class="h-5 w-5" />
+                        </div>
+                        <div>
+                            <p class="text-sm font-medium">Leave Credits</p>
+                            <p class="text-2xl font-bold tracking-tight">
+                                {{ staff.leave_balance
+                                }}<span
+                                    class="ml-1 text-sm font-normal text-muted-foreground"
+                                    >days available</span
+                                >
+                            </p>
+                        </div>
                     </div>
-                    <span
-                        :class="[
-                            'shrink-0 rounded-full px-2.5 py-1 text-xs font-medium',
-                            statusTone(leave.status),
-                        ]"
+                    <Button
+                        type="button"
+                        variant="secondary"
+                        @click="openCreditsDialog"
                     >
-                        {{ leave.status_label }}
-                    </span>
-                </li>
-            </ul>
-        </section>
+                        Set Credits
+                    </Button>
+                </Card>
+
+                <Card class="gap-0 p-5">
+                    <h2
+                        class="text-xs font-bold tracking-wider text-muted-foreground uppercase"
+                    >
+                        Leave History
+                    </h2>
+                    <div
+                        v-if="leaveRequests.length === 0"
+                        class="mt-4 py-6 text-center text-sm text-muted-foreground"
+                    >
+                        No leave applications.
+                    </div>
+                    <ul v-else class="mt-4 divide-y divide-sidebar-border/60">
+                        <li
+                            v-for="leave in leaveRequests"
+                            :key="leave.id"
+                            class="flex items-center justify-between gap-3 py-3"
+                        >
+                            <div class="min-w-0">
+                                <p class="truncate text-sm font-medium">
+                                    {{ leave.leave_type_label }}
+                                </p>
+                                <p class="text-xs text-muted-foreground">
+                                    {{ formatDate(leave.start_date) }} ·
+                                    {{ leave.days }}
+                                    {{ leave.days === 1 ? 'day' : 'days' }}
+                                </p>
+                            </div>
+                            <Badge
+                                variant="secondary"
+                                :class="statusTone(leave.status)"
+                            >
+                                {{ leave.status_label }}
+                            </Badge>
+                        </li>
+                    </ul>
+                </Card>
+            </TabsContent>
+        </Tabs>
     </div>
 </template>

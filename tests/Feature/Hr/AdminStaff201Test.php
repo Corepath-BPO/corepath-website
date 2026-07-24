@@ -16,6 +16,7 @@ it('shows the 201 file payload on the admin staff page', function (): void {
             ->has('file201.endpoints.pds')
             ->has('file201.pds')
             ->has('accounts')
+            ->has('assets')
         );
 });
 
@@ -27,13 +28,34 @@ it('lets an admin update a staff 201 personal record', function (): void {
         ->put(route('admin.staff.pds.update', $employee), [
             'surname' => 'Reyes',
             'sss_number' => '11-2233',
+            'religion' => 'Roman Catholic',
         ])
         ->assertRedirect();
 
     $pds = $employee->pdsRecord();
 
     expect($pds->surname)->toBe('Reyes')
-        ->and($pds->sss_number)->toBe('11-2233');
+        ->and($pds->sss_number)->toBe('11-2233')
+        ->and($pds->religion)->toBe('Roman Catholic');
+});
+
+it('saves the full 201 personal payload echoed back by the form', function (): void {
+    $employee = Employee::factory()->create();
+    $admin = User::factory()->create(['is_admin' => true]);
+
+    // The Vue form posts back every fillable PDS field, including null booleans.
+    $pds = $employee->pdsRecord();
+    $payload = collect($pds->getFillable())
+        ->mapWithKeys(fn (string $field): array => [$field => $pds->{$field}])
+        ->put('surname', 'Bautista')
+        ->all();
+
+    $this->actingAs($admin)
+        ->put(route('admin.staff.pds.update', $employee), $payload)
+        ->assertRedirect()
+        ->assertSessionHasNoErrors();
+
+    expect($employee->pdsRecord()->surname)->toBe('Bautista');
 });
 
 it('seeds a new pds record from the employee HR fields', function (): void {

@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import { useForm } from '@inertiajs/vue3';
-import { Pencil, Save, X } from 'lucide-vue-next';
-import { ref } from 'vue';
+import { FileDown } from 'lucide-vue-next';
+import { onBeforeUnmount, onMounted, ref } from 'vue';
 import InputError from '@/components/InputError.vue';
+import DocumentsSection from '@/components/employee-201/DocumentsSection.vue';
 import RepeatingSection from '@/components/employee-201/RepeatingSection.vue';
+import SectionEditToggle from '@/components/employee-201/SectionEditToggle.vue';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
@@ -15,6 +17,12 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
+import {
+    Tooltip,
+    TooltipContent,
+    TooltipProvider,
+    TooltipTrigger,
+} from '@/components/ui/tooltip';
 
 type Option = { value: string; label: string };
 type Row = Record<string, unknown> & { id: number };
@@ -49,6 +57,19 @@ type Endpoints = {
     children: string;
     references: string;
     skills: string;
+    documents: string;
+};
+
+type DocumentRow = {
+    id: number;
+    category: string;
+    category_label: string;
+    title: string | null;
+    original_name: string;
+    size: number;
+    uploaded_at: string | null;
+    download_url: string;
+    delete_url: string;
 };
 
 const props = defineProps<{
@@ -62,23 +83,32 @@ const props = defineProps<{
     children: Row[];
     references: Row[];
     skills: Row[];
+    documents: DocumentRow[];
     options: {
         educationLevels: Option[];
         appointmentStatuses: Option[];
         ldTypes: Option[];
+        documentCategories: Option[];
     };
     endpoints: Endpoints;
+    /** When provided, a Download 201 PDF button shows beside the nav title. */
+    pdfUrl?: string;
 }>();
 
 const form = useForm<Record<string, any>>({ ...props.pds });
 
-const editing = ref(false);
+const editingSection = ref<string | null>(null);
+
+function startEditing(section: string): void {
+    form.clearErrors();
+    editingSection.value = section;
+}
 
 function savePersonal(): void {
     form.put(props.endpoints.pds, {
         preserveScroll: true,
         onSuccess: () => {
-            editing.value = false;
+            editingSection.value = null;
         },
     });
 }
@@ -86,7 +116,7 @@ function savePersonal(): void {
 function cancelEditing(): void {
     form.reset();
     form.clearErrors();
-    editing.value = false;
+    editingSection.value = null;
 }
 
 const personalFields: SimpleField[] = [
@@ -97,7 +127,13 @@ const personalFields: SimpleField[] = [
     { key: 'date_of_birth', label: 'Date of Birth', type: 'date' },
     { key: 'place_of_birth', label: 'Place of Birth' },
     { key: 'sex', label: 'Sex', type: 'select', options: sexOptions },
-    { key: 'civil_status', label: 'Civil Status', type: 'select', options: civilStatusOptions },
+    {
+        key: 'civil_status',
+        label: 'Civil Status',
+        type: 'select',
+        options: civilStatusOptions,
+    },
+    { key: 'religion', label: 'Religion' },
     { key: 'blood_type', label: 'Blood Type' },
     { key: 'height_m', label: 'Height (m)', type: 'number' },
     { key: 'weight_kg', label: 'Weight (kg)', type: 'number' },
@@ -170,20 +206,66 @@ const motherFields: SimpleField[] = [
 ];
 
 const declarations: { key: string; detail: string; label: string }[] = [
-    { key: 'related_to_appointing_authority', detail: 'related_to_appointing_authority_details', label: 'Are you related within the third degree to the appointing authority?' },
-    { key: 'guilty_admin_offense', detail: 'guilty_admin_offense_details', label: 'Have you been found guilty of any administrative offense?' },
-    { key: 'criminally_charged', detail: 'criminally_charged_details', label: 'Have you been criminally charged before any court?' },
-    { key: 'convicted', detail: 'convicted_details', label: 'Have you been convicted of any crime or violation of any law?' },
-    { key: 'separated_from_service', detail: 'separated_from_service_details', label: 'Have you been separated from the service (resignation, retirement, dismissal, etc.)?' },
-    { key: 'candidate_resigned', detail: 'candidate_resigned_details', label: 'Have you been a candidate in a national/local election, or resigned to campaign?' },
-    { key: 'immigrant_or_resident_abroad', detail: 'immigrant_or_resident_abroad_details', label: 'Have you acquired the status of an immigrant or permanent resident of another country?' },
-    { key: 'is_indigenous', detail: 'is_indigenous_details', label: 'Are you a member of any indigenous group?' },
-    { key: 'is_pwd', detail: 'is_pwd_details', label: 'Are you a person with disability?' },
-    { key: 'is_solo_parent', detail: 'is_solo_parent_details', label: 'Are you a solo parent?' },
+    {
+        key: 'related_to_appointing_authority',
+        detail: 'related_to_appointing_authority_details',
+        label: 'Are you related within the third degree to the appointing authority?',
+    },
+    {
+        key: 'guilty_admin_offense',
+        detail: 'guilty_admin_offense_details',
+        label: 'Have you been found guilty of any administrative offense?',
+    },
+    {
+        key: 'criminally_charged',
+        detail: 'criminally_charged_details',
+        label: 'Have you been criminally charged before any court?',
+    },
+    {
+        key: 'convicted',
+        detail: 'convicted_details',
+        label: 'Have you been convicted of any crime or violation of any law?',
+    },
+    {
+        key: 'separated_from_service',
+        detail: 'separated_from_service_details',
+        label: 'Have you been separated from the service (resignation, retirement, dismissal, etc.)?',
+    },
+    {
+        key: 'candidate_resigned',
+        detail: 'candidate_resigned_details',
+        label: 'Have you been a candidate in a national/local election, or resigned to campaign?',
+    },
+    {
+        key: 'immigrant_or_resident_abroad',
+        detail: 'immigrant_or_resident_abroad_details',
+        label: 'Have you acquired the status of an immigrant or permanent resident of another country?',
+    },
+    {
+        key: 'is_indigenous',
+        detail: 'is_indigenous_details',
+        label: 'Are you a member of any indigenous group?',
+    },
+    {
+        key: 'is_pwd',
+        detail: 'is_pwd_details',
+        label: 'Are you a person with disability?',
+    },
+    {
+        key: 'is_solo_parent',
+        detail: 'is_solo_parent_details',
+        label: 'Are you a solo parent?',
+    },
 ];
 
 const educationFields = [
-    { key: 'level', label: 'Level', type: 'select', options: props.options.educationLevels, span: true },
+    {
+        key: 'level',
+        label: 'Level',
+        type: 'select',
+        options: props.options.educationLevels,
+        span: true,
+    },
     { key: 'school_name', label: 'Name of School', span: true },
     { key: 'degree_course', label: 'Degree / Course', span: true },
     { key: 'period_from', label: 'From', type: 'date' },
@@ -198,10 +280,20 @@ const workFields = [
     { key: 'organization', label: 'Company / Agency', span: true },
     { key: 'date_from', label: 'From', type: 'date' },
     { key: 'date_to', label: 'To', type: 'date' },
-    { key: 'is_current', label: 'Currently employed here', type: 'checkbox', span: true },
+    {
+        key: 'is_current',
+        label: 'Currently employed here',
+        type: 'checkbox',
+        span: true,
+    },
     { key: 'monthly_salary', label: 'Monthly Salary', type: 'number' },
     { key: 'salary_grade_step', label: 'Salary Grade / Step' },
-    { key: 'appointment_status', label: 'Status of Appointment', type: 'select', options: props.options.appointmentStatuses },
+    {
+        key: 'appointment_status',
+        label: 'Status of Appointment',
+        type: 'select',
+        options: props.options.appointmentStatuses,
+    },
     { key: 'is_government_service', label: "Gov't service", type: 'checkbox' },
 ] as const;
 
@@ -210,7 +302,12 @@ const trainingFields = [
     { key: 'date_from', label: 'From', type: 'date' },
     { key: 'date_to', label: 'To', type: 'date' },
     { key: 'hours', label: 'Number of Hours', type: 'number' },
-    { key: 'ld_type', label: 'Type of L&D', type: 'select', options: props.options.ldTypes },
+    {
+        key: 'ld_type',
+        label: 'Type of L&D',
+        type: 'select',
+        options: props.options.ldTypes,
+    },
     { key: 'conducted_by', label: 'Conducted / Sponsored By', span: true },
 ] as const;
 
@@ -224,7 +321,11 @@ const eligibilityFields = [
 ] as const;
 
 const voluntaryFields = [
-    { key: 'organization_name_address', label: 'Organization (Name & Address)', span: true },
+    {
+        key: 'organization_name_address',
+        label: 'Organization (Name & Address)',
+        span: true,
+    },
     { key: 'date_from', label: 'From', type: 'date' },
     { key: 'date_to', label: 'To', type: 'date' },
     { key: 'hours', label: 'Number of Hours', type: 'number' },
@@ -243,191 +344,634 @@ const referenceFields = [
 ] as const;
 
 const skillFields = [
-    { key: 'value', label: 'Skill / Hobby / Recognition / Membership', span: true },
+    {
+        key: 'value',
+        label: 'Skill / Hobby / Recognition / Membership',
+        span: true,
+    },
 ] as const;
+
+// Side-nav sections (anchors) for the sticky navigator.
+const sections = [
+    { id: 'personal', label: 'Personal' },
+    { id: 'contact', label: 'Contact' },
+    { id: 'government-ids', label: 'Government IDs' },
+    { id: 'emergency', label: 'Emergency Contact' },
+    { id: 'address', label: 'Address' },
+    { id: 'family', label: 'Family Background' },
+    { id: 'declarations', label: 'Declarations' },
+    { id: 'education', label: 'Education' },
+    { id: 'work', label: 'Work Experience' },
+    { id: 'eligibility', label: 'Eligibility' },
+    { id: 'training', label: 'Learning & Development' },
+    { id: 'voluntary', label: 'Voluntary Work' },
+    { id: 'children', label: 'Children' },
+    { id: 'references', label: 'References' },
+    { id: 'skills', label: 'Special Skills' },
+    { id: 'documents', label: 'Documents' },
+] as const;
+
+const activeSection = ref<string>(sections[0].id);
+
+function scrollToSection(id: string): void {
+    activeSection.value = id;
+    document
+        .getElementById(id)
+        ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+let observer: IntersectionObserver | null = null;
+
+onMounted(() => {
+    observer = new IntersectionObserver(
+        (entries) => {
+            for (const entry of entries) {
+                if (entry.isIntersecting) {
+                    activeSection.value = entry.target.id;
+                }
+            }
+        },
+        { rootMargin: '-10% 0px -80% 0px', threshold: 0 },
+    );
+
+    for (const section of sections) {
+        const element = document.getElementById(section.id);
+        if (element) {
+            observer.observe(element);
+        }
+    }
+});
+
+onBeforeUnmount(() => {
+    observer?.disconnect();
+    observer = null;
+});
 </script>
 
 <template>
     <div class="flex flex-col gap-6">
         <div
-            v-if="canEdit"
-            class="flex items-center justify-between gap-2 rounded-xl border bg-card px-4 py-3"
+            class="lg:grid lg:grid-cols-[210px_minmax(0,1fr)] lg:items-start lg:gap-8"
         >
-            <p class="text-sm text-muted-foreground">
-                {{
-                    editing
-                        ? 'Editing — make your changes and save.'
-                        : 'View only. Click Edit to make changes.'
-                }}
-            </p>
-            <div class="flex gap-2">
-                <template v-if="editing">
-                    <Button
-                        type="button"
-                        variant="outline"
-                        @click="cancelEditing"
+            <!-- Section navigator -->
+            <nav
+                class="sticky top-4 z-10 mb-4 max-h-[calc(100vh-2rem)] overflow-y-auto lg:mb-0"
+            >
+                <div class="mb-2 flex items-center gap-1.5 px-3">
+                    <TooltipProvider v-if="pdfUrl" :delay-duration="200">
+                        <Tooltip>
+                            <TooltipTrigger as-child>
+                                <Button
+                                    as-child
+                                    variant="link"
+                                    size="icon"
+                                    class="size-6"
+                                >
+                                    <a
+                                        :href="pdfUrl"
+                                        target="_blank"
+                                        rel="noopener"
+                                    >
+                                        <FileDown class="size-4" />
+                                    </a>
+                                </Button>
+                            </TooltipTrigger>
+                            <TooltipContent>Download 201 File</TooltipContent>
+                        </Tooltip>
+                    </TooltipProvider>
+                    <p
+                        class="text-xs font-semibold tracking-wider text-muted-foreground uppercase"
                     >
-                        <X class="mr-1 size-4" /> Cancel
-                    </Button>
-                    <Button
-                        type="button"
-                        :disabled="form.processing"
-                        @click="savePersonal"
+                        201 File
+                    </p>
+                </div>
+                <ul class="hidden flex-col gap-0.5 lg:flex">
+                    <li v-for="section in sections" :key="section.id">
+                        <button
+                            type="button"
+                            :class="[
+                                'w-full cursor-pointer rounded-md px-3 py-1.5 text-left text-sm transition',
+                                activeSection === section.id
+                                    ? 'bg-muted font-medium text-foreground'
+                                    : 'text-muted-foreground hover:bg-muted/60 hover:text-foreground',
+                            ]"
+                            @click="scrollToSection(section.id)"
+                        >
+                            {{ section.label }}
+                        </button>
+                    </li>
+                </ul>
+            </nav>
+
+            <div class="flex min-w-0 flex-col gap-6">
+                <form
+                    class="flex flex-col gap-6"
+                    @submit.prevent="savePersonal"
+                >
+                    <section
+                        id="personal"
+                        class="scroll-mt-4 rounded-xl border bg-card p-4"
                     >
-                        <Save class="mr-1 size-4" />
-                        {{ form.processing ? 'Saving…' : 'Save' }}
-                    </Button>
-                </template>
-                <Button v-else type="button" @click="editing = true">
-                    <Pencil class="mr-1 size-4" /> Edit
-                </Button>
+                        <div
+                            class="mb-4 flex items-center justify-between gap-2"
+                        >
+                            <h3 class="font-semibold">Personal Information</h3>
+                            <SectionEditToggle
+                                :active="editingSection === 'personal'"
+                                :can-edit="canEdit"
+                                :processing="form.processing"
+                                @edit="startEditing('personal')"
+                                @save="savePersonal"
+                                @cancel="cancelEditing"
+                            />
+                        </div>
+                        <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                            <div
+                                v-for="field in personalFields"
+                                :key="field.key"
+                                class="grid gap-1.5"
+                            >
+                                <Label :for="field.key">{{
+                                    field.label
+                                }}</Label>
+                                <Select
+                                    v-if="field.type === 'select'"
+                                    v-model="form[field.key]"
+                                    :disabled="editingSection !== 'personal'"
+                                >
+                                    <SelectTrigger :id="field.key"
+                                        ><SelectValue placeholder="Select…"
+                                    /></SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem
+                                            v-for="o in field.options"
+                                            :key="o.value"
+                                            :value="o.value"
+                                            >{{ o.label }}</SelectItem
+                                        >
+                                    </SelectContent>
+                                </Select>
+                                <Input
+                                    v-else
+                                    :id="field.key"
+                                    v-model="form[field.key]"
+                                    :type="field.type ?? 'text'"
+                                    :step="
+                                        field.type === 'number'
+                                            ? 'any'
+                                            : undefined
+                                    "
+                                    :disabled="editingSection !== 'personal'"
+                                />
+                                <InputError :message="form.errors[field.key]" />
+                            </div>
+                        </div>
+                    </section>
+
+                    <section
+                        id="contact"
+                        class="scroll-mt-4 rounded-xl border bg-card p-4"
+                    >
+                        <div
+                            class="mb-4 flex items-center justify-between gap-2"
+                        >
+                            <h3 class="font-semibold">Contact Information</h3>
+                            <SectionEditToggle
+                                :active="editingSection === 'contact'"
+                                :can-edit="canEdit"
+                                :processing="form.processing"
+                                @edit="startEditing('contact')"
+                                @save="savePersonal"
+                                @cancel="cancelEditing"
+                            />
+                        </div>
+                        <div class="grid gap-4 sm:grid-cols-3">
+                            <div
+                                v-for="field in contactFields"
+                                :key="field.key"
+                                class="grid gap-1.5"
+                            >
+                                <Label :for="field.key">{{
+                                    field.label
+                                }}</Label>
+                                <Input
+                                    :id="field.key"
+                                    v-model="form[field.key]"
+                                    :type="field.type ?? 'text'"
+                                    :disabled="editingSection !== 'contact'"
+                                />
+                                <InputError :message="form.errors[field.key]" />
+                            </div>
+                        </div>
+                    </section>
+
+                    <div class="grid gap-6 lg:grid-cols-2">
+                        <section
+                            id="government-ids"
+                            class="scroll-mt-4 rounded-xl border bg-card p-4"
+                        >
+                            <div
+                                class="mb-4 flex items-center justify-between gap-2"
+                            >
+                                <h3 class="font-semibold">Government IDs</h3>
+                                <SectionEditToggle
+                                    :active="
+                                        editingSection === 'government-ids'
+                                    "
+                                    :can-edit="canEdit"
+                                    :processing="form.processing"
+                                    @edit="startEditing('government-ids')"
+                                    @save="savePersonal"
+                                    @cancel="cancelEditing"
+                                />
+                            </div>
+                            <div class="grid gap-4 sm:grid-cols-2">
+                                <div
+                                    v-for="field in governmentIdFields"
+                                    :key="field.key"
+                                    class="grid gap-1.5"
+                                >
+                                    <Label :for="field.key">{{
+                                        field.label
+                                    }}</Label>
+                                    <Input
+                                        :id="field.key"
+                                        v-model="form[field.key]"
+                                        :disabled="
+                                            editingSection !== 'government-ids'
+                                        "
+                                    />
+                                    <InputError
+                                        :message="form.errors[field.key]"
+                                    />
+                                </div>
+                            </div>
+                        </section>
+
+                        <section
+                            id="emergency"
+                            class="scroll-mt-4 rounded-xl border bg-card p-4"
+                        >
+                            <div
+                                class="mb-4 flex items-center justify-between gap-2"
+                            >
+                                <h3 class="font-semibold">Emergency Contact</h3>
+                                <SectionEditToggle
+                                    :active="editingSection === 'emergency'"
+                                    :can-edit="canEdit"
+                                    :processing="form.processing"
+                                    @edit="startEditing('emergency')"
+                                    @save="savePersonal"
+                                    @cancel="cancelEditing"
+                                />
+                            </div>
+                            <div class="grid gap-4 sm:grid-cols-2">
+                                <div
+                                    v-for="field in emergencyFields"
+                                    :key="field.key"
+                                    class="grid gap-1.5"
+                                >
+                                    <Label :for="field.key">{{
+                                        field.label
+                                    }}</Label>
+                                    <Input
+                                        :id="field.key"
+                                        v-model="form[field.key]"
+                                        :disabled="
+                                            editingSection !== 'emergency'
+                                        "
+                                    />
+                                    <InputError
+                                        :message="form.errors[field.key]"
+                                    />
+                                </div>
+                            </div>
+                        </section>
+                    </div>
+
+                    <div
+                        id="address"
+                        class="grid scroll-mt-4 gap-6 lg:grid-cols-2"
+                    >
+                        <section class="rounded-xl border bg-card p-4">
+                            <div
+                                class="mb-4 flex items-center justify-between gap-2"
+                            >
+                                <h3 class="font-semibold">
+                                    Residential Address
+                                </h3>
+                                <SectionEditToggle
+                                    :active="editingSection === 'residential'"
+                                    :can-edit="canEdit"
+                                    :processing="form.processing"
+                                    @edit="startEditing('residential')"
+                                    @save="savePersonal"
+                                    @cancel="cancelEditing"
+                                />
+                            </div>
+                            <div class="grid gap-4 sm:grid-cols-2">
+                                <div
+                                    v-for="field in residentialFields"
+                                    :key="field.key"
+                                    class="grid gap-1.5"
+                                >
+                                    <Label :for="field.key">{{
+                                        field.label
+                                    }}</Label>
+                                    <Input
+                                        :id="field.key"
+                                        v-model="form[field.key]"
+                                        :disabled="
+                                            editingSection !== 'residential'
+                                        "
+                                    />
+                                    <InputError
+                                        :message="form.errors[field.key]"
+                                    />
+                                </div>
+                            </div>
+                        </section>
+
+                        <section class="rounded-xl border bg-card p-4">
+                            <div
+                                class="mb-4 flex items-center justify-between gap-2"
+                            >
+                                <h3 class="font-semibold">Permanent Address</h3>
+                                <div class="flex items-center gap-2">
+                                    <label
+                                        class="flex items-center gap-2 text-sm"
+                                    >
+                                        <Checkbox
+                                            v-model="
+                                                form.perm_same_as_residential
+                                            "
+                                            :disabled="
+                                                editingSection !== 'permanent'
+                                            "
+                                        />
+                                        Same as residential
+                                    </label>
+                                    <SectionEditToggle
+                                        :active="editingSection === 'permanent'"
+                                        :can-edit="canEdit"
+                                        :processing="form.processing"
+                                        @edit="startEditing('permanent')"
+                                        @save="savePersonal"
+                                        @cancel="cancelEditing"
+                                    />
+                                </div>
+                            </div>
+                            <div
+                                v-if="!form.perm_same_as_residential"
+                                class="grid gap-4 sm:grid-cols-2"
+                            >
+                                <div
+                                    v-for="field in permanentFields"
+                                    :key="field.key"
+                                    class="grid gap-1.5"
+                                >
+                                    <Label :for="field.key">{{
+                                        field.label
+                                    }}</Label>
+                                    <Input
+                                        :id="field.key"
+                                        v-model="form[field.key]"
+                                        :disabled="
+                                            editingSection !== 'permanent'
+                                        "
+                                    />
+                                    <InputError
+                                        :message="form.errors[field.key]"
+                                    />
+                                </div>
+                            </div>
+                            <p v-else class="text-sm text-muted-foreground">
+                                Using the residential address above.
+                            </p>
+                        </section>
+                    </div>
+
+                    <section
+                        id="family"
+                        class="scroll-mt-4 rounded-xl border bg-card p-4"
+                    >
+                        <div
+                            class="mb-4 flex items-center justify-between gap-2"
+                        >
+                            <h3 class="font-semibold">Family Background</h3>
+                            <SectionEditToggle
+                                :active="editingSection === 'family'"
+                                :can-edit="canEdit"
+                                :processing="form.processing"
+                                @edit="startEditing('family')"
+                                @save="savePersonal"
+                                @cancel="cancelEditing"
+                            />
+                        </div>
+                        <p
+                            class="mb-2 text-sm font-medium text-muted-foreground"
+                        >
+                            Spouse
+                        </p>
+                        <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                            <div
+                                v-for="field in spouseFields"
+                                :key="field.key"
+                                class="grid gap-1.5"
+                            >
+                                <Label :for="field.key">{{
+                                    field.label
+                                }}</Label>
+                                <Input
+                                    :id="field.key"
+                                    v-model="form[field.key]"
+                                    :disabled="editingSection !== 'family'"
+                                />
+                                <InputError :message="form.errors[field.key]" />
+                            </div>
+                        </div>
+                        <p
+                            class="mt-6 mb-2 text-sm font-medium text-muted-foreground"
+                        >
+                            Father
+                        </p>
+                        <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                            <div
+                                v-for="field in fatherFields"
+                                :key="field.key"
+                                class="grid gap-1.5"
+                            >
+                                <Label :for="field.key">{{
+                                    field.label
+                                }}</Label>
+                                <Input
+                                    :id="field.key"
+                                    v-model="form[field.key]"
+                                    :disabled="editingSection !== 'family'"
+                                />
+                                <InputError :message="form.errors[field.key]" />
+                            </div>
+                        </div>
+                        <p
+                            class="mt-6 mb-2 text-sm font-medium text-muted-foreground"
+                        >
+                            Mother (maiden name)
+                        </p>
+                        <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                            <div
+                                v-for="field in motherFields"
+                                :key="field.key"
+                                class="grid gap-1.5"
+                            >
+                                <Label :for="field.key">{{
+                                    field.label
+                                }}</Label>
+                                <Input
+                                    :id="field.key"
+                                    v-model="form[field.key]"
+                                    :disabled="editingSection !== 'family'"
+                                />
+                                <InputError :message="form.errors[field.key]" />
+                            </div>
+                        </div>
+                    </section>
+
+                    <section
+                        id="declarations"
+                        class="scroll-mt-4 rounded-xl border bg-card p-4"
+                    >
+                        <div
+                            class="mb-4 flex items-center justify-between gap-2"
+                        >
+                            <h3 class="font-semibold">Declarations</h3>
+                            <SectionEditToggle
+                                :active="editingSection === 'declarations'"
+                                :can-edit="canEdit"
+                                :processing="form.processing"
+                                @edit="startEditing('declarations')"
+                                @save="savePersonal"
+                                @cancel="cancelEditing"
+                            />
+                        </div>
+                        <div class="flex flex-col gap-4">
+                            <div
+                                v-for="item in declarations"
+                                :key="item.key"
+                                class="rounded-lg border p-3"
+                            >
+                                <label class="flex items-start gap-3 text-sm">
+                                    <Checkbox
+                                        v-model="form[item.key]"
+                                        :disabled="
+                                            editingSection !== 'declarations'
+                                        "
+                                        class="mt-0.5"
+                                    />
+                                    <span>{{ item.label }}</span>
+                                </label>
+                                <div v-if="form[item.key]" class="mt-2 pl-7">
+                                    <Label :for="item.detail" class="text-xs"
+                                        >If yes, give details</Label
+                                    >
+                                    <textarea
+                                        :id="item.detail"
+                                        v-model="form[item.detail]"
+                                        :disabled="
+                                            editingSection !== 'declarations'
+                                        "
+                                        rows="2"
+                                        class="mt-1 w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-xs outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
+                                    />
+                                    <InputError
+                                        :message="form.errors[item.detail]"
+                                    />
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                </form>
+
+                <div id="education" class="scroll-mt-4">
+                    <RepeatingSection
+                        title="Educational Background"
+                        :rows="educations"
+                        :fields="educationFields as unknown as any[]"
+                        :can-edit="canEdit"
+                        :base-url="endpoints.educations"
+                    />
+                </div>
+                <div id="work" class="scroll-mt-4">
+                    <RepeatingSection
+                        title="Work Experience"
+                        :rows="workExperiences"
+                        :fields="workFields as unknown as any[]"
+                        :can-edit="canEdit"
+                        :base-url="endpoints.workExperiences"
+                    />
+                </div>
+                <div id="eligibility" class="scroll-mt-4">
+                    <RepeatingSection
+                        title="Civil Service Eligibility"
+                        :rows="eligibilities"
+                        :fields="eligibilityFields as unknown as any[]"
+                        :can-edit="canEdit"
+                        :base-url="endpoints.eligibilities"
+                    />
+                </div>
+                <div id="training" class="scroll-mt-4">
+                    <RepeatingSection
+                        title="Learning & Development (Trainings)"
+                        :rows="trainings"
+                        :fields="trainingFields as unknown as any[]"
+                        :can-edit="canEdit"
+                        :base-url="endpoints.trainings"
+                    />
+                </div>
+                <div id="voluntary" class="scroll-mt-4">
+                    <RepeatingSection
+                        title="Voluntary Work"
+                        :rows="voluntaryWorks"
+                        :fields="voluntaryFields as unknown as any[]"
+                        :can-edit="canEdit"
+                        :base-url="endpoints.voluntaryWorks"
+                    />
+                </div>
+                <div id="children" class="scroll-mt-4">
+                    <RepeatingSection
+                        title="Children"
+                        :rows="children"
+                        :fields="childrenFields as unknown as any[]"
+                        :can-edit="canEdit"
+                        :base-url="endpoints.children"
+                    />
+                </div>
+                <div id="references" class="scroll-mt-4">
+                    <RepeatingSection
+                        title="Character References"
+                        :rows="references"
+                        :fields="referenceFields as unknown as any[]"
+                        :can-edit="canEdit"
+                        :base-url="endpoints.references"
+                    />
+                </div>
+                <div id="skills" class="scroll-mt-4">
+                    <RepeatingSection
+                        title="Special Skills, Hobbies, Recognitions & Memberships"
+                        :rows="skills"
+                        :fields="skillFields as unknown as any[]"
+                        :can-edit="canEdit"
+                        :base-url="endpoints.skills"
+                    />
+                </div>
+                <div id="documents" class="scroll-mt-4">
+                    <DocumentsSection
+                        :documents="documents"
+                        :categories="options.documentCategories"
+                        :can-edit="canEdit"
+                        :store-url="endpoints.documents"
+                    />
+                </div>
             </div>
         </div>
-
-        <form class="flex flex-col gap-6" @submit.prevent="savePersonal">
-            <section class="rounded-xl border bg-card p-4">
-                <h3 class="mb-4 font-semibold">Personal Information</h3>
-                <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                    <div v-for="field in personalFields" :key="field.key" class="grid gap-1.5">
-                        <Label :for="field.key">{{ field.label }}</Label>
-                        <Select v-if="field.type === 'select'" v-model="form[field.key]" :disabled="!editing">
-                            <SelectTrigger :id="field.key"><SelectValue placeholder="Select…" /></SelectTrigger>
-                            <SelectContent>
-                                <SelectItem v-for="o in field.options" :key="o.value" :value="o.value">{{ o.label }}</SelectItem>
-                            </SelectContent>
-                        </Select>
-                        <Input v-else :id="field.key" v-model="form[field.key]" :type="field.type ?? 'text'" :step="field.type === 'number' ? 'any' : undefined" :disabled="!editing" />
-                        <InputError :message="form.errors[field.key]" />
-                    </div>
-                </div>
-            </section>
-
-            <section class="rounded-xl border bg-card p-4">
-                <h3 class="mb-4 font-semibold">Contact Information</h3>
-                <div class="grid gap-4 sm:grid-cols-3">
-                    <div v-for="field in contactFields" :key="field.key" class="grid gap-1.5">
-                        <Label :for="field.key">{{ field.label }}</Label>
-                        <Input :id="field.key" v-model="form[field.key]" :type="field.type ?? 'text'" :disabled="!editing" />
-                        <InputError :message="form.errors[field.key]" />
-                    </div>
-                </div>
-            </section>
-
-            <div class="grid gap-6 lg:grid-cols-2">
-                <section class="rounded-xl border bg-card p-4">
-                    <h3 class="mb-4 font-semibold">Government IDs</h3>
-                    <div class="grid gap-4 sm:grid-cols-2">
-                        <div v-for="field in governmentIdFields" :key="field.key" class="grid gap-1.5">
-                            <Label :for="field.key">{{ field.label }}</Label>
-                            <Input :id="field.key" v-model="form[field.key]" :disabled="!editing" />
-                            <InputError :message="form.errors[field.key]" />
-                        </div>
-                    </div>
-                </section>
-
-                <section class="rounded-xl border bg-card p-4">
-                    <h3 class="mb-4 font-semibold">Emergency Contact</h3>
-                    <div class="grid gap-4 sm:grid-cols-2">
-                        <div v-for="field in emergencyFields" :key="field.key" class="grid gap-1.5">
-                            <Label :for="field.key">{{ field.label }}</Label>
-                            <Input :id="field.key" v-model="form[field.key]" :disabled="!editing" />
-                            <InputError :message="form.errors[field.key]" />
-                        </div>
-                    </div>
-                </section>
-            </div>
-
-            <div class="grid gap-6 lg:grid-cols-2">
-                <section class="rounded-xl border bg-card p-4">
-                    <h3 class="mb-4 font-semibold">Residential Address</h3>
-                    <div class="grid gap-4 sm:grid-cols-2">
-                        <div v-for="field in residentialFields" :key="field.key" class="grid gap-1.5">
-                            <Label :for="field.key">{{ field.label }}</Label>
-                            <Input :id="field.key" v-model="form[field.key]" :disabled="!editing" />
-                            <InputError :message="form.errors[field.key]" />
-                        </div>
-                    </div>
-                </section>
-
-                <section class="rounded-xl border bg-card p-4">
-                    <div class="mb-4 flex items-center justify-between gap-2">
-                        <h3 class="font-semibold">Permanent Address</h3>
-                        <label class="flex items-center gap-2 text-sm">
-                            <Checkbox v-model="form.perm_same_as_residential" :disabled="!editing" />
-                            Same as residential
-                        </label>
-                    </div>
-                    <div v-if="!form.perm_same_as_residential" class="grid gap-4 sm:grid-cols-2">
-                        <div v-for="field in permanentFields" :key="field.key" class="grid gap-1.5">
-                            <Label :for="field.key">{{ field.label }}</Label>
-                            <Input :id="field.key" v-model="form[field.key]" :disabled="!editing" />
-                            <InputError :message="form.errors[field.key]" />
-                        </div>
-                    </div>
-                    <p v-else class="text-sm text-muted-foreground">Using the residential address above.</p>
-                </section>
-            </div>
-
-            <section class="rounded-xl border bg-card p-4">
-                <h3 class="mb-4 font-semibold">Family Background</h3>
-                <p class="mb-2 text-sm font-medium text-muted-foreground">Spouse</p>
-                <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                    <div v-for="field in spouseFields" :key="field.key" class="grid gap-1.5">
-                        <Label :for="field.key">{{ field.label }}</Label>
-                        <Input :id="field.key" v-model="form[field.key]" :disabled="!editing" />
-                        <InputError :message="form.errors[field.key]" />
-                    </div>
-                </div>
-                <p class="mb-2 mt-6 text-sm font-medium text-muted-foreground">Father</p>
-                <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                    <div v-for="field in fatherFields" :key="field.key" class="grid gap-1.5">
-                        <Label :for="field.key">{{ field.label }}</Label>
-                        <Input :id="field.key" v-model="form[field.key]" :disabled="!editing" />
-                        <InputError :message="form.errors[field.key]" />
-                    </div>
-                </div>
-                <p class="mb-2 mt-6 text-sm font-medium text-muted-foreground">Mother (maiden name)</p>
-                <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                    <div v-for="field in motherFields" :key="field.key" class="grid gap-1.5">
-                        <Label :for="field.key">{{ field.label }}</Label>
-                        <Input :id="field.key" v-model="form[field.key]" :disabled="!editing" />
-                        <InputError :message="form.errors[field.key]" />
-                    </div>
-                </div>
-            </section>
-
-            <section class="rounded-xl border bg-card p-4">
-                <h3 class="mb-4 font-semibold">Declarations</h3>
-                <div class="flex flex-col gap-4">
-                    <div v-for="item in declarations" :key="item.key" class="rounded-lg border p-3">
-                        <label class="flex items-start gap-3 text-sm">
-                            <Checkbox v-model="form[item.key]" :disabled="!editing" class="mt-0.5" />
-                            <span>{{ item.label }}</span>
-                        </label>
-                        <div v-if="form[item.key]" class="mt-2 pl-7">
-                            <Label :for="item.detail" class="text-xs">If yes, give details</Label>
-                            <textarea :id="item.detail" v-model="form[item.detail]" :disabled="!editing" rows="2" class="mt-1 w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-xs outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50" />
-                            <InputError :message="form.errors[item.detail]" />
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            <div v-if="editing" class="sticky bottom-4 flex justify-end">
-                <Button type="submit" :disabled="form.processing" class="shadow-lg">
-                    <Save class="mr-1 size-4" />
-                    {{ form.processing ? 'Saving…' : 'Save Personal Details' }}
-                </Button>
-            </div>
-        </form>
-
-        <RepeatingSection title="Educational Background" :rows="educations" :fields="(educationFields as unknown as any[])" :can-edit="editing" :base-url="endpoints.educations" />
-        <RepeatingSection title="Work Experience" :rows="workExperiences" :fields="(workFields as unknown as any[])" :can-edit="editing" :base-url="endpoints.workExperiences" />
-        <RepeatingSection title="Civil Service Eligibility" :rows="eligibilities" :fields="(eligibilityFields as unknown as any[])" :can-edit="editing" :base-url="endpoints.eligibilities" />
-        <RepeatingSection title="Learning & Development (Trainings)" :rows="trainings" :fields="(trainingFields as unknown as any[])" :can-edit="editing" :base-url="endpoints.trainings" />
-        <RepeatingSection title="Voluntary Work" :rows="voluntaryWorks" :fields="(voluntaryFields as unknown as any[])" :can-edit="editing" :base-url="endpoints.voluntaryWorks" />
-        <RepeatingSection title="Children" :rows="children" :fields="(childrenFields as unknown as any[])" :can-edit="editing" :base-url="endpoints.children" />
-        <RepeatingSection title="Character References" :rows="references" :fields="(referenceFields as unknown as any[])" :can-edit="editing" :base-url="endpoints.references" />
-        <RepeatingSection title="Special Skills, Hobbies, Recognitions & Memberships" :rows="skills" :fields="(skillFields as unknown as any[])" :can-edit="editing" :base-url="endpoints.skills" />
     </div>
 </template>

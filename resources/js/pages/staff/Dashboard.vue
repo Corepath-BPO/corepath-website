@@ -1,13 +1,10 @@
 <script setup lang="ts">
 import { Head, Link, usePage } from '@inertiajs/vue3';
-import {
-    CalendarClock,
-    CalendarDays,
-    Megaphone,
-    Pin,
-} from 'lucide-vue-next';
+import { CalendarClock, CalendarDays, Megaphone, Pin } from 'lucide-vue-next';
 import { computed } from 'vue';
 import TimeClockCard from '@/components/TimeClockCard.vue';
+import { Badge } from '@/components/ui/badge';
+import { Card } from '@/components/ui/card';
 import { dashboard } from '@/routes';
 import * as leaves from '@/routes/leaves';
 
@@ -113,9 +110,7 @@ const statusBadgeTone = (status: string) => {
                 <TimeClockCard :today="today" compact />
 
                 <div class="grid gap-4">
-                    <div
-                        class="rounded-xl border border-sidebar-border/70 bg-card p-5 dark:border-sidebar-border"
-                    >
+                    <Card class="gap-0 p-5">
                         <p
                             class="text-xs font-bold tracking-wider text-muted-foreground uppercase"
                         >
@@ -166,11 +161,9 @@ const statusBadgeTone = (status: string) => {
                                 </tr>
                             </tbody>
                         </table>
-                    </div>
+                    </Card>
 
-                    <div
-                        class="rounded-xl border border-sidebar-border/70 bg-card p-5 dark:border-sidebar-border"
-                    >
+                    <Card class="gap-0 p-5">
                         <div class="flex items-center justify-between">
                             <p
                                 class="text-xs font-bold tracking-wider text-muted-foreground uppercase"
@@ -209,25 +202,21 @@ const statusBadgeTone = (status: string) => {
                                         {{ leave.days === 1 ? 'day' : 'days' }}
                                     </p>
                                 </div>
-                                <span
-                                    :class="[
-                                        'shrink-0 rounded-full px-2.5 py-1 text-xs font-medium',
-                                        statusBadgeTone(leave.status),
-                                    ]"
+                                <Badge
+                                    variant="secondary"
+                                    :class="statusBadgeTone(leave.status)"
                                 >
                                     {{ leave.status_label }}
-                                </span>
+                                </Badge>
                             </li>
                         </ul>
-                    </div>
+                    </Card>
                 </div>
             </div>
 
             <!-- LEAVE SUMMARY + QUICK LINKS -->
             <div class="grid gap-4">
-                <div
-                    class="rounded-xl border border-sidebar-border/70 bg-card p-5 dark:border-sidebar-border"
-                >
+                <Card class="gap-0 p-5">
                     <div class="flex items-center justify-between">
                         <CalendarDays class="h-5 w-5 text-primary" />
                         <Link
@@ -258,13 +247,10 @@ const statusBadgeTone = (status: string) => {
                             </p>
                         </div>
                     </div>
-                </div>
+                </Card>
 
                 <!-- ANNOUNCEMENTS (compact) -->
-                <div
-                    v-if="announcements.length > 0"
-                    class="rounded-xl border border-sidebar-border/70 bg-card p-5 dark:border-sidebar-border"
-                >
+                <Card v-if="announcements.length > 0" class="gap-0 p-5">
                     <div class="flex items-center gap-2">
                         <Megaphone class="h-5 w-5 text-primary" />
                         <p
@@ -298,13 +284,10 @@ const statusBadgeTone = (status: string) => {
                             </p>
                         </li>
                     </ul>
-                </div>
+                </Card>
 
                 <!-- UPCOMING HOLIDAYS -->
-                <div
-                    v-if="upcomingHolidays.length > 0"
-                    class="rounded-xl border border-sidebar-border/70 bg-card p-5 dark:border-sidebar-border"
-                >
+                <Card v-if="upcomingHolidays.length > 0" class="gap-0 p-5">
                     <div class="flex items-center gap-2">
                         <CalendarClock class="h-5 w-5 text-primary" />
                         <p
@@ -327,14 +310,15 @@ const statusBadgeTone = (status: string) => {
                                     {{ formatDate(holiday.date) }}
                                 </p>
                             </div>
-                            <span
-                                class="shrink-0 rounded-full bg-rose-500/10 px-2 py-0.5 text-[10px] font-semibold text-rose-600"
+                            <Badge
+                                variant="secondary"
+                                class="bg-rose-500/10 text-rose-600"
                             >
                                 {{ holiday.country }}
-                            </span>
+                            </Badge>
                         </li>
                     </ul>
-                </div>
+                </Card>
             </div>
         </div>
     </div>

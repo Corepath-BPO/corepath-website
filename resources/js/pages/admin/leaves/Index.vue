@@ -15,7 +15,9 @@ import {
 } from '@/actions/App/Http/Controllers/Admin/LeaveController';
 import InputError from '@/components/InputError.vue';
 import PageHeader from '@/components/PageHeader.vue';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
 import {
     Dialog,
     DialogContent,
@@ -191,13 +193,17 @@ defineOptions({
             description="Review and act on employee leave applications."
         >
             <template #actions>
-                <Link
-                    :href="adminLeaveMonetizations.index().url"
-                    class="inline-flex items-center gap-2 rounded-md border border-white/30 bg-white/10 px-4 py-2 text-sm font-medium text-white transition hover:bg-white/20"
+                <Button
+                    as-child
+                    variant="outline"
+                    size="sm"
+                    class="border-white/30 bg-white/10 text-white hover:bg-white/20"
                 >
-                    <Banknote class="h-4 w-4" />
-                    Cash-Out Requests
-                </Link>
+                    <Link :href="adminLeaveMonetizations.index().url">
+                        <Banknote class="h-4 w-4" />
+                        Cash-Out Requests
+                    </Link>
+                </Button>
             </template>
         </PageHeader>
 
@@ -248,10 +254,10 @@ defineOptions({
         </div>
 
         <div v-else class="grid gap-4">
-            <article
+            <Card
                 v-for="leave in filteredRequests"
                 :key="leave.id"
-                class="rounded-xl border border-sidebar-border/70 bg-card p-5 dark:border-sidebar-border"
+                class="gap-0 p-5"
             >
                 <div class="flex flex-wrap items-start justify-between gap-3">
                     <div>
@@ -265,14 +271,12 @@ defineOptions({
                             >
                                 {{ leave.employee_number }}
                             </span>
-                            <span
-                                :class="[
-                                    'rounded-full px-2.5 py-1 text-xs font-medium',
-                                    statusTone(leave.status),
-                                ]"
+                            <Badge
+                                variant="secondary"
+                                :class="statusTone(leave.status)"
                             >
                                 {{ leave.status_label }}
-                            </span>
+                            </Badge>
                         </div>
                         <p class="mt-1 text-sm text-muted-foreground">
                             {{ leave.leave_type_label
@@ -289,15 +293,16 @@ defineOptions({
                     </div>
 
                     <div class="flex flex-wrap gap-2">
-                        <a
-                            :href="leaves.form(leave.id).url"
-                            target="_blank"
-                            rel="noopener"
-                            class="inline-flex items-center gap-1.5 rounded-md border border-input bg-transparent px-3 py-1.5 text-xs font-medium shadow-xs transition hover:bg-accent"
-                        >
-                            <FileDown class="h-4 w-4" />
-                            PDF
-                        </a>
+                        <Button as-child variant="outline" size="sm">
+                            <a
+                                :href="leaves.form(leave.id).url"
+                                target="_blank"
+                                rel="noopener"
+                            >
+                                <FileDown class="h-4 w-4" />
+                                PDF
+                            </a>
+                        </Button>
                         <template v-if="leave.status === 'pending'">
                             <Button
                                 type="button"
@@ -381,7 +386,7 @@ defineOptions({
                         <dd class="mt-0.5">{{ leave.review_note }}</dd>
                     </div>
                 </dl>
-            </article>
+            </Card>
         </div>
 
         <Dialog

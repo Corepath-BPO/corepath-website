@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
     'department_id',
     'title',
     'description',
+    'job_description',
     'is_active',
 ])]
 class Position extends Model
@@ -29,6 +30,7 @@ class Position extends Model
     {
         return [
             'is_active' => 'boolean',
+            'job_description' => 'array',
         ];
     }
 

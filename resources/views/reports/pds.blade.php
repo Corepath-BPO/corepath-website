@@ -84,6 +84,7 @@
             <tr><td><span class="k">Date of Birth</span><div class="v">{{ $d($pds->date_of_birth) }}</div></td><td><span class="k">Place of Birth</span><div class="v">{{ $dash($pds->place_of_birth) }}</div></td></tr>
             <tr><td><span class="k">Sex</span><div class="v">{{ $dash($pds->sex) }}</div></td><td><span class="k">Civil Status</span><div class="v">{{ $dash($pds->civil_status) }}</div></td></tr>
             <tr><td><span class="k">Blood Type</span><div class="v">{{ $dash($pds->blood_type) }}</div></td><td><span class="k">Citizenship</span><div class="v">{{ $dash($pds->citizenship) }}</div></td></tr>
+            <tr><td><span class="k">Religion</span><div class="v">{{ $dash($pds->religion) }}</div></td><td></td></tr>
             <tr><td><span class="k">Height (m)</span><div class="v">{{ $dash($pds->height_m) }}</div></td><td><span class="k">Weight (kg)</span><div class="v">{{ $dash($pds->weight_kg) }}</div></td></tr>
         </table>
     </div>

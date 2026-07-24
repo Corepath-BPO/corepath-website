@@ -3,9 +3,12 @@
 namespace App\Support;
 
 use App\Enums\AppointmentStatus;
+use App\Enums\DocumentCategory;
 use App\Enums\EducationLevel;
 use App\Enums\LdType;
 use App\Models\Employee;
+use App\Models\EmployeeDocument;
+use App\Models\EmployeeEducation;
 
 class EmployeeFilePayload
 {
@@ -19,7 +22,7 @@ class EmployeeFilePayload
     {
         $employee->loadMissing([
             'user', 'educations', 'workExperiences', 'trainings',
-            'eligibilities', 'voluntaryWorks', 'children', 'references', 'skills',
+            'eligibilities', 'voluntaryWorks', 'children', 'references', 'skills', 'documents',
         ]);
 
         $pds = $employee->pdsRecord();
@@ -33,21 +36,62 @@ class EmployeeFilePayload
             'pds' => collect($pds->getFillable())
                 ->mapWithKeys(fn (string $field): array => [$field => $pds->{$field}])
                 ->all(),
-            'educations' => $employee->educations->sortByDesc('period_to')->values(),
-            'workExperiences' => $employee->workExperiences->sortByDesc('date_from')->values(),
+            'educations' => $employee->educations
+                ->sortByDesc('period_to')
+                ->sortByDesc(fn (EmployeeEducation $education): int => (int) array_search($education->level, EducationLevel::cases(), true))
+                ->values(),
+            'workExperiences' => $employee->workExperiences
+                ->sortByDesc('date_from')
+                ->sortByDesc('is_current')
+                ->values(),
             'trainings' => $employee->trainings->sortByDesc('date_from')->values(),
             'eligibilities' => $employee->eligibilities->sortByDesc('exam_date')->values(),
             'voluntaryWorks' => $employee->voluntaryWorks->sortByDesc('date_from')->values(),
-            'children' => $employee->children->sortByDesc('date_of_birth')->values(),
+            'children' => $employee->children->sortBy('date_of_birth')->values(),
             'references' => $employee->references->sortBy('name')->values(),
             'skills' => $employee->skills->sortBy('value')->values(),
+            'documents' => self::documents($employee, $mode),
             'options' => [
                 'educationLevels' => self::enumOptions(EducationLevel::cases()),
                 'appointmentStatuses' => self::enumOptions(AppointmentStatus::cases()),
                 'ldTypes' => self::enumOptions(LdType::cases()),
+                'documentCategories' => self::enumOptions(DocumentCategory::cases()),
             ],
             'endpoints' => self::endpoints($employee, $mode),
         ];
+    }
+
+    /**
+     * Documents with per-item download/delete URLs resolved for the active mode.
+     *
+     * @param  'self'|'admin'  $mode
+     * @return array<int, array<string, mixed>>
+     */
+    private static function documents(Employee $employee, string $mode): array
+    {
+        $prefix = $mode === 'admin' ? 'admin.staff.' : 'my.';
+
+        return $employee->documents
+            ->sortByDesc('created_at')
+            ->values()
+            ->map(function (EmployeeDocument $document) use ($employee, $prefix, $mode): array {
+                $params = $mode === 'admin'
+                    ? ['employee' => $employee, 'document' => $document]
+                    : ['document' => $document];
+
+                return [
+                    'id' => $document->id,
+                    'category' => $document->category->value,
+                    'category_label' => $document->category->label(),
+                    'title' => $document->title,
+                    'original_name' => $document->original_name,
+                    'size' => $document->size,
+                    'uploaded_at' => $document->created_at?->toFormattedDateString(),
+                    'download_url' => route($prefix.'documents.download', $params, absolute: false),
+                    'delete_url' => route($prefix.'documents.destroy', $params, absolute: false),
+                ];
+            })
+            ->all();
     }
 
     /**
@@ -69,6 +113,7 @@ class EmployeeFilePayload
             'children' => 'children.store',
             'references' => 'references.store',
             'skills' => 'skills.store',
+            'documents' => 'documents.store',
         ];
 
         $prefix = $mode === 'admin' ? 'admin.staff.' : 'my.';
@@ -81,13 +126,13 @@ class EmployeeFilePayload
     }
 
     /**
-     * @param  array<int, EducationLevel|AppointmentStatus|LdType>  $cases
+     * @param  array<int, EducationLevel|AppointmentStatus|LdType|DocumentCategory>  $cases
      * @return array<int, array{value: string, label: string}>
      */
     private static function enumOptions(array $cases): array
     {
         return array_map(
-            fn (EducationLevel|AppointmentStatus|LdType $case): array => [
+            fn (EducationLevel|AppointmentStatus|LdType|DocumentCategory $case): array => [
                 'value' => $case->value,
                 'label' => $case->label(),
             ],

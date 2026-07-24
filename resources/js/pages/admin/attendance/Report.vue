@@ -3,6 +3,8 @@ import { Head, router } from '@inertiajs/vue3';
 import { FileDown } from 'lucide-vue-next';
 import { ref, watch } from 'vue';
 import PageHeader from '@/components/PageHeader.vue';
+import { Card } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
 import { dashboard } from '@/routes';
 import * as adminAttendance from '@/routes/admin/attendance';
 import * as attendanceReport from '@/routes/admin/attendance/report';
@@ -69,12 +71,7 @@ defineOptions({
                 >
                     From
                 </label>
-                <input
-                    id="from"
-                    v-model="from"
-                    type="date"
-                    class="mt-1 flex h-9 rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-none"
-                />
+                <Input id="from" v-model="from" type="date" class="mt-1" />
             </div>
             <div>
                 <label
@@ -83,12 +80,7 @@ defineOptions({
                 >
                     To
                 </label>
-                <input
-                    id="to"
-                    v-model="to"
-                    type="date"
-                    class="mt-1 flex h-9 rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-none"
-                />
+                <Input id="to" v-model="to" type="date" class="mt-1" />
             </div>
             <a
                 :href="pdfUrl()"
@@ -103,19 +95,15 @@ defineOptions({
 
         <!-- Summary tiles -->
         <div class="grid gap-4 sm:grid-cols-3">
-            <div
-                class="rounded-xl border border-sidebar-border/70 bg-card p-5 dark:border-sidebar-border"
-            >
+            <Card class="gap-0 p-5">
                 <p
                     class="text-xs font-bold tracking-wider text-muted-foreground uppercase"
                 >
                     Employees
                 </p>
                 <p class="mt-2 text-3xl font-black">{{ totals.employees }}</p>
-            </div>
-            <div
-                class="rounded-xl border border-sidebar-border/70 bg-card p-5 dark:border-sidebar-border"
-            >
+            </Card>
+            <Card class="gap-0 p-5">
                 <p
                     class="text-xs font-bold tracking-wider text-muted-foreground uppercase"
                 >
@@ -124,10 +112,8 @@ defineOptions({
                 <p class="mt-2 text-3xl font-black">
                     {{ totals.days_present }}
                 </p>
-            </div>
-            <div
-                class="rounded-xl border border-sidebar-border/70 bg-card p-5 dark:border-sidebar-border"
-            >
+            </Card>
+            <Card class="gap-0 p-5">
                 <p
                     class="text-xs font-bold tracking-wider text-muted-foreground uppercase"
                 >
@@ -136,12 +122,10 @@ defineOptions({
                 <p class="mt-2 text-3xl font-black">
                     {{ fmt(totals.total_minutes) }}
                 </p>
-            </div>
+            </Card>
         </div>
 
-        <div
-            class="overflow-x-auto rounded-xl border border-sidebar-border/70 bg-card dark:border-sidebar-border"
-        >
+        <Card class="gap-0 overflow-x-auto py-0">
             <table class="w-full text-sm">
                 <thead class="border-b border-sidebar-border/60 bg-muted/30">
                     <tr class="text-xs text-muted-foreground">
@@ -198,6 +182,6 @@ defineOptions({
                     </tr>
                 </tbody>
             </table>
-        </div>
+        </Card>
     </div>
 </template>

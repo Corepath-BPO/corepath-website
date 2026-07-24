@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { Head } from '@inertiajs/vue3';
-import { FileDown } from 'lucide-vue-next';
 import Employee201Form from '@/components/employee-201/Employee201Form.vue';
 import PageHeader from '@/components/PageHeader.vue';
 import {
@@ -24,10 +23,12 @@ defineProps<{
     children: Row[];
     references: Row[];
     skills: Row[];
+    documents: Row[];
     options: {
         educationLevels: Option[];
         appointmentStatuses: Option[];
         ldTypes: Option[];
+        documentCategories: Option[];
     };
     endpoints: {
         pds: string;
@@ -39,6 +40,7 @@ defineProps<{
         children: string;
         references: string;
         skills: string;
+        documents: string;
     };
 }>();
 
@@ -56,21 +58,10 @@ defineOptions({
     <Head title="My 201 File" />
 
     <div class="flex flex-1 flex-col gap-6 p-4">
-        <div class="flex flex-wrap items-start justify-between gap-3">
-            <PageHeader
-                title="My 201 File"
-                :description="`Personal Data Sheet — ${employee.name ?? 'Employee'}`"
-            />
-            <a
-                :href="pdsPdf.url()"
-                target="_blank"
-                rel="noopener"
-                class="inline-flex shrink-0 items-center gap-1.5 rounded-md border border-input bg-transparent px-3 py-1.5 text-sm font-medium shadow-xs transition hover:bg-accent"
-            >
-                <FileDown class="h-4 w-4" />
-                Download PDF
-            </a>
-        </div>
+        <PageHeader
+            title="My 201 File"
+            :description="`Personal Data Sheet — ${employee.name ?? 'Employee'}`"
+        />
 
         <Employee201Form
             :can-edit="canEdit"
@@ -83,8 +74,10 @@ defineOptions({
             :children="children"
             :references="references"
             :skills="skills"
+            :documents="documents"
             :options="options"
             :endpoints="endpoints"
+            :pdf-url="pdsPdf.url()"
         />
     </div>
 </template>

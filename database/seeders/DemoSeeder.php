@@ -6,6 +6,7 @@ use App\Enums\EmploymentStatus;
 use App\Enums\LeavePayStatus;
 use App\Enums\LeaveStatus;
 use App\Enums\LeaveType;
+use App\Enums\Module;
 use App\Models\Announcement;
 use App\Models\Department;
 use App\Models\Employee;
@@ -37,6 +38,7 @@ class DemoSeeder extends Seeder
                 'password' => Hash::make('password'),
                 'is_admin' => true,
                 'role' => 'admin',
+                'module_access' => Module::values(),
                 'must_change_password' => false,
                 'onboarded_at' => now(),
                 'email_verified_at' => now(),

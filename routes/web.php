@@ -22,6 +22,7 @@ use App\Http\Controllers\CareerController as PublicCareerController;
 use App\Http\Controllers\ContactRequestController as PublicContactRequestController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Employee\EmployeeChildController;
+use App\Http\Controllers\Employee\EmployeeDocumentController;
 use App\Http\Controllers\Employee\EmployeeEducationController;
 use App\Http\Controllers\Employee\EmployeeEligibilityController;
 use App\Http\Controllers\Employee\EmployeePdsController;
@@ -140,6 +141,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::post('my/201-file/skills', [EmployeeSkillController::class, 'store'])->name('my.skills.store');
         Route::put('my/201-file/skills/{skill}', [EmployeeSkillController::class, 'update'])->name('my.skills.update');
         Route::delete('my/201-file/skills/{skill}', [EmployeeSkillController::class, 'destroy'])->name('my.skills.destroy');
+        Route::post('my/201-file/documents', [EmployeeDocumentController::class, 'store'])->name('my.documents.store');
+        Route::get('my/201-file/documents/{document}/download', [EmployeeDocumentController::class, 'download'])->name('my.documents.download');
+        Route::delete('my/201-file/documents/{document}', [EmployeeDocumentController::class, 'destroy'])->name('my.documents.destroy');
 
         Route::prefix('admin')->name('admin.')->middleware(['admin', 'module'])->group(function () {
             Route::get('testimonials', [TestimonialController::class, 'index'])->name('testimonials.index');
@@ -174,6 +178,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::delete('departments/{department}', [DepartmentController::class, 'destroy'])->name('departments.destroy');
 
             Route::get('positions', [PositionController::class, 'index'])->name('positions.index');
+            Route::get('positions/{position}/job-description', [PositionController::class, 'editJobDescription'])->name('positions.job-description.edit');
+            Route::put('positions/{position}/job-description', [PositionController::class, 'updateJobDescription'])->name('positions.job-description.update');
             Route::post('positions', [PositionController::class, 'store'])->name('positions.store');
             Route::put('positions/{position}', [PositionController::class, 'update'])->name('positions.update');
             Route::delete('positions/{position}', [PositionController::class, 'destroy'])->name('positions.destroy');
@@ -186,6 +192,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::post('staff', [StaffController::class, 'store'])->name('staff.store');
             Route::put('staff/{employee}', [StaffController::class, 'update'])->name('staff.update');
             Route::post('staff/{employee}/leave-credits', [StaffController::class, 'adjustLeaveCredits'])->name('staff.leave-credits');
+            Route::put('staff/{employee}/job-description', [StaffController::class, 'updateJobDescription'])->name('staff.job-description');
+            Route::post('staff/{employee}/job-description/copy', [StaffController::class, 'copyJobDescriptionFromPosition'])->name('staff.job-description.copy');
             Route::delete('staff/{employee}', [StaffController::class, 'destroy'])->name('staff.destroy');
 
             // 201 file — admin management.
@@ -214,6 +222,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::post('staff/{employee}/skills', [EmployeeSkillController::class, 'store'])->name('staff.skills.store');
             Route::put('staff/{employee}/skills/{skill}', [EmployeeSkillController::class, 'update'])->name('staff.skills.update');
             Route::delete('staff/{employee}/skills/{skill}', [EmployeeSkillController::class, 'destroy'])->name('staff.skills.destroy');
+            Route::post('staff/{employee}/documents', [EmployeeDocumentController::class, 'store'])->name('staff.documents.store');
+            Route::get('staff/{employee}/documents/{document}/download', [EmployeeDocumentController::class, 'download'])->name('staff.documents.download');
+            Route::delete('staff/{employee}/documents/{document}', [EmployeeDocumentController::class, 'destroy'])->name('staff.documents.destroy');
 
             Route::get('leave-requests', [LeaveController::class, 'index'])->name('leave-requests.index');
             Route::post('leave-requests', [LeaveController::class, 'store'])->name('leave-requests.store');

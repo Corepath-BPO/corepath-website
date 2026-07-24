@@ -20,6 +20,17 @@ class UpdateEmployeePdsRequest extends FormRequest
     }
 
     /**
+     * The "same as residential" checkbox is a non-null column, so an absent or
+     * null value must be treated as unchecked rather than written as NULL.
+     */
+    protected function prepareForValidation(): void
+    {
+        $this->merge([
+            'perm_same_as_residential' => $this->boolean('perm_same_as_residential'),
+        ]);
+    }
+
+    /**
      * @return array<string, ValidationRule|array<mixed>|string>
      */
     public function rules(): array
@@ -37,6 +48,7 @@ class UpdateEmployeePdsRequest extends FormRequest
             'date_of_birth' => ['nullable', 'date', 'before_or_equal:today'],
             'sex' => ['nullable', 'string', 'max:20'],
             'civil_status' => ['nullable', 'string', 'max:30'],
+            'religion' => ['nullable', 'string', 'max:60'],
             'sss_number' => $text,
             'philhealth_number' => $text,
             'pagibig_number' => $text,
@@ -93,25 +105,25 @@ class UpdateEmployeePdsRequest extends FormRequest
             'mother_middle_name' => $text,
 
             // Declarations (Yes/No + details)
-            'related_to_appointing_authority' => ['boolean'],
+            'related_to_appointing_authority' => ['nullable', 'boolean'],
             'related_to_appointing_authority_details' => $detail,
-            'guilty_admin_offense' => ['boolean'],
+            'guilty_admin_offense' => ['nullable', 'boolean'],
             'guilty_admin_offense_details' => $detail,
-            'criminally_charged' => ['boolean'],
+            'criminally_charged' => ['nullable', 'boolean'],
             'criminally_charged_details' => $detail,
-            'convicted' => ['boolean'],
+            'convicted' => ['nullable', 'boolean'],
             'convicted_details' => $detail,
-            'separated_from_service' => ['boolean'],
+            'separated_from_service' => ['nullable', 'boolean'],
             'separated_from_service_details' => $detail,
-            'candidate_resigned' => ['boolean'],
+            'candidate_resigned' => ['nullable', 'boolean'],
             'candidate_resigned_details' => $detail,
-            'immigrant_or_resident_abroad' => ['boolean'],
+            'immigrant_or_resident_abroad' => ['nullable', 'boolean'],
             'immigrant_or_resident_abroad_details' => $detail,
-            'is_indigenous' => ['boolean'],
+            'is_indigenous' => ['nullable', 'boolean'],
             'is_indigenous_details' => $detail,
-            'is_pwd' => ['boolean'],
+            'is_pwd' => ['nullable', 'boolean'],
             'is_pwd_details' => $detail,
-            'is_solo_parent' => ['boolean'],
+            'is_solo_parent' => ['nullable', 'boolean'],
             'is_solo_parent_details' => $detail,
         ];
     }
