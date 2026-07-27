@@ -156,8 +156,12 @@ done
 log "Recreating background services"
 $COMPOSE up -d --no-deps queue scheduler
 
-log "Pruning superseded images"
+log "Pruning superseded images and stale build cache"
 docker image prune -f
+# image prune does not touch build cache, which grows by a full layer set on
+# every deploy -- six deploys had accumulated 4.26GB. Keeping a day means a
+# same-day redeploy still hits the cache.
+docker builder prune -f --filter 'until=24h'
 
 $COMPOSE ps
 log "Deployment complete"
