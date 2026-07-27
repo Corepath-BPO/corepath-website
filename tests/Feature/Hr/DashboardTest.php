@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Employee;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -33,4 +34,17 @@ test('a staff member sees the self-service dashboard with a time clock', functio
             ->has('today')
             ->has('leaveSummary'),
         );
+});
+
+test('staff reach the personal dashboard but not the admin module dashboards', function () {
+    $employee = Employee::factory()->create();
+
+    $this->actingAs($employee->user)->get(route('dashboard'))->assertOk();
+
+    // The sidebar must never link staff here. It used to: the workspace
+    // defaulted to 'hr' for everyone, so their Dashboard link resolved to
+    // /admin/hr and returned 403.
+    foreach (['admin.hr.dashboard', 'admin.company.dashboard', 'admin.inventory.dashboard', 'admin.recruitment.dashboard'] as $route) {
+        $this->actingAs($employee->user)->get(route($route))->assertForbidden();
+    }
 });

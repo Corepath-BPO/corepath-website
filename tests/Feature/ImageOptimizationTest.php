@@ -38,10 +38,10 @@ test('uploaded partner logos are re-encoded as webp and scaled down', function (
 
     $logo = PartnerLogo::sole();
 
-    expect($logo->logo_path)->toEndWith('.webp');
+    expect($logo->logo_path)->toEndWith('.'.ImageStorage::outputFormat());
 
     expect(storedImageInfo($logo->logo_path))
-        ->mime->toBe('image/webp')
+        ->mime->toBe('image/'.ImageStorage::outputFormat())
         ->width->toBe(480)
         ->height->toBe(240);
 });
@@ -64,7 +64,7 @@ test('uploaded job banners are scaled down to the banner bounds', function () {
         ->assertSessionHasNoErrors();
 
     expect(storedImageInfo(JobPosting::sole()->banner_path))
-        ->mime->toBe('image/webp')
+        ->mime->toBe('image/'.ImageStorage::outputFormat())
         ->width->toBe(1600)
         ->height->toBe(900);
 });
@@ -80,7 +80,7 @@ test('uploaded staff photos are re-encoded as webp and scaled down', function ()
         ->assertSessionHasNoErrors();
 
     expect(storedImageInfo($employee->user->fresh()->photo_path))
-        ->mime->toBe('image/webp')
+        ->mime->toBe('image/'.ImageStorage::outputFormat())
         ->width->toBe(512)
         ->height->toBe(512);
 });
@@ -104,4 +104,12 @@ test('svg uploads bypass raster processing and are stored untouched', function (
 
     expect($path)->toEndWith('.svg')
         ->and(Storage::disk('public')->get(str_replace('/storage/', '', $path)))->toBe($svg);
+});
+
+test('the output format falls back when the GD build has no webp', function () {
+    // Not all PHP builds compile GD with WebP -- Herd's FPM binary does not,
+    // which made every upload 500 with "undefined function imagewebp()".
+    // The chosen format has to follow what the runtime can actually encode.
+    expect(ImageStorage::outputFormat())
+        ->toBe(function_exists('imagewebp') ? 'webp' : 'png');
 });

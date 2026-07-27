@@ -1,6 +1,12 @@
 <script setup lang="ts">
 import { Head, Link, router, useForm } from '@inertiajs/vue3';
-import { ArrowLeft, CalendarClock, Copy, Wallet } from 'lucide-vue-next';
+import {
+    ArrowLeft,
+    CalendarClock,
+    Camera,
+    Copy,
+    Wallet,
+} from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 import Employee201Form from '@/components/employee-201/Employee201Form.vue';
 import FileHistory from '@/components/employee-201/FileHistory.vue';
@@ -20,11 +26,60 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Label } from '@/components/ui/label';
 import { useConfirm } from '@/composables/useConfirm';
 import { dashboard } from '@/routes';
 import * as adminStaff from '@/routes/admin/staff';
+// photo has no leaf route of its own, so Wayfinder emits it as a submodule
+// rather than a named export on the staff index.
+import * as staffPhoto from '@/routes/admin/staff/photo';
 
 const { confirm } = useConfirm();
+
+const photoDialogOpen = ref(false);
+const photoPreview = ref<string | null>(null);
+
+const photoForm = useForm<{ photo: File | null }>({ photo: null });
+
+const onPhotoSelected = (event: Event) => {
+    const file = (event.target as HTMLInputElement).files?.[0] ?? null;
+    photoForm.photo = file;
+    // Shows the chosen image before it is uploaded, so a wrong file is
+    // obvious without a round trip.
+    photoPreview.value = file ? URL.createObjectURL(file) : null;
+};
+
+const closePhotoDialog = () => {
+    photoDialogOpen.value = false;
+    photoForm.reset();
+    photoForm.clearErrors();
+    photoPreview.value = null;
+};
+
+const savePhoto = () => {
+    photoForm.post(staffPhoto.update.url(props.staff.id), {
+        preserveScroll: true,
+        forceFormData: true,
+        onSuccess: closePhotoDialog,
+    });
+};
+
+const removePhoto = async () => {
+    const ok = await confirm({
+        title: 'Remove photo?',
+        message: 'The 201 File will print the initial placeholder instead.',
+        confirmLabel: 'Remove',
+    });
+
+    if (!ok) {
+        return;
+    }
+
+    router.delete(staffPhoto.destroy.url(props.staff.id), {
+        preserveScroll: true,
+        onSuccess: closePhotoDialog,
+    });
+};
 
 type File201 = {
     canEdit: boolean;
@@ -393,8 +448,11 @@ const employmentTone = (status: string) => {
         <Card
             class="flex-col items-start gap-4 p-6 sm:flex-row sm:items-center"
         >
-            <div
-                class="grid h-20 w-20 shrink-0 place-items-center overflow-hidden rounded-full bg-primary/10 text-xl font-bold text-primary"
+            <button
+                type="button"
+                class="group relative grid h-20 w-20 shrink-0 place-items-center overflow-hidden rounded-full bg-primary/10 text-xl font-bold text-primary"
+                title="Change photo"
+                @click="photoDialogOpen = true"
             >
                 <img
                     v-if="staff.photo"
@@ -403,7 +461,13 @@ const employmentTone = (status: string) => {
                     class="h-full w-full object-cover"
                 />
                 <template v-else>{{ initials }}</template>
-            </div>
+
+                <span
+                    class="absolute inset-0 grid place-items-center bg-black/50 opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
+                >
+                    <Camera class="h-5 w-5 text-white" />
+                </span>
+            </button>
             <div class="min-w-0 flex-1">
                 <div class="flex flex-wrap items-center gap-2">
                     <h1 class="text-2xl font-bold tracking-tight">
@@ -440,7 +504,9 @@ const employmentTone = (status: string) => {
 
         <!-- TABS -->
         <Tabs v-model="activeTab" class="w-full">
-            <TabsList class="w-full justify-start overflow-x-auto">
+            <TabsList
+                class="mb-6 w-fit max-w-full justify-start overflow-x-auto"
+            >
                 <TabsTrigger
                     v-for="tab in tabs"
                     :key="tab.key"
@@ -636,20 +702,35 @@ const employmentTone = (status: string) => {
                     :pdf-url="pds201Pdf.url(staff.id)"
                 />
 
-                <p
-                    v-if="file201.submission.isSubmitted"
-                    class="mt-4 text-sm text-muted-foreground"
+                <!-- Mirrors the form's own grid so these match the width of
+                     its cards rather than spanning the whole tab. The first
+                     column is the space the section navigator occupies. -->
+                <div
+                    class="mt-6 lg:grid lg:grid-cols-[210px_minmax(0,1fr)] lg:items-start lg:gap-8"
                 >
-                    Certified by the employee on
-                    {{ new Date(file201.submission.submittedAt!).toLocaleString() }}
-                    (declaration {{ file201.submission.declaredVersion }}).
-                </p>
-                <p v-else class="mt-4 text-sm text-muted-foreground">
-                    This 201 File has not been certified by the employee.
-                </p>
+                    <div class="hidden lg:block" aria-hidden="true"></div>
 
-                <div class="mt-4">
-                    <FileHistory :history="file201.history" />
+                    <div class="flex min-w-0 flex-col gap-4">
+                        <p
+                            v-if="file201.submission.isSubmitted"
+                            class="text-sm text-muted-foreground"
+                        >
+                            Certified by the employee on
+                            {{
+                                new Date(
+                                    file201.submission.submittedAt!,
+                                ).toLocaleString()
+                            }}
+                            (declaration
+                            {{ file201.submission.declaredVersion }}).
+                        </p>
+                        <p v-else class="text-sm text-muted-foreground">
+                            This 201 File has not been certified by the
+                            employee.
+                        </p>
+
+                        <FileHistory :history="file201.history" />
+                    </div>
                 </div>
             </TabsContent>
 
@@ -782,5 +863,76 @@ const employmentTone = (status: string) => {
                 </Card>
             </TabsContent>
         </Tabs>
+        <Dialog v-model:open="photoDialogOpen">
+            <DialogContent>
+                <DialogHeader>
+                    <DialogTitle>Staff photo</DialogTitle>
+                    <DialogDescription>
+                        This is the same photo the employee sees on their own
+                        profile and the one printed on their 201 File.
+                    </DialogDescription>
+                </DialogHeader>
+
+                <div class="flex items-center gap-4">
+                    <div
+                        class="grid h-20 w-20 shrink-0 place-items-center overflow-hidden rounded-full bg-primary/10 text-xl font-bold text-primary"
+                    >
+                        <img
+                            v-if="photoPreview ?? staff.photo"
+                            :src="photoPreview ?? staff.photo!"
+                            alt=""
+                            class="h-full w-full object-cover"
+                        />
+                        <template v-else>{{ initials }}</template>
+                    </div>
+
+                    <div class="grid flex-1 gap-2">
+                        <Label for="staff-photo">Choose an image</Label>
+                        <Input
+                            id="staff-photo"
+                            type="file"
+                            accept="image/png,image/jpeg,image/webp"
+                            @change="onPhotoSelected"
+                        />
+                        <p
+                            v-if="photoForm.errors.photo"
+                            class="text-sm text-destructive"
+                        >
+                            {{ photoForm.errors.photo }}
+                        </p>
+                        <p v-else class="text-xs text-muted-foreground">
+                            PNG, JPG or WebP, up to 2MB.
+                        </p>
+                    </div>
+                </div>
+
+                <DialogFooter class="gap-2 sm:justify-between">
+                    <Button
+                        v-if="staff.photo"
+                        variant="ghost"
+                        :disabled="photoForm.processing"
+                        @click="removePhoto"
+                    >
+                        Remove photo
+                    </Button>
+                    <span v-else />
+
+                    <div class="flex gap-2">
+                        <Button
+                            variant="ghost"
+                            @click="photoDialogOpen = false"
+                        >
+                            Cancel
+                        </Button>
+                        <Button
+                            :disabled="!photoForm.photo || photoForm.processing"
+                            @click="savePhoto"
+                        >
+                            Save
+                        </Button>
+                    </div>
+                </DialogFooter>
+            </DialogContent>
+        </Dialog>
     </div>
 </template>

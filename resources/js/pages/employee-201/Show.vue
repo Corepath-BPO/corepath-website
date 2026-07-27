@@ -7,14 +7,25 @@ import Employee201Form from '@/components/employee-201/Employee201Form.vue';
 import FileHistory from '@/components/employee-201/FileHistory.vue';
 import PageHeader from '@/components/PageHeader.vue';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import {
-    pdf as pdsPdf,
-    show as my201File,
-} from '@/actions/App/Http/Controllers/Employee/My201FileController';
+import { show as my201File } from '@/actions/App/Http/Controllers/Employee/My201FileController';
 import { dashboard } from '@/routes';
 
 type Option = { value: string; label: string };
 type Row = Record<string, unknown> & { id: number };
+
+// Documents carry a fixed shape the form relies on, unlike the other repeating
+// sections. Typing them as Row[] made the prop fail to type-check.
+type DocumentRow = {
+    id: number;
+    category: string;
+    category_label: string;
+    title: string | null;
+    original_name: string;
+    size: number;
+    uploaded_at: string | null;
+    download_url: string;
+    delete_url: string;
+};
 
 const props = defineProps<{
     canEdit: boolean;
@@ -26,7 +37,10 @@ const props = defineProps<{
     };
     declaration: {
         version: string;
-        blocks: Record<string, { title: string; body: string; confirm: string }>;
+        blocks: Record<
+            string,
+            { title: string; body: string; confirm: string }
+        >;
         acknowledgment: { title: string; intro: string; points: string[] };
     };
     employee: { id: number; name: string | null };
@@ -39,7 +53,7 @@ const props = defineProps<{
     children: Row[];
     references: Row[];
     skills: Row[];
-    documents: Row[];
+    documents: DocumentRow[];
     history: Array<{
         id: number;
         section: string;
@@ -108,8 +122,8 @@ defineOptions({
             <CheckCircle2 class="h-4 w-4" />
             <AlertTitle>Certified and submitted</AlertTitle>
             <AlertDescription>
-                You certified this 201 File on {{ formattedSubmittedAt() }}. It is now read-only —
-                ask HR below if anything needs correcting.
+                You certified this 201 File on {{ formattedSubmittedAt() }}. It
+                is now read-only — ask HR below if anything needs correcting.
             </AlertDescription>
         </Alert>
 
@@ -127,18 +141,36 @@ defineOptions({
             :documents="documents"
             :options="options"
             :endpoints="endpoints"
-            :pdf-url="pdsPdf.url()"
         />
 
-        <!-- Only while the file is still being filled in. Once submitted, or for
-             staff who predate the declaration, there is nothing left to certify. -->
-        <DeclarationCard
-            v-if="canEdit && !submission.isSubmitted"
-            :declaration="declaration"
-        />
+        <!-- Mirrors the form's own grid so these line up with its cards rather
+             than spanning the full page width. The first column is the space
+             the form's section navigator occupies. -->
+        <div
+            class="lg:grid lg:grid-cols-[210px_minmax(0,1fr)] lg:items-start lg:gap-8"
+        >
+            <div class="hidden lg:block" aria-hidden="true"></div>
 
-        <ChangeRequestCard v-if="!canEdit" :requests="changeRequests" />
+            <div class="flex min-w-0 flex-col gap-6">
+                <!-- Only while the file is still being filled in. Once submitted,
+                     or for staff who predate the declaration, there is nothing
+                     left to certify. -->
+                <DeclarationCard
+                    v-if="canEdit && !submission.isSubmitted"
+                    :declaration="declaration"
+                />
 
-        <FileHistory :history="history" />
+                <!-- Always available. Even an editable 201 File has fields only HR
+                     can change -- employee number, department, position, hire
+                     date -- so hiding this while the file is unlocked leaves
+                     no way to ask about them. -->
+                <ChangeRequestCard
+                    :requests="changeRequests"
+                    :locked="!canEdit"
+                />
+
+                <FileHistory :history="history" />
+            </div>
+        </div>
     </div>
 </template>

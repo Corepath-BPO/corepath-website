@@ -14,6 +14,7 @@ import {
     UserCheck,
     UserPlus,
     Users,
+    FileClock,
 } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 import InputError from '@/components/InputError.vue';
@@ -40,6 +41,7 @@ import { leaveCalendar } from '@/routes';
 import * as adminAnnouncements from '@/routes/admin/announcements';
 import { dashboard as hrDashboard } from '@/routes/admin/hr';
 import * as adminLeaveMonetizations from '@/routes/admin/leave-monetizations';
+import * as adminChangeRequests from '@/routes/admin/change-requests';
 import * as adminLeaveRequests from '@/routes/admin/leave-requests';
 import * as adminStaff from '@/routes/admin/staff';
 
@@ -51,6 +53,7 @@ const props = defineProps<{
         onLeaveToday: number;
         pendingLeaves: number;
         pendingMonetizations: number;
+        pendingChangeRequests: number;
         departments: number;
         positions: number;
     };
@@ -260,6 +263,26 @@ const formatDay = (iso: string) => {
                 You have {{ hr.pendingLeaves }} leave
                 {{ hr.pendingLeaves === 1 ? 'request' : 'requests' }}
                 awaiting your approval.
+            </p>
+            <ChevronRight
+                class="ml-auto h-4 w-4 text-amber-600 transition group-hover:translate-x-0.5"
+            />
+        </Link>
+
+        <Link
+            v-if="hr.pendingChangeRequests > 0"
+            :href="adminChangeRequests.index().url"
+            class="group flex items-center gap-3 rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 transition hover:bg-amber-500/15"
+        >
+            <FileClock class="h-5 w-5 shrink-0 text-amber-600" />
+            <p class="text-sm font-medium text-amber-700 dark:text-amber-400">
+                {{ hr.pendingChangeRequests }} 201 File
+                {{
+                    hr.pendingChangeRequests === 1
+                        ? 'correction'
+                        : 'corrections'
+                }}
+                requested by staff.
             </p>
             <ChevronRight
                 class="ml-auto h-4 w-4 text-amber-600 transition group-hover:translate-x-0.5"

@@ -55,10 +55,14 @@ class EnsureOnboarded
             return redirect()->route('onboarding.show');
         }
 
-        // The profile step is done but the 201 File has not been certified, so
-        // the new hire stays on it. Every 201 route is reachable, which is what
-        // makes it resumable -- they can fill in a section, leave, and return.
-        if ($user !== null && $user->needsToCertifyFile() && ! $this->isFileCompletionRoute($routeName)) {
+        // A new hire finishes onboarding by certifying, so they stay on the
+        // 201 File until they do. Every 201 route is reachable, which is what
+        // makes it resumable -- fill in a section, leave, come back.
+        //
+        // Staff who were already working when the declaration was introduced
+        // are NOT held here. They are prompted instead; withholding the time
+        // clock and leave over a consent form would stop them working.
+        if ($user !== null && $user->mustCertifyBeforeUsingApp() && ! $this->isFileCompletionRoute($routeName)) {
             return redirect()->route('my.pds.show');
         }
 

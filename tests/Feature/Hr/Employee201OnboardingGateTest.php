@@ -79,3 +79,53 @@ test('logout stays reachable while the file is incomplete', function () {
         ->post(route('logout'))
         ->assertRedirect();
 });
+
+test('an existing staff member who has not certified is prompted, not locked out', function () {
+    // What the backfill migration produces: an established employee who must
+    // certify, but whose work is not withheld while they get round to it.
+    $employee = Employee::factory()->create([
+        'declaration_required' => true,
+        'declaration_blocks_app' => false,
+        'file_submitted_at' => null,
+    ]);
+    $employee->user->update(['must_change_password' => false, 'onboarded_at' => now()]);
+
+    // The whole app stays open -- the time clock especially, since blocking it
+    // over a consent form would stop someone starting their shift.
+    $this->actingAs($employee->user)->get(route('dashboard'))->assertOk();
+    $this->actingAs($employee->user)->get(route('my-time'))->assertOk();
+    $this->actingAs($employee->user)->get(route('leaves.index'))->assertOk();
+
+    // They are told, via a shared prop the layout renders as a banner.
+    $this->actingAs($employee->user)
+        ->get(route('dashboard'))
+        ->assertInertia(fn ($page) => $page->where('pendingDeclaration', true)->etc());
+
+    // And their file stays editable until they submit, so they can correct it
+    // before certifying rather than signing something they cannot change.
+    $this->actingAs($employee->user)
+        ->put(route('my.pds.update'), ['surname' => 'Corrected'])
+        ->assertSessionHasNoErrors();
+});
+
+test('the prompt disappears once they certify', function () {
+    $employee = Employee::factory()->create([
+        'declaration_required' => true,
+        'declaration_blocks_app' => false,
+        'file_submitted_at' => null,
+    ]);
+    $employee->user->update(['must_change_password' => false, 'onboarded_at' => now()]);
+
+    $this->actingAs($employee->user)
+        ->post(route('my.pds.submit'), [
+            'version' => Declaration::VERSION,
+            'consents' => collect(Declaration::requiredConsents())
+                ->mapWithKeys(fn (string $key): array => [$key => true])
+                ->all(),
+        ])
+        ->assertSessionHasNoErrors();
+
+    $this->actingAs($employee->user->fresh())
+        ->get(route('dashboard'))
+        ->assertInertia(fn ($page) => $page->where('pendingDeclaration', false)->etc());
+});

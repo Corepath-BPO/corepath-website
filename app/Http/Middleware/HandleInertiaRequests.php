@@ -43,6 +43,10 @@ class HandleInertiaRequests extends Middleware
         return [
             ...parent::share($request),
             'name' => config('app.name'),
+            // Drives the reminder banner for staff who were already working
+            // when the declaration was introduced. They are not blocked, so
+            // without a prompt they would never know to certify.
+            'pendingDeclaration' => $request->user()?->needsToCertifyFile() ?? false,
             'auth' => [
                 'user' => $request->user(),
             ],

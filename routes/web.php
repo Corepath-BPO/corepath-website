@@ -214,6 +214,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::post('staff/{employee}/leave-credits', [StaffController::class, 'adjustLeaveCredits'])->name('staff.leave-credits');
             Route::put('staff/{employee}/job-description', [StaffController::class, 'updateJobDescription'])->name('staff.job-description');
             Route::post('staff/{employee}/job-description/copy', [StaffController::class, 'copyJobDescriptionFromPosition'])->name('staff.job-description.copy');
+            Route::post('staff/{employee}/photo', [StaffController::class, 'updatePhoto'])->name('staff.photo.update');
+            Route::delete('staff/{employee}/photo', [StaffController::class, 'destroyPhoto'])->name('staff.photo.destroy');
             Route::delete('staff/{employee}', [StaffController::class, 'destroy'])->name('staff.destroy');
 
             // 201 file — admin management.

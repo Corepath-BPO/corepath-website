@@ -27,6 +27,7 @@ import {
     UserPlus,
     UserRound,
     Users,
+    FileClock,
 } from 'lucide-vue-next';
 import { computed, onMounted, watch } from 'vue';
 import AppLogo from '@/components/AppLogo.vue';
@@ -65,6 +66,7 @@ import * as adminLeaveRequests from '@/routes/admin/leave-requests';
 import * as adminPartnerLogos from '@/routes/admin/partner-logos';
 import * as adminPositions from '@/routes/admin/positions';
 import * as adminRequests from '@/routes/admin/requests';
+import * as adminChangeRequests from '@/routes/admin/change-requests';
 import * as adminStaff from '@/routes/admin/staff';
 import * as adminTestimonials from '@/routes/admin/testimonials';
 import * as adminUsers from '@/routes/admin/users';
@@ -113,7 +115,18 @@ const activeWorkspace = computed(
 );
 
 const ensureAccessibleWorkspace = (): void => {
-    if (isAdmin.value && !canAccess(workspace.value)) {
+    // Non-admins have only the personal workspace. Without this they keep
+    // whatever is in localStorage -- or the default -- and every admin
+    // workspace resolves to a route the admin middleware rejects with 403.
+    if (!isAdmin.value) {
+        if (workspace.value !== 'personal') {
+            setWorkspace('personal');
+        }
+
+        return;
+    }
+
+    if (!canAccess(workspace.value)) {
         const first = availableWorkspaces.value[0];
 
         if (first) {
@@ -177,6 +190,11 @@ const personalNavItems = computed<NavItem[]>(() => {
 
 const hrNavItems: NavItem[] = [
     { title: 'Staff', href: adminStaff.index(), icon: IdCard },
+    {
+        title: '201 Requests',
+        href: adminChangeRequests.index(),
+        icon: FileClock,
+    },
     {
         title: 'Leave Requests',
         href: adminLeaveRequests.index(),

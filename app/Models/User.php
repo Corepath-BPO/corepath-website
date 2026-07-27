@@ -98,7 +98,7 @@ class User extends Authenticatable
      */
     public function needsToCertifyFile(): bool
     {
-        if (! $this->isStaff() || $this->needsOnboarding()) {
+        if (! $this->isStaff()) {
             return false;
         }
 
@@ -107,6 +107,19 @@ class User extends Authenticatable
         return $employee !== null
             && $employee->declaration_required
             && ! $employee->hasSubmittedFile();
+    }
+
+    /**
+     * Whether the app should be withheld until the 201 File is certified.
+     *
+     * Only for someone still being onboarded. Existing staff who are asked to
+     * certify after the fact are prompted, not locked out -- they have work to
+     * do, and blocking the time clock and leave over a consent form would stop
+     * people doing their jobs.
+     */
+    public function mustCertifyBeforeUsingApp(): bool
+    {
+        return $this->needsToCertifyFile() && ($this->employee?->declaration_blocks_app ?? false);
     }
 
     /**

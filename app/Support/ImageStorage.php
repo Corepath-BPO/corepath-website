@@ -27,7 +27,21 @@ class ImageStorage
     ];
 
     /**
-     * Scale an uploaded image down, re-encode it as WebP, and store it on the public disk.
+     * The output format to encode uploads as.
+     *
+     * WebP where the GD build supports it, PNG otherwise. A PHP built without
+     * WebP has no imagewebp(), and asking for it throws mid-request -- every
+     * upload 500s over a missing codec. PNG rather than JPEG for the fallback
+     * because partner logos have transparency, and flattening those onto a
+     * background is a worse failure than a larger file.
+     */
+    public static function outputFormat(): string
+    {
+        return function_exists('imagewebp') ? 'webp' : 'png';
+    }
+
+    /**
+     * Scale an uploaded image down, re-encode it, and store it on the public disk.
      *
      * The image is never enlarged, EXIF orientation is applied, and vector uploads are
      * stored untouched because raster drivers cannot decode them.
@@ -45,7 +59,7 @@ class ImageStorage
         $path = Image::fromUpload($file)
             ->orient()
             ->scale($maxWidth, $maxHeight)
-            ->optimize(quality: self::QUALITY)
+            ->optimize(format: self::outputFormat(), quality: self::QUALITY)
             ->storePublicly($directory, 'public');
 
         if ($path === false) {
@@ -53,6 +67,23 @@ class ImageStorage
         }
 
         return '/storage/'.$path;
+    }
+
+    /**
+     * Delete a previously stored public image.
+     *
+     * Takes the same "/storage/..." path storePublicly returns, so callers do
+     * not have to know how the prefix maps onto the disk. Ignores anything
+     * that is not one of ours -- a seeded or hand-written path must not be
+     * deleted by accident.
+     */
+    public static function deletePublicly(?string $publicPath): void
+    {
+        if ($publicPath === null || ! str_starts_with($publicPath, '/storage/')) {
+            return;
+        }
+
+        Storage::disk('public')->delete(self::toDiskPath($publicPath));
     }
 
     /**
@@ -69,7 +100,7 @@ class ImageStorage
         $optimized = Image::fromStorage($path, 'public')
             ->orient()
             ->scale($maxWidth, $maxHeight)
-            ->optimize(quality: self::QUALITY)
+            ->optimize(format: self::outputFormat(), quality: self::QUALITY)
             ->storePublicly($directory, 'public');
 
         if ($optimized === false) {

@@ -47,7 +47,13 @@
         /* dompdf implements page-break-inside and table-header-group but NOT
            page-break-after, so keeping a heading with its content has to be
            done by not splitting the short blocks at all. */
-        .kv { page-break-inside: avoid; }
+        /* A section bar and its panel are separate elements, so keeping the
+           table whole is not enough -- the bar stays behind and is orphaned at
+           the foot of the page. They have to refuse to split as one block.
+           Deliberately NOT applied to the grid tables: those can be taller
+           than the space left, and pushing one whole to the next page leaves
+           most of a page blank. */
+        .section-block { page-break-inside: avoid; }
         .panel { page-break-inside: auto; }
 
         .footer { margin-top: 18px; color: #9aa7b5; font-size: 8px; text-align: center; }
@@ -93,8 +99,9 @@
         </tr>
     </table>
 
-    <div class="section-bar">I. Personal Information</div>
-    <div class="panel">
+    <div class="section-block">
+        <div class="section-bar">I. Personal Information</div>
+        <div class="panel">
         <table class="kv">
             <tr><td><span class="k">Surname</span><div class="v">{{ $dash($pds->surname) }}</div></td><td><span class="k">First Name</span><div class="v">{{ $dash($pds->first_name) }}</div></td></tr>
             <tr><td><span class="k">Middle Name</span><div class="v">{{ $dash($pds->middle_name) }}</div></td><td><span class="k">Name Extension</span><div class="v">{{ $dash($pds->name_extension) }}</div></td></tr>
@@ -104,126 +111,152 @@
             <tr><td><span class="k">Religion</span><div class="v">{{ $dash($pds->religion) }}</div></td><td></td></tr>
             <tr><td><span class="k">Height (m)</span><div class="v">{{ $dash($pds->height_m) }}</div></td><td><span class="k">Weight (kg)</span><div class="v">{{ $dash($pds->weight_kg) }}</div></td></tr>
         </table>
+        </div>
     </div>
 
-    <div class="section-bar">II. Government IDs</div>
-    <div class="panel">
+    <div class="section-block">
+        <div class="section-bar">II. Government IDs</div>
+        <div class="panel">
         <table class="kv">
             <tr><td><span class="k">GSIS</span><div class="v">{{ $dash($pds->gsis_number) }}</div></td><td><span class="k">SSS</span><div class="v">{{ $dash($pds->sss_number) }}</div></td></tr>
             <tr><td><span class="k">PhilHealth</span><div class="v">{{ $dash($pds->philhealth_number) }}</div></td><td><span class="k">Pag-IBIG</span><div class="v">{{ $dash($pds->pagibig_number) }}</div></td></tr>
             <tr><td><span class="k">TIN</span><div class="v">{{ $dash($pds->tin) }}</div></td><td><span class="k">Agency Employee No.</span><div class="v">{{ $dash($pds->agency_employee_number) }}</div></td></tr>
         </table>
+        </div>
     </div>
 
-    <div class="section-bar">III. Contact &amp; Address</div>
-    <div class="panel">
+    <div class="section-block">
+        <div class="section-bar">III. Contact &amp; Address</div>
+        <div class="panel">
         <table class="kv">
             <tr><td><span class="k">Telephone</span><div class="v">{{ $dash($pds->telephone) }}</div></td><td><span class="k">Mobile</span><div class="v">{{ $dash($pds->mobile) }}</div></td></tr>
             <tr><td colspan="2"><span class="k">Personal Email</span><div class="v">{{ $dash($pds->personal_email) }}</div></td></tr>
             <tr><td colspan="2"><span class="k">Residential Address</span><div class="v">{{ $dash(collect([$pds->res_house_lot, $pds->res_street, $pds->res_subdivision, $pds->res_barangay, $pds->res_city, $pds->res_province, $pds->res_zip])->filter()->join(', ')) }}</div></td></tr>
             <tr><td colspan="2"><span class="k">Permanent Address</span><div class="v">{{ $pds->perm_same_as_residential ? 'Same as residential' : $dash(collect([$pds->perm_house_lot, $pds->perm_street, $pds->perm_subdivision, $pds->perm_barangay, $pds->perm_city, $pds->perm_province, $pds->perm_zip])->filter()->join(', ')) }}</div></td></tr>
         </table>
+        </div>
     </div>
 
-    <div class="section-bar">IV. Emergency Contact</div>
-    <div class="panel">
+    <div class="section-block">
+        <div class="section-bar">IV. Emergency Contact</div>
+        <div class="panel">
         <table class="kv">
             <tr><td><span class="k">Name</span><div class="v">{{ $dash($pds->emergency_contact_name) }}</div></td><td><span class="k">Phone</span><div class="v">{{ $dash($pds->emergency_contact_phone) }}</div></td></tr>
             <tr><td colspan="2"><span class="k">Relationship</span><div class="v">{{ $dash($pds->emergency_contact_relationship) }}</div></td></tr>
         </table>
+        </div>
     </div>
 
-    <div class="section-bar">V. Family Background</div>
-    <div class="panel">
+    <div class="section-block">
+        <div class="section-bar">V. Family Background</div>
+        <div class="panel">
         <table class="kv">
             <tr><td colspan="2"><span class="k">Spouse</span><div class="v">{{ $dash(collect([$pds->spouse_first_name, $pds->spouse_middle_name, $pds->spouse_surname, $pds->spouse_name_extension])->filter()->join(' ')) }}</div></td></tr>
             <tr><td><span class="k">Spouse Occupation</span><div class="v">{{ $dash($pds->spouse_occupation) }}</div></td><td><span class="k">Spouse Employer</span><div class="v">{{ $dash($pds->spouse_employer) }}</div></td></tr>
             <tr><td colspan="2"><span class="k">Father</span><div class="v">{{ $dash(collect([$pds->father_first_name, $pds->father_middle_name, $pds->father_surname, $pds->father_name_extension])->filter()->join(' ')) }}</div></td></tr>
             <tr><td colspan="2"><span class="k">Mother (maiden name)</span><div class="v">{{ $dash(collect([$pds->mother_first_name, $pds->mother_middle_name, $pds->mother_surname])->filter()->join(' ')) }}</div></td></tr>
         </table>
+        </div>
     </div>
 
     <div class="section-bar">VI. Educational Background</div>
-    <table class="grid avoid">
-        <tr><th>Level</th><th>School</th><th>Degree / Course</th><th>From</th><th>To</th><th>Units</th><th>Year Grad.</th><th>Honors</th></tr>
+    <table class="grid">
+        <thead><tr><th>Level</th><th>School</th><th>Degree / Course</th><th>From</th><th>To</th><th>Units</th><th>Year Grad.</th><th>Honors</th></tr></thead>
+        <tbody>
         @forelse ($employee->educations as $e)
             <tr><td>{{ $e->level?->label() ?? '—' }}</td><td>{{ $dash($e->school_name) }}</td><td>{{ $dash($e->degree_course) }}</td><td>{{ $d($e->period_from) }}</td><td>{{ $d($e->period_to) }}</td><td>{{ $dash($e->highest_level_units) }}</td><td>{{ $dash($e->year_graduated) }}</td><td>{{ $dash($e->honors) }}</td></tr>
         @empty
             <tr><td colspan="8" class="empty">No records.</td></tr>
         @endforelse
+        </tbody>
     </table>
 
     <div class="section-bar">VII. Civil Service Eligibility</div>
-    <table class="grid avoid">
-        <tr><th>Eligibility</th><th>Rating</th><th>Exam Date</th><th>Place of Exam</th><th>License No.</th><th>Validity</th></tr>
+    <table class="grid">
+        <thead><tr><th>Eligibility</th><th>Rating</th><th>Exam Date</th><th>Place of Exam</th><th>License No.</th><th>Validity</th></tr></thead>
+        <tbody>
         @forelse ($employee->eligibilities as $e)
             <tr><td>{{ $dash($e->title) }}</td><td>{{ $dash($e->rating) }}</td><td>{{ $d($e->exam_date) }}</td><td>{{ $dash($e->exam_place) }}</td><td>{{ $dash($e->license_number) }}</td><td>{{ $d($e->validity_date) }}</td></tr>
         @empty
             <tr><td colspan="6" class="empty">No records.</td></tr>
         @endforelse
+        </tbody>
     </table>
 
     <div class="section-bar">VIII. Work Experience</div>
-    <table class="grid avoid">
-        <tr><th>Position</th><th>Company / Agency</th><th>From</th><th>To</th><th>Salary</th><th>SG/Step</th><th>Status</th><th>Gov't</th></tr>
+    <table class="grid">
+        <thead><tr><th>Position</th><th>Company / Agency</th><th>From</th><th>To</th><th>Salary</th><th>SG/Step</th><th>Status</th><th>Gov't</th></tr></thead>
+        <tbody>
         @forelse ($employee->workExperiences as $w)
             <tr><td>{{ $dash($w->position_title) }}</td><td>{{ $dash($w->organization) }}</td><td>{{ $d($w->date_from) }}</td><td>{{ $w->is_current ? 'Present' : $d($w->date_to) }}</td><td>{{ $dash($w->monthly_salary) }}</td><td>{{ $dash($w->salary_grade_step) }}</td><td>{{ $w->appointment_status?->label() ?? '—' }}</td><td>{{ $w->is_government_service ? 'Yes' : 'No' }}</td></tr>
         @empty
             <tr><td colspan="8" class="empty">No records.</td></tr>
         @endforelse
+        </tbody>
     </table>
 
     <div class="section-bar">IX. Voluntary Work</div>
-    <table class="grid avoid">
-        <tr><th>Organization (Name &amp; Address)</th><th>From</th><th>To</th><th>Hours</th><th>Position / Nature</th></tr>
+    <table class="grid">
+        <thead><tr><th>Organization (Name &amp; Address)</th><th>From</th><th>To</th><th>Hours</th><th>Position / Nature</th></tr></thead>
+        <tbody>
         @forelse ($employee->voluntaryWorks as $v)
             <tr><td>{{ $dash($v->organization_name_address) }}</td><td>{{ $d($v->date_from) }}</td><td>{{ $d($v->date_to) }}</td><td>{{ $dash($v->hours) }}</td><td>{{ $dash($v->position_nature) }}</td></tr>
         @empty
             <tr><td colspan="5" class="empty">No records.</td></tr>
         @endforelse
+        </tbody>
     </table>
 
     <div class="section-bar">X. Learning &amp; Development (Trainings)</div>
-    <table class="grid avoid">
-        <tr><th>Title</th><th>From</th><th>To</th><th>Hours</th><th>Type</th><th>Conducted / Sponsored By</th></tr>
+    <table class="grid">
+        <thead><tr><th>Title</th><th>From</th><th>To</th><th>Hours</th><th>Type</th><th>Conducted / Sponsored By</th></tr></thead>
+        <tbody>
         @forelse ($employee->trainings as $t)
             <tr><td>{{ $dash($t->title) }}</td><td>{{ $d($t->date_from) }}</td><td>{{ $d($t->date_to) }}</td><td>{{ $dash($t->hours) }}</td><td>{{ $t->ld_type?->label() ?? '—' }}</td><td>{{ $dash($t->conducted_by) }}</td></tr>
         @empty
             <tr><td colspan="6" class="empty">No records.</td></tr>
         @endforelse
+        </tbody>
     </table>
 
     <div class="section-bar">XI. Children</div>
-    <table class="grid avoid">
-        <tr><th>Name of Child</th><th>Date of Birth</th></tr>
+    <table class="grid">
+        <thead><tr><th>Name of Child</th><th>Date of Birth</th></tr></thead>
+        <tbody>
         @forelse ($employee->children as $c)
             <tr><td>{{ $dash($c->name) }}</td><td>{{ $d($c->date_of_birth) }}</td></tr>
         @empty
             <tr><td colspan="2" class="empty">No records.</td></tr>
         @endforelse
+        </tbody>
     </table>
 
-    <div class="section-bar">XII. Special Skills, Hobbies, Recognitions &amp; Memberships</div>
-    <div class="panel">
+    <div class="section-block">
+        <div class="section-bar">XII. Special Skills, Hobbies, Recognitions &amp; Memberships</div>
+        <div class="panel">
         @forelse ($employee->skills as $s)
             <div style="padding:3px 0;font-size:10px;">&bull; {{ $s->value }}</div>
         @empty
             <div class="empty">No records.</div>
         @endforelse
+        </div>
     </div>
 
     <div class="section-bar">XIII. Character References</div>
-    <table class="grid avoid">
-        <tr><th>Name</th><th>Address</th><th>Telephone</th></tr>
+    <table class="grid">
+        <thead><tr><th>Name</th><th>Address</th><th>Telephone</th></tr></thead>
+        <tbody>
         @forelse ($employee->references as $r)
             <tr><td>{{ $dash($r->name) }}</td><td>{{ $dash($r->address) }}</td><td>{{ $dash($r->telephone) }}</td></tr>
         @empty
             <tr><td colspan="3" class="empty">No records.</td></tr>
         @endforelse
+        </tbody>
     </table>
 
-    <div class="section-bar">XIV. Declarations</div>
-    <div class="panel">
+    <div class="section-block">
+        <div class="section-bar">XIV. Declarations</div>
+        <div class="panel">
         <table style="width:100%;border-collapse:collapse;" class="decl">
             @php
                 $declarations = [
@@ -247,13 +280,15 @@
                 </tr>
             @endforeach
         </table>
+        </div>
     </div>
 
     {{-- The certification the employee accepted, reproduced on the printed
          record. A declaration that exists only in the database is far weaker
          evidence than one carried on the document it certifies. --}}
-    <div class="section-bar">XV. Certification &amp; Consent</div>
-    <div class="panel">
+    <div class="section-block">
+        <div class="section-bar">XV. Certification &amp; Consent</div>
+        <div class="panel">
         @foreach ($declarationBlocks as $block)
             <p style="margin:6px 0 2px;font-weight:bold;font-size:9px;text-transform:uppercase;letter-spacing:0.5px;">{{ $block['title'] }}</p>
             @foreach (preg_split('/\n+/', $block['body']) as $paragraph)
@@ -281,6 +316,7 @@
                 NOT YET CERTIFIED &mdash; this 201 File has not been submitted with the declaration.
             </p>
         @endif
+        </div>
     </div>
 
     <div class="footer">Generated {{ now()->format('M d, Y g:i A') }} &middot; {{ config('app.name') }} &middot; This document is system-generated from the employee 201 File.</div>

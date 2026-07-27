@@ -23,6 +23,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
     'employment_status',
     'file_submitted_at',
     'declaration_required',
+    'declaration_blocks_app',
     'leave_balance',
     'leave_accrued_ytd',
     'leave_accrual_year',
@@ -59,6 +60,7 @@ class Employee extends Model
         // a seeder, an import, or an incidental employee record should switch
         // on, since it locks the person out of the app until they certify.
         'declaration_required' => false,
+        'declaration_blocks_app' => false,
     ];
 
     /**
@@ -73,6 +75,7 @@ class Employee extends Model
             'birthdate' => 'date',
             'file_submitted_at' => 'datetime',
             'declaration_required' => 'boolean',
+            'declaration_blocks_app' => 'boolean',
             'job_description' => 'array',
             'employment_status' => EmploymentStatus::class,
             'leave_balance' => 'float',

@@ -36,9 +36,12 @@ const stored =
         ? window.localStorage.getItem(STORAGE_KEY)
         : null;
 
+// Defaults to 'personal', the only workspace every user can reach. Defaulting
+// to 'hr' pointed staff at /admin/hr, which is behind the admin middleware, so
+// their Dashboard link returned 403.
 const initial: Workspace = WORKSPACES.includes(stored as Workspace)
     ? (stored as Workspace)
-    : 'hr';
+    : 'personal';
 
 // Module-scoped so the sidebar and dashboard share one reactive source of truth.
 const workspace = ref<Workspace>(initial);

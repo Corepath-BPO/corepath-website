@@ -80,6 +80,18 @@ class OnboardingController extends Controller
         $employee->update($data);
         $user->update(['onboarded_at' => now()]);
 
+        // Someone who has to certify goes straight to their 201 File; the gate
+        // would send them there anyway, and landing on the dashboard first
+        // only to be bounced is confusing.
+        if ($employee->fresh()->declaration_required) {
+            Inertia::flash('toast', [
+                'type' => 'success',
+                'message' => __('Profile saved. Now complete your 201 File and read the declaration.'),
+            ]);
+
+            return to_route('my.pds.show');
+        }
+
         Inertia::flash('toast', [
             'type' => 'success',
             'message' => __('Welcome aboard! Your profile is complete.'),

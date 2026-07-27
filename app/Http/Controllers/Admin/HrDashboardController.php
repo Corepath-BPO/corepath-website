@@ -8,6 +8,7 @@ use App\Enums\LeaveType;
 use App\Http\Controllers\Controller;
 use App\Models\Department;
 use App\Models\Employee;
+use App\Models\EmployeeChangeRequest;
 use App\Models\LeaveMonetization;
 use App\Models\LeaveRequest;
 use App\Models\Position;
@@ -37,6 +38,10 @@ class HrDashboardController extends Controller
                     ->count('user_id'),
                 'pendingLeaves' => LeaveRequest::where('status', LeaveStatus::Pending->value)->count(),
                 'pendingMonetizations' => LeaveMonetization::where('status', LeaveStatus::Pending->value)->count(),
+                // Change requests have no other prompt: nobody is notified
+                // when staff raise one, so without a count on the dashboard
+                // they sit in the queue unseen.
+                'pendingChangeRequests' => EmployeeChangeRequest::query()->pending()->count(),
                 'departments' => Department::count(),
                 'positions' => Position::count(),
             ],

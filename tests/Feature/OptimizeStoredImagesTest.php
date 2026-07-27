@@ -2,6 +2,7 @@
 
 use App\Models\PartnerLogo;
 use App\Models\User;
+use App\Support\ImageStorage;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -27,7 +28,7 @@ test('the backfill re-encodes legacy images and repoints the model', function ()
 
     $fresh = $logo->fresh();
 
-    expect($fresh->logo_path)->toEndWith('.webp')
+    expect($fresh->logo_path)->toEndWith('.'.ImageStorage::outputFormat())
         ->and($fresh->logo_path)->not->toBe($logo->logo_path);
 
     Storage::disk('public')->assertMissing('partner-logos/legacy.png');
@@ -35,7 +36,7 @@ test('the backfill re-encodes legacy images and repoints the model', function ()
 
     $info = getimagesizefromstring(Storage::disk('public')->get(str_replace('/storage/', '', $fresh->logo_path)));
 
-    expect($info['mime'])->toBe('image/webp')
+    expect($info['mime'])->toBe('image/'.ImageStorage::outputFormat())
         ->and($info[0])->toBe(480)
         ->and($info[1])->toBe(240);
 });

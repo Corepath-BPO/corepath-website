@@ -22,6 +22,7 @@ use App\Notifications\StaffWelcomeNotification;
 use App\Support\AttendanceReport;
 use App\Support\Employee201Pdf;
 use App\Support\EmployeeFilePayload;
+use App\Support\ImageStorage;
 use App\Support\LeaveAccrual;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\RedirectResponse;
@@ -33,6 +34,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
+use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 
 class StaffController extends Controller
 {
@@ -272,6 +274,9 @@ class StaffController extends Controller
                 // rather than as a model default so seeders, imports, and
                 // incidental employee records never lock someone out.
                 'declaration_required' => true,
+                // A new hire certifies as part of joining, so they stay on the
+                // 201 File until they do. Existing staff are only prompted.
+                'declaration_blocks_app' => true,
                 'leave_balance' => $request->validated('leave_balance') ?? 0,
                 // Start the accrual clock at the current prorated target so the
                 // new hire only earns credits going forward, not retroactively.
@@ -316,6 +321,55 @@ class StaffController extends Controller
         ]);
 
         return to_route('admin.staff.index');
+    }
+
+    /**
+     * Set or replace a staff member's photo.
+     *
+     * Writes the same users.photo_path the employee sets themselves, so there
+     * is one photo rather than two that can disagree. HR needs this because a
+     * 201 File belonging to someone who never uploaded one would otherwise
+     * print with a placeholder and nobody could fix it.
+     */
+    public function updatePhoto(Request $request, Employee $employee): RedirectResponse
+    {
+        $validated = $request->validate([
+            'photo' => ['required', 'file', 'image', 'mimes:png,jpg,jpeg,webp', 'max:2048'],
+        ]);
+
+        $user = $employee->user;
+
+        abort_if($user === null, SymfonyResponse::HTTP_NOT_FOUND);
+
+        $previous = $user->photo_path;
+
+        $user->update([
+            'photo_path' => ImageStorage::storePublicly($request->file('photo'), 'staff-photos'),
+        ]);
+
+        ImageStorage::deletePublicly($previous);
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Photo updated.')]);
+
+        return back();
+    }
+
+    /**
+     * Remove a staff member's photo, falling back to the initial placeholder.
+     */
+    public function destroyPhoto(Employee $employee): RedirectResponse
+    {
+        $user = $employee->user;
+
+        abort_if($user === null, SymfonyResponse::HTTP_NOT_FOUND);
+
+        $previous = $user->photo_path;
+        $user->update(['photo_path' => null]);
+        ImageStorage::deletePublicly($previous);
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Photo removed.')]);
+
+        return back();
     }
 
     public function destroy(Employee $employee): RedirectResponse

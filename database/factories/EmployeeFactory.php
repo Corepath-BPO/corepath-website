@@ -45,6 +45,7 @@ class EmployeeFactory extends Factory
     {
         return $this->state(fn (): array => [
             'declaration_required' => true,
+            'declaration_blocks_app' => true,
             'file_submitted_at' => null,
         ]);
     }
