@@ -65,6 +65,17 @@ BRANCH=$(git rev-parse --abbrev-ref HEAD)
 echo "branch: $BRANCH"
 git pull --ff-only origin "$BRANCH"
 
+# This script deploys itself, so the running process may be an older version
+# than the one just fetched. Configuration above the pull -- the service lists,
+# timeouts -- was already read into memory from the old file, so a fix to this
+# script would silently not take effect until the deploy after next. Re-exec
+# once so a deploy always runs the code it just pulled.
+if [[ "${DEPLOY_REEXECED:-0}" != "1" ]]; then
+    export DEPLOY_REEXECED=1
+    log "Re-executing with the freshly pulled script"
+    exec "$0" "$@"
+fi
+
 log "Building images"
 $COMPOSE build
 
