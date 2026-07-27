@@ -120,6 +120,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         // 201 file — self-service.
         Route::get('my/201-file', [My201FileController::class, 'show'])->name('my.pds.show');
         Route::get('my/201-file/pdf', [My201FileController::class, 'pdf'])->name('my.pds.pdf');
+        Route::post('my/201-file/submit', [My201FileController::class, 'submit'])->name('my.pds.submit');
         Route::put('my/201-file/personal', [EmployeePdsController::class, 'update'])->name('my.pds.update');
         Route::post('my/201-file/educations', [EmployeeEducationController::class, 'store'])->name('my.educations.store');
         Route::put('my/201-file/educations/{education}', [EmployeeEducationController::class, 'update'])->name('my.educations.update');

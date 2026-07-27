@@ -21,6 +21,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
     'hire_date',
     'phone',
     'employment_status',
+    'file_submitted_at',
     'leave_balance',
     'leave_accrued_ytd',
     'leave_accrual_year',
@@ -51,6 +52,7 @@ class Employee extends Model
         return [
             'hire_date' => 'date',
             'birthdate' => 'date',
+            'file_submitted_at' => 'datetime',
             'job_description' => 'array',
             'employment_status' => EmploymentStatus::class,
             'leave_balance' => 'float',
@@ -212,6 +214,27 @@ class Employee extends Model
     public function documents(): HasMany
     {
         return $this->hasMany(EmployeeDocument::class);
+    }
+
+    /**
+     * Every acceptance of the 201 File declaration, newest first.
+     *
+     * @return HasMany<EmployeeDeclaration, $this>
+     */
+    public function declarations(): HasMany
+    {
+        return $this->hasMany(EmployeeDeclaration::class)->latest('accepted_at');
+    }
+
+    /**
+     * Whether the 201 File has been submitted, which locks it for the employee.
+     *
+     * Admins are never blocked by this; staff change a submitted file only
+     * through an approved change request.
+     */
+    public function hasSubmittedFile(): bool
+    {
+        return $this->file_submitted_at !== null;
     }
 
     /**

@@ -27,8 +27,24 @@ class EmployeeFilePayload
 
         $pds = $employee->pdsRecord();
 
+        $latestDeclaration = $employee->declarations()->first();
+
         return [
             'canEdit' => $canEdit,
+            // Drives the read-only view and the submit step. Staff lose edit
+            // rights once submitted; admins keep them, so canEdit alone cannot
+            // tell the frontend whether the file has been declared.
+            'submission' => [
+                'submittedAt' => $employee->file_submitted_at?->toIso8601String(),
+                'isSubmitted' => $employee->hasSubmittedFile(),
+                'declaredVersion' => $latestDeclaration?->version,
+                'declaredAt' => $latestDeclaration?->accepted_at?->toIso8601String(),
+            ],
+            'declaration' => [
+                'version' => Declaration::VERSION,
+                'blocks' => Declaration::blocks(),
+                'acknowledgment' => Declaration::acknowledgment(),
+            ],
             'employee' => [
                 'id' => $employee->id,
                 'name' => $employee->user?->name,
