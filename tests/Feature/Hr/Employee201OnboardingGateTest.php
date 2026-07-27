@@ -129,3 +129,36 @@ test('the prompt disappears once they certify', function () {
         ->get(route('dashboard'))
         ->assertInertia(fn ($page) => $page->where('pendingDeclaration', false)->etc());
 });
+
+test('the certification prompt is shared on every page, not just the sheet', function () {
+    $employee = Employee::factory()->create([
+        'declaration_required' => true,
+        'declaration_blocks_app' => false,
+        'file_submitted_at' => null,
+    ]);
+    $employee->user->update(['must_change_password' => false, 'onboarded_at' => now()]);
+
+    // The banner renders from a shared prop, so it has to be present on pages
+    // that know nothing about the declaration.
+    foreach (['dashboard', 'my-time', 'my-assets'] as $route) {
+        $this->actingAs($employee->user)
+            ->get(route($route))
+            ->assertInertia(fn ($page) => $page->where('pendingDeclaration', true)->etc());
+    }
+});
+
+test('nobody else is prompted', function () {
+    // Certified.
+    $certified = Employee::factory()->certified()->create();
+    $certified->user->update(['must_change_password' => false, 'onboarded_at' => now()]);
+
+    // Exempt: employed before the declaration existed.
+    $exempt = Employee::factory()->create(['declaration_required' => false]);
+    $exempt->user->update(['must_change_password' => false, 'onboarded_at' => now()]);
+
+    foreach ([$certified, $exempt] as $employee) {
+        $this->actingAs($employee->user)
+            ->get(route('dashboard'))
+            ->assertInertia(fn ($page) => $page->where('pendingDeclaration', false)->etc());
+    }
+});
