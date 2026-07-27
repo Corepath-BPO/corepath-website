@@ -23,7 +23,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         ca-certificates curl git unzip \
         libpng-dev libjpeg62-turbo-dev libfreetype6-dev libwebp-dev libzip-dev \
     && docker-php-ext-configure gd --with-freetype --with-jpeg --with-webp \
-    && docker-php-ext-install -j"$(nproc)" gd zip pdo_mysql exif bcmath \
+    # Must satisfy the same ext-* requirements composer.json declares, or
+    # `composer install` below fails the platform check.
+    && docker-php-ext-install -j"$(nproc)" gd zip pdo_mysql exif bcmath calendar \
     && curl -fsSL https://deb.nodesource.com/setup_22.x | bash - \
     && apt-get install -y --no-install-recommends nodejs \
     && rm -rf /var/lib/apt/lists/*
