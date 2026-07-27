@@ -354,6 +354,18 @@ Three things make that actually gapless:
 3. **Traefik load-balances across replicas automatically** while both
    generations are up, then drops the old ones when their containers disappear.
 
+**`web` is recreated, not rolled — phase 1 only.** It publishes a fixed host
+port for the VPS's nginx to proxy to, and a second replica cannot bind a port
+the first already holds; Docker fails with `port is already allocated`. So
+`web` costs a second or two of 502s per deploy. `app` — the slow-booting part,
+where config caching and framework boot happen — still rolls with a real health
+gate. In phase 2 Traefik routes by container instead of published port, the
+`ports:` block disappears, and `web` rolls exactly like `app`.
+
+There is also a brief window after the app roll where the new `app` renders
+HTML referencing asset hashes only the new `web` image contains. The recreate
+runs immediately afterwards to keep it short.
+
 `queue` and `scheduler` are recreated normally rather than rolled: two
 schedulers running at once would double-fire scheduled commands, and a few
 seconds without a background worker is not user-visible. `queue` gets

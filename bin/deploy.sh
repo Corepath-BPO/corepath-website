@@ -17,7 +17,18 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 COMPOSE="docker compose"
-ROLLING_SERVICES=(app web)
+
+# Only `app` can be rolled by scaling. `web` publishes a fixed host port
+# (127.0.0.1:8080, which the VPS's nginx proxies to), and a second replica
+# cannot bind a port the first one already holds -- Docker fails with
+# "port is already allocated". It is recreated instead, which costs a second
+# or two of 502s.
+#
+# This is a phase-1 constraint, not a design choice. In phase 2 Traefik routes
+# by container rather than by published port, the `ports:` block disappears,
+# and `web` rolls exactly like `app`.
+ROLLING_SERVICES=(app)
+RECREATE_SERVICES=(web)
 HEALTH_TIMEOUT=120
 
 log() { printf '\n\033[1m==> %s\033[0m\n' "$1"; }
@@ -94,6 +105,22 @@ for service in "${ROLLING_SERVICES[@]}"; do
 
     # Return the service to its normal replica count.
     $COMPOSE up -d --no-deps --no-recreate --scale "$service=$old_count" "$service"
+done
+
+for service in "${RECREATE_SERVICES[@]}"; do
+    log "Recreating $service"
+    # Done immediately after the app roll: until this completes, the new app
+    # renders HTML referencing asset hashes only the new web image contains.
+    $COMPOSE up -d --no-deps --force-recreate "$service"
+
+    # Do not report success until it is actually serving again.
+    for _ in $(seq 1 30); do
+        state=$(docker inspect -f '{{if .State.Health}}{{.State.Health.Status}}{{else}}{{.State.Status}}{{end}}' \
+            "$($COMPOSE ps -q "$service")" 2>/dev/null || echo starting)
+        [[ "$state" == "healthy" || "$state" == "running" ]] && break
+        sleep 2
+    done
+    echo "$service: $state"
 done
 
 log "Recreating background services"
