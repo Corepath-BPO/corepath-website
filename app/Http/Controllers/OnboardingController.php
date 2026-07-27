@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\OnboardingPasswordRequest;
 use App\Http\Requests\OnboardingProfileRequest;
+use App\Support\ImageStorage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -66,8 +67,9 @@ class OnboardingController extends Controller
         $data = $request->safe()->except('photo');
 
         if ($request->hasFile('photo')) {
-            $path = $request->file('photo')->store('staff-photos', 'public');
-            $user->update(['photo_path' => '/storage/'.$path]);
+            $user->update([
+                'photo_path' => ImageStorage::storePublicly($request->file('photo'), 'staff-photos'),
+            ]);
         }
 
         // The admin-assigned employee number is only editable if still blank.

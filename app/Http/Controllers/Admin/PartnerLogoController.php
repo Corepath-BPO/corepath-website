@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\StorePartnerLogoRequest;
 use App\Http\Requests\UpdatePartnerLogoRequest;
 use App\Models\PartnerLogo;
+use App\Support\ImageStorage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
@@ -78,9 +79,7 @@ class PartnerLogoController extends Controller
 
     private function storeLogo(StorePartnerLogoRequest|UpdatePartnerLogoRequest $request): string
     {
-        $path = $request->file('logo')->store('partner-logos', 'public');
-
-        return '/storage/'.$path;
+        return ImageStorage::storePublicly($request->file('logo'), 'partner-logos');
     }
 
     private function deleteStoredLogo(?string $logoPath): void

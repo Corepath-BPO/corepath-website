@@ -8,6 +8,7 @@ use App\Http\Requests\UpdateJobPostingRequest;
 use App\Models\Department;
 use App\Models\JobPosting;
 use App\Models\Position;
+use App\Support\ImageStorage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -129,7 +130,7 @@ class CareerController extends Controller
 
     private function storeBanner(StoreJobPostingRequest|UpdateJobPostingRequest $request): string
     {
-        return '/storage/'.$request->file('banner')->store('job-banners', 'public');
+        return ImageStorage::storePublicly($request->file('banner'), 'job-banners');
     }
 
     private function deleteBanner(?string $bannerPath): void

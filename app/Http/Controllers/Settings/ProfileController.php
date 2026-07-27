@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Settings\ProfileDeleteRequest;
 use App\Http\Requests\Settings\ProfileUpdateRequest;
 use App\Http\Requests\Settings\UpdateEmployeeDetailsRequest;
+use App\Support\ImageStorage;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -60,8 +61,9 @@ class ProfileController extends Controller
         $data = $request->safe()->except('photo');
 
         if ($request->hasFile('photo')) {
-            $path = $request->file('photo')->store('staff-photos', 'public');
-            $user->update(['photo_path' => '/storage/'.$path]);
+            $user->update([
+                'photo_path' => ImageStorage::storePublicly($request->file('photo'), 'staff-photos'),
+            ]);
         }
 
         $employee->update($data);
