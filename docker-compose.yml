@@ -1,52 +1,53 @@
 # Per-application stack.
 #
-# Contains ONLY this app's services. Traefik, MySQL, and Redis are shared
-# platform services that live in their own compose project (see platform/) and
-# are reached over two pre-existing external networks:
+# Contains ONLY this app's services. Traefik is a shared platform service that
+# lives in its own compose project (see platform/); MySQL and Redis run on the
+# VPS host. Two pre-existing external networks connect them:
 #
-#   edge     - Traefik reaches `web` here. Nothing else should join it.
-#   platform - app/queue/scheduler reach MySQL and Redis here.
+#   edge     - Traefik reaches `web` here (phase 2). Nothing else joins it.
+#   platform - shared platform services.
 #
-# Nothing in this file is CorePath-specific except the defaults in .env. To
-# onboard another Laravel app, copy this file, the Dockerfile, and docker/,
-# then set APP_SLUG and APP_HOST in that app's .env.
+# app, queue, scheduler, and migrate are the SAME image running different
+# commands, so their configuration below is intentionally identical. It is
+# written out per service rather than shared through a YAML anchor: merge keys
+# (<<:) are a YAML 1.1 feature, and strict 1.2 parsers -- including Docker
+# Desktop's editor -- refuse to load the file. Keep the four blocks in step.
+#
+# Nothing here is CorePath-specific except the defaults in .env. To onboard
+# another Laravel app, copy this file, the Dockerfile, and docker/, then set
+# APP_SLUG and APP_HOST in that app's .env.
 name: ${APP_SLUG:-corepath}
-
-# The three PHP services are the same image running different commands, so
-# their build and runtime configuration is defined once here.
-x-php: &php
-  build:
-    context: .
-    target: app
-  image: ${APP_SLUG:-corepath}/app:${APP_VERSION:-latest}
-  restart: unless-stopped
-  # Separate from the bare-metal .env so both can run side by side during
-  # cutover. Rename to .env once bare metal is retired.
-  env_file: .env.docker
-  extra_hosts:
-    # Reaches host services (Redis) from the container. Required on Linux,
-    # where host.docker.internal is not provided by default.
-    - host.docker.internal:host-gateway
-  volumes:
-    # MySQL runs on the VPS host and already holds live data. Connecting over
-    # its Unix socket rather than TCP means no mysqld restart (bind-address is
-    # not dynamic in MySQL 8.0, and restarting would interrupt the 52GB TX-CMA
-    # instance on the same server), no new grant -- socket connections
-    # authenticate as 'user'@'localhost' -- and no TCP exposure at all.
-    - ${DB_SOCKET_PATH:-/var/run/mysqld/mysqld.sock}:/var/run/mysqld/mysqld.sock
-    # Only user-generated data is persisted. storage/framework stays inside the
-    # container on purpose: compiled views and per-replica caches are derived
-    # from the image, and persisting them would carry a previous deploy's
-    # compiled Blade forward and share per-replica state between replicas.
-    - storage-app:/var/www/html/storage/app
-    - storage-logs:/var/www/html/storage/logs
-  networks:
-    - internal
-    - platform
 
 services:
   app:
-    <<: *php
+    build:
+      context: .
+      target: app
+    image: ${APP_SLUG:-corepath}/app:${APP_VERSION:-latest}
+    restart: unless-stopped
+    # Separate from the bare-metal .env so both can run side by side during
+    # cutover. Rename to .env once bare metal is retired.
+    env_file: .env.docker
+    extra_hosts:
+      # Reaches host services (Redis) from the container. Required on Linux,
+      # where host.docker.internal is not provided by default.
+      - host.docker.internal:host-gateway
+    volumes:
+      # MySQL runs on the VPS host and already holds live data. Connecting over
+      # its Unix socket rather than TCP means no mysqld restart (bind-address is
+      # not dynamic in MySQL 8.0, and restarting would interrupt the 52GB TX-CMA
+      # instance on the same server), no new grant -- socket connections
+      # authenticate as 'user'@'localhost' -- and no TCP exposure at all.
+      - ${DB_SOCKET_PATH:-/var/run/mysqld/mysqld.sock}:/var/run/mysqld/mysqld.sock
+      # Only user-generated data is persisted. storage/framework stays inside
+      # the container on purpose: compiled views and per-replica caches are
+      # derived from the image, and persisting them would carry a previous
+      # deploy's compiled Blade forward and share state between replicas.
+      - storage-app:/var/www/html/storage/app
+      - storage-logs:/var/www/html/storage/logs
+    networks:
+      - internal
+      - platform
     # Health check is inherited from the image (pings PHP-FPM over FastCGI).
 
   web:
@@ -89,17 +90,44 @@ services:
   # `docker compose up` -- the profile keeps it out of the default set, so
   # several replicas can never race each other on the schema.
   migrate:
-    <<: *php
+    build:
+      context: .
+      target: app
+    image: ${APP_SLUG:-corepath}/app:${APP_VERSION:-latest}
     profiles: [tools]
     restart: "no"
     command: php artisan migrate --force
+    env_file: .env.docker
+    extra_hosts:
+      - host.docker.internal:host-gateway
+    volumes:
+      - ${DB_SOCKET_PATH:-/var/run/mysqld/mysqld.sock}:/var/run/mysqld/mysqld.sock
+      - storage-app:/var/www/html/storage/app
+      - storage-logs:/var/www/html/storage/logs
+    networks:
+      - internal
+      - platform
 
   queue:
-    <<: *php
+    build:
+      context: .
+      target: app
+    image: ${APP_SLUG:-corepath}/app:${APP_VERSION:-latest}
+    restart: unless-stopped
     # queue:work finishes its current job on SIGTERM. The grace period must
     # exceed the longest job, or a deploy kills work mid-flight.
     stop_grace_period: 60s
     command: php artisan queue:work --sleep=3 --tries=3 --max-time=3600
+    env_file: .env.docker
+    extra_hosts:
+      - host.docker.internal:host-gateway
+    volumes:
+      - ${DB_SOCKET_PATH:-/var/run/mysqld/mysqld.sock}:/var/run/mysqld/mysqld.sock
+      - storage-app:/var/www/html/storage/app
+      - storage-logs:/var/www/html/storage/logs
+    networks:
+      - internal
+      - platform
     # The image's FastCGI health check does not apply -- this container runs no
     # FPM. --max-time makes the worker exit hourly; restart brings it back with
     # freshly loaded code, so a dead worker is a genuine fault.
@@ -111,10 +139,24 @@ services:
       retries: 3
 
   scheduler:
-    <<: *php
+    build:
+      context: .
+      target: app
+    image: ${APP_SLUG:-corepath}/app:${APP_VERSION:-latest}
+    restart: unless-stopped
     # schedule:work is a long-lived process that ticks every minute, so the
     # host needs no crontab entry.
     command: php artisan schedule:work
+    env_file: .env.docker
+    extra_hosts:
+      - host.docker.internal:host-gateway
+    volumes:
+      - ${DB_SOCKET_PATH:-/var/run/mysqld/mysqld.sock}:/var/run/mysqld/mysqld.sock
+      - storage-app:/var/www/html/storage/app
+      - storage-logs:/var/www/html/storage/logs
+    networks:
+      - internal
+      - platform
     healthcheck:
       test: ["CMD-SHELL", "pgrep -f 'schedule:work' > /dev/null || exit 1"]
       interval: 30s
