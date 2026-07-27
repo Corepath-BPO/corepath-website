@@ -65,7 +65,10 @@ RUN apk add --no-cache fcgi libpng libjpeg-turbo freetype libwebp libzip \
     && apk add --no-cache --virtual .build-deps $PHPIZE_DEPS \
         libpng-dev libjpeg-turbo-dev freetype-dev libwebp-dev libzip-dev \
     && docker-php-ext-configure gd --with-freetype --with-jpeg --with-webp \
-    && docker-php-ext-install -j"$(nproc)" gd zip pdo_mysql exif bcmath pcntl \
+    # calendar is bundled in Debian/Ubuntu's PHP but not in the official
+    # images; HolidayService uses easter_date(). composer.json declares
+    # ext-calendar so a missing one fails the build, not a request.
+    && docker-php-ext-install -j"$(nproc)" gd zip pdo_mysql exif bcmath pcntl calendar \
     && pecl install redis \
     && docker-php-ext-enable redis \
     && apk del .build-deps \

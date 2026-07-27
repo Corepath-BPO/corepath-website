@@ -10,6 +10,10 @@
     "license": "MIT",
     "require": {
         "php": "^8.3",
+        "ext-calendar": "*",
+        "ext-exif": "*",
+        "ext-gd": "*",
+        "ext-zip": "*",
         "barryvdh/laravel-dompdf": "^3.1",
         "inertiajs/inertia-laravel": "^3.0",
         "intervention/image": "^4.0",
