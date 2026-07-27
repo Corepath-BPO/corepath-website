@@ -173,7 +173,7 @@ const personalNavItems = computed<NavItem[]>(() => {
             icon: Laptop,
             badge: pendingAgreements.value || undefined,
         },
-        { title: 'My 201 File', href: my201File(), icon: IdCard },
+        { title: 'Information Sheet', href: my201File(), icon: IdCard },
         { title: 'Calendar', href: leaveCalendar(), icon: CalendarRange },
     ];
 
@@ -189,9 +189,9 @@ const personalNavItems = computed<NavItem[]>(() => {
 });
 
 const hrNavItems: NavItem[] = [
-    { title: 'Staff', href: adminStaff.index(), icon: IdCard },
+    { title: 'Employees', href: adminStaff.index(), icon: IdCard },
     {
-        title: '201 Requests',
+        title: 'Correction Requests',
         href: adminChangeRequests.index(),
         icon: FileClock,
     },

@@ -26,7 +26,9 @@ const form = useForm<{ version: string; consents: Record<string, boolean> }>({
 
 // Every consent is separate, so the submit stays disabled until each one is
 // ticked rather than relying on the server to bounce it back.
-const allAccepted = computed(() => keys.value.every((key) => form.consents[key]));
+const allAccepted = computed(() =>
+    keys.value.every((key) => form.consents[key]),
+);
 
 const send = () => form.post(submitFile.url(), { preserveScroll: true });
 </script>
@@ -39,18 +41,25 @@ const send = () => form.post(submitFile.url(), { preserveScroll: true });
         </div>
 
         <p class="mb-4 text-sm text-muted-foreground">
-            Read each section below. You must accept all three before your 201 File can be
-            submitted. Once submitted, changes are made by HR at your request.
+            Read each section below. You must accept all three before your
+            Information Sheet can be submitted. Once submitted, changes are made
+            by HR at your request.
         </p>
 
         <div class="flex flex-col gap-5">
-            <div v-for="key in keys" :key="key" class="rounded-lg border bg-background p-4">
-                <h4 class="mb-2 text-sm font-semibold uppercase tracking-wide">
+            <div
+                v-for="key in keys"
+                :key="key"
+                class="rounded-lg border bg-background p-4"
+            >
+                <h4 class="mb-2 text-sm font-semibold tracking-wide uppercase">
                     {{ props.declaration.blocks[key].title }}
                 </h4>
 
                 <p
-                    v-for="(paragraph, index) in props.declaration.blocks[key].body.split('\n\n')"
+                    v-for="(paragraph, index) in props.declaration.blocks[
+                        key
+                    ].body.split('\n\n')"
                     :key="index"
                     class="mb-2 text-sm leading-relaxed text-muted-foreground"
                 >
@@ -72,16 +81,26 @@ const send = () => form.post(submitFile.url(), { preserveScroll: true });
                     </Label>
                 </div>
 
-                <p v-if="form.errors[`consents.${key}` as never]" class="mt-2 text-sm text-destructive">
+                <p
+                    v-if="form.errors[`consents.${key}` as never]"
+                    class="mt-2 text-sm text-destructive"
+                >
                     {{ form.errors[`consents.${key}` as never] }}
                 </p>
             </div>
 
             <div class="rounded-lg bg-muted p-4">
-                <h4 class="mb-2 text-sm font-semibold">{{ props.declaration.acknowledgment.title }}</h4>
-                <p class="mb-2 text-sm">{{ props.declaration.acknowledgment.intro }}</p>
+                <h4 class="mb-2 text-sm font-semibold">
+                    {{ props.declaration.acknowledgment.title }}
+                </h4>
+                <p class="mb-2 text-sm">
+                    {{ props.declaration.acknowledgment.intro }}
+                </p>
                 <ul class="list-disc pl-5 text-sm text-muted-foreground">
-                    <li v-for="point in props.declaration.acknowledgment.points" :key="point">
+                    <li
+                        v-for="point in props.declaration.acknowledgment.points"
+                        :key="point"
+                    >
                         {{ point }}
                     </li>
                 </ul>
@@ -92,11 +111,15 @@ const send = () => form.post(submitFile.url(), { preserveScroll: true });
             </p>
 
             <div class="flex flex-wrap items-center gap-3">
-                <Button :disabled="!allAccepted || form.processing" @click="send">
+                <Button
+                    :disabled="!allAccepted || form.processing"
+                    @click="send"
+                >
                     SUBMIT
                 </Button>
                 <span class="text-xs text-muted-foreground">
-                    Submitting locks your 201 File. Later corrections go through HR.
+                    Submitting locks your Information Sheet. Later corrections
+                    go through HR.
                 </span>
             </div>
         </div>

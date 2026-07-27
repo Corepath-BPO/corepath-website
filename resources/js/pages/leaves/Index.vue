@@ -452,7 +452,10 @@ defineOptions({
                     </div>
 
                     <div>
-                        <label class="text-sm font-medium" for="monetize_reason">
+                        <label
+                            class="text-sm font-medium"
+                            for="monetize_reason"
+                        >
                             Reason (optional)
                         </label>
                         <textarea
@@ -606,7 +609,8 @@ defineOptions({
                             ⚠️ You only have {{ availableCredits }} credit{{
                                 availableCredits === 1 ? '' : 's'
                             }}. {{ creditShortfall }} of these
-                            {{ totalDays }} days may be approved as unpaid leave.
+                            {{ totalDays }} days may be approved as unpaid
+                            leave.
                         </p>
                     </div>
 

@@ -103,27 +103,28 @@ defineOptions({
     layout: {
         breadcrumbs: [
             { title: 'Dashboard', href: dashboard() },
-            { title: 'My 201 File', href: my201File.url() },
+            { title: 'Employee Information Sheet', href: my201File.url() },
         ],
     },
 });
 </script>
 
 <template>
-    <Head title="My 201 File" />
+    <Head title="Employee Information Sheet" />
 
     <div class="flex flex-1 flex-col gap-6 p-4">
         <PageHeader
-            title="My 201 File"
-            :description="`Personal Data Sheet — ${employee.name ?? 'Employee'}`"
+            title="Employee Information Sheet"
+            :description="employee.name ?? 'Employee'"
         />
 
         <Alert v-if="submission.isSubmitted">
             <CheckCircle2 class="h-4 w-4" />
             <AlertTitle>Certified and submitted</AlertTitle>
             <AlertDescription>
-                You certified this 201 File on {{ formattedSubmittedAt() }}. It
-                is now read-only — ask HR below if anything needs correcting.
+                You certified this Information Sheet on
+                {{ formattedSubmittedAt() }}. It is now read-only — ask HR below
+                if anything needs correcting.
             </AlertDescription>
         </Alert>
 

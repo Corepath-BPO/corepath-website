@@ -416,7 +416,8 @@ defineOptions({
                             ⚠️ You only have {{ availableCredits }} credit{{
                                 availableCredits === 1 ? '' : 's'
                             }}. {{ creditShortfall }} of these
-                            {{ totalDays }} days may be approved as unpaid leave.
+                            {{ totalDays }} days may be approved as unpaid
+                            leave.
                         </p>
                     </div>
 
@@ -430,11 +431,17 @@ defineOptions({
                             rows="3"
                             class="mt-2 flex w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-xs focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-none"
                         ></textarea>
-                        <InputError class="mt-2" :message="form.errors.reason" />
+                        <InputError
+                            class="mt-2"
+                            :message="form.errors.reason"
+                        />
                     </div>
 
                     <div>
-                        <label class="text-sm font-medium" for="work_covered_by">
+                        <label
+                            class="text-sm font-medium"
+                            for="work_covered_by"
+                        >
                             Work covered by (optional)
                         </label>
                         <Input

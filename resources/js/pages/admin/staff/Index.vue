@@ -171,18 +171,18 @@ defineOptions({
     layout: {
         breadcrumbs: [
             { title: 'Dashboard', href: dashboard() },
-            { title: 'Staff', href: adminStaff.index() },
+            { title: 'Employees', href: adminStaff.index() },
         ],
     },
 });
 </script>
 
 <template>
-    <Head title="Staff" />
+    <Head title="Employees" />
 
     <div class="flex flex-1 flex-col gap-6 p-4">
         <PageHeader
-            title="Staff"
+            title="Employees"
             description="Add team members with their basic details. They receive a welcome email with a temporary password and complete their own profile on first login."
         >
             <template #actions>

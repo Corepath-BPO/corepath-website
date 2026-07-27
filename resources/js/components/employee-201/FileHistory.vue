@@ -131,7 +131,8 @@ const truncate = (value: string | null) => {
                 No changes recorded yet.
             </p>
             <p class="mt-1 text-xs text-muted-foreground">
-                Edits to this 201 File will appear here with who made them.
+                Edits to this Information Sheet will appear here with who made
+                them.
             </p>
         </div>
 

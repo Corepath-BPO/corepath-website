@@ -10,7 +10,7 @@ use Illuminate\Support\Str;
 class Employee201Pdf
 {
     /**
-     * Stream the employee's 201 File (CSC Personal Data Sheet) as a PDF.
+     * Stream the employee's 201 File (Employee Information Sheet) as a PDF.
      */
     public static function stream(Employee $employee): Response
     {
@@ -32,7 +32,7 @@ class Employee201Pdf
             // silently omitting the section.
             'declarationBlocks' => Declaration::blocks(),
             'declaration' => $employee->declarations()->with('acceptedBy')->first(),
-        ])->setPaper('a4')->stream('201-File-'.Str::slug((string) $employee->user?->name).'.pdf');
+        ])->setPaper('a4')->stream('Employee-Information-Sheet-'.Str::slug((string) $employee->user?->name).'.pdf');
     }
 
     private static function brandLogo(): ?string

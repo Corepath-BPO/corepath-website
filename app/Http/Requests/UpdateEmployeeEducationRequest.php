@@ -30,8 +30,10 @@ class UpdateEmployeeEducationRequest extends FormRequest
             'level' => ['required', new Enum(EducationLevel::class)],
             'school_name' => ['required', 'string', 'max:255'],
             'degree_course' => ['nullable', 'string', 'max:255'],
-            'period_from' => ['nullable', 'date'],
-            'period_to' => ['nullable', 'date', 'after_or_equal:period_from'],
+            // Four-digit years. The upper bound allows for enrolments that
+            // have not finished yet without accepting a typo like 20255.
+            'period_from' => ['nullable', 'integer', 'digits:4', 'min:1900', 'max:'.(date('Y') + 10)],
+            'period_to' => ['nullable', 'integer', 'digits:4', 'min:1900', 'max:'.(date('Y') + 10), 'gte:period_from'],
             'highest_level_units' => ['nullable', 'string', 'max:255'],
             'year_graduated' => ['nullable', 'string', 'max:9'],
             'honors' => ['nullable', 'string', 'max:255'],

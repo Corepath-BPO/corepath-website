@@ -53,3 +53,38 @@ it('validates required education fields', function (): void {
         ->post(route('my.educations.store'), educationPayload(['school_name' => '', 'level' => 'nope']))
         ->assertSessionHasErrors(['school_name', 'level']);
 });
+
+it('stores attendance as years, not dates', function (): void {
+    $employee = Employee::factory()->newHire()->create();
+
+    $this->actingAs($employee->user)->post(route('my.educations.store'), [
+        'level' => 'college',
+        'school_name' => 'University of San Carlos',
+        'period_from' => 2017,
+        'period_to' => 2021,
+    ])->assertSessionHasNoErrors();
+
+    $education = $employee->educations()->sole();
+
+    expect($education->period_from)->toBe(2017)
+        ->and($education->period_to)->toBe(2021);
+});
+
+it('rejects a period that is not a four digit year, or that ends before it starts', function (): void {
+    $employee = Employee::factory()->newHire()->create();
+
+    $this->actingAs($employee->user)->post(route('my.educations.store'), [
+        'level' => 'college',
+        'school_name' => 'Somewhere',
+        'period_from' => '2017-06-01',
+    ])->assertSessionHasErrors('period_from');
+
+    $this->actingAs($employee->user)->post(route('my.educations.store'), [
+        'level' => 'college',
+        'school_name' => 'Somewhere',
+        'period_from' => 2021,
+        'period_to' => 2017,
+    ])->assertSessionHasErrors('period_to');
+
+    expect($employee->educations()->count())->toBe(0);
+});

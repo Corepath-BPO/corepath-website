@@ -70,41 +70,60 @@ const submitReview = () => {
 };
 
 const filterBy = (status: string) => {
-    router.get(adminChangeRequests.index.url(), { status }, { preserveState: true, replace: true });
+    router.get(
+        adminChangeRequests.index.url(),
+        { status },
+        { preserveState: true, replace: true },
+    );
 };
 
 const statusVariant = (status: string) =>
-    status === 'completed' ? 'default' : status === 'declined' ? 'destructive' : 'secondary';
+    status === 'completed'
+        ? 'default'
+        : status === 'declined'
+          ? 'destructive'
+          : 'secondary';
 
 defineOptions({
     layout: {
         breadcrumbs: [
             { title: 'Dashboard', href: dashboard() },
-            { title: '201 Change Requests', href: adminChangeRequests.index() },
+            {
+                title: 'Information Sheet Requests',
+                href: adminChangeRequests.index(),
+            },
         ],
     },
 });
 </script>
 
 <template>
-    <Head title="201 Change Requests" />
+    <Head title="Information Sheet Requests" />
 
     <div class="flex flex-1 flex-col gap-6 p-4">
         <PageHeader
-            title="201 Change Requests"
-            description="Staff cannot edit a submitted 201 File. Corrections are requested here and applied by HR on the staff record."
+            title="Information Sheet Requests"
+            description="Staff cannot edit a certified Employee Information Sheet. Corrections are requested here and applied by HR on the staff record."
         />
 
         <div class="flex flex-wrap gap-2">
             <Button
                 v-for="status in props.statuses"
                 :key="status.value"
-                :variant="props.filters.status === status.value ? 'default' : 'outline'"
+                :variant="
+                    props.filters.status === status.value
+                        ? 'default'
+                        : 'outline'
+                "
                 size="sm"
                 @click="filterBy(status.value)"
             >
                 {{ status.label }}
-                <Badge v-if="status.value === 'pending' && props.pendingCount > 0" variant="secondary" class="ml-2">
+                <Badge
+                    v-if="status.value === 'pending' && props.pendingCount > 0"
+                    variant="secondary"
+                    class="ml-2"
+                >
                     {{ props.pendingCount }}
                 </Badge>
             </Button>
@@ -114,7 +133,9 @@ defineOptions({
             v-if="props.requests.data.length === 0"
             class="flex flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-sidebar-border/70 bg-card py-20 text-center dark:border-sidebar-border"
         >
-            <div class="grid h-12 w-12 place-items-center rounded-full bg-primary/10 text-primary">
+            <div
+                class="grid h-12 w-12 place-items-center rounded-full bg-primary/10 text-primary"
+            >
                 <Inbox class="h-6 w-6" />
             </div>
             <p class="text-sm text-muted-foreground">Nothing here.</p>
@@ -124,13 +145,20 @@ defineOptions({
             <CardContent class="flex flex-col gap-3 pt-6">
                 <div class="flex flex-wrap items-start justify-between gap-3">
                     <div>
-                        <p class="font-medium">{{ request.employeeName ?? 'Unknown employee' }}</p>
+                        <p class="font-medium">
+                            {{ request.employeeName ?? 'Unknown employee' }}
+                        </p>
                         <p class="text-xs text-muted-foreground">
-                            {{ request.section ?? 'General' }} &middot; requested {{ request.createdAt }}
-                            <template v-if="request.requestedBy"> by {{ request.requestedBy }}</template>
+                            {{ request.section ?? 'General' }} &middot;
+                            requested {{ request.createdAt }}
+                            <template v-if="request.requestedBy">
+                                by {{ request.requestedBy }}</template
+                            >
                         </p>
                     </div>
-                    <Badge :variant="statusVariant(request.status)">{{ request.statusLabel }}</Badge>
+                    <Badge :variant="statusVariant(request.status)">{{
+                        request.statusLabel
+                    }}</Badge>
                 </div>
 
                 <p class="text-sm whitespace-pre-line">{{ request.body }}</p>
@@ -144,23 +172,37 @@ defineOptions({
                     {{ request.attachmentName ?? 'Attachment' }}
                 </a>
 
-                <p v-if="request.reviewNote" class="rounded-md bg-muted p-3 text-sm">
+                <p
+                    v-if="request.reviewNote"
+                    class="rounded-md bg-muted p-3 text-sm"
+                >
                     <span class="font-medium">{{ request.reviewedBy }}</span>
-                    <span class="text-muted-foreground"> &middot; {{ request.reviewedAt }}</span>
+                    <span class="text-muted-foreground">
+                        &middot; {{ request.reviewedAt }}</span
+                    >
                     <br />
                     {{ request.reviewNote }}
                 </p>
 
                 <div class="flex flex-wrap gap-2">
                     <Button variant="outline" size="sm" as-child>
-                        <a :href="adminStaff.show.url(request.employeeId)">Open 201 File</a>
+                        <a :href="adminStaff.show.url(request.employeeId)"
+                            >Open Information Sheet</a
+                        >
                     </Button>
                     <template v-if="request.status === 'pending'">
-                        <Button size="sm" @click="openReview(request, 'completed')">
+                        <Button
+                            size="sm"
+                            @click="openReview(request, 'completed')"
+                        >
                             <CheckCircle2 class="h-4 w-4" />
                             Mark applied
                         </Button>
-                        <Button variant="ghost" size="sm" @click="openReview(request, 'declined')">
+                        <Button
+                            variant="ghost"
+                            size="sm"
+                            @click="openReview(request, 'declined')"
+                        >
                             <XCircle class="h-4 w-4" />
                             Decline
                         </Button>
@@ -169,28 +211,47 @@ defineOptions({
             </CardContent>
         </Card>
 
-        <Dialog :open="active !== null" @update:open="(open) => !open && (active = null)">
+        <Dialog
+            :open="active !== null"
+            @update:open="(open) => !open && (active = null)"
+        >
             <DialogContent>
                 <DialogHeader>
                     <DialogTitle>
-                        {{ nextStatus === 'completed' ? 'Mark as applied' : 'Decline request' }}
+                        {{
+                            nextStatus === 'completed'
+                                ? 'Mark as applied'
+                                : 'Decline request'
+                        }}
                     </DialogTitle>
                     <DialogDescription>
-                        This only records what you did. Edit the 201 File itself on the staff record.
+                        This only records what you did. Edit the Information
+                        Sheet itself on the staff record.
                     </DialogDescription>
                 </DialogHeader>
 
                 <div class="grid gap-2">
                     <Label for="review_note">Note for the employee</Label>
-                    <Input id="review_note" v-model="form.review_note" placeholder="Optional" />
-                    <p v-if="form.errors.review_note" class="text-sm text-destructive">
+                    <Input
+                        id="review_note"
+                        v-model="form.review_note"
+                        placeholder="Optional"
+                    />
+                    <p
+                        v-if="form.errors.review_note"
+                        class="text-sm text-destructive"
+                    >
                         {{ form.errors.review_note }}
                     </p>
                 </div>
 
                 <DialogFooter>
-                    <Button variant="ghost" @click="active = null">Cancel</Button>
-                    <Button :disabled="form.processing" @click="submitReview">Save</Button>
+                    <Button variant="ghost" @click="active = null"
+                        >Cancel</Button
+                    >
+                    <Button :disabled="form.processing" @click="submitReview"
+                        >Save</Button
+                    >
                 </DialogFooter>
             </DialogContent>
         </Dialog>

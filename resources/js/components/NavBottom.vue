@@ -33,7 +33,7 @@ const items = computed<NavItem[]>(() => [
     isAdmin.value
         ? { title: 'Assets', href: myAssets(), icon: Laptop }
         : { title: 'Leaves', href: leaves.index(), icon: CalendarDays },
-    { title: '201 File', href: my201File(), icon: IdCard },
+    { title: 'Information Sheet', href: my201File(), icon: IdCard },
     { title: 'Calendar', href: leaveCalendar(), icon: CalendarRange },
     { title: 'Settings', href: editProfile(), icon: Settings },
 ]);

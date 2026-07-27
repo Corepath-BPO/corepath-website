@@ -67,7 +67,8 @@ const savePhoto = () => {
 const removePhoto = async () => {
     const ok = await confirm({
         title: 'Remove photo?',
-        message: 'The 201 File will print the initial placeholder instead.',
+        message:
+            'The Information Sheet will print the initial placeholder instead.',
         confirmLabel: 'Remove',
     });
 
@@ -183,13 +184,13 @@ defineOptions({
     layout: {
         breadcrumbs: [
             { title: 'Dashboard', href: dashboard() },
-            { title: 'Staff', href: adminStaff.index() },
+            { title: 'Employees', href: adminStaff.index() },
         ],
     },
 });
 
 const tabs = [
-    { key: '201', label: '201 File' },
+    { key: '201', label: 'Information Sheet' },
     { key: 'employment', label: 'Employment' },
     { key: 'accounts', label: 'Accounts' },
     { key: 'assets', label: 'Assets' },
@@ -725,7 +726,7 @@ const employmentTone = (status: string) => {
                             {{ file201.submission.declaredVersion }}).
                         </p>
                         <p v-else class="text-sm text-muted-foreground">
-                            This 201 File has not been certified by the
+                            This Information Sheet has not been certified by the
                             employee.
                         </p>
 
@@ -869,7 +870,7 @@ const employmentTone = (status: string) => {
                     <DialogTitle>Staff photo</DialogTitle>
                     <DialogDescription>
                         This is the same photo the employee sees on their own
-                        profile and the one printed on their 201 File.
+                        profile and the one printed on their Information Sheet.
                     </DialogDescription>
                 </DialogHeader>
 

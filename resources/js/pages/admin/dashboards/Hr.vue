@@ -276,7 +276,7 @@ const formatDay = (iso: string) => {
         >
             <FileClock class="h-5 w-5 shrink-0 text-amber-600" />
             <p class="text-sm font-medium text-amber-700 dark:text-amber-400">
-                {{ hr.pendingChangeRequests }} 201 File
+                {{ hr.pendingChangeRequests }} Information Sheet
                 {{
                     hr.pendingChangeRequests === 1
                         ? 'correction'

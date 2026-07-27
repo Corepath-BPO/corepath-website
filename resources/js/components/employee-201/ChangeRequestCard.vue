@@ -73,8 +73,9 @@ const statusVariant = (status: string) =>
 
         <p class="mb-4 text-sm text-muted-foreground">
             <template v-if="props.locked">
-                Your 201 File is a certified record, so it is read-only. Tell HR
-                what needs changing and they will update it for you.
+                Your Information Sheet is a certified record, so it is
+                read-only. Tell HR what needs changing and they will update it
+                for you.
             </template>
             <template v-else>
                 Some details — your employee number, department, position and

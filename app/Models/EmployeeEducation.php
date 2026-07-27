@@ -27,8 +27,9 @@ class EmployeeEducation extends Model
     {
         return [
             'level' => EducationLevel::class,
-            'period_from' => 'date',
-            'period_to' => 'date',
+            // Years, not dates: nobody knows the day they started college.
+            'period_from' => 'integer',
+            'period_to' => 'integer',
         ];
     }
 

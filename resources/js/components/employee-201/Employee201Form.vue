@@ -267,8 +267,8 @@ const educationFields = [
     },
     { key: 'school_name', label: 'Name of School', span: true },
     { key: 'degree_course', label: 'Degree / Course', span: true },
-    { key: 'period_from', label: 'From', type: 'date' },
-    { key: 'period_to', label: 'To', type: 'date' },
+    { key: 'period_from', label: 'From (year)', type: 'number' },
+    { key: 'period_to', label: 'To (year)', type: 'number' },
     { key: 'highest_level_units', label: 'Highest Level / Units Earned' },
     { key: 'year_graduated', label: 'Year Graduated' },
     { key: 'honors', label: 'Scholarship / Honors', span: true },
@@ -435,13 +435,15 @@ onBeforeUnmount(() => {
                                     </a>
                                 </Button>
                             </TooltipTrigger>
-                            <TooltipContent>Download 201 File</TooltipContent>
+                            <TooltipContent
+                                >Download Information Sheet</TooltipContent
+                            >
                         </Tooltip>
                     </TooltipProvider>
                     <p
                         class="text-xs font-semibold tracking-wider text-muted-foreground uppercase"
                     >
-                        201 File
+                        Information Sheet
                     </p>
                 </div>
                 <ul class="hidden flex-col gap-0.5 lg:flex">

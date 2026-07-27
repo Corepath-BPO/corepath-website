@@ -76,7 +76,7 @@
             </td>
             <td>
                 <div class="doc-sub">{{ config('app.name') }}</div>
-                <div class="doc-title">Personal Data Sheet</div>
+                <div class="doc-title">Employee Information Sheet</div>
             </td>
         </tr>
     </table>
@@ -164,7 +164,7 @@
         <thead><tr><th>Level</th><th>School</th><th>Degree / Course</th><th>From</th><th>To</th><th>Units</th><th>Year Grad.</th><th>Honors</th></tr></thead>
         <tbody>
         @forelse ($employee->educations as $e)
-            <tr><td>{{ $e->level?->label() ?? '—' }}</td><td>{{ $dash($e->school_name) }}</td><td>{{ $dash($e->degree_course) }}</td><td>{{ $d($e->period_from) }}</td><td>{{ $d($e->period_to) }}</td><td>{{ $dash($e->highest_level_units) }}</td><td>{{ $dash($e->year_graduated) }}</td><td>{{ $dash($e->honors) }}</td></tr>
+            <tr><td>{{ $e->level?->label() ?? '—' }}</td><td>{{ $dash($e->school_name) }}</td><td>{{ $dash($e->degree_course) }}</td><td>{{ $dash($e->period_from) }}</td><td>{{ $dash($e->period_to) }}</td><td>{{ $dash($e->highest_level_units) }}</td><td>{{ $dash($e->year_graduated) }}</td><td>{{ $dash($e->honors) }}</td></tr>
         @empty
             <tr><td colspan="8" class="empty">No records.</td></tr>
         @endforelse
