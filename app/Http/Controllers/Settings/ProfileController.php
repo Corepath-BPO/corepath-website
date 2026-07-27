@@ -51,24 +51,29 @@ class ProfileController extends Controller
     }
 
     /**
-     * Update the user's employee details and profile photo.
+     * Update the user's profile photo.
+     *
+     * Employee details are no longer editable here. Those fields belong to the
+     * certified Employee Information Sheet, and writing them through this
+     * route bypassed both the lock and the audit history -- someone could
+     * change their government ID numbers after certifying, with no record.
+     * Corrections now go through a change request HR applies.
      */
     public function updateDetails(UpdateEmployeeDetailsRequest $request): RedirectResponse
     {
         $user = $request->user();
-        $employee = $user->employee()->firstOrCreate([]);
-
-        $data = $request->safe()->except('photo');
 
         if ($request->hasFile('photo')) {
+            $previous = $user->photo_path;
+
             $user->update([
                 'photo_path' => ImageStorage::storePublicly($request->file('photo'), 'staff-photos'),
             ]);
+
+            ImageStorage::deletePublicly($previous);
         }
 
-        $employee->update($data);
-
-        Inertia::flash('toast', ['type' => 'success', 'message' => __('Details updated.')]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Photo updated.')]);
 
         return to_route('profile.edit');
     }
