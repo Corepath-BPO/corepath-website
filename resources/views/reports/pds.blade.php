@@ -118,9 +118,9 @@
         <div class="section-bar">II. Government IDs</div>
         <div class="panel">
         <table class="kv">
-            <tr><td><span class="k">GSIS</span><div class="v">{{ $dash($pds->gsis_number) }}</div></td><td><span class="k">SSS</span><div class="v">{{ $dash($pds->sss_number) }}</div></td></tr>
-            <tr><td><span class="k">PhilHealth</span><div class="v">{{ $dash($pds->philhealth_number) }}</div></td><td><span class="k">Pag-IBIG</span><div class="v">{{ $dash($pds->pagibig_number) }}</div></td></tr>
-            <tr><td><span class="k">TIN</span><div class="v">{{ $dash($pds->tin) }}</div></td><td><span class="k">Agency Employee No.</span><div class="v">{{ $dash($pds->agency_employee_number) }}</div></td></tr>
+            <tr><td><span class="k">SSS</span><div class="v">{{ $dash($pds->sss_number) }}</div></td><td><span class="k">PhilHealth</span><div class="v">{{ $dash($pds->philhealth_number) }}</div></td></tr>
+            <tr><td><span class="k">Pag-IBIG</span><div class="v">{{ $dash($pds->pagibig_number) }}</div></td><td><span class="k">TIN</span><div class="v">{{ $dash($pds->tin) }}</div></td></tr>
+            <tr><td><span class="k">Agency Employee No.</span><div class="v">{{ $dash($pds->agency_employee_number) }}</div></td><td></td></tr>
         </table>
         </div>
     </div>

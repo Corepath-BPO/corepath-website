@@ -13,7 +13,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
     'employee_id', 'surname', 'first_name', 'middle_name', 'name_extension',
     'place_of_birth', 'date_of_birth', 'sex', 'civil_status', 'religion',
     'height_m', 'weight_kg', 'blood_type',
-    'gsis_number', 'sss_number', 'philhealth_number', 'pagibig_number', 'tin',
+    'sss_number', 'philhealth_number', 'pagibig_number', 'tin',
     'agency_employee_number', 'citizenship', 'dual_citizenship_type', 'dual_citizenship_country',
     'telephone', 'mobile', 'personal_email',
     'emergency_contact_name', 'emergency_contact_phone', 'emergency_contact_relationship',

@@ -59,7 +59,6 @@ class UpdateEmployeePdsRequest extends FormRequest
             'height_m' => ['nullable', 'numeric', 'min:0', 'max:3'],
             'weight_kg' => ['nullable', 'numeric', 'min:0', 'max:500'],
             'blood_type' => ['nullable', 'string', 'max:10'],
-            'gsis_number' => $text,
             'agency_employee_number' => $text,
             'citizenship' => $text,
             'dual_citizenship_type' => ['nullable', 'string', 'max:50'],

@@ -147,7 +147,6 @@ const contactFields: SimpleField[] = [
 ];
 
 const governmentIdFields: SimpleField[] = [
-    { key: 'gsis_number', label: 'GSIS Number' },
     { key: 'sss_number', label: 'SSS Number' },
     { key: 'philhealth_number', label: 'PhilHealth Number' },
     { key: 'pagibig_number', label: 'Pag-IBIG Number' },
