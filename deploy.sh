@@ -1,6 +1,22 @@
 #!/bin/bash
+# LEGACY bare-metal deploy. Kept only as a rollback path.
+#
+# CorePath is served by Docker: host nginx proxies corepathbpo.com to the
+# container on 127.0.0.1:8080. This script updates /var/www/corepath, which no
+# longer serves any traffic -- running it would report a successful deploy
+# while the live site stayed on the old image.
+#
+# To deploy:  cd /opt/corepath && ./bin/deploy.sh
 set -e
 export COMPOSER_ALLOW_SUPERUSER=1
+
+if [ "${FORCE_BAREMETAL:-0}" != "1" ]; then
+    echo "REFUSING TO RUN: CorePath is served by Docker, so this deploys nothing." >&2
+    echo "  Deploy with:  cd /opt/corepath && ./bin/deploy.sh" >&2
+    echo "  If you have rolled back to bare metal and really mean it:" >&2
+    echo "                FORCE_BAREMETAL=1 ./deploy.sh" >&2
+    exit 1
+fi
 
 APP_DIR="/var/www/corepath"
 cd "$APP_DIR"

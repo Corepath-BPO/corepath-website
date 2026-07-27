@@ -47,7 +47,12 @@ wait_for_health() {
 }
 
 log "Pulling latest changes"
-git pull origin main
+# Deploys whichever branch this checkout is on, rather than assuming main.
+# During the Docker migration /opt/corepath tracks a feature branch, and
+# hardcoding main would merge it into that branch instead of deploying it.
+BRANCH=$(git rev-parse --abbrev-ref HEAD)
+echo "branch: $BRANCH"
+git pull --ff-only origin "$BRANCH"
 
 log "Building images"
 $COMPOSE build

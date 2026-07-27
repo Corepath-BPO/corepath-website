@@ -4,6 +4,14 @@ on:
   push:
     branches:
       - main
+  # Redeploy the current main without needing an empty commit.
+  workflow_dispatch:
+
+# A second push while a deploy is in flight waits rather than racing it onto
+# the same server mid-rollout.
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
 
 jobs:
   ci:
@@ -18,6 +26,9 @@ jobs:
         with:
           php-version: "8.4"
           tools: composer:v2
+          # Must satisfy the ext-* requirements in composer.json, or the
+          # install below fails its platform check.
+          extensions: calendar, exif, gd, zip
 
       - name: Setup Node
         uses: actions/setup-node@v6
@@ -57,4 +68,12 @@ jobs:
           host: ${{ secrets.VPS_HOST }}
           username: ${{ secrets.VPS_USERNAME }}
           key: ${{ secrets.VPS_SSH_KEY }}
-          script: /var/www/corepath/deploy.sh
+          # Fail the workflow if any command fails, rather than reporting a
+          # green deploy that did nothing.
+          script_stop: true
+          # Building the image on the server takes a few minutes.
+          command_timeout: 20m
+          # /opt/corepath is the containers' checkout. The old bare-metal path
+          # (/var/www/corepath/deploy.sh) no longer serves traffic and now
+          # refuses to run.
+          script: cd /opt/corepath && ./bin/deploy.sh
