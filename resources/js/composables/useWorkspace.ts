@@ -1,4 +1,9 @@
 import { ref } from 'vue';
+import { dashboard } from '@/routes';
+import * as adminCompany from '@/routes/admin/company';
+import * as adminHr from '@/routes/admin/hr';
+import * as adminInventory from '@/routes/admin/inventory';
+import * as adminRecruitment from '@/routes/admin/recruitment';
 
 export type Workspace =
     | 'personal'
@@ -15,6 +20,15 @@ const WORKSPACES: readonly Workspace[] = [
     'inventory',
 ];
 
+/** Each workspace's landing page — where the switcher navigates to. */
+export const workspaceDashboards = {
+    personal: dashboard,
+    hr: adminHr.dashboard,
+    recruitment: adminRecruitment.dashboard,
+    company: adminCompany.dashboard,
+    inventory: adminInventory.dashboard,
+} satisfies Record<Workspace, () => { url: string }>;
+
 const STORAGE_KEY = 'workspace';
 
 const stored =
@@ -29,6 +43,10 @@ const initial: Workspace = WORKSPACES.includes(stored as Workspace)
 // Module-scoped so the sidebar and dashboard share one reactive source of truth.
 const workspace = ref<Workspace>(initial);
 
+export function isWorkspace(value: unknown): value is Workspace {
+    return WORKSPACES.includes(value as Workspace);
+}
+
 export function useWorkspace() {
     const setWorkspace = (value: Workspace) => {
         workspace.value = value;
@@ -38,5 +56,8 @@ export function useWorkspace() {
         }
     };
 
-    return { workspace, setWorkspace };
+    const workspaceDashboard = (value: Workspace) =>
+        workspaceDashboards[value]();
+
+    return { workspace, setWorkspace, workspaceDashboard };
 }

@@ -102,10 +102,11 @@ test('dashboard counts testimonials', function () {
 
     $this
         ->actingAs($admin)
-        ->get(route('dashboard'))
+        ->get(route('admin.company.dashboard'))
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
             ->where('stats.testimonials', 3)
             ->where('stats.publishedTestimonials', 2)
+            ->etc()
         );
 });

@@ -10,13 +10,14 @@ test('an admin sees the HR dashboard with workforce stats', function () {
     $admin = User::factory()->admin()->create();
 
     $this->actingAs($admin)
-        ->get(route('dashboard'))
+        ->get(route('admin.hr.dashboard'))
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
-            ->component('Dashboard')
+            ->component('admin/dashboards/Hr')
             ->has('hr')
-            ->has('stats')
-            ->has('analytics'),
+            ->has('pendingLeaveRequests')
+            ->has('calendar')
+            ->etc(),
         );
 });
 

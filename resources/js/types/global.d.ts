@@ -19,6 +19,7 @@ declare module '@inertiajs/core' {
             name: string;
             auth: Auth;
             timeClock: { status: string } | null;
+            activeWorkspace: string | null;
             sidebarOpen: boolean;
             [key: string]: unknown;
         };

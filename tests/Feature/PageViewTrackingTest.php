@@ -115,7 +115,7 @@ test('admin dashboard exposes analytics stats', function () {
         'created_at' => now()->subDays(2),
     ]);
 
-    $response = $this->actingAs($admin)->get(route('dashboard'));
+    $response = $this->actingAs($admin)->get(route('admin.company.dashboard'));
 
     $response->assertOk();
 

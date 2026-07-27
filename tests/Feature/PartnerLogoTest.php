@@ -210,10 +210,11 @@ test('dashboard counts partner logos', function () {
 
     $this
         ->actingAs($admin)
-        ->get(route('dashboard'))
+        ->get(route('admin.company.dashboard'))
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
             ->where('stats.partnerLogos', 4)
             ->where('stats.activePartnerLogos', 3)
+            ->etc()
         );
 });

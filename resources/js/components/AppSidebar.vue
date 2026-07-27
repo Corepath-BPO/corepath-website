@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Link, usePage } from '@inertiajs/vue3';
+import { Link, router, usePage } from '@inertiajs/vue3';
 import {
     Banknote,
     Boxes,
@@ -47,7 +47,7 @@ import {
     SidebarMenuButton,
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
-import { useWorkspace } from '@/composables/useWorkspace';
+import { isWorkspace, useWorkspace } from '@/composables/useWorkspace';
 import type { Workspace } from '@/composables/useWorkspace';
 import { show as my201File } from '@/actions/App/Http/Controllers/Employee/My201FileController';
 import { dashboard, leaveCalendar, myAssets, myTime } from '@/routes';
@@ -91,7 +91,7 @@ const canAccess = (value: Workspace): boolean =>
     !isAdmin.value ||
     moduleAccess.value.includes(value);
 
-const { workspace, setWorkspace } = useWorkspace();
+const { workspace, setWorkspace, workspaceDashboard } = useWorkspace();
 
 const workspaces: { value: Workspace; label: string; icon: typeof Users }[] = [
     { value: 'personal', label: 'Personal', icon: UserRound },
@@ -125,15 +125,34 @@ const ensureAccessibleWorkspace = (): void => {
 onMounted(ensureAccessibleWorkspace);
 watch(moduleAccess, ensureAccessibleWorkspace);
 
-const dashboardItem: NavItem = {
-    title: 'Dashboard',
-    href: dashboard(),
-    icon: LayoutGrid,
+// Follow the URL: visiting any module page selects that workspace, so the
+// switcher never disagrees with the page you're looking at. Pages that belong
+// to no workspace (settings, onboarding) share null and leave it untouched.
+watch(
+    () => page.props.activeWorkspace,
+    (value) => {
+        if (isWorkspace(value)) {
+            setWorkspace(value);
+        }
+    },
+    { immediate: true },
+);
+
+const selectWorkspace = (value: Workspace): void => {
+    setWorkspace(value);
+    router.visit(workspaceDashboard(value).url);
 };
+
+// Each workspace lands on its own dashboard.
+const dashboardItem = computed<NavItem>(() => ({
+    title: 'Dashboard',
+    href: workspaceDashboard(workspace.value),
+    icon: LayoutGrid,
+}));
 
 const personalNavItems = computed<NavItem[]>(() => {
     const items: NavItem[] = [
-        dashboardItem,
+        dashboardItem.value,
         { title: 'My Time', href: myTime(), icon: Clock },
         {
             title: 'My Assets',
@@ -213,13 +232,13 @@ const websiteNavItems: NavItem[] = [
 const adminNavItems = computed<NavItem[]>(() => {
     switch (workspace.value) {
         case 'hr':
-            return [dashboardItem, ...hrNavItems];
+            return [dashboardItem.value, ...hrNavItems];
         case 'recruitment':
-            return [dashboardItem, ...careersNavItems];
+            return [dashboardItem.value, ...careersNavItems];
         case 'inventory':
-            return [dashboardItem, ...inventoryNavItems.value];
+            return [dashboardItem.value, ...inventoryNavItems.value];
         case 'company':
-            return [dashboardItem, ...websiteNavItems];
+            return [dashboardItem.value, ...websiteNavItems];
         default:
             return personalNavItems.value;
     }
@@ -289,7 +308,7 @@ const adminNavLabel = computed(() => {
                         v-for="option in availableWorkspaces"
                         :key="option.value"
                         class="gap-2"
-                        @select="setWorkspace(option.value)"
+                        @select="selectWorkspace(option.value)"
                     >
                         <component :is="option.icon" class="h-4 w-4" />
                         <span class="flex-1">{{ option.label }}</span>

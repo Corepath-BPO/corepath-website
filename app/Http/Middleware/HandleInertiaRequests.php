@@ -46,11 +46,34 @@ class HandleInertiaRequests extends Middleware
             'auth' => [
                 'user' => $request->user(),
             ],
+            'activeWorkspace' => $this->activeWorkspace($request),
             'timeClock' => fn () => $this->timeClock($request),
             'pendingAgreements' => fn () => $this->pendingAgreements($request),
             'pendingAssetRequests' => fn () => $this->pendingAssetRequests($request),
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
         ];
+    }
+
+    /**
+     * The workspace the current page belongs to, so the sidebar switcher follows
+     * the URL instead of drifting from whatever was last stored client-side.
+     *
+     * Returns null for pages that belong to no workspace (settings, onboarding),
+     * which leaves the current selection untouched.
+     */
+    private function activeWorkspace(Request $request): ?string
+    {
+        $routeName = $request->route()?->getName();
+
+        if ($routeName === null) {
+            return null;
+        }
+
+        if ($routeName === 'dashboard') {
+            return 'personal';
+        }
+
+        return Module::fromRouteName($routeName)?->value;
     }
 
     /**

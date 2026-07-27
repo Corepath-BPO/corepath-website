@@ -1,11 +1,17 @@
 <script setup lang="ts">
 import { Head, Link, usePage } from '@inertiajs/vue3';
-import { CalendarClock, CalendarDays, Megaphone, Pin } from 'lucide-vue-next';
+import {
+    CalendarClock,
+    CalendarDays,
+    FileSignature,
+    Megaphone,
+    Pin,
+} from 'lucide-vue-next';
 import { computed } from 'vue';
 import TimeClockCard from '@/components/TimeClockCard.vue';
 import { Badge } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
-import { dashboard } from '@/routes';
+import { dashboard, myAssets } from '@/routes';
 import * as leaves from '@/routes/leaves';
 
 defineProps<{
@@ -54,6 +60,9 @@ const page = usePage();
 const firstName = computed(
     () => page.props.auth?.user?.name?.split(' ')[0] ?? 'there',
 );
+const pendingAgreements = computed<number>(
+    () => (page.props.pendingAgreements as number | undefined) ?? 0,
+);
 
 const formatDate = (iso: string) => {
     const d = new Date(iso + 'T00:00:00');
@@ -93,6 +102,33 @@ const statusBadgeTone = (status: string) => {
     <Head title="My Dashboard" />
 
     <div class="flex flex-1 flex-col gap-6 p-4">
+        <Link
+            v-if="pendingAgreements > 0"
+            :href="myAssets().url"
+            class="group flex items-center gap-3 rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 transition hover:bg-amber-500/15"
+        >
+            <span
+                class="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-amber-500/20 text-amber-600"
+            >
+                <FileSignature class="h-5 w-5" />
+            </span>
+            <div class="flex-1">
+                <p class="text-sm font-semibold">
+                    {{ pendingAgreements }} agreement{{
+                        pendingAgreements > 1 ? 's' : ''
+                    }}
+                    awaiting your signature
+                </p>
+                <p class="text-xs text-muted-foreground">
+                    Review the equipment and accounts assigned to you, then sign
+                    to acknowledge.
+                </p>
+            </div>
+            <span class="text-sm font-medium text-amber-600"
+                >Review &amp; sign →</span
+            >
+        </Link>
+
         <div
             class="overflow-hidden rounded-xl bg-gradient-to-r from-primary to-emerald-600 p-6 text-white shadow-sm"
         >

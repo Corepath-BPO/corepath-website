@@ -6,14 +6,18 @@ use App\Http\Controllers\Admin\AssetController;
 use App\Http\Controllers\Admin\AssetRequestController as AdminAssetRequestController;
 use App\Http\Controllers\Admin\AttendanceController;
 use App\Http\Controllers\Admin\CareerController;
+use App\Http\Controllers\Admin\CompanyDashboardController;
 use App\Http\Controllers\Admin\ContactRequestController;
 use App\Http\Controllers\Admin\DepartmentController;
+use App\Http\Controllers\Admin\HrDashboardController;
+use App\Http\Controllers\Admin\InventoryDashboardController;
 use App\Http\Controllers\Admin\IssuanceController;
 use App\Http\Controllers\Admin\JobApplicationController;
 use App\Http\Controllers\Admin\LeaveController;
 use App\Http\Controllers\Admin\LeaveMonetizationController as AdminLeaveMonetizationController;
 use App\Http\Controllers\Admin\PartnerLogoController;
 use App\Http\Controllers\Admin\PositionController;
+use App\Http\Controllers\Admin\RecruitmentDashboardController;
 use App\Http\Controllers\Admin\StaffController;
 use App\Http\Controllers\Admin\TestimonialController;
 use App\Http\Controllers\Admin\UserController;
@@ -146,6 +150,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::delete('my/201-file/documents/{document}', [EmployeeDocumentController::class, 'destroy'])->name('my.documents.destroy');
 
         Route::prefix('admin')->name('admin.')->middleware(['admin', 'module'])->group(function () {
+            // One dashboard per workspace; the sidebar switcher lands here.
+            Route::get('hr', HrDashboardController::class)->name('hr.dashboard');
+            Route::get('recruitment', RecruitmentDashboardController::class)->name('recruitment.dashboard');
+            Route::get('inventory', InventoryDashboardController::class)->name('inventory.dashboard');
+            Route::get('company', CompanyDashboardController::class)->name('company.dashboard');
+
             Route::get('testimonials', [TestimonialController::class, 'index'])->name('testimonials.index');
             Route::post('testimonials', [TestimonialController::class, 'store'])->name('testimonials.store');
             Route::delete('testimonials/{testimonial}', [TestimonialController::class, 'destroy'])->name('testimonials.destroy');

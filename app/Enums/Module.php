@@ -22,16 +22,27 @@ enum Module: string
     /**
      * The admin.<group> route-name segments this module owns.
      *
+     * Each module also owns a group named after itself, which is where its
+     * dashboard lives (e.g. admin.hr.dashboard).
+     *
      * @return list<string>
      */
     public function routeGroups(): array
     {
         return match ($this) {
-            self::Hr => ['staff', 'leave-requests', 'leave-monetizations', 'attendance', 'announcements', 'departments', 'positions'],
-            self::Recruitment => ['careers', 'applications'],
-            self::Company => ['contact-requests', 'testimonials', 'partner-logos', 'users'],
-            self::Inventory => ['assets', 'accounts', 'issuances', 'requests'],
+            self::Hr => ['hr', 'staff', 'leave-requests', 'leave-monetizations', 'attendance', 'announcements', 'departments', 'positions'],
+            self::Recruitment => ['recruitment', 'careers', 'applications'],
+            self::Company => ['company', 'contact-requests', 'testimonials', 'partner-logos', 'users'],
+            self::Inventory => ['inventory', 'assets', 'accounts', 'issuances', 'requests'],
         };
+    }
+
+    /**
+     * The route name of this module's dashboard.
+     */
+    public function dashboardRouteName(): string
+    {
+        return "admin.{$this->value}.dashboard";
     }
 
     /**
