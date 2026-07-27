@@ -23,7 +23,7 @@ function acceptedDeclaration(?string $version = null): array
 }
 
 test('a staff member can edit their 201 file before submitting', function () {
-    $employee = Employee::factory()->create(['file_submitted_at' => null]);
+    $employee = Employee::factory()->newHire()->create();
 
     $this->actingAs($employee->user)
         ->put(route('my.pds.update'), ['surname' => 'Reyes'])
@@ -33,7 +33,7 @@ test('a staff member can edit their 201 file before submitting', function () {
 });
 
 test('submitting records the declaration and locks the file', function () {
-    $employee = Employee::factory()->create(['file_submitted_at' => null]);
+    $employee = Employee::factory()->newHire()->create();
 
     $this->actingAs($employee->user)
         ->post(route('my.pds.submit'), acceptedDeclaration())
@@ -53,7 +53,7 @@ test('submitting records the declaration and locks the file', function () {
 });
 
 test('a staff member cannot edit their 201 file once submitted', function () {
-    $employee = Employee::factory()->create(['file_submitted_at' => now()]);
+    $employee = Employee::factory()->certified()->create();
     $employee->pdsRecord()->update(['surname' => 'Original']);
 
     $this->actingAs($employee->user)
@@ -64,7 +64,7 @@ test('a staff member cannot edit their 201 file once submitted', function () {
 });
 
 test('the lock covers the related 201 sections, not just the personal details', function () {
-    $employee = Employee::factory()->create(['file_submitted_at' => now()]);
+    $employee = Employee::factory()->certified()->create();
 
     $this->actingAs($employee->user)
         ->post(route('my.educations.store'), [
@@ -77,7 +77,7 @@ test('the lock covers the related 201 sections, not just the personal details', 
 });
 
 test('an admin can still edit a submitted file', function () {
-    $employee = Employee::factory()->create(['file_submitted_at' => now()]);
+    $employee = Employee::factory()->certified()->create();
     $admin = User::factory()->create(['is_admin' => true]);
 
     $this->actingAs($admin)
@@ -88,7 +88,7 @@ test('an admin can still edit a submitted file', function () {
 });
 
 test('every consent must be accepted', function () {
-    $employee = Employee::factory()->create(['file_submitted_at' => null]);
+    $employee = Employee::factory()->newHire()->create();
 
     $payload = acceptedDeclaration();
     $payload['consents']['data_privacy'] = false;
@@ -102,7 +102,7 @@ test('every consent must be accepted', function () {
 });
 
 test('a submission against outdated declaration wording is rejected', function () {
-    $employee = Employee::factory()->create(['file_submitted_at' => null]);
+    $employee = Employee::factory()->newHire()->create();
 
     $this->actingAs($employee->user)
         ->post(route('my.pds.submit'), acceptedDeclaration('1999-01-01'))
@@ -112,7 +112,7 @@ test('a submission against outdated declaration wording is rejected', function (
 });
 
 test('a file cannot be submitted twice', function () {
-    $employee = Employee::factory()->create(['file_submitted_at' => now()]);
+    $employee = Employee::factory()->certified()->create();
 
     $this->actingAs($employee->user)
         ->post(route('my.pds.submit'), acceptedDeclaration())
@@ -122,7 +122,7 @@ test('a file cannot be submitted twice', function () {
 });
 
 test('the 201 payload exposes submission state and the declaration text', function () {
-    $employee = Employee::factory()->create(['file_submitted_at' => null]);
+    $employee = Employee::factory()->newHire()->create();
 
     $this->actingAs($employee->user)
         ->get(route('my.pds.show'))

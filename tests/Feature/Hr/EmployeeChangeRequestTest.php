@@ -11,7 +11,7 @@ uses(RefreshDatabase::class);
 
 test('a staff member with a locked file can ask HR for a correction', function () {
     Storage::fake('local');
-    $employee = Employee::factory()->create(['file_submitted_at' => now()]);
+    $employee = Employee::factory()->certified()->create();
 
     $this->actingAs($employee->user)
         ->post(route('my.change-requests.store'), [
@@ -33,7 +33,7 @@ test('a staff member with a locked file can ask HR for a correction', function (
 });
 
 test('a request needs a meaningful description', function () {
-    $employee = Employee::factory()->create(['file_submitted_at' => now()]);
+    $employee = Employee::factory()->certified()->create();
 
     $this->actingAs($employee->user)
         ->post(route('my.change-requests.store'), ['body' => 'fix'])
@@ -43,7 +43,7 @@ test('a request needs a meaningful description', function () {
 });
 
 test('a staff member cannot raise a request against someone else', function () {
-    $employee = Employee::factory()->create(['file_submitted_at' => now()]);
+    $employee = Employee::factory()->certified()->create();
     $stranger = User::factory()->staff()->create();
     $stranger->employee()->create([]);
 
@@ -59,7 +59,7 @@ test('a staff member cannot raise a request against someone else', function () {
 });
 
 test('an admin sees pending requests and can resolve one', function () {
-    $employee = Employee::factory()->create(['file_submitted_at' => now()]);
+    $employee = Employee::factory()->certified()->create();
     $admin = User::factory()->create(['is_admin' => true]);
 
     $changeRequest = $employee->changeRequests()->create([
@@ -93,7 +93,7 @@ test('an admin sees pending requests and can resolve one', function () {
 });
 
 test('resolving a request does not itself change the 201 file', function () {
-    $employee = Employee::factory()->create(['file_submitted_at' => now()]);
+    $employee = Employee::factory()->certified()->create();
     $employee->pdsRecord()->update(['surname' => 'Unchanged']);
     $admin = User::factory()->create(['is_admin' => true]);
 
@@ -122,7 +122,7 @@ test('non-admins cannot reach the change request queue', function () {
 
 test('deleting a request removes its attachment', function () {
     Storage::fake('local');
-    $employee = Employee::factory()->create(['file_submitted_at' => now()]);
+    $employee = Employee::factory()->certified()->create();
 
     $this->actingAs($employee->user)->post(route('my.change-requests.store'), [
         'body' => 'Please update my emergency contact number.',

@@ -4,7 +4,7 @@ use App\Models\Employee;
 use App\Models\User;
 
 it('shows the owner their 201 file page with edit access', function (): void {
-    $employee = Employee::factory()->create();
+    $employee = Employee::factory()->newHire()->create();
 
     $this->actingAs($employee->user)
         ->get(route('my.pds.show'))
@@ -19,7 +19,7 @@ it('shows the owner their 201 file page with edit access', function (): void {
 });
 
 it('creates the pds record on first view', function (): void {
-    $employee = Employee::factory()->create();
+    $employee = Employee::factory()->newHire()->create();
 
     expect($employee->pds()->exists())->toBeFalse();
 
@@ -29,7 +29,7 @@ it('creates the pds record on first view', function (): void {
 });
 
 it('lets the owner update their personal details', function (): void {
-    $employee = Employee::factory()->create();
+    $employee = Employee::factory()->newHire()->create();
 
     $this->actingAs($employee->user)
         ->put(route('my.pds.update'), [
@@ -50,7 +50,7 @@ it('lets the owner update their personal details', function (): void {
 });
 
 it('validates personal detail input', function (): void {
-    $employee = Employee::factory()->create();
+    $employee = Employee::factory()->newHire()->create();
 
     $this->actingAs($employee->user)
         ->put(route('my.pds.update'), [

@@ -16,7 +16,7 @@ function eligibilityPayload(array $overrides = []): array
 }
 
 it('lets the owner add an eligibility row', function (): void {
-    $employee = Employee::factory()->create();
+    $employee = Employee::factory()->newHire()->create();
 
     $this->actingAs($employee->user)
         ->post(route('my.eligibilities.store'), eligibilityPayload())
@@ -26,7 +26,7 @@ it('lets the owner add an eligibility row', function (): void {
 });
 
 it('lets an admin add an eligibility row for any employee', function (): void {
-    $employee = Employee::factory()->create();
+    $employee = Employee::factory()->newHire()->create();
     $admin = User::factory()->create(['is_admin' => true]);
 
     $this->actingAs($admin)
@@ -37,7 +37,7 @@ it('lets an admin add an eligibility row for any employee', function (): void {
 });
 
 it('forbids a stranger from editing another employee eligibility', function (): void {
-    $employee = Employee::factory()->create();
+    $employee = Employee::factory()->newHire()->create();
     $stranger = User::factory()->staff()->create();
 
     $this->actingAs($stranger)
@@ -48,7 +48,7 @@ it('forbids a stranger from editing another employee eligibility', function (): 
 });
 
 it('validates required eligibility fields', function (): void {
-    $employee = Employee::factory()->create();
+    $employee = Employee::factory()->newHire()->create();
 
     $this->actingAs($employee->user)
         ->post(route('my.eligibilities.store'), eligibilityPayload(['title' => '']))

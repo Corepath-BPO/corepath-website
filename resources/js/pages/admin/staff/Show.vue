@@ -3,6 +3,7 @@ import { Head, Link, router, useForm } from '@inertiajs/vue3';
 import { ArrowLeft, CalendarClock, Copy, Wallet } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 import Employee201Form from '@/components/employee-201/Employee201Form.vue';
+import FileHistory from '@/components/employee-201/FileHistory.vue';
 import InputError from '@/components/InputError.vue';
 import JobDescriptionEditor from '@/components/JobDescriptionEditor.vue';
 import { pds201Pdf } from '@/actions/App/Http/Controllers/Admin/StaffController';
@@ -27,6 +28,21 @@ const { confirm } = useConfirm();
 
 type File201 = {
     canEdit: boolean;
+    submission: {
+        submittedAt: string | null;
+        isSubmitted: boolean;
+        declaredVersion: string | null;
+        declaredAt: string | null;
+    };
+    history: Array<{
+        id: number;
+        section: string;
+        action: string;
+        subject: string | null;
+        changes: Record<string, any> | null;
+        by: string | null;
+        at: string | null;
+    }>;
     pds: Record<string, any>;
     educations: any[];
     workExperiences: any[];
@@ -619,6 +635,22 @@ const employmentTone = (status: string) => {
                     :endpoints="file201.endpoints"
                     :pdf-url="pds201Pdf.url(staff.id)"
                 />
+
+                <p
+                    v-if="file201.submission.isSubmitted"
+                    class="mt-4 text-sm text-muted-foreground"
+                >
+                    Certified by the employee on
+                    {{ new Date(file201.submission.submittedAt!).toLocaleString() }}
+                    (declaration {{ file201.submission.declaredVersion }}).
+                </p>
+                <p v-else class="mt-4 text-sm text-muted-foreground">
+                    This 201 File has not been certified by the employee.
+                </p>
+
+                <div class="mt-4">
+                    <FileHistory :history="file201.history" />
+                </div>
             </TabsContent>
 
             <!-- ATTENDANCE -->

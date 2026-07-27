@@ -267,6 +267,11 @@ class StaffController extends Controller
                 'hire_date' => $request->validated('hire_date'),
                 'phone' => $request->validated('phone'),
                 'employment_status' => EmploymentStatus::Active->value,
+                // This is the one path that creates a genuine new hire, so it
+                // is where the 201 File declaration is required. Set here
+                // rather than as a model default so seeders, imports, and
+                // incidental employee records never lock someone out.
+                'declaration_required' => true,
                 'leave_balance' => $request->validated('leave_balance') ?? 0,
                 // Start the accrual clock at the current prorated target so the
                 // new hire only earns credits going forward, not retroactively.

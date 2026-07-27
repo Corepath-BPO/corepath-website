@@ -7,7 +7,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 uses(RefreshDatabase::class);
 
 test('editing personal details is recorded with who changed what', function () {
-    $employee = Employee::factory()->create(['file_submitted_at' => null]);
+    $employee = Employee::factory()->newHire()->create();
     $employee->pdsRecord()->update(['surname' => 'Original']);
 
     $this->actingAs($employee->user)
@@ -23,7 +23,7 @@ test('editing personal details is recorded with who changed what', function () {
 });
 
 test('admin edits are attributed to the admin, not the employee', function () {
-    $employee = Employee::factory()->create(['file_submitted_at' => now()]);
+    $employee = Employee::factory()->certified()->create();
     $admin = User::factory()->create(['is_admin' => true]);
 
     $this->actingAs($admin)
@@ -36,7 +36,7 @@ test('admin edits are attributed to the admin, not the employee', function () {
 });
 
 test('adding and removing a section row is recorded', function () {
-    $employee = Employee::factory()->create(['file_submitted_at' => null]);
+    $employee = Employee::factory()->newHire()->create();
 
     $this->actingAs($employee->user)->post(route('my.educations.store'), [
         'level' => 'college',
@@ -63,7 +63,7 @@ test('adding and removing a section row is recorded', function () {
 });
 
 test('a save that changes nothing is not recorded as history', function () {
-    $employee = Employee::factory()->create(['file_submitted_at' => null]);
+    $employee = Employee::factory()->newHire()->create();
     $employee->pdsRecord()->update(['surname' => 'Same']);
 
     $before = $employee->fileLogs()->count();
@@ -76,7 +76,7 @@ test('a save that changes nothing is not recorded as history', function () {
 });
 
 test('the 201 payload exposes the history', function () {
-    $employee = Employee::factory()->create(['file_submitted_at' => null]);
+    $employee = Employee::factory()->newHire()->create();
     $employee->pdsRecord()->update(['surname' => 'Logged']);
 
     $this->actingAs($employee->user)

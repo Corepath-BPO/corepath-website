@@ -54,7 +54,11 @@ class Employee extends Model
      * @var array<string, mixed>
      */
     protected $attributes = [
-        'declaration_required' => true,
+        // Defaults off. Requiring a declaration is a property of being newly
+        // onboarded, set deliberately when staff are invited -- not something
+        // a seeder, an import, or an incidental employee record should switch
+        // on, since it locks the person out of the app until they certify.
+        'declaration_required' => false,
     ];
 
     /**

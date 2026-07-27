@@ -15,7 +15,7 @@ function voluntaryWorkPayload(array $overrides = []): array
 }
 
 it('lets the owner add a voluntary work row', function (): void {
-    $employee = Employee::factory()->create();
+    $employee = Employee::factory()->newHire()->create();
 
     $this->actingAs($employee->user)
         ->post(route('my.voluntary-works.store'), voluntaryWorkPayload())
@@ -25,7 +25,7 @@ it('lets the owner add a voluntary work row', function (): void {
 });
 
 it('lets an admin add a voluntary work row for any employee', function (): void {
-    $employee = Employee::factory()->create();
+    $employee = Employee::factory()->newHire()->create();
     $admin = User::factory()->create(['is_admin' => true]);
 
     $this->actingAs($admin)
@@ -36,7 +36,7 @@ it('lets an admin add a voluntary work row for any employee', function (): void 
 });
 
 it('forbids a stranger from editing another employee voluntary work', function (): void {
-    $employee = Employee::factory()->create();
+    $employee = Employee::factory()->newHire()->create();
     $stranger = User::factory()->staff()->create();
 
     $this->actingAs($stranger)
@@ -47,7 +47,7 @@ it('forbids a stranger from editing another employee voluntary work', function (
 });
 
 it('validates required voluntary work fields', function (): void {
-    $employee = Employee::factory()->create();
+    $employee = Employee::factory()->newHire()->create();
 
     $this->actingAs($employee->user)
         ->post(route('my.voluntary-works.store'), voluntaryWorkPayload(['organization_name_address' => '']))

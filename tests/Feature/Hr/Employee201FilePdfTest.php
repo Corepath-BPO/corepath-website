@@ -33,7 +33,7 @@ it('forbids a stranger from downloading another staff 201 PDF', function (): voi
 });
 
 it('prints the certification and its acceptance record once submitted', function (): void {
-    $employee = Employee::factory()->create(['file_submitted_at' => now()]);
+    $employee = Employee::factory()->certified()->create();
     $employee->declarations()->create([
         'accepted_by' => $employee->user_id,
         'version' => Declaration::VERSION,
@@ -50,7 +50,7 @@ it('prints the certification and its acceptance record once submitted', function
 });
 
 it('marks an unsubmitted 201 file as not yet certified', function (): void {
-    $employee = Employee::factory()->create(['file_submitted_at' => null]);
+    $employee = Employee::factory()->newHire()->create();
 
     $response = $this->actingAs($employee->user)->get(route('my.pds.pdf'));
 

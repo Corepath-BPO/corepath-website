@@ -12,7 +12,7 @@ beforeEach(function (): void {
 });
 
 it('lets the owner upload a document', function (): void {
-    $employee = Employee::factory()->create();
+    $employee = Employee::factory()->newHire()->create();
 
     $this->actingAs($employee->user)
         ->post(route('my.documents.store'), [
@@ -32,7 +32,7 @@ it('lets the owner upload a document', function (): void {
 });
 
 it('lets an admin upload a document for any employee', function (): void {
-    $employee = Employee::factory()->create();
+    $employee = Employee::factory()->newHire()->create();
     $admin = User::factory()->create(['is_admin' => true]);
 
     $this->actingAs($admin)
@@ -46,7 +46,7 @@ it('lets an admin upload a document for any employee', function (): void {
 });
 
 it('forbids a stranger from uploading for another employee', function (): void {
-    $employee = Employee::factory()->create();
+    $employee = Employee::factory()->newHire()->create();
     $stranger = User::factory()->staff()->create();
 
     $this->actingAs($stranger)
@@ -60,7 +60,7 @@ it('forbids a stranger from uploading for another employee', function (): void {
 });
 
 it('validates the uploaded file and category', function (): void {
-    $employee = Employee::factory()->create();
+    $employee = Employee::factory()->newHire()->create();
 
     $this->actingAs($employee->user)
         ->post(route('my.documents.store'), [
@@ -70,7 +70,7 @@ it('validates the uploaded file and category', function (): void {
 });
 
 it('rejects a file over the size limit', function (): void {
-    $employee = Employee::factory()->create();
+    $employee = Employee::factory()->newHire()->create();
 
     $this->actingAs($employee->user)
         ->post(route('my.documents.store'), [
@@ -81,7 +81,7 @@ it('rejects a file over the size limit', function (): void {
 });
 
 it('lets the owner download their document', function (): void {
-    $employee = Employee::factory()->create();
+    $employee = Employee::factory()->newHire()->create();
     Storage::disk('local')->put('employee-documents/sample.pdf', 'contents');
     $document = $employee->documents()->create([
         'category' => DocumentCategory::Diploma,
@@ -98,7 +98,7 @@ it('lets the owner download their document', function (): void {
 });
 
 it('lets the owner delete a document and removes the file', function (): void {
-    $employee = Employee::factory()->create();
+    $employee = Employee::factory()->newHire()->create();
     Storage::disk('local')->put('employee-documents/sample.pdf', 'contents');
     $document = $employee->documents()->create([
         'category' => DocumentCategory::Diploma,
@@ -116,7 +116,7 @@ it('lets the owner delete a document and removes the file', function (): void {
 });
 
 it('blocks downloading a document that belongs to someone else', function (): void {
-    $owner = Employee::factory()->create();
+    $owner = Employee::factory()->newHire()->create();
     $stranger = User::factory()->staff()->create();
     $document = $owner->documents()->create([
         'category' => DocumentCategory::Other,

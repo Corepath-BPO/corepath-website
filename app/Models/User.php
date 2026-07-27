@@ -89,6 +89,27 @@ class User extends Authenticatable
     }
 
     /**
+     * Whether this user still has to certify their 201 File before using the
+     * rest of the app.
+     *
+     * Separate from needsOnboarding: the basic profile step is done, but a new
+     * hire is not finished until the file is complete and declared. Staff who
+     * predate the declaration are exempt, so this never blocks them.
+     */
+    public function needsToCertifyFile(): bool
+    {
+        if (! $this->isStaff() || $this->needsOnboarding()) {
+            return false;
+        }
+
+        $employee = $this->employee;
+
+        return $employee !== null
+            && $employee->declaration_required
+            && ! $employee->hasSubmittedFile();
+    }
+
+    /**
      * @return HasOne<Employee, $this>
      */
     public function employee(): HasOne

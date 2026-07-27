@@ -5,7 +5,7 @@ use App\Models\User;
 
 it('authorizes own employee or any admin, denies other staff', function (): void {
     $owner = User::factory()->staff()->create();
-    $employee = Employee::factory()->for($owner)->create();
+    $employee = Employee::factory()->newHire()->for($owner)->create();
     $admin = User::factory()->create(['is_admin' => true]);
     $stranger = User::factory()->staff()->create();
 
@@ -19,7 +19,7 @@ it('authorizes own employee or any admin, denies other staff', function (): void
 
 it('stops a staff member editing their own 201 file once it is submitted', function (): void {
     $owner = User::factory()->staff()->create();
-    $employee = Employee::factory()->for($owner)->create(['file_submitted_at' => now()]);
+    $employee = Employee::factory()->certified()->for($owner)->create();
     $admin = User::factory()->create(['is_admin' => true]);
 
     expect($owner->can('view', $employee))->toBeTrue()
