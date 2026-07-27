@@ -200,21 +200,48 @@ MySQL 8.0, so widening it requires restarting `mysqld` — and that same instanc
 holds TX-CMA's 52 GB database. A socket mount avoids the restart entirely and
 keeps 3306 on loopback.
 
-### 2. Build the app .env
+### 2. Clone separately and build the env files
+
+The containers get their **own checkout**, so the live bare-metal tree at
+`/var/www/corepath` is never touched and stays a working rollback target:
 
 ```bash
-cd /var/www/corepath
-cp .env.docker.example .env.docker      # the live .env stays untouched
+git clone --branch main https://github.com/Corepath-BPO/corepath-website.git /opt/corepath
+cd /opt/corepath
 ```
 
-**Carry `APP_KEY` over verbatim from the running `.env`.** A new key logs every
-user out and breaks outstanding password-reset links and signed URLs. There are
-no encrypted model casts, so stored data is not at risk.
+Two env files, with different jobs — this trips people up:
 
-Copy `DB_DATABASE`, `DB_USERNAME`, and `DB_PASSWORD` across from the live
-`.env` unchanged — the same database, the same user. Leave the session, queue,
-and cache drivers on `database`, matching production. Switching those to Redis is a
-separate, later deploy.
+| File | Read by | Contains |
+|---|---|---|
+| `.env` | Docker Compose itself, for `${...}` interpolation | `APP_SLUG`, `APP_HOST`, `HTTP_PORT`, `APP_VERSION` |
+| `.env.docker` | the containers, via `env_file:` | the Laravel environment |
+
+Compose only interpolates from a file literally named `.env` in the project
+directory, never from `env_file`, so `APP_HOST` has to live there.
+
+```bash
+cat > .env <<'VARS'
+APP_SLUG=corepath
+APP_HOST=corepathbpo.com
+HTTP_PORT=8080
+APP_VERSION=latest
+VARS
+```
+
+The app env is the live one **verbatim**, plus the socket. Copying rather than
+hand-writing carries `APP_KEY` across unchanged — a new key logs every user out
+and breaks outstanding password-reset links and signed URLs. There are no
+encrypted model casts, so stored data is never at risk.
+
+```bash
+cp /var/www/corepath/.env .env.docker
+chmod 600 .env.docker
+echo 'DB_SOCKET=/var/run/mysqld/mysqld.sock' >> .env.docker
+```
+
+`.env.docker` is gitignored. Nothing else needs changing: same database, same
+credentials, same `database` session/queue/cache drivers as production.
 
 ### 3. Copy uploads into the volume — no downtime
 
