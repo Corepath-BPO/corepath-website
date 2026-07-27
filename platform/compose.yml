@@ -1,11 +1,19 @@
 # Shared platform services for the company VPS.
 #
-# Deployed ONCE, independent of any application. Apps join it through two
-# external networks -- see README.md for the one-time creation commands.
+# PHASE 2 -- not deployed yet. Traefik needs ports 80 and 443, which the VPS's
+# own nginx currently holds while it serves TX-CMA. Bring this up only once
+# every application on the box is containerised and the port handover can be
+# planned as a single event.
 #
-# MySQL is deliberately NOT here. It runs on the VPS host and applications
-# reach it via host.docker.internal. Keeping the system of record out of a
-# disposable container is a standing decision; see README.md.
+# Until then each app publishes on loopback and the existing nginx proxies to
+# it; see docs/docker.md.
+#
+# Deliberately NOT here:
+#   MySQL - runs on the VPS host and already holds live production data.
+#   Redis - already runs on the VPS host (7.0.15) and serves TX-CMA on db0/db1.
+#           Apps share it, isolated by REDIS_DB number and cache prefix.
+# Both are live shared infrastructure; containerising them would mean migrating
+# data for no benefit.
 #
 # Traefik's static configuration is expressed as command flags rather than a
 # traefik.yml because Traefik does not interpolate environment variables inside
@@ -50,28 +58,9 @@ services:
       timeout: 5s
       retries: 3
 
-  redis:
-    image: redis:7-alpine
-    restart: unless-stopped
-    # Persistence is on because Laravel queues can live here. Apps are isolated
-    # by REDIS_DB number and cache prefix, not by separate instances.
-    command: redis-server --appendonly yes --requirepass ${REDIS_PASSWORD:?REDIS_PASSWORD is required}
-    volumes:
-      - redis-data:/data
-    networks:
-      - platform
-    healthcheck:
-      test: ["CMD", "redis-cli", "-a", "${REDIS_PASSWORD}", "ping"]
-      interval: 30s
-      timeout: 5s
-      retries: 3
-
 volumes:
   letsencrypt:
-  redis-data:
 
 networks:
   edge:
-    external: true
-  platform:
     external: true

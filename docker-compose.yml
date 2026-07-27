@@ -56,6 +56,13 @@ services:
       # Mounted at storage/app so the baked public/storage symlink, which
       # points at ../storage/app/public, resolves into this volume.
       - storage-app:/var/www/html/storage/app:ro
+    ports:
+      # Phase 1: the VPS's own nginx terminates TLS and proxies here, so this
+      # is loopback-only and never publicly reachable. The box also serves
+      # TX-CMA from that nginx, so taking ports 80/443 for Traefik is not an
+      # option yet. Remove this block in phase 2, once every app on the VPS is
+      # containerised and Traefik can own the ports.
+      - '127.0.0.1:${HTTP_PORT:-8080}:80'
     networks:
       - internal
       - edge

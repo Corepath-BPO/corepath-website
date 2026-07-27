@@ -1,16 +1,23 @@
 # Shared platform
 
+> **Phase 2 — not deployed yet.** Traefik needs ports 80 and 443, which the
+> VPS's own nginx currently holds while serving TX-CMA. Until every app on the
+> box is containerised, each app publishes on loopback and the existing nginx
+> proxies to it. See [`docs/docker.md`](../docs/docker.md) for the phase-1
+> cutover actually in use.
+
 One-time infrastructure for the company VPS. Deployed **once**, then every
 Laravel application joins it. Nothing here is specific to any application.
 
 | Service | Purpose | Shared because |
 |---|---|---|
 | Traefik | TLS termination, Let's Encrypt, host-based routing | Only one process can bind ports 80/443 |
-| Redis | Cache, sessions, queues | One process for four apps; isolated by DB number + key prefix |
 
-**MySQL is not here.** It runs on the VPS host and already holds live data, so
-nothing is migrated and there is no cutover window. Applications reach it at
-`host.docker.internal`. See [Host MySQL](#host-mysql).
+**MySQL and Redis are not here.** Both already run on the VPS host — MySQL
+holds live production data, and Redis 7.0.15 already serves TX-CMA on `db0`/
+`db1`. Containerising either would mean migrating live state for no benefit, so
+applications reach both at `host.docker.internal`. Redis isolation is by
+`REDIS_DB` number and cache prefix. See [Host MySQL](#host-mysql).
 
 ## First-time setup
 
@@ -25,7 +32,7 @@ docker network create platform
 
 # 2. Configure
 cp .env.example .env
-$EDITOR .env            # ACME_EMAIL and REDIS_PASSWORD are required
+$EDITOR .env            # ACME_EMAIL is required
 
 # 3. Start
 docker compose up -d
@@ -80,16 +87,16 @@ Keep this table current; two apps sharing a number will collide.
 
 | App | `REDIS_DB` |
 |---|---|
-| corepath | 0 |
-| tx-cma | 1 |
-| scoreboards | 2 |
+| tx-cma | 0 and 1 (in use today) |
+| corepath | 2 |
+| scoreboards | 3 |
 
 ## Operations
 
 ```bash
 docker compose logs -f traefik      # routing and ACME problems
 docker compose ps                   # health status
-docker compose pull && docker compose up -d   # update Traefik/Redis
+docker compose pull && docker compose up -d   # update Traefik
 ```
 
 Certificates live in the `letsencrypt` named volume. Back it up, or a rebuild

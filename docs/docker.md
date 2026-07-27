@@ -1,23 +1,30 @@
 # Docker deployment
 
-How this application runs on the shared company VPS, and why each decision was
-made. Platform-level setup (Traefik, Redis, host MySQL) lives in
-[`platform/README.md`](../platform/README.md).
+How this application runs on the company VPS, and why each decision was made.
+
+CorePath is the **pilot**: it is still in testing, so it proves the pattern at
+low risk. TX-CMA — live, 52 GB, on the same box — follows once this is bedded
+in, reusing these files unchanged.
 
 ## Shape
+
+Phase 1, as deployed:
 
 ```
 internet :443
      │
-  Traefik ──────────── shared, routes by hostname, terminates TLS
-     │ edge network
+  host nginx ───────── certbot, also serves TX-CMA; untouched
+     │ proxy_pass 127.0.0.1:8080
    web (nginx)         serves public/, proxies PHP over FastCGI
      │ internal network
    app (php-fpm) ──┐
-   queue           ├── platform network ── Redis (shared container)
-   scheduler       │
-                   └── host.docker.internal ── MySQL (on the VPS host)
+   queue           ├── host.docker.internal ── MySQL  (on the VPS host)
+   scheduler       ┴────────────────────────── Redis  (on the VPS host)
 ```
+
+Phase 2 swaps host nginx for Traefik once every app on the box is
+containerised; see [Phase 2](#phase-2--traefik). The Traefik labels are already
+in `docker-compose.yml` and inert until then.
 
 Four services per app, one image. `app`, `queue`, and `scheduler` are the same
 image running different commands; `web` is a separate nginx image with `public/`
@@ -31,15 +38,17 @@ no benefit. Containers connect out via `host.docker.internal`. This also means
 the old bare-metal deployment can run alongside the containers during cutover,
 so rollback is free.
 
-**Traefik over nginx-proxy or Caddy.** Label-based discovery means onboarding
-an app is a compose file plus a DNS record, with no proxy config to edit and no
-proxy restart. Caddy's auto-HTTPS is simpler but its Docker discovery needs a
-third-party module; `nginx-proxy` + `acme-companion` is two coupled containers
-doing what Traefik does in one.
+**Redis is not containerised either.** Redis 7.0.15 already runs on the VPS and
+serves TX-CMA on `db0`/`db1`. A second instance would be pure duplication, so
+apps share the host one and are isolated by `REDIS_DB` number and cache prefix.
+CorePath takes `db2`.
 
-**Redis is shared, MySQL is not.** Both are "shared" in the sense of one server
-for all apps, but Redis is a container because it holds derived state — losing
-it costs a cache warm-up, not data.
+**Traefik over nginx-proxy or Caddy — but not yet.** Label-based discovery makes
+onboarding an app a compose file plus a DNS record, with no proxy config to edit.
+Caddy's auto-HTTPS is simpler but its Docker discovery needs a third-party
+module; `nginx-proxy` + `acme-companion` is two coupled containers doing what
+Traefik does in one. It waits for phase 2 only because it needs ports 80/443,
+which nginx holds for TX-CMA.
 
 **`public/` is baked into the web image, not a shared volume.** A named volume
 is populated once from whichever image first mounts it and is never refreshed,
@@ -80,8 +89,9 @@ private and public trees.
 **`storage/framework` is deliberately *not* persisted.** Compiled views and
 per-replica caches are derived from the image. Persisting them would carry a
 previous deploy's compiled Blade forward and share per-replica state between
-replicas — the opposite of what you want during a rolling deploy. Sessions and
-cache live in Redis, so nothing there needs a disk.
+replicas — the opposite of what you want during a rolling deploy. Sessions,
+cache, and queue use the `database` driver (matching current production), so
+nothing there needs a disk either.
 
 **The `public/storage` symlink survives deploys** because it is baked into the
 web image at build time pointing at `../storage/app/public`, and the
@@ -129,6 +139,169 @@ which also means converting the existing `/storage/...` values in
 That is a contained refactor — one class, one migration — not an architectural
 change, which is the point of keeping all image writes behind `ImageStorage`
 rather than scattering `->store()` calls through the controllers.
+
+## Migrating the running production deployment
+
+CorePath is live at `/var/www/corepath`, served by the VPS's own nginx
+(`corepathbpo.com` + `www`) against a 2 MB MySQL database that is not moving.
+
+**TX-CMA is on the same box** — `cma.texasrenters.com`, its own vhost, its own
+supervisor worker, and a 52 GB database. It is not in scope and must not be
+disturbed. That single fact drives the strategy below.
+
+### Why nginx stays in front (phase 1)
+
+Traefik needs ports 80 and 443, which nginx holds while serving TX-CMA.
+Handing those ports over would take a 52 GB production app offline to migrate a
+2 MB one. So phase 1 changes **only the CorePath vhost**, pointing it at the
+container:
+
+```
+internet :443 → host nginx (certbot, untouched)
+                   ├── cma.texasrenters.com → /var/www/tx-cma   (untouched)
+                   └── corepathbpo.com      → 127.0.0.1:8080
+                                                 └── web container → app
+```
+
+TX-CMA never notices. Certbot renewals keep working for both. Rollback is one
+file and a reload. Traefik arrives in phase 2, once TX-CMA is containerised too
+and the port handover can be planned as a single event.
+
+### The VPS as it stands
+
+| | |
+|---|---|
+| Ubuntu 24.04, **x86_64**, 4 cores, 15 GB RAM, 110 GB free | |
+| Docker 29.4.0 + Compose v5.1.2 | already installed |
+| MySQL 8.0.46 | `bind-address = 127.0.0.1` — needs widening |
+| Redis 7.0.15 | **on the host**, TX-CMA uses `db0`/`db1`; CorePath takes `db2` |
+| `storage/app` | 204 KB — the copy is instant |
+
+**Images must be built on the server.** It is x86_64; images built on an Apple
+Silicon machine will not run. `docker compose build` on the box is fine.
+
+### 1. Prepare the host — no downtime, all additive
+
+```bash
+docker network create edge        # unused until phase 2, harmless
+docker network create platform
+```
+
+Let containers reach MySQL. Existing `127.0.0.1` connections keep working, so
+the running site is unaffected:
+
+```ini
+# /etc/mysql/mysql.conf.d/mysqld.cnf
+bind-address = 127.0.0.1,172.17.0.1
+```
+
+```sql
+CREATE USER 'corepath'@'172.%' IDENTIFIED BY 'a-strong-password';
+GRANT ALL PRIVILEGES ON corepath.* TO 'corepath'@'172.%';
+FLUSH PRIVILEGES;
+```
+
+MySQL 8.0 accepts a comma-separated `bind-address`, so this does not expose
+3306 beyond loopback and the Docker bridge.
+
+### 2. Build the app .env
+
+```bash
+cd /var/www/corepath
+cp .env.docker.example .env.docker      # keep the live .env in place for rollback
+```
+
+**Carry `APP_KEY` over verbatim from the running `.env`.** A new key logs every
+user out and breaks outstanding password-reset links and signed URLs. There are
+no encrypted model casts, so stored data is not at risk.
+
+Set `DB_HOST=host.docker.internal` with the new `'corepath'@'172.%'`
+credentials, keep `DB_DATABASE=corepath`, and leave the session/queue/cache
+drivers on `database` — matching production. Switching those to Redis is a
+separate, later deploy.
+
+### 3. Copy uploads into the volume — no downtime
+
+```bash
+docker volume create corepath_storage-app
+docker run --rm -v corepath_storage-app:/data \
+    -v /var/www/corepath/storage/app:/src:ro alpine \
+    sh -c 'cp -a /src/. /data/ && chown -R 82:82 /data'
+```
+
+`82` is `www-data` in Alpine, not Debian's 33. At 204 KB this is instant; re-run
+it just before step 5 to catch anything uploaded in between.
+
+### 4. Build and verify against live data — still serving from bare metal
+
+```bash
+docker compose build                 # on the server; x86_64
+docker compose up -d app web
+docker compose ps                    # both must report healthy
+curl -sS -o /dev/null -w '%{http_code}\n' -H 'Host: corepathbpo.com' http://127.0.0.1:8080/up
+curl -sS -H 'Host: corepathbpo.com' http://127.0.0.1:8080/ | head -20
+```
+
+The container is on loopback only, so the public site is still bare metal.
+Confirm `/up` returns 200, the homepage renders, login works, and an uploaded
+image loads from `/storage/...`. This runs against **production data** — do not
+exercise writes you are unwilling to keep.
+
+### 5. Cut over — one file, one reload
+
+In `/etc/nginx/sites-available/corepath`, replace the `root`, `index`, and the
+`location ~ \.php$` block with a single proxy. Keep the certbot `listen 443
+ssl` lines and the `:80` redirect exactly as they are:
+
+```nginx
+    location / {
+        proxy_pass http://127.0.0.1:8080;
+        proxy_set_header Host              $host;
+        proxy_set_header X-Real-IP         $remote_addr;
+        proxy_set_header X-Forwarded-For   $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_read_timeout 120s;
+    }
+```
+
+```bash
+nginx -t && systemctl reload nginx      # reload, not restart -- TX-CMA keeps serving
+docker compose up -d                    # queue + scheduler join
+systemctl stop corepath-worker 2>/dev/null || supervisorctl stop corepath-worker
+```
+
+Stop the old supervisor worker or you will have two workers consuming the same
+jobs. Leave `supervisor` itself running — it still owns `tx-cma-worker`.
+
+`reload` keeps existing connections alive and never drops the listening socket,
+so the cutover is not user-visible.
+
+### 6. Rollback
+
+Nothing was migrated away, so reverting is one file:
+
+```bash
+git checkout /etc/nginx/sites-available/corepath   # or restore your backup
+nginx -t && systemctl reload nginx
+docker compose down
+supervisorctl start corepath-worker
+```
+
+The bare-metal code and database are untouched throughout. The only thing that
+lives solely in the container world is anything uploaded while it served, so
+copy that back first:
+
+```bash
+docker run --rm -v corepath_storage-app:/data \
+    -v /var/www/corepath/storage/app:/dest alpine \
+    sh -c 'cp -a /data/. /dest/ && chown -R 33:33 /dest'
+```
+
+### Phase 2 — Traefik
+
+Once TX-CMA is also containerised: bring up `platform/`, delete the `ports:`
+block from the `web` service in each app, and let the Traefik labels take over.
+The labels are already present and inert until then.
 
 ## Zero-downtime deployment
 
