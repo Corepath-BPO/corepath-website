@@ -1,0 +1,125 @@
+# Per-application stack.
+#
+# Contains ONLY this app's services. Traefik, MySQL, and Redis are shared
+# platform services that live in their own compose project (see platform/) and
+# are reached over two pre-existing external networks:
+#
+#   edge     - Traefik reaches `web` here. Nothing else should join it.
+#   platform - app/queue/scheduler reach MySQL and Redis here.
+#
+# Nothing in this file is CorePath-specific except the defaults in .env. To
+# onboard another Laravel app, copy this file, the Dockerfile, and docker/,
+# then set APP_SLUG and APP_HOST in that app's .env.
+name: ${APP_SLUG:-corepath}
+
+# The three PHP services are the same image running different commands, so
+# their build and runtime configuration is defined once here.
+x-php: &php
+  build:
+    context: .
+    target: app
+  image: ${APP_SLUG:-corepath}/app:${APP_VERSION:-latest}
+  restart: unless-stopped
+  env_file: .env
+  extra_hosts:
+    # MySQL runs on the VPS host, not in Docker -- it already holds live data,
+    # so nothing is migrated. This is how the container reaches it, and it is
+    # required on Linux where host.docker.internal is not provided by default.
+    - host.docker.internal:host-gateway
+  volumes:
+    # Only user-generated data is persisted. storage/framework stays inside the
+    # container on purpose: compiled views and per-replica caches are derived
+    # from the image, and persisting them would carry a previous deploy's
+    # compiled Blade forward and share per-replica state between replicas.
+    - storage-app:/var/www/html/storage/app
+    - storage-logs:/var/www/html/storage/logs
+  networks:
+    - internal
+    - platform
+
+services:
+  app:
+    <<: *php
+    # Health check is inherited from the image (pings PHP-FPM over FastCGI).
+
+  web:
+    build:
+      context: .
+      target: web
+    image: ${APP_SLUG:-corepath}/web:${APP_VERSION:-latest}
+    restart: unless-stopped
+    depends_on:
+      app:
+        condition: service_healthy
+    volumes:
+      # Read-only: nginx serves uploaded files but only the app writes them.
+      # Mounted at storage/app so the baked public/storage symlink, which
+      # points at ../storage/app/public, resolves into this volume.
+      - storage-app:/var/www/html/storage/app:ro
+    networks:
+      - internal
+      - edge
+    labels:
+      - traefik.enable=true
+      # Required when a container sits on more than one network, so Traefik
+      # knows which address to route to.
+      - traefik.docker.network=edge
+      # Matches the apex and www. Traefik requests a certificate per hostname
+      # on first request, so an unused www costs nothing.
+      - traefik.http.routers.${APP_SLUG:-corepath}.rule=Host(`${APP_HOST:?APP_HOST is required}`) || Host(`www.${APP_HOST}`)
+      - traefik.http.routers.${APP_SLUG:-corepath}.entrypoints=websecure
+      - traefik.http.routers.${APP_SLUG:-corepath}.tls.certresolver=letsencrypt
+      - traefik.http.services.${APP_SLUG:-corepath}.loadbalancer.server.port=80
+
+  # One-shot, run by bin/deploy.sh before the rollout. Not started by
+  # `docker compose up` -- the profile keeps it out of the default set, so
+  # several replicas can never race each other on the schema.
+  migrate:
+    <<: *php
+    profiles: [tools]
+    restart: "no"
+    command: php artisan migrate --force
+
+  queue:
+    <<: *php
+    # queue:work finishes its current job on SIGTERM. The grace period must
+    # exceed the longest job, or a deploy kills work mid-flight.
+    stop_grace_period: 60s
+    command: php artisan queue:work --sleep=3 --tries=3 --max-time=3600
+    # The image's FastCGI health check does not apply -- this container runs no
+    # FPM. --max-time makes the worker exit hourly; restart brings it back with
+    # freshly loaded code, so a dead worker is a genuine fault.
+    healthcheck:
+      test: ["CMD-SHELL", "pgrep -f 'queue:work' > /dev/null || exit 1"]
+      interval: 30s
+      timeout: 5s
+      start_period: 20s
+      retries: 3
+
+  scheduler:
+    <<: *php
+    # schedule:work is a long-lived process that ticks every minute, so the
+    # host needs no crontab entry.
+    command: php artisan schedule:work
+    healthcheck:
+      test: ["CMD-SHELL", "pgrep -f 'schedule:work' > /dev/null || exit 1"]
+      interval: 30s
+      timeout: 5s
+      start_period: 20s
+      retries: 3
+
+volumes:
+  # Uploaded images, generated PDFs, private documents. The only application
+  # state not in MySQL -- losing it loses every uploaded photo, logo, banner,
+  # resume, and 201 File attachment. Back this up alongside the database.
+  storage-app:
+  # Separate volume so logs can be dropped or rotated without touching data.
+  storage-logs:
+
+networks:
+  internal:
+    driver: bridge
+  edge:
+    external: true
+  platform:
+    external: true
