@@ -1,6 +1,8 @@
 <?php
 
 use App\Models\Employee;
+use App\Models\EmployeeEducation;
+use App\Models\EmployeeWorkExperience;
 use App\Models\User;
 use App\Support\Declaration;
 
@@ -56,4 +58,22 @@ it('marks an unsubmitted 201 file as not yet certified', function (): void {
 
     $response->assertOk();
     expect($response->getContent())->toStartWith('%PDF');
+});
+
+it('renders a multi-page 201 file without failing', function (): void {
+    $employee = Employee::factory()->newHire()->create();
+
+    // Enough rows to overflow a single page, which is where the margin and
+    // table-breaking rules actually matter.
+    EmployeeEducation::factory()->count(25)->for($employee)->create();
+    EmployeeWorkExperience::factory()->count(25)->for($employee)->create();
+
+    $response = $this->actingAs($employee->user)->get(route('my.pds.pdf'));
+    $response->assertOk();
+
+    $content = $response->getContent();
+
+    expect($content)->toStartWith('%PDF')
+        // More than one page object means the document actually paginated.
+        ->and(substr_count($content, '/Type /Page'))->toBeGreaterThan(1);
 });

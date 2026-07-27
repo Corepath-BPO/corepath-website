@@ -3,10 +3,13 @@
 <head>
     <meta charset="utf-8">
     <style>
-        @page { margin: 0; }
+        /* Margins belong to @page, not to a wrapper div. Padding on the
+           wrapper is consumed on the first page only, so every later page
+           started flush against the paper edge. */
+        @page { margin: 28px 36px 40px; }
         * { box-sizing: border-box; }
         body { margin: 0; font-family: 'DejaVu Sans', sans-serif; color: #1f2b3a; font-size: 10px; }
-        .page { padding: 28px 36px 40px; }
+        .page { padding: 0; }
         .header { width: 100%; border-collapse: collapse; margin-bottom: 6px; }
         .header td { vertical-align: middle; }
         .logo { height: 40px; }
@@ -18,8 +21,8 @@
         .photo-ph { width: 76px; height: 76px; border-radius: 8px; background: #eef2f7; text-align: center; line-height: 76px; font-size: 30px; font-weight: bold; color: #7bc043; }
         .name { font-size: 17px; font-weight: bold; color: #0b2545; }
         .sub { color: #5b6b7e; font-size: 10px; }
-        .section-bar { background: #0b2545; color: #fff; padding: 5px 10px; font-size: 9.5px; font-weight: bold; letter-spacing: 1px; text-transform: uppercase; margin: 14px 0 0; }
-        .panel { border: 1px solid #e2e8f0; border-top: none; padding: 6px 12px 8px; }
+        .section-bar { background: #0b2545; color: #fff; padding: 5px 10px; font-size: 9.5px; font-weight: bold; letter-spacing: 1px; text-transform: uppercase; margin: 14px 0 0; page-break-inside: avoid; }
+        .panel { border: 1px solid #e2e8f0; padding: 6px 12px 8px; }
         .kv { width: 100%; border-collapse: collapse; }
         .kv td { padding: 5px 6px; vertical-align: top; width: 50%; }
         .k { color: #6b7a8d; font-size: 8px; text-transform: uppercase; letter-spacing: .5px; display: block; margin-bottom: 2px; }
@@ -33,6 +36,20 @@
         .yn-yes { color: #b45309; }
         .yn-no { color: #4b5563; }
         .avoid { page-break-inside: avoid; }
+
+        /* Long tables must be allowed to split, but never mid-row, and the
+           header row repeats on each continuation page so a table carried
+           over is still readable. */
+        table.grid { page-break-inside: auto; }
+        table.grid thead { display: table-header-group; }
+        table.grid tr, .kv tr, .decl tr { page-break-inside: avoid; }
+
+        /* dompdf implements page-break-inside and table-header-group but NOT
+           page-break-after, so keeping a heading with its content has to be
+           done by not splitting the short blocks at all. */
+        .kv { page-break-inside: avoid; }
+        .panel { page-break-inside: auto; }
+
         .footer { margin-top: 18px; color: #9aa7b5; font-size: 8px; text-align: center; }
     </style>
 </head>
