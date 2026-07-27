@@ -68,9 +68,11 @@ jobs:
           host: ${{ secrets.VPS_HOST }}
           username: ${{ secrets.VPS_USERNAME }}
           key: ${{ secrets.VPS_SSH_KEY }}
-          # Fail the workflow if any command fails, rather than reporting a
-          # green deploy that did nothing.
-          script_stop: true
+          # No script_stop here: this pinned action version does not accept it
+          # and only warns, so it never did anything. bin/deploy.sh runs with
+          # `set -euo pipefail` and its exit code propagates, which is what
+          # actually fails the workflow.
+          #
           # Building the image on the server takes a few minutes.
           command_timeout: 20m
           # /opt/corepath is the containers' checkout. The old bare-metal path
