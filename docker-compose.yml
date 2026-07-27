@@ -165,12 +165,25 @@ services:
       retries: 3
 
 volumes:
-  # Uploaded images, generated PDFs, private documents. The only application
-  # state not in MySQL -- losing it loses every uploaded photo, logo, banner,
-  # resume, and 201 File attachment. Back this up alongside the database.
+  # Declared external because they were created by hand during the bare-metal
+  # cutover, before compose ever ran. Without this, compose warns on every
+  # command that it does not own them -- and, more importantly, the config
+  # would not describe what is actually on the server.
+  #
+  # Create them on a fresh host with:
+  #   docker volume create <project>_storage-app
+  #   docker volume create <project>_storage-logs
+  #
+  # storage-app holds uploaded photos, logos, banners, resumes, and 201 File
+  # attachments -- the only application state not in MySQL. Back it up
+  # alongside the database. storage-logs is separate so logs can be rotated or
+  # dropped without touching data.
   storage-app:
-  # Separate volume so logs can be dropped or rotated without touching data.
+    external: true
+    name: ${APP_SLUG:-corepath}_storage-app
   storage-logs:
+    external: true
+    name: ${APP_SLUG:-corepath}_storage-logs
 
 networks:
   internal:

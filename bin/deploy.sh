@@ -108,6 +108,13 @@ for service in "${ROLLING_SERVICES[@]}"; do
     # shellcheck disable=SC2086
     wait_for_health $new_ids
 
+    # Wait out nginx's DNS cache before killing the old container. nginx
+    # resolves the app upstream with `valid=2s`, so for up to that long it can
+    # still be routing to an address that is about to disappear. Retiring
+    # immediately cost 3 of 383 requests in a measured deploy.
+    echo "Draining (waiting out the upstream DNS TTL)..."
+    sleep 5
+
     echo "Retiring old containers..."
     # shellcheck disable=SC2086
     docker stop $old_ids >/dev/null
