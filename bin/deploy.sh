@@ -33,27 +33,36 @@ HEALTH_TIMEOUT=120
 
 log() { printf '\n\033[1m==> %s\033[0m\n' "$1"; }
 
-# Wait until every container id passed in reports healthy.
-wait_for_health() {
+# How many replicas of a service are ready right now.
+#
+# Counts rather than tracking specific container ids. Compose removes and
+# renames containers during scaling, so an id captured a moment ago may already
+# be gone -- `docker inspect` then fails with "no such object" and, under
+# `set -e`, kills the deploy mid-roll. A count cannot go stale.
+ready_count() {
+    local service=$1 id state n=0
+
+    for id in $($COMPOSE ps -q "$service" 2>/dev/null); do
+        state=$(docker inspect -f \
+            '{{if .State.Health}}{{.State.Health.Status}}{{else}}{{.State.Status}}{{end}}' \
+            "$id" 2>/dev/null) || continue
+        [[ "$state" == "healthy" || "$state" == "running" ]] && n=$((n + 1))
+    done
+
+    echo "$n"
+}
+
+# Wait until a service has at least $2 ready replicas.
+wait_for_ready() {
+    local service=$1 want=$2
     local deadline=$((SECONDS + HEALTH_TIMEOUT))
-    local ids=("$@")
 
     while (( SECONDS < deadline )); do
-        local pending=0
-        for id in "${ids[@]}"; do
-            local state
-            state=$(docker inspect -f '{{if .State.Health}}{{.State.Health.Status}}{{else}}none{{end}}' "$id")
-            case "$state" in
-                healthy) ;;
-                none)    ;;   # no health check defined; treat as ready
-                *)       pending=1 ;;
-            esac
-        done
-        (( pending == 0 )) && return 0
+        (( $(ready_count "$service") >= want )) && return 0
         sleep 2
     done
 
-    echo "Timed out after ${HEALTH_TIMEOUT}s waiting for containers to become healthy." >&2
+    echo "Timed out after ${HEALTH_TIMEOUT}s waiting for $want ready $service replica(s)." >&2
     return 1
 }
 
@@ -88,25 +97,26 @@ $COMPOSE run --rm migrate
 for service in "${ROLLING_SERVICES[@]}"; do
     log "Rolling $service"
 
-    old_ids=$($COMPOSE ps -q "$service" || true)
-    old_count=$(echo "$old_ids" | grep -c . || true)
+    # Converge to a single replica first. A deploy that failed part way through
+    # leaves extra containers behind; without this, the doubling below computes
+    # from the wrong base and the sprawl compounds with every failed run.
+    $COMPOSE up -d --no-deps --no-recreate --scale "$service=1" "$service"
 
-    if [[ "$old_count" -eq 0 ]]; then
-        # Nothing running yet (first deploy): just bring it up.
+    old_ids=$($COMPOSE ps -q "$service" || true)
+
+    if [[ -z "$old_ids" ]]; then
+        log "$service is not running yet; starting it"
         $COMPOSE up -d --no-deps "$service"
+        wait_for_ready "$service" 1
         continue
     fi
 
-    # --no-recreate leaves the existing containers alone, so scaling to double
-    # adds new ones built from the new image while the old ones keep serving.
-    $COMPOSE up -d --no-deps --no-recreate --scale "$service=$((old_count * 2))" "$service"
+    # --no-recreate leaves the existing container alone, so scaling to two adds
+    # one built from the new image while the old one keeps serving.
+    $COMPOSE up -d --no-deps --no-recreate --scale "$service=2" "$service"
 
-    all_ids=$($COMPOSE ps -q "$service")
-    new_ids=$(comm -13 <(echo "$old_ids" | sort) <(echo "$all_ids" | sort))
-
-    echo "Waiting for replacements to become healthy..."
-    # shellcheck disable=SC2086
-    wait_for_health $new_ids
+    echo "Waiting for the replacement to become healthy..."
+    wait_for_ready "$service" 2
 
     # Wait out nginx's DNS cache before killing the old container. nginx
     # resolves the app upstream with `valid=2s`, so for up to that long it can
@@ -115,14 +125,16 @@ for service in "${ROLLING_SERVICES[@]}"; do
     echo "Draining (waiting out the upstream DNS TTL)..."
     sleep 5
 
-    echo "Retiring old containers..."
+    echo "Retiring the old container..."
+    # Tolerant of already-gone ids: compose may have reaped one during scaling,
+    # and a failure here must not abort a deploy that has already succeeded.
     # shellcheck disable=SC2086
-    docker stop $old_ids >/dev/null
+    docker stop $old_ids >/dev/null 2>&1 || true
     # shellcheck disable=SC2086
-    docker rm $old_ids >/dev/null
+    docker rm $old_ids >/dev/null 2>&1 || true
 
-    # Return the service to its normal replica count.
-    $COMPOSE up -d --no-deps --no-recreate --scale "$service=$old_count" "$service"
+    $COMPOSE up -d --no-deps --no-recreate --scale "$service=1" "$service"
+    echo "$service: $(ready_count "$service") ready"
 done
 
 for service in "${RECREATE_SERVICES[@]}"; do
