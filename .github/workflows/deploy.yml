@@ -62,20 +62,40 @@ jobs:
     environment: production
 
     steps:
+      # Plain ssh rather than a third-party action, so the connection can be
+      # retried. GitHub runners intermittently fail to reach this host with
+      # "dial tcp :22: i/o timeout" -- roughly two attempts in five. The VPS is
+      # not the cause: no firewall, no fail2ban, load under 0.3, sshd well
+      # inside MaxStartups, and connections from other networks succeed
+      # throughout. Retrying from a fresh attempt clears it.
       - name: Deploy to VPS
-        uses: appleboy/ssh-action@0ff4204d59e8e51228ff73bce53f80d53301dee2 # v1.2.5
-        with:
-          host: ${{ secrets.VPS_HOST }}
-          username: ${{ secrets.VPS_USERNAME }}
-          key: ${{ secrets.VPS_SSH_KEY }}
-          # No script_stop here: this pinned action version does not accept it
-          # and only warns, so it never did anything. bin/deploy.sh runs with
-          # `set -euo pipefail` and its exit code propagates, which is what
-          # actually fails the workflow.
-          #
-          # Building the image on the server takes a few minutes.
-          command_timeout: 20m
-          # /opt/corepath is the containers' checkout. The old bare-metal path
-          # (/var/www/corepath/deploy.sh) no longer serves traffic and now
-          # refuses to run.
-          script: cd /opt/corepath && ./bin/deploy.sh
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USERNAME: ${{ secrets.VPS_USERNAME }}
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+        run: |
+          set -euo pipefail
+          mkdir -p ~/.ssh
+          printf '%s\n' "$VPS_SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+
+          for attempt in 1 2 3; do
+            echo "::group::Deploy attempt $attempt"
+            if ssh -i ~/.ssh/deploy_key \
+                   -o StrictHostKeyChecking=accept-new \
+                   -o ConnectTimeout=30 \
+                   -o ServerAliveInterval=30 \
+                   "$VPS_USERNAME@$VPS_HOST" \
+                   'cd /opt/corepath && ./bin/deploy.sh'; then
+              echo "::endgroup::"
+              exit 0
+            fi
+            echo "::endgroup::"
+            echo "Attempt $attempt failed."
+            # Written as an if, not `[ ] && sleep`: under set -e a failing
+            # test as the last command of the loop body exits the script.
+            if [ "$attempt" -lt 3 ]; then sleep 30; fi
+          done
+
+          echo "All deploy attempts failed." >&2
+          exit 1
