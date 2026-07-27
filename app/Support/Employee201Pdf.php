@@ -27,6 +27,11 @@ class Employee201Pdf
             'pds' => $pds,
             'logo' => self::brandLogo(),
             'photo' => self::employeePhoto($employee),
+            // The wording as it stands now, plus what this employee actually
+            // accepted. An uncertified file prints as such rather than
+            // silently omitting the section.
+            'declarationBlocks' => Declaration::blocks(),
+            'declaration' => $employee->declarations()->with('acceptedBy')->first(),
         ])->setPaper('a4')->stream('201-File-'.Str::slug((string) $employee->user?->name).'.pdf');
     }
 

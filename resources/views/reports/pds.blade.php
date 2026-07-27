@@ -232,6 +232,40 @@
         </table>
     </div>
 
+    {{-- The certification the employee accepted, reproduced on the printed
+         record. A declaration that exists only in the database is far weaker
+         evidence than one carried on the document it certifies. --}}
+    <div class="section-bar">XV. Certification &amp; Consent</div>
+    <div class="panel">
+        @foreach ($declarationBlocks as $block)
+            <p style="margin:6px 0 2px;font-weight:bold;font-size:9px;text-transform:uppercase;letter-spacing:0.5px;">{{ $block['title'] }}</p>
+            @foreach (preg_split('/\n+/', $block['body']) as $paragraph)
+                <p style="margin:0 0 4px;font-size:8.5px;line-height:1.45;text-align:justify;">{{ $paragraph }}</p>
+            @endforeach
+        @endforeach
+
+        @if ($declaration)
+            <table class="kv" style="margin-top:8px;border-top:1px solid #e2e8f0;">
+                <tr>
+                    <td><strong>Accepted by</strong><br>{{ $declaration->acceptedBy?->name ?? '—' }}</td>
+                    <td><strong>Accepted on</strong><br>{{ $declaration->accepted_at?->format('M d, Y g:i A') ?? '—' }}</td>
+                </tr>
+                <tr>
+                    <td><strong>Declaration version</strong><br>{{ $declaration->version }}</td>
+                    <td><strong>Recorded from</strong><br>{{ $declaration->ip_address ?? '—' }}</td>
+                </tr>
+            </table>
+            <p style="margin:6px 0 0;font-size:8px;color:#6b7a8d;">
+                Accepted electronically. Consents recorded:
+                {{ implode(', ', array_keys(array_filter($declaration->consents ?? []))) }}.
+            </p>
+        @else
+            <p style="margin:8px 0 0;font-size:8.5px;color:#a04040;font-weight:bold;">
+                NOT YET CERTIFIED &mdash; this 201 File has not been submitted with the declaration.
+            </p>
+        @endif
+    </div>
+
     <div class="footer">Generated {{ now()->format('M d, Y g:i A') }} &middot; {{ config('app.name') }} &middot; This document is system-generated from the employee 201 File.</div>
 </div>
 </body>
