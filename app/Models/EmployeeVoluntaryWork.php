@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\LogsFileHistory;
 use Database\Factories\EmployeeVoluntaryWorkFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -13,6 +14,8 @@ class EmployeeVoluntaryWork extends Model
 {
     /** @use HasFactory<EmployeeVoluntaryWorkFactory> */
     use HasFactory;
+
+    use LogsFileHistory;
 
     protected $table = 'employee_voluntary_works';
 

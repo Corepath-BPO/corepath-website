@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\DocumentCategory;
+use App\Models\Concerns\LogsFileHistory;
 use Database\Factories\EmployeeDocumentFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -15,6 +16,8 @@ class EmployeeDocument extends Model
 {
     /** @use HasFactory<EmployeeDocumentFactory> */
     use HasFactory;
+
+    use LogsFileHistory;
 
     protected static function booted(): void
     {

@@ -22,6 +22,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
     'phone',
     'employment_status',
     'file_submitted_at',
+    'declaration_required',
     'leave_balance',
     'leave_accrued_ytd',
     'leave_accrual_year',
@@ -43,6 +44,20 @@ class Employee extends Model
     use HasFactory;
 
     /**
+     * Defaults applied to new instances.
+     *
+     * declaration_required is set here as well as on the column: a model
+     * created through the factory is not refreshed from the database, so
+     * relying on the column default alone leaves the attribute null in memory
+     * and every permission check reading it silently fails closed.
+     *
+     * @var array<string, mixed>
+     */
+    protected $attributes = [
+        'declaration_required' => true,
+    ];
+
+    /**
      * Get the attributes that should be cast.
      *
      * @return array<string, string>
@@ -53,6 +68,7 @@ class Employee extends Model
             'hire_date' => 'date',
             'birthdate' => 'date',
             'file_submitted_at' => 'datetime',
+            'declaration_required' => 'boolean',
             'job_description' => 'array',
             'employment_status' => EmploymentStatus::class,
             'leave_balance' => 'float',
@@ -224,6 +240,39 @@ class Employee extends Model
     public function declarations(): HasMany
     {
         return $this->hasMany(EmployeeDeclaration::class)->latest('accepted_at');
+    }
+
+    /**
+     * Audit history for the 201 File, newest first.
+     *
+     * @return HasMany<EmployeeFileLog, $this>
+     */
+    public function fileLogs(): HasMany
+    {
+        return $this->hasMany(EmployeeFileLog::class)->latest();
+    }
+
+    /**
+     * Requests from this employee to have their 201 File corrected.
+     *
+     * @return HasMany<EmployeeChangeRequest, $this>
+     */
+    public function changeRequests(): HasMany
+    {
+        return $this->hasMany(EmployeeChangeRequest::class)->latest();
+    }
+
+    /**
+     * Whether this employee may still edit their own 201 File.
+     *
+     * True only while a new hire is filling it in through onboarding. Staff
+     * who joined before the declaration shipped are exempt from certifying but
+     * are still read-only -- corrections go through a change request either
+     * way.
+     */
+    public function ownerCanEditFile(): bool
+    {
+        return $this->declaration_required && ! $this->hasSubmittedFile();
     }
 
     /**

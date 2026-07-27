@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\LogsFileHistory;
 use Database\Factories\EmployeePdsFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -36,6 +37,8 @@ class EmployeePds extends Model
 {
     /** @use HasFactory<EmployeePdsFactory> */
     use HasFactory;
+
+    use LogsFileHistory;
 
     protected $table = 'employee_pds';
 

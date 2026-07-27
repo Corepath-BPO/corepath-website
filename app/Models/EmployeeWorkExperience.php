@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\AppointmentStatus;
+use App\Models\Concerns\LogsFileHistory;
 use Database\Factories\EmployeeWorkExperienceFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -14,6 +15,8 @@ class EmployeeWorkExperience extends Model
 {
     /** @use HasFactory<EmployeeWorkExperienceFactory> */
     use HasFactory;
+
+    use LogsFileHistory;
 
     protected $table = 'employee_work_experiences';
 

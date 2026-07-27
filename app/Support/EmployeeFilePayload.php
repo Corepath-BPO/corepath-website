@@ -7,8 +7,10 @@ use App\Enums\DocumentCategory;
 use App\Enums\EducationLevel;
 use App\Enums\LdType;
 use App\Models\Employee;
+use App\Models\EmployeeChangeRequest;
 use App\Models\EmployeeDocument;
 use App\Models\EmployeeEducation;
+use App\Models\EmployeeFileLog;
 
 class EmployeeFilePayload
 {
@@ -67,6 +69,33 @@ class EmployeeFilePayload
             'references' => $employee->references->sortBy('name')->values(),
             'skills' => $employee->skills->sortBy('value')->values(),
             'documents' => self::documents($employee, $mode),
+            // Audit trail. Shown to the employee too: the file is about them,
+            // and HR edits it on their behalf, so they should be able to see
+            // what changed without asking.
+            'history' => $employee->fileLogs()->with('user:id,name')->limit(50)->get()
+                ->map(fn (EmployeeFileLog $log): array => [
+                    'id' => $log->id,
+                    'section' => $log->section,
+                    'action' => $log->action,
+                    'subject' => $log->subject,
+                    'changes' => $log->changes,
+                    'by' => $log->user?->name,
+                    'at' => $log->created_at?->diffForHumans(),
+                ])
+                ->values(),
+            'changeRequests' => $employee->changeRequests()->with('reviewedBy:id,name')->limit(20)->get()
+                ->map(fn (EmployeeChangeRequest $changeRequest): array => [
+                    'id' => $changeRequest->id,
+                    'section' => $changeRequest->section,
+                    'body' => $changeRequest->body,
+                    'status' => $changeRequest->status->value,
+                    'statusLabel' => $changeRequest->status->label(),
+                    'reviewNote' => $changeRequest->review_note,
+                    'reviewedBy' => $changeRequest->reviewedBy?->name,
+                    'attachmentName' => $changeRequest->attachment_name,
+                    'createdAt' => $changeRequest->created_at?->diffForHumans(),
+                ])
+                ->values(),
             'options' => [
                 'educationLevels' => self::enumOptions(EducationLevel::cases()),
                 'appointmentStatuses' => self::enumOptions(AppointmentStatus::cases()),

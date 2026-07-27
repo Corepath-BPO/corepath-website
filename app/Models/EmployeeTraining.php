@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\LdType;
+use App\Models\Concerns\LogsFileHistory;
 use Database\Factories\EmployeeTrainingFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -14,6 +15,8 @@ class EmployeeTraining extends Model
 {
     /** @use HasFactory<EmployeeTrainingFactory> */
     use HasFactory;
+
+    use LogsFileHistory;
 
     protected $table = 'employee_trainings';
 

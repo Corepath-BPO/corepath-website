@@ -27,15 +27,27 @@ class EmployeePolicy
             return true;
         }
 
-        return $employee->user_id === $user->id && ! $employee->hasSubmittedFile();
+        return $employee->user_id === $user->id && $employee->ownerCanEditFile();
     }
 
     /**
      * Whether the employee may submit their 201 File and accept the
-     * declaration. Only the owner, and only while it is still unsubmitted.
+     * declaration. Only the owner, only while unsubmitted, and only when a
+     * declaration is actually required of them -- staff who predate the
+     * declaration are not made to certify retroactively.
      */
     public function submitFile(User $user, Employee $employee): bool
     {
-        return $employee->user_id === $user->id && ! $employee->hasSubmittedFile();
+        return $employee->user_id === $user->id
+            && $employee->declaration_required
+            && ! $employee->hasSubmittedFile();
+    }
+
+    /**
+     * Anyone who can see the file may ask for it to be corrected.
+     */
+    public function requestFileChange(User $user, Employee $employee): bool
+    {
+        return $employee->user_id === $user->id;
     }
 }

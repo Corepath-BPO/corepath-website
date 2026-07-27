@@ -9,6 +9,7 @@ use App\Http\Controllers\Admin\CareerController;
 use App\Http\Controllers\Admin\CompanyDashboardController;
 use App\Http\Controllers\Admin\ContactRequestController;
 use App\Http\Controllers\Admin\DepartmentController;
+use App\Http\Controllers\Admin\EmployeeChangeRequestController as AdminEmployeeChangeRequestController;
 use App\Http\Controllers\Admin\HrDashboardController;
 use App\Http\Controllers\Admin\InventoryDashboardController;
 use App\Http\Controllers\Admin\IssuanceController;
@@ -25,6 +26,7 @@ use App\Http\Controllers\AssetRequestController;
 use App\Http\Controllers\CareerController as PublicCareerController;
 use App\Http\Controllers\ContactRequestController as PublicContactRequestController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\Employee\EmployeeChangeRequestController;
 use App\Http\Controllers\Employee\EmployeeChildController;
 use App\Http\Controllers\Employee\EmployeeDocumentController;
 use App\Http\Controllers\Employee\EmployeeEducationController;
@@ -121,6 +123,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('my/201-file', [My201FileController::class, 'show'])->name('my.pds.show');
         Route::get('my/201-file/pdf', [My201FileController::class, 'pdf'])->name('my.pds.pdf');
         Route::post('my/201-file/submit', [My201FileController::class, 'submit'])->name('my.pds.submit');
+        Route::post('my/201-file/change-requests', [EmployeeChangeRequestController::class, 'store'])->name('my.change-requests.store');
         Route::put('my/201-file/personal', [EmployeePdsController::class, 'update'])->name('my.pds.update');
         Route::post('my/201-file/educations', [EmployeeEducationController::class, 'store'])->name('my.educations.store');
         Route::put('my/201-file/educations/{education}', [EmployeeEducationController::class, 'update'])->name('my.educations.update');
@@ -153,6 +156,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::prefix('admin')->name('admin.')->middleware(['admin', 'module'])->group(function () {
             // One dashboard per workspace; the sidebar switcher lands here.
             Route::get('hr', HrDashboardController::class)->name('hr.dashboard');
+
+            // 201 File correction requests. Staff cannot edit a declared file,
+            // so HR works from this queue.
+            Route::get('change-requests', [AdminEmployeeChangeRequestController::class, 'index'])->name('change-requests.index');
+            Route::put('change-requests/{changeRequest}', [AdminEmployeeChangeRequestController::class, 'update'])->name('change-requests.update');
+            Route::get('change-requests/{changeRequest}/attachment', [AdminEmployeeChangeRequestController::class, 'attachment'])->name('change-requests.attachment');
             Route::get('recruitment', RecruitmentDashboardController::class)->name('recruitment.dashboard');
             Route::get('inventory', InventoryDashboardController::class)->name('inventory.dashboard');
             Route::get('company', CompanyDashboardController::class)->name('company.dashboard');
