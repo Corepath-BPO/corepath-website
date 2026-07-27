@@ -20,13 +20,20 @@ x-php: &php
     target: app
   image: ${APP_SLUG:-corepath}/app:${APP_VERSION:-latest}
   restart: unless-stopped
-  env_file: .env
+  # Separate from the bare-metal .env so both can run side by side during
+  # cutover. Rename to .env once bare metal is retired.
+  env_file: .env.docker
   extra_hosts:
-    # MySQL runs on the VPS host, not in Docker -- it already holds live data,
-    # so nothing is migrated. This is how the container reaches it, and it is
-    # required on Linux where host.docker.internal is not provided by default.
+    # Reaches host services (Redis) from the container. Required on Linux,
+    # where host.docker.internal is not provided by default.
     - host.docker.internal:host-gateway
   volumes:
+    # MySQL runs on the VPS host and already holds live data. Connecting over
+    # its Unix socket rather than TCP means no mysqld restart (bind-address is
+    # not dynamic in MySQL 8.0, and restarting would interrupt the 52GB TX-CMA
+    # instance on the same server), no new grant -- socket connections
+    # authenticate as 'user'@'localhost' -- and no TCP exposure at all.
+    - ${DB_SOCKET_PATH:-/var/run/mysqld/mysqld.sock}:/var/run/mysqld/mysqld.sock
     # Only user-generated data is persisted. storage/framework stays inside the
     # container on purpose: compiled views and per-replica caches are derived
     # from the image, and persisting them would carry a previous deploy's

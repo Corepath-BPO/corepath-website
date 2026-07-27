@@ -180,44 +180,40 @@ and the port handover can be planned as a single event.
 **Images must be built on the server.** It is x86_64; images built on an Apple
 Silicon machine will not run. `docker compose build` on the box is fine.
 
-### 1. Prepare the host — no downtime, all additive
+### 1. Prepare the host — no downtime, nothing restarted
 
 ```bash
 docker network create edge        # unused until phase 2, harmless
 docker network create platform
 ```
 
-Let containers reach MySQL. Existing `127.0.0.1` connections keep working, so
-the running site is unaffected:
+That is the entire host preparation. **MySQL is not touched.**
 
-```ini
-# /etc/mysql/mysql.conf.d/mysqld.cnf
-bind-address = 127.0.0.1,172.17.0.1
-```
+The container connects to MySQL over its Unix socket, which compose bind-mounts
+from `/var/run/mysqld/mysqld.sock`. The socket is already world-accessible
+(`srwxrwxrwx`), so this needs no restart, no configuration change, and no new
+grant — socket connections authenticate as `'user'@'localhost'`, which the
+existing credentials already are.
 
-```sql
-CREATE USER 'corepath'@'172.%' IDENTIFIED BY 'a-strong-password';
-GRANT ALL PRIVILEGES ON corepath.* TO 'corepath'@'172.%';
-FLUSH PRIVILEGES;
-```
-
-MySQL 8.0 accepts a comma-separated `bind-address`, so this does not expose
-3306 beyond loopback and the Docker bridge.
+Do **not** switch MySQL to TCP for this. `bind-address` is not dynamic in
+MySQL 8.0, so widening it requires restarting `mysqld` — and that same instance
+holds TX-CMA's 52 GB database. A socket mount avoids the restart entirely and
+keeps 3306 on loopback.
 
 ### 2. Build the app .env
 
 ```bash
 cd /var/www/corepath
-cp .env.docker.example .env.docker      # keep the live .env in place for rollback
+cp .env.docker.example .env.docker      # the live .env stays untouched
 ```
 
 **Carry `APP_KEY` over verbatim from the running `.env`.** A new key logs every
 user out and breaks outstanding password-reset links and signed URLs. There are
 no encrypted model casts, so stored data is not at risk.
 
-Set `DB_HOST=host.docker.internal` with the new `'corepath'@'172.%'`
-credentials, keep `DB_DATABASE=corepath`, and leave the session/queue/cache
-drivers on `database` — matching production. Switching those to Redis is a
+Copy `DB_DATABASE`, `DB_USERNAME`, and `DB_PASSWORD` across from the live
+`.env` unchanged — the same database, the same user. Leave the session, queue,
+and cache drivers on `database`, matching production. Switching those to Redis is a
 separate, later deploy.
 
 ### 3. Copy uploads into the volume — no downtime
