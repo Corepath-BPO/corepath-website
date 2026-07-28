@@ -35,6 +35,13 @@
         <env name="DB_DATABASE" value="corepath_testing"/>
         <env name="DB_HOST" value="127.0.0.1"/>
         <env name="DB_PORT" value="3306"/>
+        <!--
+            Stated here rather than inherited from .env, so the suite does not
+            depend on whatever database a given machine happens to point at.
+            CI provisions a matching throwaway MySQL service.
+        -->
+        <env name="DB_USERNAME" value="root"/>
+        <env name="DB_PASSWORD" value=""/>
         <env name="DB_URL" value=""/>
         <env name="MAIL_MAILER" value="array"/>
         <env name="QUEUE_CONNECTION" value="sync"/>

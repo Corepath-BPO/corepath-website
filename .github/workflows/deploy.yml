@@ -17,6 +17,24 @@ jobs:
   ci:
     runs-on: ubuntu-latest
 
+    # The suite runs on MySQL, not SQLite. SQLite does not enforce rules MySQL
+    # does -- a migration that dropped an index a foreign key relied on passed
+    # the whole suite and then failed the production deploy with errno 1553.
+    # A throwaway service, matching phpunit.xml.
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ALLOW_EMPTY_PASSWORD: "yes"
+          MYSQL_DATABASE: corepath_testing
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping --silent"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+
     steps:
       - name: Checkout code
         uses: actions/checkout@v6
@@ -27,8 +45,9 @@ jobs:
           php-version: "8.4"
           tools: composer:v2
           # Must satisfy the ext-* requirements in composer.json, or the
-          # install below fails its platform check.
-          extensions: calendar, exif, gd, zip
+          # install below fails its platform check. pdo_mysql is listed
+          # explicitly because the suite now runs against the MySQL service.
+          extensions: calendar, exif, gd, zip, pdo_mysql
 
       - name: Setup Node
         uses: actions/setup-node@v6
