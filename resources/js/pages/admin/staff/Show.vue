@@ -538,7 +538,12 @@ const employmentTone = (status: string) => {
                     </dl>
                 </Card>
 
-                <div class="flex flex-col gap-3">
+                <!--
+                    Carded like every other section in this tab. It was the one
+                    bare block, which left its heading and action sitting on the
+                    page background while its neighbours had a surface.
+                -->
+                <Card class="gap-0 p-5">
                     <div
                         class="flex flex-wrap items-center justify-between gap-2"
                     >
@@ -558,12 +563,14 @@ const employmentTone = (status: string) => {
                             <Copy class="mr-1 size-4" /> Copy from position
                         </Button>
                     </div>
-                    <JobDescriptionEditor
-                        :model-value="staff.job_description"
-                        :can-edit="true"
-                        :endpoint="adminStaff.jobDescription(staff.id).url"
-                    />
-                </div>
+                    <div class="mt-4">
+                        <JobDescriptionEditor
+                            :model-value="staff.job_description"
+                            :can-edit="true"
+                            :endpoint="adminStaff.jobDescription(staff.id).url"
+                        />
+                    </div>
+                </Card>
             </TabsContent>
 
             <!-- ACCOUNTS -->
