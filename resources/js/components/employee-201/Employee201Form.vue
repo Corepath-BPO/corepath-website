@@ -415,8 +415,13 @@ onBeforeUnmount(() => {
 
 <template>
     <div class="flex flex-col gap-6">
+        <!--
+            320px, matching the job description editor: the two tabs sit behind
+            the same tab strip, and a nav that changes width between them reads
+            as the page jumping.
+        -->
         <div
-            class="lg:grid lg:grid-cols-[210px_minmax(0,1fr)] lg:items-start lg:gap-8"
+            class="lg:grid lg:grid-cols-[320px_minmax(0,1fr)] lg:items-start lg:gap-8"
         >
             <!-- Section navigator -->
             <nav

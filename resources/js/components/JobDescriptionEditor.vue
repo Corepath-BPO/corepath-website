@@ -113,7 +113,7 @@ onBeforeUnmount(() => observer?.disconnect());
 
 <template>
     <div
-        class="lg:grid lg:grid-cols-[210px_minmax(0,1fr)] lg:items-start lg:gap-8"
+        class="lg:grid lg:grid-cols-[320px_minmax(0,1fr)] lg:items-start lg:gap-8"
     >
         <!-- Section navigator -->
         <nav
@@ -140,6 +140,14 @@ onBeforeUnmount(() => observer?.disconnect());
                     </button>
                 </li>
             </ul>
+
+            <!--
+                Anything the page wants alongside the editor rather than above
+                it. Kept inside the sticky column so it scrolls with the nav.
+            -->
+            <div v-if="$slots.sidebar" class="mt-6 flex flex-col gap-4">
+                <slot name="sidebar" />
+            </div>
         </nav>
 
         <div class="flex min-w-0 flex-col gap-6">

@@ -533,41 +533,16 @@ const employmentTone = (status: string) => {
             </TabsList>
 
             <!-- EMPLOYMENT -->
-            <TabsContent value="employment" class="flex flex-col gap-4">
-                <Card class="gap-0 p-5">
-                    <h2
-                        class="text-xs font-bold tracking-wider text-muted-foreground uppercase"
-                    >
-                        Employment Details
-                    </h2>
-                    <dl class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                        <div v-for="item in employment" :key="item.label">
-                            <dt class="text-xs text-muted-foreground">
-                                {{ item.label }}
-                            </dt>
-                            <dd class="mt-0.5 text-sm font-medium">
-                                {{ item.value ?? '—' }}
-                            </dd>
-                        </div>
-                    </dl>
-                </Card>
-
-                <Card class="gap-0 p-5">
-                    <SalaryHistory
-                        :salaries="salaries"
-                        :options="salaryOptions"
-                        :store-url="adminStaffSalaries.store(staff.id).url"
-                    />
-                </Card>
-
-                <!--
-                    Carded like every other section in this tab. It was the one
-                    bare block, which left its heading and action sitting on the
-                    page background while its neighbours had a surface.
-                -->
+            <!--
+                One card. The job description editor already owns a sticky side
+                column for its section nav, so the employment facts and salary
+                history go in there rather than stacking three cards down the
+                page and pushing the editor below the fold.
+            -->
+            <TabsContent value="employment">
                 <Card class="gap-0 p-5">
                     <div
-                        class="flex flex-wrap items-center justify-between gap-2"
+                        class="mb-4 flex flex-wrap items-center justify-between gap-2"
                     >
                         <h2
                             class="text-xs font-bold tracking-wider text-muted-foreground uppercase"
@@ -585,13 +560,55 @@ const employmentTone = (status: string) => {
                             <Copy class="mr-1 size-4" /> Copy from position
                         </Button>
                     </div>
-                    <div class="mt-4">
-                        <JobDescriptionEditor
-                            :model-value="staff.job_description"
-                            :can-edit="true"
-                            :endpoint="adminStaff.jobDescription(staff.id).url"
-                        />
-                    </div>
+                    <JobDescriptionEditor
+                        :model-value="staff.job_description"
+                        :can-edit="true"
+                        :endpoint="adminStaff.jobDescription(staff.id).url"
+                    >
+                        <!--
+                            No boxes here: the sidebar already sits inside a
+                            card, and bordering each block again nests a surface
+                            in a surface. A rule between them is enough.
+                        -->
+                        <template #sidebar>
+                            <div class="border-t pt-4">
+                                <h3
+                                    class="text-xs font-bold tracking-wider text-muted-foreground uppercase"
+                                >
+                                    Employment Details
+                                </h3>
+                                <dl class="mt-3 grid gap-3">
+                                    <div
+                                        v-for="item in employment"
+                                        :key="item.label"
+                                    >
+                                        <dt
+                                            class="text-xs text-muted-foreground"
+                                        >
+                                            {{ item.label }}
+                                        </dt>
+                                        <dd class="mt-0.5 text-sm font-medium">
+                                            {{ item.value ?? '—' }}
+                                        </dd>
+                                    </div>
+                                </dl>
+                            </div>
+
+                            <!--
+                                Scrolls rather than squeezes: the history is a
+                                five-column table in a 320px column.
+                            -->
+                            <div class="overflow-x-auto border-t pt-4">
+                                <SalaryHistory
+                                    :salaries="salaries"
+                                    :options="salaryOptions"
+                                    :store-url="
+                                        adminStaffSalaries.store(staff.id).url
+                                    "
+                                />
+                            </div>
+                        </template>
+                    </JobDescriptionEditor>
                 </Card>
             </TabsContent>
 
