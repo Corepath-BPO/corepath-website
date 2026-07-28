@@ -8,6 +8,7 @@ use App\Models\Department;
 use App\Models\Employee;
 use App\Models\EmployeeDocument;
 use App\Models\EmployeeEducation;
+use App\Models\EmployeeSalary;
 use App\Models\LeaveRequest;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -16,9 +17,9 @@ use Illuminate\Support\Collection;
  * Workforce figures for the HR dashboard, overall or for one department.
  *
  * Only metrics the schema can actually answer live here. Regularization,
- * promotions, transfers, performance, discipline, separations and salary all
- * need records this application does not keep yet, and a chart reading zero
- * because the data does not exist is worse than no chart at all.
+ * promotions, transfers, performance, discipline and separations all need
+ * records this application does not keep yet, and a chart reading zero because
+ * the data does not exist is worse than no chart at all.
  */
 class HrAnalytics
 {
@@ -54,7 +55,142 @@ class HrAnalytics
                 'headcount' => self::headcountTrend($employees),
                 'leaveByMonth' => self::leaveByMonth($employees),
             ],
+            'pay' => self::pay($employees),
         ];
+    }
+
+    /**
+     * Current pay, its progression, and the equity comparisons.
+     *
+     * Medians rather than means throughout: one executive salary drags an
+     * average far enough to make a pay gap look like the opposite of what it
+     * is. Every figure states how many people it covers, because a "gap"
+     * between groups of two and three is noise.
+     *
+     * @param  Collection<int, Employee>  $employees
+     * @return array<string, mixed>
+     */
+    private static function pay(Collection $employees): array
+    {
+        // One query for every employee's history, then resolved in memory.
+        // Calling currentSalary() per employee is a query each, which on a
+        // dashboard is a query per head every page load.
+        $latest = EmployeeSalary::query()
+            ->whereIn('employee_id', $employees->pluck('id'))
+            ->whereDate('effective_date', '<=', now())
+            ->orderBy('effective_date')
+            ->orderBy('id')
+            ->get()
+            ->groupBy('employee_id')
+            // Last wins: ordered ascending, so the newest in-force row.
+            ->map(fn (Collection $rows): float => (float) $rows->last()->amount);
+
+        $current = $employees
+            ->filter(fn (Employee $e): bool => $latest->has($e->id))
+            ->map(fn (Employee $e): array => [
+                'employee' => $e,
+                'amount' => $latest[$e->id],
+            ])
+            ->values();
+
+        return [
+            'covered' => $current->count(),
+            'total' => $employees->count(),
+            'median' => self::median($current->pluck('amount')),
+            'byGender' => self::medianBy($current, 'gender'),
+            'byDepartmentName' => self::medianByDepartment($current),
+            'progression' => self::payProgression($employees),
+        ];
+    }
+
+    /**
+     * Median salary per month over the last twelve, across everyone who had a
+     * salary on record at that point.
+     *
+     * @param  Collection<int, Employee>  $employees
+     * @return list<array{label: string, value: int}>
+     */
+    private static function payProgression(Collection $employees): array
+    {
+        $salaries = EmployeeSalary::query()
+            ->whereIn('employee_id', $employees->pluck('id'))
+            ->orderBy('effective_date')
+            ->get();
+
+        return collect(range(11, 0))
+            ->map(function (int $monthsAgo) use ($salaries): array {
+                $end = Carbon::today()->subMonths($monthsAgo)->endOfMonth();
+
+                // The salary in force for each employee at that month's end.
+                $inForce = $salaries
+                    ->filter(fn (EmployeeSalary $s): bool => $s->effective_date->lessThanOrEqualTo($end))
+                    ->groupBy('employee_id')
+                    ->map(fn (Collection $rows): float => (float) $rows->last()->amount);
+
+                return [
+                    'label' => $end->format('M'),
+                    'value' => self::median($inForce->values()),
+                ];
+            })
+            ->values()
+            ->all();
+    }
+
+    /**
+     * @param  Collection<int, array{employee: Employee, amount: float}>  $current
+     * @return list<array{label: string, value: int, count: int}>
+     */
+    private static function medianBy(Collection $current, string $field): array
+    {
+        return $current
+            ->groupBy(fn (array $row): string => filled($row['employee']->{$field})
+                ? (string) $row['employee']->{$field}
+                : 'Not recorded')
+            ->map(fn (Collection $group, string $label): array => [
+                'label' => $label,
+                'value' => self::median($group->pluck('amount')),
+                'count' => $group->count(),
+            ])
+            ->sortByDesc('value')
+            ->values()
+            ->all();
+    }
+
+    /**
+     * @param  Collection<int, array{employee: Employee, amount: float}>  $current
+     * @return list<array{label: string, value: int, count: int}>
+     */
+    private static function medianByDepartment(Collection $current): array
+    {
+        $names = Department::query()->pluck('name', 'id');
+
+        return $current
+            ->groupBy(fn (array $row): string => $names[$row['employee']->department_id] ?? 'Unassigned')
+            ->map(fn (Collection $group, string $label): array => [
+                'label' => $label,
+                'value' => self::median($group->pluck('amount')),
+                'count' => $group->count(),
+            ])
+            ->sortByDesc('value')
+            ->values()
+            ->all();
+    }
+
+    /**
+     * @param  Collection<int, float>  $values
+     */
+    private static function median(Collection $values): int
+    {
+        if ($values->isEmpty()) {
+            return 0;
+        }
+
+        $sorted = $values->sort()->values();
+        $mid = intdiv($sorted->count(), 2);
+
+        return (int) round($sorted->count() % 2 === 0
+            ? ($sorted[$mid - 1] + $sorted[$mid]) / 2
+            : $sorted[$mid]);
     }
 
     /**

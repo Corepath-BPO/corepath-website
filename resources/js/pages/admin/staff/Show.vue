@@ -15,6 +15,7 @@ import JobDescriptionEditor from '@/components/JobDescriptionEditor.vue';
 import { pds201Pdf } from '@/actions/App/Http/Controllers/Admin/StaffController';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import SalaryHistory from '@/components/staff/SalaryHistory.vue';
 import { Card } from '@/components/ui/card';
 import {
     Dialog,
@@ -30,6 +31,9 @@ import { Label } from '@/components/ui/label';
 import { useConfirm } from '@/composables/useConfirm';
 import { dashboard } from '@/routes';
 import * as adminStaff from '@/routes/admin/staff';
+// Imported directly: the staff index re-exports nested groups through
+// Object.assign, which drops their types.
+import * as adminStaffSalaries from '@/routes/admin/staff/salaries';
 // photo has no leaf route of its own, so Wayfinder emits it as a submodule
 // rather than a named export on the staff index.
 import * as staffPhoto from '@/routes/admin/staff/photo';
@@ -130,6 +134,16 @@ type File201 = {
 };
 
 const props = defineProps<{
+    salaries: {
+        id: number;
+        effective_date: string;
+        amount: number;
+        change_type: string;
+        change_type_label: string;
+        note: string | null;
+        recorded_by: string | null;
+    }[];
+    salaryOptions: { value: string; label: string }[];
     staff: {
         id: number;
         name: string;
@@ -536,6 +550,14 @@ const employmentTone = (status: string) => {
                             </dd>
                         </div>
                     </dl>
+                </Card>
+
+                <Card class="gap-0 p-5">
+                    <SalaryHistory
+                        :salaries="salaries"
+                        :options="salaryOptions"
+                        :store-url="adminStaffSalaries.store(staff.id).url"
+                    />
                 </Card>
 
                 <!--

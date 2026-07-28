@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Enums\EmploymentStatus;
+use App\Enums\SalaryChangeType;
 use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\AdjustLeaveCreditsRequest;
@@ -12,6 +13,7 @@ use App\Http\Requests\UpdateStaffRequest;
 use App\Models\Account;
 use App\Models\Department;
 use App\Models\Employee;
+use App\Models\EmployeeSalary;
 use App\Models\Issuance;
 use App\Models\IssuanceItem;
 use App\Models\LeaveRequest;
@@ -148,6 +150,22 @@ class StaffController extends Controller
                     'returned_at' => $item->returned_at?->toFormattedDateString(),
                 ]))
                 ->values(),
+            'salaries' => $employee->salaries()->with('recordedBy:id,name')->get()
+                ->map(fn (EmployeeSalary $salary): array => [
+                    'id' => $salary->id,
+                    'effective_date' => $salary->effective_date->toDateString(),
+                    'amount' => (float) $salary->amount,
+                    'change_type' => $salary->change_type->value,
+                    'change_type_label' => $salary->change_type->label(),
+                    'note' => $salary->note,
+                    'recorded_by' => $salary->recordedBy?->name,
+                ]),
+            'salaryOptions' => collect(SalaryChangeType::cases())
+                ->map(fn (SalaryChangeType $type): array => [
+                    'value' => $type->value,
+                    'label' => $type->label(),
+                ])
+                ->all(),
             'file201' => EmployeeFilePayload::for($employee, true, 'admin'),
         ]);
     }

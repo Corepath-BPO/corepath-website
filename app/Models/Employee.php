@@ -216,6 +216,29 @@ class Employee extends Model
     }
 
     /**
+     * Salary history, newest first.
+     *
+     * @return HasMany<EmployeeSalary, $this>
+     */
+    public function salaries(): HasMany
+    {
+        return $this->hasMany(EmployeeSalary::class)->orderByDesc('effective_date')->orderByDesc('id');
+    }
+
+    /**
+     * The salary in force today: the latest row not dated in the future.
+     *
+     * A future-dated raise is recorded ahead of time but must not be reported
+     * as current pay until it takes effect.
+     */
+    public function currentSalary(): ?EmployeeSalary
+    {
+        return $this->salaries()
+            ->whereDate('effective_date', '<=', now())
+            ->first();
+    }
+
+    /**
      * @return HasMany<EmployeeReference, $this>
      */
     public function references(): HasMany

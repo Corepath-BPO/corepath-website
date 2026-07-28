@@ -10,6 +10,7 @@ use App\Http\Controllers\Admin\CompanyDashboardController;
 use App\Http\Controllers\Admin\ContactRequestController;
 use App\Http\Controllers\Admin\DepartmentController;
 use App\Http\Controllers\Admin\EmployeeChangeRequestController as AdminEmployeeChangeRequestController;
+use App\Http\Controllers\Admin\EmployeeSalaryController;
 use App\Http\Controllers\Admin\HrDashboardController;
 use App\Http\Controllers\Admin\InventoryDashboardController;
 use App\Http\Controllers\Admin\IssuanceController;
@@ -214,6 +215,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::post('staff/{employee}/leave-credits', [StaffController::class, 'adjustLeaveCredits'])->name('staff.leave-credits');
             Route::put('staff/{employee}/job-description', [StaffController::class, 'updateJobDescription'])->name('staff.job-description');
             Route::post('staff/{employee}/job-description/copy', [StaffController::class, 'copyJobDescriptionFromPosition'])->name('staff.job-description.copy');
+
+            // Salary history. Gated by the hr module like the rest of the staff
+            // record, so whoever manages a 201 File also sees pay.
+            Route::post('staff/{employee}/salaries', [EmployeeSalaryController::class, 'store'])->name('staff.salaries.store');
+            Route::put('staff/{employee}/salaries/{salary}', [EmployeeSalaryController::class, 'update'])->name('staff.salaries.update');
+            Route::delete('staff/{employee}/salaries/{salary}', [EmployeeSalaryController::class, 'destroy'])->name('staff.salaries.destroy');
             Route::post('staff/{employee}/photo', [StaffController::class, 'updatePhoto'])->name('staff.photo.update');
             Route::delete('staff/{employee}/photo', [StaffController::class, 'destroyPhoto'])->name('staff.photo.destroy');
             Route::delete('staff/{employee}', [StaffController::class, 'destroy'])->name('staff.destroy');

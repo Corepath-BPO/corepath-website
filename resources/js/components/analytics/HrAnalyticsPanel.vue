@@ -3,6 +3,7 @@ import { router } from '@inertiajs/vue3';
 import { CalendarDays, FileCheck2, Timer, Users } from 'lucide-vue-next';
 import { computed } from 'vue';
 import DonutChart from '@/components/analytics/DonutChart.vue';
+import PayGapList from '@/components/analytics/PayGapList.vue';
 import StatTile from '@/components/analytics/StatTile.vue';
 import TrendAreaChart from '@/components/analytics/TrendAreaChart.vue';
 import { Card } from '@/components/ui/card';
@@ -35,6 +36,14 @@ export type Analytics = {
     tenure: Row[];
     leave: { rows: Row[]; totalDays: number };
     trends: { headcount: Row[]; leaveByMonth: Row[] };
+    pay: {
+        covered: number;
+        total: number;
+        median: number;
+        byGender: (Row & { count: number })[];
+        byDepartmentName: (Row & { count: number })[];
+        progression: Row[];
+    };
     fileCompleteness: {
         total: number;
         submitted: number;
@@ -239,6 +248,42 @@ const tenureHint = computed(() => {
                     series-label="Staff"
                     empty-label="No hire dates recorded yet"
                     :height="300"
+                />
+            </Card>
+        </div>
+
+        <!--
+            Pay is medians throughout. One executive salary drags an average far
+            enough to reverse an apparent gap, and every figure names the group
+            size because a difference between two people and three is noise.
+        -->
+        <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+            <Card class="gap-0 p-5">
+                <h3 class="text-sm font-semibold">Median Pay by Gender</h3>
+                <p class="mb-4 text-xs text-muted-foreground">
+                    Current salary · {{ analytics.pay.covered }} of
+                    {{ analytics.pay.total }} staff on record
+                </p>
+                <PayGapList :rows="analytics.pay.byGender" />
+            </Card>
+
+            <Card class="gap-0 p-5">
+                <h3 class="text-sm font-semibold">Median Pay by Department</h3>
+                <p class="mb-4 text-xs text-muted-foreground">
+                    Current salary · {{ scopeLabel }}
+                </p>
+                <PayGapList :rows="analytics.pay.byDepartmentName" />
+            </Card>
+
+            <Card class="gap-0 p-5">
+                <h3 class="text-sm font-semibold">Salary Progression</h3>
+                <p class="mb-4 text-xs text-muted-foreground">
+                    Median monthly pay, last 12 months · {{ scopeLabel }}
+                </p>
+                <TrendAreaChart
+                    :rows="analytics.pay.progression"
+                    series-label="Median"
+                    empty-label="No salary records yet"
                 />
             </Card>
         </div>
