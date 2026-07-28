@@ -8,14 +8,14 @@ import {
     Wallet,
 } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
+import { pds201Pdf } from '@/actions/App/Http/Controllers/Admin/StaffController';
 import Employee201Form from '@/components/employee-201/Employee201Form.vue';
 import FileHistory from '@/components/employee-201/FileHistory.vue';
 import InputError from '@/components/InputError.vue';
 import JobDescriptionEditor from '@/components/JobDescriptionEditor.vue';
-import { pds201Pdf } from '@/actions/App/Http/Controllers/Admin/StaffController';
+import SalaryHistory from '@/components/staff/SalaryHistory.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import SalaryHistory from '@/components/staff/SalaryHistory.vue';
 import { Card } from '@/components/ui/card';
 import {
     Dialog,
@@ -26,17 +26,23 @@ import {
     DialogTitle,
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Label } from '@/components/ui/label';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import {
+    Tooltip,
+    TooltipContent,
+    TooltipProvider,
+    TooltipTrigger,
+} from '@/components/ui/tooltip';
 import { useConfirm } from '@/composables/useConfirm';
 import { dashboard } from '@/routes';
 import * as adminStaff from '@/routes/admin/staff';
 // Imported directly: the staff index re-exports nested groups through
 // Object.assign, which drops their types.
+import * as staffPhoto from '@/routes/admin/staff/photo';
 import * as adminStaffSalaries from '@/routes/admin/staff/salaries';
 // photo has no leaf route of its own, so Wayfinder emits it as a submodule
 // rather than a named export on the staff index.
-import * as staffPhoto from '@/routes/admin/staff/photo';
 
 const { confirm } = useConfirm();
 
@@ -534,82 +540,77 @@ const employmentTone = (status: string) => {
 
             <!-- EMPLOYMENT -->
             <!--
-                One card. The job description editor already owns a sticky side
-                column for its section nav, so the employment facts and salary
-                history go in there rather than stacking three cards down the
-                page and pushing the editor below the fold.
+                No card, matching the information sheet: the editor's own nav
+                carries the title and action, and wrapping it again put a
+                second heading above a document that already names itself.
             -->
             <TabsContent value="employment">
-                <Card class="gap-0 p-5">
-                    <div
-                        class="mb-4 flex flex-wrap items-center justify-between gap-2"
-                    >
-                        <h2
-                            class="text-xs font-bold tracking-wider text-muted-foreground uppercase"
-                        >
-                            Job Description
-                        </h2>
-                        <Button
+                <JobDescriptionEditor
+                    :model-value="staff.job_description"
+                    :can-edit="true"
+                    :endpoint="adminStaff.jobDescription(staff.id).url"
+                >
+                    <template #action>
+                        <TooltipProvider
                             v-if="staff.position_has_job_description"
-                            type="button"
-                            variant="outline"
-                            size="sm"
-                            :disabled="copyingJobDesc"
-                            @click="copyFromPosition"
+                            :delay-duration="200"
                         >
-                            <Copy class="mr-1 size-4" /> Copy from position
-                        </Button>
-                    </div>
-                    <JobDescriptionEditor
-                        :model-value="staff.job_description"
-                        :can-edit="true"
-                        :endpoint="adminStaff.jobDescription(staff.id).url"
-                    >
-                        <!--
-                            No boxes here: the sidebar already sits inside a
-                            card, and bordering each block again nests a surface
-                            in a surface. A rule between them is enough.
-                        -->
-                        <template #sidebar>
-                            <div class="border-t pt-4">
-                                <h3
-                                    class="text-xs font-bold tracking-wider text-muted-foreground uppercase"
-                                >
-                                    Employment Details
-                                </h3>
-                                <dl class="mt-3 grid gap-3">
-                                    <div
-                                        v-for="item in employment"
-                                        :key="item.label"
+                            <Tooltip>
+                                <TooltipTrigger as-child>
+                                    <Button
+                                        variant="link"
+                                        size="icon"
+                                        class="size-6"
+                                        :disabled="copyingJobDesc"
+                                        @click="copyFromPosition"
                                     >
-                                        <dt
-                                            class="text-xs text-muted-foreground"
-                                        >
-                                            {{ item.label }}
-                                        </dt>
-                                        <dd class="mt-0.5 text-sm font-medium">
-                                            {{ item.value ?? '—' }}
-                                        </dd>
-                                    </div>
-                                </dl>
-                            </div>
+                                        <Copy class="size-4" />
+                                    </Button>
+                                </TooltipTrigger>
+                                <TooltipContent>
+                                    Copy from position
+                                </TooltipContent>
+                            </Tooltip>
+                        </TooltipProvider>
+                    </template>
 
-                            <!--
-                                Scrolls rather than squeezes: the history is a
-                                five-column table in a 320px column.
-                            -->
-                            <div class="overflow-x-auto border-t pt-4">
-                                <SalaryHistory
-                                    :salaries="salaries"
-                                    :options="salaryOptions"
-                                    :store-url="
-                                        adminStaffSalaries.store(staff.id).url
-                                    "
-                                />
-                            </div>
-                        </template>
-                    </JobDescriptionEditor>
-                </Card>
+                    <template #sidebar>
+                        <div>
+                            <h3
+                                class="text-xs font-semibold tracking-wider text-muted-foreground uppercase"
+                            >
+                                Employment Details
+                            </h3>
+                            <dl class="mt-3 grid gap-3">
+                                <div
+                                    v-for="item in employment"
+                                    :key="item.label"
+                                >
+                                    <dt class="text-xs text-muted-foreground">
+                                        {{ item.label }}
+                                    </dt>
+                                    <dd class="mt-0.5 text-sm font-medium">
+                                        {{ item.value ?? '—' }}
+                                    </dd>
+                                </div>
+                            </dl>
+                        </div>
+
+                        <!--
+                            Scrolls rather than squeezes: the history is a
+                            five-column table in a 320px column.
+                        -->
+                        <div class="overflow-x-auto border-t pt-4">
+                            <SalaryHistory
+                                :salaries="salaries"
+                                :options="salaryOptions"
+                                :store-url="
+                                    adminStaffSalaries.store(staff.id).url
+                                "
+                            />
+                        </div>
+                    </template>
+                </JobDescriptionEditor>
             </TabsContent>
 
             <!-- ACCOUNTS -->

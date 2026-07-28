@@ -119,11 +119,27 @@ onBeforeUnmount(() => observer?.disconnect());
         <nav
             class="sticky top-4 z-10 mb-4 max-h-[calc(100vh-2rem)] overflow-y-auto lg:mb-0"
         >
-            <p
-                class="mb-2 px-3 text-xs font-semibold tracking-wider text-muted-foreground uppercase"
-            >
-                Sections
-            </p>
+            <!--
+                Title and action live in the nav, mirroring the information
+                sheet: both documents sit behind the same tab strip, so the
+                heading belongs in the same place in both.
+            -->
+            <div class="mb-2 flex items-center gap-1.5 px-3">
+                <slot name="action" />
+                <p
+                    class="text-xs font-semibold tracking-wider text-muted-foreground uppercase"
+                >
+                    Job Description
+                </p>
+            </div>
+            <!--
+                Above the section links, not below: these are facts you read,
+                while the list beneath is navigation for the document itself.
+            -->
+            <div v-if="$slots.sidebar" class="mb-4 flex flex-col gap-4">
+                <slot name="sidebar" />
+            </div>
+
             <ul class="hidden flex-col gap-0.5 lg:flex">
                 <li v-for="(section, i) in form.job_description" :key="i">
                     <button
@@ -140,14 +156,6 @@ onBeforeUnmount(() => observer?.disconnect());
                     </button>
                 </li>
             </ul>
-
-            <!--
-                Anything the page wants alongside the editor rather than above
-                it. Kept inside the sticky column so it scrolls with the nav.
-            -->
-            <div v-if="$slots.sidebar" class="mt-6 flex flex-col gap-4">
-                <slot name="sidebar" />
-            </div>
         </nav>
 
         <div class="flex min-w-0 flex-col gap-6">
