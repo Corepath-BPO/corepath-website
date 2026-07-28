@@ -199,17 +199,6 @@ const tenureHint = computed(() => {
                 <DonutChart :rows="analytics.demographics.civilStatus" />
             </Card>
 
-            <Card class="gap-0 p-5">
-                <h3 class="text-sm font-semibold">Leave Utilisation</h3>
-                <p class="mb-4 text-xs text-muted-foreground">
-                    Approved days this year, by type · {{ scopeLabel }}
-                </p>
-                <DonutChart
-                    :rows="analytics.leave.rows"
-                    empty-label="No approved leave this year"
-                />
-            </Card>
-
             <!-- Wide: twelve months of x-axis are unreadable in a third of a row. -->
             <Card class="gap-0 p-5 md:col-span-2 xl:col-span-3">
                 <h3 class="text-sm font-semibold">Headcount Growth</h3>
@@ -224,8 +213,23 @@ const tenureHint = computed(() => {
                 />
             </Card>
 
-            <!-- Wide: twelve months of x-axis are unreadable in a third of a row. -->
-            <Card class="gap-0 p-5 md:col-span-2 xl:col-span-3">
+            <Card class="gap-0 p-5">
+                <h3 class="text-sm font-semibold">Leave Utilisation</h3>
+                <p class="mb-4 text-xs text-muted-foreground">
+                    Approved days this year, by type · {{ scopeLabel }}
+                </p>
+                <DonutChart
+                    :rows="analytics.leave.rows"
+                    empty-label="No approved leave this year"
+                />
+            </Card>
+
+            <!--
+                Paired with the donut above: the same leave data as a share of
+                the year on the left, and its shape over time on the right.
+                Two columns, so twelve months still have room to breathe.
+            -->
+            <Card class="gap-0 p-5 md:col-span-1 xl:col-span-2">
                 <h3 class="text-sm font-semibold">Leave Days by Month</h3>
                 <p class="mb-4 text-xs text-muted-foreground">
                     Approved days, last 12 months · {{ scopeLabel }}
