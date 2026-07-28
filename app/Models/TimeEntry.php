@@ -50,10 +50,12 @@ class TimeEntry extends Model
     /**
      * The user's currently open shift — punched in, not yet punched out.
      *
-     * A shift stays open until it is punched out, so a night shift keeps
-     * running across midnight. Only shifts started within the last 24 hours
-     * are treated as still running; anything older is considered an abandoned
-     * (forgotten) punch-out and is ignored so a fresh shift can begin.
+     * A shift stays open until it is punched out, however long that takes: it
+     * runs past midnight for a night shift, and past 24 hours for anything
+     * longer. There is deliberately no age cutoff. One used to exist so that a
+     * forgotten punch-out could not block the next day's punch-in, but it also
+     * silently abandoned genuinely long shifts. A stuck shift is now visible
+     * rather than discarded, and HR closes it from the attendance editor.
      */
     public static function openShiftFor(User $user): ?self
     {
@@ -61,9 +63,23 @@ class TimeEntry extends Model
             ->where('user_id', $user->id)
             ->whereNotNull('clock_in_at')
             ->whereNull('clock_out_at')
-            ->where('clock_in_at', '>=', now()->subDay())
             ->orderByDesc('clock_in_at')
             ->first();
+    }
+
+    /**
+     * The date the shift finished, when that is later than the date it began.
+     *
+     * A shift is a span, not a day: punching in at 22:00 and out at 07:00 is
+     * one shift covering two dates. Null when the shift is still open or
+     * started and ended on the same date, so callers can show a second date
+     * only when there actually is one.
+     */
+    public function endDate(): ?string
+    {
+        $end = $this->clock_out_at?->toDateString();
+
+        return $end !== null && $end !== $this->work_date?->toDateString() ? $end : null;
     }
 
     /**

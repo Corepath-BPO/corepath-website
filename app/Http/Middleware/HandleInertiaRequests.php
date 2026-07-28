@@ -7,7 +7,6 @@ use App\Enums\Module;
 use App\Models\AssetRequest;
 use App\Models\TimeEntry;
 use Illuminate\Http\Request;
-use Illuminate\Support\Carbon;
 use Inertia\Middleware;
 
 class HandleInertiaRequests extends Middleware
@@ -123,11 +122,9 @@ class HandleInertiaRequests extends Middleware
             return null;
         }
 
-        $entry = TimeEntry::openShiftFor($user) ?? TimeEntry::query()
-            ->where('user_id', $user->id)
-            ->whereDate('work_date', Carbon::today())
-            ->first();
-
-        return ['status' => $entry?->status() ?? 'not_started'];
+        // Only an open shift counts. A completed one must not linger here: the
+        // toggle hides Punch In unless the status is not_started, and staff can
+        // now start another shift the same day for overtime or a call-in.
+        return ['status' => TimeEntry::openShiftFor($user)?->status() ?? 'not_started'];
     }
 }

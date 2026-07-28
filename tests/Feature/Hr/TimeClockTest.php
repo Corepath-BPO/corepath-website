@@ -74,10 +74,10 @@ test('an open shift is the active shift after midnight', function () {
     expect(TimeEntry::openShiftFor($staff)?->work_date->toDateString())->toBe('2026-07-08');
 });
 
-test('a shift left open for over a day no longer blocks a new punch in', function () {
+test('a shift stays open past 24 hours instead of being abandoned', function () {
     $staff = User::factory()->staff()->create();
 
-    // A forgotten punch-out from two nights ago.
+    // Punched in two nights ago and never punched out.
     TimeEntry::create([
         'user_id' => $staff->id,
         'work_date' => '2026-07-07',
@@ -87,18 +87,107 @@ test('a shift left open for over a day no longer blocks a new punch in', functio
     Carbon::setTestNow('2026-07-09 22:00:00');
     $this->actingAs($staff)->post(route('time-clock.punch-in'))->assertRedirect();
 
-    // The stale shift is ignored; a fresh shift for today is started.
-    expect(TimeEntry::where('user_id', $staff->id)->count())->toBe(2)
-        ->and(TimeEntry::openShiftFor($staff)?->work_date->toDateString())->toBe('2026-07-09');
+    // The old cutoff silently wrote the shift off after a day and opened a new
+    // one. A long shift is real work, so it stays open and blocks the punch-in
+    // rather than being discarded; HR closes it from the attendance editor.
+    expect(TimeEntry::where('user_id', $staff->id)->count())->toBe(1)
+        ->and(TimeEntry::openShiftFor($staff)?->work_date->toDateString())->toBe('2026-07-07');
 });
 
-test('a staff member cannot punch in twice in one day', function () {
+test('a staff member cannot punch in while already punched in', function () {
     $staff = User::factory()->staff()->create();
 
     $this->actingAs($staff)->post(route('time-clock.punch-in'));
     $this->actingAs($staff)->post(route('time-clock.punch-in'));
 
     expect(TimeEntry::where('user_id', $staff->id)->count())->toBe(1);
+});
+
+test('a staff member can work a second shift on the same day', function () {
+    $staff = User::factory()->staff()->create();
+
+    // Regular shift.
+    Carbon::setTestNow('2026-07-10 08:00:00');
+    $this->actingAs($staff)->post(route('time-clock.punch-in'))->assertRedirect();
+    Carbon::setTestNow('2026-07-10 12:00:00');
+    $this->actingAs($staff)->post(route('time-clock.punch-out'))->assertRedirect();
+
+    // Called back in the same evening for overtime.
+    Carbon::setTestNow('2026-07-10 18:00:00');
+    $this->actingAs($staff)->post(route('time-clock.punch-in'))->assertRedirect();
+    Carbon::setTestNow('2026-07-10 22:00:00');
+    $this->actingAs($staff)->post(route('time-clock.punch-out'))->assertRedirect();
+
+    $entries = TimeEntry::where('user_id', $staff->id)->orderBy('clock_in_at')->get();
+
+    expect($entries)->toHaveCount(2)
+        ->and($entries->every(fn ($e) => $e->work_date->toDateString() === '2026-07-10'))->toBeTrue()
+        ->and($entries[0]->worked_minutes)->toBe(240)
+        ->and($entries[1]->worked_minutes)->toBe(240)
+        ->and($entries->sum('worked_minutes'))->toBe(480);
+});
+
+test('a completed shift frees the clock for the next punch in', function () {
+    $staff = User::factory()->staff()->create();
+
+    Carbon::setTestNow('2026-07-10 08:00:00');
+    $this->actingAs($staff)->post(route('time-clock.punch-in'));
+    Carbon::setTestNow('2026-07-10 12:00:00');
+    $this->actingAs($staff)->post(route('time-clock.punch-out'));
+
+    // Nothing is open, so the widget offers Punch In again rather than
+    // showing the finished shift as the current one.
+    expect(TimeEntry::openShiftFor($staff))->toBeNull();
+});
+
+test('each shift keeps its own meal break', function () {
+    $staff = User::factory()->staff()->create();
+
+    Carbon::setTestNow('2026-07-10 08:00:00');
+    $this->actingAs($staff)->post(route('time-clock.punch-in'));
+    Carbon::setTestNow('2026-07-10 10:00:00');
+    $this->actingAs($staff)->post(route('time-clock.break-start'));
+    Carbon::setTestNow('2026-07-10 10:30:00');
+    $this->actingAs($staff)->post(route('time-clock.break-end'));
+    Carbon::setTestNow('2026-07-10 12:00:00');
+    $this->actingAs($staff)->post(route('time-clock.punch-out'));
+
+    Carbon::setTestNow('2026-07-10 18:00:00');
+    $this->actingAs($staff)->post(route('time-clock.punch-in'));
+    Carbon::setTestNow('2026-07-10 22:00:00');
+    $this->actingAs($staff)->post(route('time-clock.punch-out'));
+
+    $entries = TimeEntry::where('user_id', $staff->id)->orderBy('clock_in_at')->get();
+
+    // 4h less a 30m break, then a clean 4h.
+    expect($entries[0]->worked_minutes)->toBe(210)
+        ->and($entries[1]->meal_break_start_at)->toBeNull()
+        ->and($entries[1]->worked_minutes)->toBe(240);
+});
+
+test('an overnight shift reports the date it ended', function () {
+    $staff = User::factory()->staff()->create();
+
+    Carbon::setTestNow('2026-07-08 22:00:00');
+    $this->actingAs($staff)->post(route('time-clock.punch-in'));
+    Carbon::setTestNow('2026-07-09 07:00:00');
+    $this->actingAs($staff)->post(route('time-clock.punch-out'));
+
+    $entry = TimeEntry::where('user_id', $staff->id)->firstOrFail();
+
+    expect($entry->work_date->toDateString())->toBe('2026-07-08')
+        ->and($entry->endDate())->toBe('2026-07-09');
+});
+
+test('a shift within one day reports no end date', function () {
+    $staff = User::factory()->staff()->create();
+
+    Carbon::setTestNow('2026-07-10 08:00:00');
+    $this->actingAs($staff)->post(route('time-clock.punch-in'));
+    Carbon::setTestNow('2026-07-10 17:00:00');
+    $this->actingAs($staff)->post(route('time-clock.punch-out'));
+
+    expect(TimeEntry::where('user_id', $staff->id)->firstOrFail()->endDate())->toBeNull();
 });
 
 test('a meal break cannot start before punching in', function () {

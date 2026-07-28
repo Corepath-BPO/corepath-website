@@ -30,7 +30,12 @@ class HrDashboardController extends Controller
             'hr' => [
                 'totalStaff' => Employee::count(),
                 'activeStaff' => Employee::where('employment_status', EmploymentStatus::Active->value)->count(),
-                'presentToday' => TimeEntry::whereDate('work_date', $today)->whereNotNull('clock_in_at')->count(),
+                // Counts people, not shifts -- someone called back in for
+                // overtime has two rows today and is still one person present.
+                'presentToday' => TimeEntry::whereDate('work_date', $today)
+                    ->whereNotNull('clock_in_at')
+                    ->distinct('user_id')
+                    ->count('user_id'),
                 'onLeaveToday' => LeaveRequest::where('status', LeaveStatus::Approved->value)
                     ->whereDate('start_date', '<=', $today)
                     ->whereDate('end_date', '>=', $today)

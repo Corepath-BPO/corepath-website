@@ -17,7 +17,11 @@ class MyTimeController extends Controller
     {
         $user = $request->user();
 
-        $entry = TimeEntry::openShiftFor($user) ?? TimeEntry::firstOrNew([
+        // The card tracks the shift in progress, not the calendar day. Once a
+        // shift is punched out it drops back to not_started so the next one --
+        // overtime, or an emergency call-in -- can be started; the finished
+        // shift is still listed under the history below.
+        $entry = TimeEntry::openShiftFor($user) ?? new TimeEntry([
             'user_id' => $user->id,
             'work_date' => Carbon::today(),
         ]);
@@ -32,11 +36,18 @@ class MyTimeController extends Controller
                 'worked_minutes' => $entry->worked_minutes,
             ],
             'days' => $user->timeEntries()
+                // Several shifts can share a work_date now, so order by the
+                // punch itself to keep them in the order they were worked.
                 ->orderByDesc('work_date')
+                ->orderByDesc('clock_in_at')
                 ->limit(14)
                 ->get()
                 ->map(fn (TimeEntry $e): array => [
+                    // Identifies the shift. A date can hold several now, so it
+                    // can no longer be the list key.
+                    'id' => $e->id,
                     'work_date' => $e->work_date->toDateString(),
+                    'end_date' => $e->endDate(),
                     'status' => $e->status(),
                     'clock_in_at' => $e->clock_in_at?->format('h:i A'),
                     'clock_out_at' => $e->clock_out_at?->format('h:i A'),

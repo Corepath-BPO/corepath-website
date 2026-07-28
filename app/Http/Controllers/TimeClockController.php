@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Models\TimeEntry;
-use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -11,24 +10,38 @@ use Inertia\Inertia;
 
 class TimeClockController extends Controller
 {
+    /**
+     * Start a shift.
+     *
+     * Every punch-in opens a new shift, so a staff member can work more than
+     * one in a day — overtime, or an emergency that brings them back in after
+     * they have already punched out. The only thing that blocks a punch-in is
+     * a shift that is still open.
+     */
     public function punchIn(Request $request): RedirectResponse
     {
-        $entry = $this->todayEntry($request->user());
+        $user = $request->user();
 
-        if ($entry->clock_in_at !== null) {
-            return $this->error(__('You have already punched in today.'));
+        if (($open = TimeEntry::openShiftFor($user)) !== null) {
+            return $this->error(__('You are still punched in from :time. Punch out before starting another shift.', [
+                'time' => $open->clock_in_at->format('M j, g:i A'),
+            ]));
         }
 
-        $entry->update(['clock_in_at' => now()]);
+        TimeEntry::create([
+            'user_id' => $user->id,
+            'work_date' => Carbon::today(),
+            'clock_in_at' => now(),
+        ]);
 
         return $this->success(__('Punched in. Have a great shift!'));
     }
 
     public function startMealBreak(Request $request): RedirectResponse
     {
-        $entry = $this->todayEntry($request->user());
+        $entry = TimeEntry::openShiftFor($request->user());
 
-        if ($entry->clock_in_at === null || $entry->clock_out_at !== null) {
+        if ($entry === null) {
             return $this->error(__('You need to be punched in to start a meal break.'));
         }
 
@@ -43,9 +56,9 @@ class TimeClockController extends Controller
 
     public function endMealBreak(Request $request): RedirectResponse
     {
-        $entry = $this->todayEntry($request->user());
+        $entry = TimeEntry::openShiftFor($request->user());
 
-        if ($entry->meal_break_start_at === null || $entry->meal_break_end_at !== null) {
+        if ($entry === null || $entry->meal_break_start_at === null || $entry->meal_break_end_at !== null) {
             return $this->error(__('No meal break is currently in progress.'));
         }
 
@@ -56,9 +69,9 @@ class TimeClockController extends Controller
 
     public function punchOut(Request $request): RedirectResponse
     {
-        $entry = $this->todayEntry($request->user());
+        $entry = TimeEntry::openShiftFor($request->user());
 
-        if ($entry->clock_in_at === null || $entry->clock_out_at !== null) {
+        if ($entry === null) {
             return $this->error(__('You are not currently punched in.'));
         }
 
@@ -72,21 +85,6 @@ class TimeClockController extends Controller
         $entry->save();
 
         return $this->success(__('Punched out. See you next shift!'));
-    }
-
-    /**
-     * The shift the user is currently punching against.
-     *
-     * An open shift (punched in, not out) continues to be the active shift even
-     * after midnight, so night shifts can be completed on the next calendar day.
-     * Otherwise a shift for today is started.
-     */
-    private function todayEntry(User $user): TimeEntry
-    {
-        return TimeEntry::openShiftFor($user) ?? TimeEntry::firstOrCreate([
-            'user_id' => $user->id,
-            'work_date' => Carbon::today(),
-        ]);
     }
 
     private function success(string $message): RedirectResponse

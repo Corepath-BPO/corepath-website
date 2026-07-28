@@ -19,8 +19,11 @@ import * as myTimeRoutes from '@/routes/my-time';
 
 type Punch = { label: string; date: string; at: string };
 
+/** One shift — a time-in/time-out pair. A date may hold more than one. */
 type Day = {
+    id: number;
     work_date: string;
+    end_date: string | null;
     status: string;
     clock_in_at: string | null;
     clock_out_at: string | null;
@@ -58,12 +61,14 @@ defineOptions({
     },
 });
 
-// First (most recent) day expanded by default.
-const expanded = ref<Set<string>>(
-    new Set(props.days.length > 0 ? [props.days[0].work_date] : []),
+// Most recent shift expanded by default. Keyed by shift id, not date: an
+// overtime call-in gives one date two shifts, and a date key would collide and
+// expand both at once.
+const expanded = ref<Set<number>>(
+    new Set(props.days.length > 0 ? [props.days[0].id] : []),
 );
 
-const toggle = (date: string) => {
+const toggle = (date: number) => {
     const next = new Set(expanded.value);
 
     if (next.has(date)) {
@@ -149,24 +154,30 @@ const reportUrl = computed(
         <div v-else class="grid gap-3">
             <div
                 v-for="day in days"
-                :key="day.work_date"
+                :key="day.id"
                 class="overflow-hidden rounded-xl border border-sidebar-border/70 bg-card dark:border-sidebar-border"
             >
                 <!-- Summary header (click to expand) -->
                 <button
                     type="button"
                     class="flex w-full items-center justify-between gap-3 px-5 py-4 text-left transition hover:bg-muted/30"
-                    @click="toggle(day.work_date)"
+                    @click="toggle(day.id)"
                 >
                     <div class="flex items-center gap-3">
                         <ChevronDown
                             class="h-4 w-4 text-muted-foreground transition"
-                            :class="
-                                expanded.has(day.work_date) ? 'rotate-180' : ''
-                            "
+                            :class="expanded.has(day.id) ? 'rotate-180' : ''"
                         />
                         <span class="font-semibold">
                             {{ formatDay(day.work_date) }}
+                            <!--
+                                An overnight shift punches out on the next date.
+                                Naming both keeps 10 PM – 6 AM readable as one
+                                stretch of work rather than a same-day mistake.
+                            -->
+                            <template v-if="day.end_date">
+                                → {{ formatDay(day.end_date) }}
+                            </template>
                         </span>
                     </div>
                     <div class="flex items-center gap-4 text-sm">
@@ -182,7 +193,7 @@ const reportUrl = computed(
 
                 <!-- Detail -->
                 <div
-                    v-if="expanded.has(day.work_date)"
+                    v-if="expanded.has(day.id)"
                     class="border-t border-sidebar-border/60 px-5 pt-4 pb-5"
                 >
                     <AttendanceDayDetail :day="day" />

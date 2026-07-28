@@ -26,6 +26,8 @@ class AttendanceController extends Controller
             ->sortBy([
                 ['work_date', 'desc'],
                 ['user.name', 'asc'],
+                // A day can hold several shifts now; keep them in worked order.
+                ['clock_in_at', 'asc'],
             ])
             ->values()
             ->map(fn (TimeEntry $entry): array => [
@@ -33,6 +35,7 @@ class AttendanceController extends Controller
                 'employee_name' => $entry->user->name,
                 'employee_number' => $entry->user->employee?->employee_number,
                 'work_date' => $entry->work_date->toDateString(),
+                'end_date' => $entry->endDate(),
                 'clock_in_at' => $entry->clock_in_at?->format('g:i A'),
                 'meal_break_start_at' => $entry->meal_break_start_at?->format('g:i A'),
                 'meal_break_end_at' => $entry->meal_break_end_at?->format('g:i A'),
@@ -47,6 +50,7 @@ class AttendanceController extends Controller
                 // Day-detail card data.
                 'detail' => [
                     'work_date' => $entry->work_date->toDateString(),
+                    'end_date' => $entry->endDate(),
                     'worked_minutes' => $entry->worked_minutes ?? $entry->calculateWorkedMinutes(),
                     'shift_minutes' => $entry->shiftMinutes(),
                     'break_minutes' => $entry->breakMinutes(),
@@ -169,7 +173,14 @@ class AttendanceController extends Controller
             ->map(function (Collection $entries): array {
                 $user = $entries->first()->user;
                 $worked = (int) $entries->sum(fn (TimeEntry $e): int => $e->worked_minutes ?? $e->calculateWorkedMinutes());
-                $daysPresent = $entries->filter(fn (TimeEntry $e): bool => $e->clock_in_at !== null)->count();
+                // Distinct dates rather than rows. A day worked twice is still
+                // one day present, and counting rows would also drag the
+                // per-day average down to a per-shift average.
+                $daysPresent = $entries
+                    ->filter(fn (TimeEntry $e): bool => $e->clock_in_at !== null)
+                    ->map(fn (TimeEntry $e): string => $e->work_date->toDateString())
+                    ->unique()
+                    ->count();
 
                 return [
                     'employee_name' => $user->name,

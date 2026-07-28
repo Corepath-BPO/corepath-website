@@ -24,7 +24,8 @@ class DashboardController extends Controller
         $user = $request->user();
         $today = Carbon::today();
 
-        $entry = TimeEntry::openShiftFor($user) ?? TimeEntry::firstOrNew([
+        // The shift in progress, not the day's row -- see MyTimeController.
+        $entry = TimeEntry::openShiftFor($user) ?? new TimeEntry([
             'user_id' => $user->id,
             'work_date' => $today,
         ]);
@@ -60,6 +61,7 @@ class DashboardController extends Controller
                 ]),
             'recentAttendance' => $user->timeEntries()
                 ->orderByDesc('work_date')
+                ->orderByDesc('clock_in_at')
                 ->limit(7)
                 ->get()
                 ->map(fn (TimeEntry $entry): array => [
