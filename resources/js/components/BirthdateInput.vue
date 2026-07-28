@@ -108,13 +108,18 @@ function update(next: Partial<{ year: string; month: string; day: string }>) {
 </script>
 
 <template>
-    <div class="grid grid-cols-[1.4fr_1fr_1fr] gap-2">
+    <!--
+        Sized to their content rather than stretched across the row: three
+        selects pinned edge to edge read as one control, and a full-width Day
+        box is far wider than the two digits it holds.
+    -->
+    <div class="flex flex-wrap items-center gap-3">
         <Select
             :model-value="parts.month"
             :disabled="disabled"
             @update:model-value="update({ month: String($event ?? '') })"
         >
-            <SelectTrigger :id="id" aria-label="Birth month">
+            <SelectTrigger :id="id" class="w-36" aria-label="Birth month">
                 <SelectValue placeholder="Month" />
             </SelectTrigger>
             <SelectContent>
@@ -133,7 +138,7 @@ function update(next: Partial<{ year: string; month: string; day: string }>) {
             :disabled="disabled"
             @update:model-value="update({ day: String($event ?? '') })"
         >
-            <SelectTrigger aria-label="Birth day">
+            <SelectTrigger class="w-24" aria-label="Birth day">
                 <SelectValue placeholder="Day" />
             </SelectTrigger>
             <SelectContent>
@@ -148,7 +153,7 @@ function update(next: Partial<{ year: string; month: string; day: string }>) {
             :disabled="disabled"
             @update:model-value="update({ year: String($event ?? '') })"
         >
-            <SelectTrigger aria-label="Birth year">
+            <SelectTrigger class="w-28" aria-label="Birth year">
                 <SelectValue placeholder="Year" />
             </SelectTrigger>
             <SelectContent>
