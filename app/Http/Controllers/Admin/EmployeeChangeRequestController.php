@@ -29,7 +29,7 @@ class EmployeeChangeRequestController extends Controller
                 ->all(),
             'pendingCount' => EmployeeChangeRequest::query()->pending()->count(),
             'requests' => EmployeeChangeRequest::query()
-                ->with(['employee.user:id,name', 'requestedBy:id,name', 'reviewedBy:id,name'])
+                ->with(['employee.user:id,name,photo_path', 'requestedBy:id,name', 'reviewedBy:id,name'])
                 ->where('status', $status)
                 ->latest()
                 ->paginate(20)
@@ -37,6 +37,7 @@ class EmployeeChangeRequestController extends Controller
                     'id' => $changeRequest->id,
                     'employeeId' => $changeRequest->employee_id,
                     'employeeName' => $changeRequest->employee?->user?->name,
+                    'employeePhoto' => $changeRequest->employee?->user?->photo_path,
                     'requestedBy' => $changeRequest->requestedBy?->name,
                     'section' => $changeRequest->section,
                     'body' => $changeRequest->body,

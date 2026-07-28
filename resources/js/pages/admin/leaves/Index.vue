@@ -15,6 +15,7 @@ import {
 } from '@/actions/App/Http/Controllers/Admin/LeaveController';
 import InputError from '@/components/InputError.vue';
 import PageHeader from '@/components/PageHeader.vue';
+import StaffAvatar from '@/components/StaffAvatar.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -42,6 +43,7 @@ import * as leaves from '@/routes/leaves';
 type LeaveRequest = {
     id: number;
     employee_name: string;
+    employee_photo: string | null;
     employee_number: string | null;
     employee_leave_balance: number | null;
     leave_type_label: string;
@@ -260,36 +262,45 @@ defineOptions({
                 class="gap-0 p-5"
             >
                 <div class="flex flex-wrap items-start justify-between gap-3">
-                    <div>
-                        <div class="flex flex-wrap items-center gap-2">
-                            <h2 class="font-semibold">
-                                {{ leave.employee_name }}
-                            </h2>
-                            <span
-                                v-if="leave.employee_number"
-                                class="font-mono text-xs text-muted-foreground"
-                            >
-                                {{ leave.employee_number }}
-                            </span>
-                            <Badge
-                                variant="secondary"
-                                :class="statusTone(leave.status)"
-                            >
-                                {{ leave.status_label }}
-                            </Badge>
+                    <div class="flex min-w-0 items-start gap-3">
+                        <StaffAvatar
+                            :name="leave.employee_name"
+                            :photo="leave.employee_photo"
+                            class="mt-0.5"
+                        />
+                        <div class="min-w-0">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <h2 class="font-semibold">
+                                    {{ leave.employee_name }}
+                                </h2>
+                                <span
+                                    v-if="leave.employee_number"
+                                    class="font-mono text-xs text-muted-foreground"
+                                >
+                                    {{ leave.employee_number }}
+                                </span>
+                                <Badge
+                                    variant="secondary"
+                                    :class="statusTone(leave.status)"
+                                >
+                                    {{ leave.status_label }}
+                                </Badge>
+                            </div>
+                            <p class="mt-1 text-sm text-muted-foreground">
+                                {{ leave.leave_type_label
+                                }}<template v-if="leave.leave_type_other">
+                                    — {{ leave.leave_type_other }}</template
+                                >
+                                · {{ formatDate(leave.start_date) }} –
+                                {{ formatDate(leave.end_date) }} ·
+                                <span class="font-medium text-foreground"
+                                    >{{ leave.days }}
+                                    {{
+                                        leave.days === 1 ? 'day' : 'days'
+                                    }}</span
+                                >
+                            </p>
                         </div>
-                        <p class="mt-1 text-sm text-muted-foreground">
-                            {{ leave.leave_type_label
-                            }}<template v-if="leave.leave_type_other">
-                                — {{ leave.leave_type_other }}</template
-                            >
-                            · {{ formatDate(leave.start_date) }} –
-                            {{ formatDate(leave.end_date) }} ·
-                            <span class="font-medium text-foreground"
-                                >{{ leave.days }}
-                                {{ leave.days === 1 ? 'day' : 'days' }}</span
-                            >
-                        </p>
                     </div>
 
                     <div class="flex flex-wrap gap-2">

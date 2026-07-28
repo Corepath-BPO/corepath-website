@@ -18,12 +18,13 @@ class AssetRequestController extends Controller
     {
         return Inertia::render('admin/requests/Index', [
             'requests' => AssetRequest::query()
-                ->with(['employee.user:id,name', 'items'])
+                ->with(['employee.user:id,name,photo_path', 'items'])
                 ->latest('id')
                 ->get()
                 ->map(fn (AssetRequest $assetRequest): array => [
                     'id' => $assetRequest->id,
                     'employee_name' => $assetRequest->employee?->user?->name,
+                    'employee_photo' => $assetRequest->employee?->user?->photo_path,
                     'summary' => $assetRequest->items
                         ->map(fn ($item): string => $item->kind === RequestItemKind::Asset
                             ? ($item->asset_type?->label() ?? '')

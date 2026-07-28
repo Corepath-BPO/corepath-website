@@ -25,7 +25,7 @@ class LeaveController extends Controller
     {
         return Inertia::render('admin/leaves/Index', [
             'leaveRequests' => LeaveRequest::query()
-                ->with(['user:id,name', 'user.employee:id,user_id,employee_number,leave_balance', 'reviewer:id,name'])
+                ->with(['user:id,name,photo_path', 'user.employee:id,user_id,employee_number,leave_balance', 'reviewer:id,name'])
                 ->orderByRaw("CASE WHEN status = 'pending' THEN 0 ELSE 1 END")
                 ->orderByDesc('created_at')
                 ->get()
@@ -164,6 +164,7 @@ class LeaveController extends Controller
         return [
             'id' => $leave->id,
             'employee_name' => $leave->user->name,
+            'employee_photo' => $leave->user->photo_path,
             'employee_number' => $leave->user->employee?->employee_number,
             'employee_leave_balance' => $leave->user->employee?->leave_balance,
             'leave_type' => $leave->leave_type->value,

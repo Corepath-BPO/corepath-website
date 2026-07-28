@@ -21,9 +21,31 @@ class AttendanceController extends Controller
     {
         $date = $request->date('date');
 
+        // Shifts still running, pinned above the list.
+        //
+        // They are fetched separately rather than sorted to the top, because
+        // ordering by "is this shift open" needs a raw expression and a cursor
+        // cannot page past one: the WHERE it builds ignores the raw term, and
+        // rows then repeat across pages -- 15 rows came back as 24 in testing.
+        //
+        // Bounded by headcount, so no pagination is needed, and pinning keeps
+        // who is working now visible on every page rather than only the first.
+        $open = TimeEntry::query()
+            ->with(['user:id,name', 'user.employee:id,user_id,employee_number'])
+            ->when($date, fn ($query) => $query->whereDate('work_date', $date))
+            ->whereNotNull('clock_in_at')
+            ->whereNull('clock_out_at')
+            ->orderByDesc('work_date')
+            ->orderByDesc('id')
+            ->get()
+            ->map(fn (TimeEntry $entry): array => $this->row($entry))
+            ->all();
+
         $entries = TimeEntry::query()
             ->with(['user:id,name', 'user.employee:id,user_id,employee_number'])
             ->when($date, fn ($query) => $query->whereDate('work_date', $date))
+            // Settled shifts only; the open ones are pinned above.
+            ->whereNotNull('clock_out_at')
             // Newest first. Sorting used to happen in PHP with employee name as
             // the second key, which pushed a late punch below an earlier one
             // just because the name sorted lower.
@@ -35,43 +57,11 @@ class AttendanceController extends Controller
             ->orderByDesc('id')
             ->cursorPaginate(50)
             ->withQueryString()
-            ->through(fn (TimeEntry $entry): array => [
-                'id' => $entry->id,
-                'employee_name' => $entry->user->name,
-                'employee_number' => $entry->user->employee?->employee_number,
-                'work_date' => $entry->work_date->toDateString(),
-                'end_date' => $entry->endDate(),
-                'clock_in_at' => $entry->clock_in_at?->format('g:i A'),
-                'meal_break_start_at' => $entry->meal_break_start_at?->format('g:i A'),
-                'meal_break_end_at' => $entry->meal_break_end_at?->format('g:i A'),
-                'clock_out_at' => $entry->clock_out_at?->format('g:i A'),
-                'worked_minutes' => $entry->worked_minutes ?? $entry->calculateWorkedMinutes(),
-                'status' => $entry->status(),
-                // 24-hour values for the edit form.
-                'clock_in_time' => $entry->clock_in_at?->format('H:i'),
-                'meal_break_start_time' => $entry->meal_break_start_at?->format('H:i'),
-                'meal_break_end_time' => $entry->meal_break_end_at?->format('H:i'),
-                'clock_out_time' => $entry->clock_out_at?->format('H:i'),
-                // Day-detail card data.
-                'detail' => [
-                    'work_date' => $entry->work_date->toDateString(),
-                    'end_date' => $entry->endDate(),
-                    'worked_minutes' => $entry->worked_minutes ?? $entry->calculateWorkedMinutes(),
-                    'shift_minutes' => $entry->shiftMinutes(),
-                    'break_minutes' => $entry->breakMinutes(),
-                    'worked_seconds' => $entry->workedSeconds(),
-                    'shift_seconds' => $entry->shiftSeconds(),
-                    'break_seconds' => $entry->breakSeconds(),
-                    'meal_breaks' => $entry->meal_break_start_at !== null ? 1 : 0,
-                    'rest_breaks' => 0,
-                    'punch_integrity' => $entry->punchIntegrity(),
-                    'geo_integrity' => null,
-                    'punches' => $entry->punches(),
-                ],
-            ]);
+            ->through(fn (TimeEntry $entry): array => $this->row($entry));
 
         return Inertia::render('admin/attendance/Index', [
             'date' => $date?->toDateString() ?? '',
+            'open' => $open,
             'entries' => $entries->items(),
             // Cursor rather than page numbers: attendance only grows, and an
             // offset page 40 has to count past every row before it. A cursor
@@ -81,6 +71,49 @@ class AttendanceController extends Controller
                 'prev' => $entries->previousPageUrl(),
             ],
         ]);
+    }
+
+    /**
+     * One attendance row as the table renders it.
+     *
+     * @return array<string, mixed>
+     */
+    private function row(TimeEntry $entry): array
+    {
+        return [
+            'id' => $entry->id,
+            'employee_name' => $entry->user->name,
+            'employee_number' => $entry->user->employee?->employee_number,
+            'work_date' => $entry->work_date->toDateString(),
+            'end_date' => $entry->endDate(),
+            'clock_in_at' => $entry->clock_in_at?->format('g:i A'),
+            'meal_break_start_at' => $entry->meal_break_start_at?->format('g:i A'),
+            'meal_break_end_at' => $entry->meal_break_end_at?->format('g:i A'),
+            'clock_out_at' => $entry->clock_out_at?->format('g:i A'),
+            'worked_minutes' => $entry->worked_minutes ?? $entry->calculateWorkedMinutes(),
+            'status' => $entry->status(),
+            // 24-hour values for the edit form.
+            'clock_in_time' => $entry->clock_in_at?->format('H:i'),
+            'meal_break_start_time' => $entry->meal_break_start_at?->format('H:i'),
+            'meal_break_end_time' => $entry->meal_break_end_at?->format('H:i'),
+            'clock_out_time' => $entry->clock_out_at?->format('H:i'),
+            // Day-detail card data.
+            'detail' => [
+                'work_date' => $entry->work_date->toDateString(),
+                'end_date' => $entry->endDate(),
+                'worked_minutes' => $entry->worked_minutes ?? $entry->calculateWorkedMinutes(),
+                'shift_minutes' => $entry->shiftMinutes(),
+                'break_minutes' => $entry->breakMinutes(),
+                'worked_seconds' => $entry->workedSeconds(),
+                'shift_seconds' => $entry->shiftSeconds(),
+                'break_seconds' => $entry->breakSeconds(),
+                'meal_breaks' => $entry->meal_break_start_at !== null ? 1 : 0,
+                'rest_breaks' => 0,
+                'punch_integrity' => $entry->punchIntegrity(),
+                'geo_integrity' => null,
+                'punches' => $entry->punches(),
+            ],
+        ];
     }
 
     public function update(Request $request, TimeEntry $timeEntry): RedirectResponse

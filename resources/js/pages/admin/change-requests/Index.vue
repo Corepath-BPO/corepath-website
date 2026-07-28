@@ -3,9 +3,16 @@ import { Head, router, useForm } from '@inertiajs/vue3';
 import { CheckCircle2, FileText, Inbox, XCircle } from 'lucide-vue-next';
 import { ref } from 'vue';
 import PageHeader from '@/components/PageHeader.vue';
+import StaffAvatar from '@/components/StaffAvatar.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
+import {
+    Card,
+    CardContent,
+    CardDescription,
+    CardHeader,
+    CardTitle,
+} from '@/components/ui/card';
 import {
     Dialog,
     DialogContent,
@@ -24,6 +31,7 @@ type ChangeRequest = {
     id: number;
     employeeId: number;
     employeeName: string | null;
+    employeePhoto: string | null;
     requestedBy: string | null;
     section: string | null;
     body: string;
@@ -141,50 +149,73 @@ defineOptions({
             <p class="text-sm text-muted-foreground">Nothing here.</p>
         </div>
 
-        <Card v-for="request in props.requests.data" v-else :key="request.id">
-            <CardContent class="flex flex-col gap-3 pt-6">
-                <div class="flex flex-wrap items-start justify-between gap-3">
-                    <div>
-                        <p class="font-medium">
-                            {{ request.employeeName ?? 'Unknown employee' }}
-                        </p>
-                        <p class="text-xs text-muted-foreground">
-                            {{ request.section ?? 'General' }} &middot;
-                            requested {{ request.createdAt }}
-                            <template v-if="request.requestedBy">
-                                by {{ request.requestedBy }}</template
-                            >
-                        </p>
-                    </div>
-                    <Badge :variant="statusVariant(request.status)">{{
-                        request.statusLabel
-                    }}</Badge>
+        <Card
+            v-for="request in props.requests.data"
+            v-else
+            :key="request.id"
+            class="gap-0 overflow-hidden py-0 transition-shadow hover:shadow-md"
+        >
+            <!--
+                Identity strip: avatar, who, and status. Separated from the body
+                so a list of requests scans down the avatars rather than reading
+                as an undifferentiated wall of paragraphs.
+            -->
+            <CardHeader
+                class="flex flex-row items-center gap-3 space-y-0 border-b bg-muted/30 px-5 py-3"
+            >
+                <StaffAvatar
+                    :name="request.employeeName"
+                    :photo="request.employeePhoto"
+                />
+                <div class="min-w-0 flex-1">
+                    <CardTitle class="truncate text-sm font-semibold">
+                        {{ request.employeeName ?? 'Unknown employee' }}
+                    </CardTitle>
+                    <CardDescription class="truncate text-xs">
+                        {{ request.section ?? 'General' }} &middot; requested
+                        {{ request.createdAt }}
+                        <template v-if="request.requestedBy">
+                            by {{ request.requestedBy }}</template
+                        >
+                    </CardDescription>
                 </div>
+                <Badge
+                    :variant="statusVariant(request.status)"
+                    class="shrink-0"
+                >
+                    {{ request.statusLabel }}
+                </Badge>
+            </CardHeader>
 
+            <CardContent class="flex flex-col gap-3 px-5 py-4">
                 <p class="text-sm whitespace-pre-line">{{ request.body }}</p>
 
                 <a
                     v-if="request.hasAttachment"
                     :href="adminChangeRequests.attachment.url(request.id)"
-                    class="inline-flex w-fit items-center gap-2 text-sm text-primary underline-offset-4 hover:underline"
+                    class="inline-flex w-fit items-center gap-2 rounded-md border px-2.5 py-1.5 text-xs font-medium transition-colors hover:bg-accent"
                 >
-                    <FileText class="h-4 w-4" />
+                    <FileText class="h-3.5 w-3.5" />
                     {{ request.attachmentName ?? 'Attachment' }}
                 </a>
 
-                <p
+                <!-- Review outcome, set apart from the request being reviewed. -->
+                <div
                     v-if="request.reviewNote"
-                    class="rounded-md bg-muted p-3 text-sm"
+                    class="rounded-md border-l-2 border-primary/40 bg-muted/60 px-3 py-2 text-sm"
                 >
-                    <span class="font-medium">{{ request.reviewedBy }}</span>
-                    <span class="text-muted-foreground">
-                        &middot; {{ request.reviewedAt }}</span
-                    >
-                    <br />
-                    {{ request.reviewNote }}
-                </p>
+                    <p class="text-xs text-muted-foreground">
+                        <span class="font-medium text-foreground">{{
+                            request.reviewedBy
+                        }}</span>
+                        &middot; {{ request.reviewedAt }}
+                    </p>
+                    <p class="mt-0.5 whitespace-pre-line">
+                        {{ request.reviewNote }}
+                    </p>
+                </div>
 
-                <div class="flex flex-wrap gap-2">
+                <div class="flex flex-wrap gap-2 pt-1">
                     <Button variant="outline" size="sm" as-child>
                         <a :href="adminStaff.show.url(request.employeeId)"
                             >Open Information Sheet</a

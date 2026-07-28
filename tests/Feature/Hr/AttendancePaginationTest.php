@@ -120,3 +120,66 @@ it('includes the punch detail for each employee in the report pdf', function ():
     $response->assertOk()->assertHeader('content-type', 'application/pdf');
     expect(strlen($response->getContent()))->toBeGreaterThan(1000);
 });
+
+it('pins shifts still running above the settled ones', function (): void {
+    $admin = User::factory()->admin()->create();
+    $staff = User::factory()->staff()->create();
+
+    // A completed shift from today, and an open one from a week earlier.
+    TimeEntry::factory()->for($staff)->create([
+        'work_date' => '2026-07-20',
+        'clock_in_at' => '2026-07-20 08:00:00',
+        'clock_out_at' => '2026-07-20 17:00:00',
+    ]);
+    $running = TimeEntry::factory()->for($staff)->create([
+        'work_date' => '2026-07-13',
+        'clock_in_at' => '2026-07-13 22:00:00',
+        'clock_out_at' => null,
+    ]);
+
+    $this->actingAs($admin)
+        ->get(route('admin.attendance.index'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            // Pinned despite being the older date.
+            ->has('open', 1)
+            ->where('open.0.id', $running->id)
+            ->where('open.0.status', 'working')
+            // And excluded from the paginated list, so it appears once.
+            ->has('entries', 1)
+            ->whereNot('entries.0.id', $running->id)
+        );
+});
+
+it('does not repeat a pinned shift while paging', function (): void {
+    $admin = User::factory()->admin()->create();
+    $staff = User::factory()->staff()->create();
+
+    TimeEntry::factory()->for($staff)->count(60)->create([
+        'work_date' => '2026-07-10',
+        'clock_in_at' => '2026-07-10 08:00:00',
+        'clock_out_at' => '2026-07-10 17:00:00',
+    ]);
+    $running = TimeEntry::factory()->for($staff)->create([
+        'work_date' => '2026-07-10',
+        'clock_in_at' => '2026-07-10 22:00:00',
+        'clock_out_at' => null,
+    ]);
+
+    $next = null;
+    $this->actingAs($admin)
+        ->get(route('admin.attendance.index'))
+        ->assertInertia(function (Assert $page) use (&$next) {
+            $next = $page->toArray()['props']['cursors']['next'];
+        });
+
+    // Still pinned on page two, and still absent from the paged rows -- the
+    // raw-order approach duplicated rows across pages instead.
+    $this->actingAs($admin)->get($next)
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->has('open', 1)
+            ->where('open.0.id', $running->id)
+            ->has('entries', 10)
+        );
+});

@@ -8,6 +8,8 @@ import {
 } from '@/actions/App/Http/Controllers/Admin/AssetRequestController';
 import InputError from '@/components/InputError.vue';
 import PageHeader from '@/components/PageHeader.vue';
+import StaffAvatar from '@/components/StaffAvatar.vue';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
@@ -31,6 +33,7 @@ import * as adminRequests from '@/routes/admin/requests';
 type AssetRequestRow = {
     id: number;
     employee_name: string | null;
+    employee_photo: string | null;
     summary: string;
     note: string | null;
     submitted_at: string;
@@ -45,13 +48,17 @@ const statusFilter = ref('all');
 const rejectingId = ref<number | null>(null);
 const rejectForm = useForm({ decision_reason: '' });
 
-const statusClasses: Record<string, string> = {
-    pending: 'bg-amber-500/10 text-amber-600',
-    approved: 'bg-sky-500/10 text-sky-600',
-    rejected: 'bg-rose-500/10 text-rose-600',
-    fulfilled: 'bg-emerald-500/10 text-emerald-600',
-    cancelled: 'bg-muted text-muted-foreground',
-};
+/** Badge variant per status, replacing hand-rolled pill classes. */
+const statusVariant = (
+    status: string,
+): 'default' | 'secondary' | 'destructive' | 'outline' =>
+    ({
+        pending: 'secondary',
+        approved: 'default',
+        rejected: 'destructive',
+        fulfilled: 'default',
+        cancelled: 'outline',
+    })[status] as 'default' | 'secondary' | 'destructive' | 'outline';
 
 const filtered = computed(() => {
     const term = search.value.trim().toLowerCase();
@@ -171,7 +178,16 @@ defineOptions({
                         class="hover:bg-muted/20"
                     >
                         <td class="px-5 py-3 font-medium">
-                            {{ request.employee_name ?? '—' }}
+                            <span class="flex items-center gap-2.5">
+                                <StaffAvatar
+                                    :name="request.employee_name"
+                                    :photo="request.employee_photo"
+                                    size="size-8"
+                                />
+                                <span class="truncate">{{
+                                    request.employee_name ?? '—'
+                                }}</span>
+                            </span>
                         </td>
                         <td class="px-5 py-3">
                             <p>{{ request.summary || '—' }}</p>
@@ -186,14 +202,9 @@ defineOptions({
                             {{ request.submitted_at }}
                         </td>
                         <td class="px-5 py-3">
-                            <span
-                                :class="[
-                                    'rounded-full px-2.5 py-1 text-xs font-medium',
-                                    statusClasses[request.status] ??
-                                        'bg-muted text-muted-foreground',
-                                ]"
-                                >{{ request.status_label }}</span
-                            >
+                            <Badge :variant="statusVariant(request.status)">
+                                {{ request.status_label }}
+                            </Badge>
                         </td>
                         <td class="px-5 py-3">
                             <div

@@ -9,7 +9,7 @@ import {
     Pencil,
     Trash2,
 } from 'lucide-vue-next';
-import { ref, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
 import AttendanceDayDetail from '@/components/AttendanceDayDetail.vue';
 import PageHeader from '@/components/PageHeader.vue';
 import { Badge } from '@/components/ui/badge';
@@ -62,10 +62,15 @@ type Entry = {
 
 const props = defineProps<{
     date: string;
+    /** Shifts still running, pinned above the list on every page. */
+    open: Entry[];
     entries: Entry[];
     /** Cursor URLs; null when there is nothing further in that direction. */
     cursors: { next: string | null; prev: string | null };
 }>();
+
+/** Open shifts first, then the settled ones for this page. */
+const rows = computed(() => [...props.open, ...props.entries]);
 
 const selectedDate = ref(props.date);
 
@@ -226,7 +231,7 @@ defineOptions({
         </div>
 
         <div
-            v-if="entries.length === 0"
+            v-if="rows.length === 0"
             class="flex flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-sidebar-border/70 bg-card py-20 text-center dark:border-sidebar-border"
         >
             <div
@@ -268,7 +273,7 @@ defineOptions({
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-sidebar-border/60">
-                    <template v-for="entry in entries" :key="entry.id">
+                    <template v-for="entry in rows" :key="entry.id">
                         <tr class="hover:bg-muted/20">
                             <td class="px-5 py-3">
                                 <button
