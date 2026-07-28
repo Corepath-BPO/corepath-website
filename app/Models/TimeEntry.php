@@ -30,7 +30,7 @@ class TimeEntry extends Model
     protected function casts(): array
     {
         return [
-            'work_date' => 'date',
+            'work_date' => 'date:Y-m-d',
             'clock_in_at' => 'datetime',
             'meal_break_start_at' => 'datetime',
             'meal_break_end_at' => 'datetime',

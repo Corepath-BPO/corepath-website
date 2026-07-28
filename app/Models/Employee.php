@@ -71,7 +71,7 @@ class Employee extends Model
     protected function casts(): array
     {
         return [
-            'hire_date' => 'date',
+            'hire_date' => 'date:Y-m-d',
             'birthdate' => 'date:Y-m-d',
             'file_submitted_at' => 'datetime',
             'declaration_required' => 'boolean',

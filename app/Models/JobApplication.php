@@ -40,7 +40,7 @@ class JobApplication extends Model
     {
         return [
             'status' => ApplicationStatus::class,
-            'available_from' => 'date',
+            'available_from' => 'date:Y-m-d',
             'fit_score' => 'integer',
         ];
     }

@@ -32,8 +32,8 @@ class Account extends Model
     {
         return [
             'system' => AccountSystem::class,
-            'date_granted' => 'date',
-            'date_revoked' => 'date',
+            'date_granted' => 'date:Y-m-d',
+            'date_revoked' => 'date:Y-m-d',
         ];
     }
 

@@ -34,7 +34,7 @@ class Issuance extends Model
     protected function casts(): array
     {
         return [
-            'issued_date' => 'date',
+            'issued_date' => 'date:Y-m-d',
             'status' => IssuanceStatus::class,
             'employee_signed_at' => 'datetime',
             'issuer_signed_at' => 'datetime',

@@ -42,8 +42,8 @@ class LeaveRequest extends Model
     {
         return [
             'leave_type' => LeaveType::class,
-            'start_date' => 'date',
-            'end_date' => 'date',
+            'start_date' => 'date:Y-m-d',
+            'end_date' => 'date:Y-m-d',
             'days' => 'integer',
             'status' => LeaveStatus::class,
             'pay_status' => LeavePayStatus::class,

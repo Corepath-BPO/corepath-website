@@ -37,7 +37,7 @@ class JobPosting extends Model
         return [
             'is_published' => 'boolean',
             'published_at' => 'datetime',
-            'closes_at' => 'date',
+            'closes_at' => 'date:Y-m-d',
         ];
     }
 

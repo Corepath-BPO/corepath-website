@@ -2,6 +2,7 @@
 import { router, useForm } from '@inertiajs/vue3';
 import { Pencil, Plus, Trash2 } from 'lucide-vue-next';
 import { ref } from 'vue';
+import BirthdateInput from '@/components/BirthdateInput.vue';
 import InputError from '@/components/InputError.vue';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -29,7 +30,7 @@ type Option = { value: string; label: string };
 type Field = {
     key: string;
     label: string;
-    type?: 'text' | 'number' | 'date' | 'select' | 'checkbox';
+    type?: 'text' | 'number' | 'date' | 'birthdate' | 'select' | 'checkbox';
     options?: Option[];
     span?: boolean;
 };
@@ -71,7 +72,7 @@ function openEdit(row: Row): void {
             f.key,
             f.type === 'checkbox'
                 ? Boolean(row[f.key])
-                : f.type === 'date'
+                : f.type === 'date' || f.type === 'birthdate'
                   ? toDateInput(row[f.key])
                   : (row[f.key] ?? ''),
         ]),
@@ -121,7 +122,7 @@ function displayValue(row: Row, field: Field): string {
     if (value === null || value === undefined || value === '') {
         return '—';
     }
-    if (field.type === 'date') {
+    if (field.type === 'date' || field.type === 'birthdate') {
         return formatDate(value);
     }
     return String(value);
@@ -256,6 +257,16 @@ function toDateInput(value: unknown): string {
                                     </SelectItem>
                                 </SelectContent>
                             </Select>
+                        </template>
+
+                        <template v-else-if="field.type === 'birthdate'">
+                            <Label :for="`${title}-${field.key}`">
+                                {{ field.label }}
+                            </Label>
+                            <BirthdateInput
+                                :id="`${title}-${field.key}`"
+                                v-model="form[field.key]"
+                            />
                         </template>
 
                         <template v-else>

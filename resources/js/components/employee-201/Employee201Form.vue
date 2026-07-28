@@ -334,7 +334,12 @@ const voluntaryFields = [
 
 const childrenFields = [
     { key: 'name', label: 'Name of Child', span: true },
-    { key: 'date_of_birth', label: 'Date of Birth', type: 'date' },
+    {
+        key: 'date_of_birth',
+        label: 'Date of Birth',
+        type: 'birthdate',
+        span: true,
+    },
 ] as const;
 
 const referenceFields = [
