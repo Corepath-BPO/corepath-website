@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\TimeEntry;
+use App\Support\PunchSummary;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -182,12 +183,18 @@ class AttendanceController extends Controller
                     ->unique()
                     ->count();
 
+                $punches = PunchSummary::forEntries($entries);
+
                 return [
                     'employee_name' => $user->name,
                     'employee_number' => $user->employee?->employee_number,
                     'days_present' => $daysPresent,
                     'total_minutes' => $worked,
                     'avg_minutes' => $daysPresent > 0 ? (int) round($worked / $daysPresent) : 0,
+                    // Expanded on demand in the UI, so the summary reads as a
+                    // summary until someone asks for the punches behind it.
+                    'punches' => $punches['rows'],
+                    'punch_totals' => $punches['totals'],
                 ];
             })
             ->sortBy('employee_name')
