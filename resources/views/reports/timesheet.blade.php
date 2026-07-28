@@ -46,6 +46,12 @@
         table.data td { padding: 4px 8px; border-bottom: 1px solid #e2e8f0; }
         table.data tr:nth-child(even) td { background: #f7faf4; }
         .num { text-align: right; }
+        /*
+           Needs the same specificity as `table.data th`, which sets left and
+           would otherwise win -- leaving numeric headings left of the figures
+           they label.
+        */
+        table.data th.num { text-align: right; }
         .totals td { font-weight: bold; border-top: 2px solid #0b2545; background: #fff !important; }
         .stats { width: 100%; border-collapse: collapse; }
         .stats > tbody > tr > td { width: 50%; vertical-align: top; padding-right: 16px; }
