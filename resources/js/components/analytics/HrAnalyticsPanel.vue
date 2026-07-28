@@ -297,8 +297,8 @@ const tenureHint = computed(() => {
             <p class="mt-1 text-xs text-muted-foreground">
                 These need records the system does not keep yet — regularization
                 rate, promotions and transfers, performance ratings,
-                disciplinary cases, resignation reasons, and salary movement.
-                They are deliberately absent rather than shown as zero.
+                disciplinary cases, and resignation reasons. They are
+                deliberately absent rather than shown as zero.
             </p>
         </Card>
     </div>
