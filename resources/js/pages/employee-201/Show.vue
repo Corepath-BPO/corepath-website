@@ -148,7 +148,7 @@ defineOptions({
              than spanning the full page width. The first column is the space
              the form's section navigator occupies. -->
         <div
-            class="lg:grid lg:grid-cols-[210px_minmax(0,1fr)] lg:items-start lg:gap-8"
+            class="lg:grid lg:grid-cols-[320px_minmax(0,1fr)] lg:items-start lg:gap-8"
         >
             <div class="hidden lg:block" aria-hidden="true"></div>
 

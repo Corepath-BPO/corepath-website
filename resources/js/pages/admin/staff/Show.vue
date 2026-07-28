@@ -760,9 +760,12 @@ const employmentTone = (status: string) => {
 
                 <!-- Mirrors the form's own grid so these match the width of
                      its cards rather than spanning the whole tab. The first
-                     column is the space the section navigator occupies. -->
+                     column is the space the section navigator occupies, so
+                     this width has to track the navigator's: at 210px against
+                     a 320px nav they sat a column-width to the left of the
+                     sections above them. -->
                 <div
-                    class="mt-6 lg:grid lg:grid-cols-[210px_minmax(0,1fr)] lg:items-start lg:gap-8"
+                    class="mt-6 lg:grid lg:grid-cols-[320px_minmax(0,1fr)] lg:items-start lg:gap-8"
                 >
                     <div class="hidden lg:block" aria-hidden="true"></div>
 
