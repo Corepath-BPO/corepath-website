@@ -199,20 +199,6 @@ const tenureHint = computed(() => {
                 <DonutChart :rows="analytics.demographics.civilStatus" />
             </Card>
 
-            <!-- Wide: twelve months of x-axis are unreadable in a third of a row. -->
-            <Card class="gap-0 p-5 md:col-span-2 xl:col-span-3">
-                <h3 class="text-sm font-semibold">Headcount Growth</h3>
-                <p class="mb-4 text-xs text-muted-foreground">
-                    Cumulative from hire dates, last 12 months ·
-                    {{ scopeLabel }}
-                </p>
-                <TrendAreaChart
-                    :rows="analytics.trends.headcount"
-                    series-label="Staff"
-                    empty-label="No hire dates recorded yet"
-                />
-            </Card>
-
             <Card class="gap-0 p-5">
                 <h3 class="text-sm font-semibold">Leave Utilisation</h3>
                 <p class="mb-4 text-xs text-muted-foreground">
@@ -238,6 +224,21 @@ const tenureHint = computed(() => {
                     :rows="analytics.trends.leaveByMonth"
                     series-label="Days"
                     empty-label="No approved leave in the last 12 months"
+                />
+            </Card>
+
+            <!-- Wide: twelve months of x-axis are unreadable in a third of a row. -->
+            <Card class="gap-0 p-5 md:col-span-2 xl:col-span-3">
+                <h3 class="text-sm font-semibold">Headcount Growth</h3>
+                <p class="mb-4 text-xs text-muted-foreground">
+                    Cumulative from hire dates, last 12 months ·
+                    {{ scopeLabel }}
+                </p>
+                <TrendAreaChart
+                    :rows="analytics.trends.headcount"
+                    series-label="Staff"
+                    empty-label="No hire dates recorded yet"
+                    :height="300"
                 />
             </Card>
         </div>

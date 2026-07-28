@@ -29,8 +29,10 @@ const props = withDefaults(
         /** Series name, used by the tooltip. */
         seriesLabel?: string;
         emptyLabel?: string;
+        /** Plot height in px. Inline, since Tailwind cannot build a class from a prop. */
+        height?: number;
     }>(),
-    { seriesLabel: 'Value', emptyLabel: 'Nothing recorded yet' },
+    { seriesLabel: 'Value', emptyLabel: 'Nothing recorded yet', height: 180 },
 );
 
 const total = computed(() =>
@@ -80,10 +82,16 @@ const tickFormat = (value: number): string => {
         {{ emptyLabel }}
     </p>
 
-    <ChartContainer v-else :config="config" cursor class="h-48 w-full">
+    <ChartContainer
+        v-else
+        :config="config"
+        cursor
+        class="w-full"
+        :style="{ height: `${height + 24}px` }"
+    >
         <VisXYContainer
             :data="rows"
-            :height="180"
+            :height="height"
             :margin="{ top: 8, bottom: 4 }"
         >
             <VisArea
