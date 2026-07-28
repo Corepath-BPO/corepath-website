@@ -28,7 +28,7 @@ export type Analytics = {
     };
     byDepartment: Row[];
     demographics: {
-        generation: Row[];
+        ageBands: Row[];
         gender: Row[];
         civilStatus: Row[];
         education: Row[];
@@ -171,12 +171,12 @@ const tenureHint = computed(() => {
             </Card>
 
             <Card class="gap-0 p-5">
-                <h3 class="text-sm font-semibold">Age by Generation</h3>
+                <h3 class="text-sm font-semibold">Age Distribution</h3>
                 <p class="mb-4 text-xs text-muted-foreground">
                     From recorded birthdates · {{ scopeLabel }}
                 </p>
                 <DonutChart
-                    :rows="analytics.demographics.generation"
+                    :rows="analytics.demographics.ageBands"
                     empty-label="No birthdates recorded yet"
                 />
             </Card>

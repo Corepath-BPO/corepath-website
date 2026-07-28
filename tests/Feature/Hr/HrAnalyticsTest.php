@@ -64,18 +64,33 @@ it('scopes figures to a department but still charts every department', function 
         ->and($byDepartment->firstWhere('label', 'Operations')['highlighted'])->toBeFalse();
 });
 
-it('buckets ages into generations and names the gap', function (): void {
+it('buckets ages into bands and names the gap', function (): void {
     Carbon::setTestNow('2026-07-01');
 
-    Employee::factory()->create(['birthdate' => '2000-01-01']); // Gen Z
-    Employee::factory()->create(['birthdate' => '1990-01-01']); // Millennial
+    Employee::factory()->create(['birthdate' => '2000-01-01']); // 26
+    Employee::factory()->create(['birthdate' => '1990-01-01']); // 36
     Employee::factory()->create(['birthdate' => null]);
 
-    $rows = collect(HrAnalytics::for()['demographics']['generation']);
+    $rows = collect(HrAnalytics::for()['demographics']['ageBands']);
 
-    expect($rows->firstWhere('label', 'Gen Z (1997–2012)')['value'])->toBe(1)
-        ->and($rows->firstWhere('label', 'Millennial (1981–1996)')['value'])->toBe(1)
+    expect($rows->firstWhere('label', '25–34')['value'])->toBe(1)
+        ->and($rows->firstWhere('label', '35–44')['value'])->toBe(1)
         ->and($rows->firstWhere('label', 'Not recorded')['value'])->toBe(1);
+});
+
+it('charts every recorded birthdate, however implausible', function (): void {
+    Carbon::setTestNow('2026-07-01');
+
+    // Bounded generation bands dropped these silently: a mistyped year simply
+    // disappeared instead of showing up as the bad data it is.
+    Employee::factory()->create(['birthdate' => '1930-01-01']); // 96
+    Employee::factory()->create(['birthdate' => '2015-01-01']); // 11
+
+    $rows = collect(HrAnalytics::for()['demographics']['ageBands']);
+
+    expect($rows->sum('value'))->toBe(2)
+        ->and($rows->firstWhere('label', '55 and over')['value'])->toBe(1)
+        ->and($rows->firstWhere('label', 'Under 25')['value'])->toBe(1);
 });
 
 it('counts each employee once at their highest education level', function (): void {
@@ -145,7 +160,7 @@ it('renders the analytics tab on the hr dashboard', function (): void {
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
             ->has('analytics.headline')
-            ->has('analytics.demographics.generation')
+            ->has('analytics.demographics.ageBands')
             ->has('departmentOptions')
             ->where('analytics.headline.headcount', 2)
         );

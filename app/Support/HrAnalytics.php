@@ -43,7 +43,7 @@ class HrAnalytics
             'headline' => self::headline($employees),
             'byDepartment' => self::byDepartment($departmentId),
             'demographics' => [
-                'generation' => self::generations($employees),
+                'ageBands' => self::ageBands($employees),
                 'gender' => self::countBy($employees, 'gender', 'Not recorded'),
                 'civilStatus' => self::countBy($employees, 'civil_status', 'Not recorded'),
                 'education' => self::education($employees),
@@ -306,30 +306,39 @@ class HrAnalytics
     }
 
     /**
-     * Age split by generation rather than raw age.
+     * Age distribution in bands.
      *
-     * Bands read better than a histogram of ages here, and they are what HR
-     * reporting asks for. Boundaries are the usual Pew cut-offs.
+     * Bands rather than generation names: the generational boundaries are US
+     * conventions, informally defined, and would need relabelling as cohorts
+     * age. An age range says the same thing and keeps saying it.
+     *
+     * The last band is open-ended and the first starts at zero, so every
+     * recorded birthdate lands somewhere. Bounded bands silently dropped
+     * anyone outside them -- a mistyped year vanished from the chart instead
+     * of showing up as the bad data it is.
      *
      * @param  Collection<int, Employee>  $employees
      * @return list<array{label: string, value: int}>
      */
-    private static function generations(Collection $employees): array
+    private static function ageBands(Collection $employees): array
     {
         $bands = [
-            'Gen Z (1997–2012)' => [1997, 2012],
-            'Millennial (1981–1996)' => [1981, 1996],
-            'Gen X (1965–1980)' => [1965, 1980],
-            'Boomer (1946–1964)' => [1946, 1964],
+            'Under 25' => [0, 24],
+            '25–34' => [25, 34],
+            '35–44' => [35, 44],
+            '45–54' => [45, 54],
+            '55 and over' => [55, PHP_INT_MAX],
         ];
 
-        $counts = collect($bands)->map(fn (array $range): int => $employees
-            ->filter(fn (Employee $e): bool => $e->birthdate !== null
-                && $e->birthdate->year >= $range[0]
-                && $e->birthdate->year <= $range[1])
+        $ages = $employees
+            ->filter(fn (Employee $e): bool => $e->birthdate !== null)
+            ->map(fn (Employee $e): int => (int) $e->birthdate->age);
+
+        $counts = collect($bands)->map(fn (array $range): int => $ages
+            ->filter(fn (int $age): bool => $age >= $range[0] && $age <= $range[1])
             ->count());
 
-        $unknown = $employees->filter(fn (Employee $e): bool => $e->birthdate === null)->count();
+        $unknown = $employees->count() - $ages->count();
 
         if ($unknown > 0) {
             $counts = $counts->put('Not recorded', $unknown);
