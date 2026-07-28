@@ -539,16 +539,18 @@ const employmentTone = (status: string) => {
             </TabsList>
 
             <!-- EMPLOYMENT -->
-            <!--
-                No card, matching the information sheet: the editor's own nav
-                carries the title and action, and wrapping it again put a
-                second heading above a document that already names itself.
-            -->
             <TabsContent value="employment">
                 <JobDescriptionEditor
                     :model-value="staff.job_description"
                     :can-edit="true"
                     :endpoint="adminStaff.jobDescription(staff.id).url"
+                    :leading-sections="[
+                        {
+                            id: 'employment-details',
+                            title: 'Employment Details',
+                        },
+                        { id: 'salary-history', title: 'Salary History' },
+                    ]"
                 >
                     <template #action>
                         <TooltipProvider
@@ -574,14 +576,22 @@ const employmentTone = (status: string) => {
                         </TooltipProvider>
                     </template>
 
-                    <template #sidebar>
-                        <div>
-                            <h3
-                                class="text-xs font-semibold tracking-wider text-muted-foreground uppercase"
-                            >
+                    <!--
+                        Sections of the document, carrying the same card and
+                        scroll-margin as the job-description ones so the
+                        navigator lands on them identically.
+                    -->
+                    <template #leading>
+                        <section
+                            id="employment-details"
+                            class="scroll-mt-4 rounded-xl border bg-card p-5"
+                        >
+                            <h3 class="mb-3 font-semibold">
                                 Employment Details
                             </h3>
-                            <dl class="mt-3 grid gap-3">
+                            <dl
+                                class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3"
+                            >
                                 <div
                                     v-for="item in employment"
                                     :key="item.label"
@@ -594,13 +604,12 @@ const employmentTone = (status: string) => {
                                     </dd>
                                 </div>
                             </dl>
-                        </div>
+                        </section>
 
-                        <!--
-                            Scrolls rather than squeezes: the history is a
-                            five-column table in a 320px column.
-                        -->
-                        <div class="overflow-x-auto border-t pt-4">
+                        <section
+                            id="salary-history"
+                            class="scroll-mt-4 rounded-xl border bg-card p-5"
+                        >
                             <SalaryHistory
                                 :salaries="salaries"
                                 :options="salaryOptions"
@@ -608,7 +617,7 @@ const employmentTone = (status: string) => {
                                     adminStaffSalaries.store(staff.id).url
                                 "
                             />
-                        </div>
+                        </section>
                     </template>
                 </JobDescriptionEditor>
             </TabsContent>

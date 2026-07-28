@@ -15,12 +15,21 @@ const SECTION_TITLES = [
     'Minimum Qualifications',
 ] as const;
 
-const props = defineProps<{
-    modelValue: Section[];
-    canEdit: boolean;
-    /** PUT endpoint that persists the section list. */
-    endpoint: string;
-}>();
+const props = withDefaults(
+    defineProps<{
+        modelValue: Section[];
+        canEdit: boolean;
+        /** PUT endpoint that persists the section list. */
+        endpoint: string;
+        /**
+         * Extra sections the page renders itself, listed in the navigator
+         * ahead of the job-description sections. Each needs a slot of the
+         * same name.
+         */
+        leadingSections?: { id: string; title: string }[];
+    }>(),
+    { leadingSections: () => [] },
+);
 
 /** Merge stored bodies onto the fixed section list (case-insensitive match). */
 function buildSections(stored: Section[]): Section[] {
@@ -28,6 +37,7 @@ function buildSections(stored: Section[]): Section[] {
         const match = stored.find(
             (s) => s.title.trim().toLowerCase() === title.toLowerCase(),
         );
+
         return { title, body: match?.body ?? '' };
     });
 }
@@ -37,7 +47,13 @@ const form = useForm<{ job_description: Section[] }>({
 });
 
 const editingIndex = ref<number | null>(null);
-const activeIndex = ref(0);
+
+/**
+ * Keyed by DOM id rather than index: the navigator now mixes sections owned
+ * by this component with sections the page renders, and an index cannot
+ * address both.
+ */
+const activeId = ref('');
 
 const sectionDomId = (i: number) => `jd-section-${i}`;
 const isEditing = (i: number) => editingIndex.value === i;
@@ -62,10 +78,10 @@ function cancel(): void {
     editingIndex.value = null;
 }
 
-function scrollTo(i: number): void {
-    activeIndex.value = i;
+function scrollTo(id: string): void {
+    activeId.value = id;
     document
-        .getElementById(sectionDomId(i))
+        .getElementById(id)
         ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
@@ -89,19 +105,21 @@ onMounted(() => {
         (entries) => {
             for (const entry of entries) {
                 if (entry.isIntersecting) {
-                    const index = Number(
-                        entry.target.getAttribute('data-index'),
-                    );
-                    if (!Number.isNaN(index)) {
-                        activeIndex.value = index;
-                    }
+                    activeId.value = entry.target.id;
                 }
             }
         },
         { rootMargin: '-10% 0px -80% 0px', threshold: 0 },
     );
-    for (let i = 0; i < form.job_description.length; i++) {
-        const el = document.getElementById(sectionDomId(i));
+
+    const ids = [
+        ...props.leadingSections.map((section) => section.id),
+        ...form.job_description.map((_, i) => sectionDomId(i)),
+    ];
+
+    for (const id of ids) {
+        const el = document.getElementById(id);
+
         if (el) {
             observer.observe(el);
         }
@@ -119,38 +137,40 @@ onBeforeUnmount(() => observer?.disconnect());
         <nav
             class="sticky top-4 z-10 mb-4 max-h-[calc(100vh-2rem)] overflow-y-auto lg:mb-0"
         >
-            <!--
-                Title and action live in the nav, mirroring the information
-                sheet: both documents sit behind the same tab strip, so the
-                heading belongs in the same place in both.
-            -->
-            <div class="mb-2 flex items-center gap-1.5 px-3">
+            <div v-if="$slots.action" class="mb-2 flex items-center px-3">
                 <slot name="action" />
-                <p
-                    class="text-xs font-semibold tracking-wider text-muted-foreground uppercase"
-                >
-                    Job Description
-                </p>
-            </div>
-            <!--
-                Above the section links, not below: these are facts you read,
-                while the list beneath is navigation for the document itself.
-            -->
-            <div v-if="$slots.sidebar" class="mb-4 flex flex-col gap-4">
-                <slot name="sidebar" />
             </div>
 
             <ul class="hidden flex-col gap-0.5 lg:flex">
+                <!--
+                    Page-supplied sections first: they are facts about the
+                    person, read before the document that describes the role.
+                -->
+                <li v-for="section in leadingSections" :key="section.id">
+                    <button
+                        type="button"
+                        :class="[
+                            'w-full cursor-pointer truncate rounded-md px-3 py-1.5 text-left text-sm transition',
+                            activeId === section.id
+                                ? 'bg-muted font-medium text-foreground'
+                                : 'text-muted-foreground hover:bg-muted/60 hover:text-foreground',
+                        ]"
+                        @click="scrollTo(section.id)"
+                    >
+                        {{ section.title }}
+                    </button>
+                </li>
+
                 <li v-for="(section, i) in form.job_description" :key="i">
                     <button
                         type="button"
                         :class="[
                             'w-full cursor-pointer truncate rounded-md px-3 py-1.5 text-left text-sm transition',
-                            activeIndex === i
+                            activeId === sectionDomId(i)
                                 ? 'bg-muted font-medium text-foreground'
                                 : 'text-muted-foreground hover:bg-muted/60 hover:text-foreground',
                         ]"
-                        @click="scrollTo(i)"
+                        @click="scrollTo(sectionDomId(i))"
                     >
                         {{ section.title }}
                     </button>
@@ -159,6 +179,8 @@ onBeforeUnmount(() => observer?.disconnect());
         </nav>
 
         <div class="flex min-w-0 flex-col gap-6">
+            <slot name="leading" />
+
             <section
                 v-for="(section, i) in form.job_description"
                 :id="sectionDomId(i)"
