@@ -1,7 +1,18 @@
 <script setup lang="ts">
-import { VisArea, VisAxis, VisLine, VisXYContainer } from '@unovis/vue';
+import {
+    VisArea,
+    VisAxis,
+    VisCrosshair,
+    VisLine,
+    VisTooltip,
+    VisXYContainer,
+} from '@unovis/vue';
 import { computed } from 'vue';
-import { ChartContainer } from '@/components/ui/chart';
+import {
+    ChartContainer,
+    ChartTooltipContent,
+    componentToString,
+} from '@/components/ui/chart';
 import type { ChartConfig } from '@/components/ui/chart';
 
 /**
@@ -29,6 +40,17 @@ const total = computed(() =>
 const config = computed<ChartConfig>(() => ({
     value: { label: props.seriesLabel, color: 'var(--chart-1)' },
 }));
+
+/**
+ * The crosshair hands back the datum and its x index; the label has to come
+ * from the row, since x is a position rather than a date.
+ */
+const tooltip = computed(() =>
+    componentToString(config.value, ChartTooltipContent, {
+        labelFormatter: (i: number | Date) =>
+            props.rows[Math.round(Number(i))]?.label ?? '',
+    }),
+);
 
 const x = (_: unknown, i: number) => i;
 const y = (d: { value: number }) => d.value;
@@ -58,7 +80,7 @@ const tickFormat = (value: number): string => {
         {{ emptyLabel }}
     </p>
 
-    <ChartContainer v-else :config="config" class="h-48 w-full">
+    <ChartContainer v-else :config="config" cursor class="h-48 w-full">
         <VisXYContainer
             :data="rows"
             :height="180"
@@ -78,6 +100,9 @@ const tickFormat = (value: number): string => {
                 :line-width="2"
                 curve-type="monotoneX"
             />
+            <!-- Crosshair before the axes so the line sits under the ticks. -->
+            <VisCrosshair color="var(--chart-1)" :template="tooltip" />
+            <VisTooltip />
             <VisAxis type="x" :tick-format="tickFormat" :grid-line="false" />
             <VisAxis type="y" :tick-line="false" :num-ticks="4" />
         </VisXYContainer>

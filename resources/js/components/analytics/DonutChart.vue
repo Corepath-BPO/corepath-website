@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { VisDonut, VisSingleContainer } from '@unovis/vue';
+import { Donut } from '@unovis/ts';
+import { VisDonut, VisSingleContainer, VisTooltip } from '@unovis/vue';
 import { computed } from 'vue';
 import { ChartContainer } from '@/components/ui/chart';
 import type { ChartConfig } from '@/components/ui/chart';
@@ -73,6 +74,38 @@ const share = (value: number): string =>
     total.value === 0 ? '0%' : `${Math.round((value / total.value) * 100)}%`;
 
 const value = (d: number) => d;
+
+/**
+ * Segment tooltip.
+ *
+ * Written directly rather than through ChartTooltipContent: that component
+ * reads a keyed payload from an XY series, whereas a donut segment arrives as
+ * a bare number and its index. Markup mirrors the shadcn tooltip so both read
+ * the same.
+ */
+const segmentTooltip = (datum: { index?: number; data?: number }): string => {
+    const i = datum?.index ?? 0;
+    const row = slices.value[i];
+
+    if (!row) {
+        return '';
+    }
+
+    return `
+        <div class="border-border/50 bg-background grid min-w-32 items-start gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs shadow-xl">
+            <div class="flex items-center gap-1.5">
+                <div class="h-2.5 w-2.5 shrink-0 rounded-[2px]" style="background:${slot(i)}"></div>
+                <span class="text-muted-foreground">${row.label}</span>
+                <span class="text-foreground ml-auto font-mono font-medium tabular-nums">
+                    ${row.value} · ${share(row.value)}
+                </span>
+            </div>
+        </div>`;
+};
+
+const triggers = computed(() => ({
+    [Donut.selectors.segment]: segmentTooltip,
+}));
 </script>
 
 <template>
@@ -101,6 +134,7 @@ const value = (d: number) => d;
                     :corner-radius="2"
                     :pad-angle="0.02"
                 />
+                <VisTooltip :triggers="triggers" />
             </VisSingleContainer>
         </ChartContainer>
 

@@ -200,6 +200,18 @@ const tenureHint = computed(() => {
             </Card>
 
             <Card class="gap-0 p-5">
+                <h3 class="text-sm font-semibold">Leave Utilisation</h3>
+                <p class="mb-4 text-xs text-muted-foreground">
+                    Approved days this year, by type · {{ scopeLabel }}
+                </p>
+                <DonutChart
+                    :rows="analytics.leave.rows"
+                    empty-label="No approved leave this year"
+                />
+            </Card>
+
+            <!-- Wide: twelve months of x-axis are unreadable in a third of a row. -->
+            <Card class="gap-0 p-5 md:col-span-2 xl:col-span-3">
                 <h3 class="text-sm font-semibold">Headcount Growth</h3>
                 <p class="mb-4 text-xs text-muted-foreground">
                     Cumulative from hire dates, last 12 months ·
@@ -212,7 +224,8 @@ const tenureHint = computed(() => {
                 />
             </Card>
 
-            <Card class="gap-0 p-5">
+            <!-- Wide: twelve months of x-axis are unreadable in a third of a row. -->
+            <Card class="gap-0 p-5 md:col-span-2 xl:col-span-3">
                 <h3 class="text-sm font-semibold">Leave Days by Month</h3>
                 <p class="mb-4 text-xs text-muted-foreground">
                     Approved days, last 12 months · {{ scopeLabel }}
@@ -221,17 +234,6 @@ const tenureHint = computed(() => {
                     :rows="analytics.trends.leaveByMonth"
                     series-label="Days"
                     empty-label="No approved leave in the last 12 months"
-                />
-            </Card>
-
-            <Card class="gap-0 p-5 md:col-span-2 xl:col-span-3">
-                <h3 class="text-sm font-semibold">Leave Utilisation</h3>
-                <p class="mb-4 text-xs text-muted-foreground">
-                    Approved days this year, by type · {{ scopeLabel }}
-                </p>
-                <DonutChart
-                    :rows="analytics.leave.rows"
-                    empty-label="No approved leave this year"
                 />
             </Card>
         </div>
