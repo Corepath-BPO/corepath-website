@@ -2,6 +2,8 @@
 import { Head, Link, router, useForm } from '@inertiajs/vue3';
 import {
     ChevronDown,
+    ChevronLeft,
+    ChevronRight,
     Clock,
     FileBarChart,
     Pencil,
@@ -61,9 +63,18 @@ type Entry = {
 const props = defineProps<{
     date: string;
     entries: Entry[];
+    /** Cursor URLs; null when there is nothing further in that direction. */
+    cursors: { next: string | null; prev: string | null };
 }>();
 
 const selectedDate = ref(props.date);
+
+/** Follow a cursor URL, keeping the date filter that is already in it. */
+const go = (url: string | null): void => {
+    if (url) {
+        router.get(url, {}, { preserveState: true, preserveScroll: true });
+    }
+};
 
 watch(selectedDate, (value) => {
     if (value === props.date) {
@@ -339,6 +350,35 @@ defineOptions({
                 </tbody>
             </table>
         </Card>
+
+        <!--
+            Cursor paging: no page numbers, because a cursor has no notion of
+            how many pages there are and counting them would cost the scan the
+            cursor exists to avoid.
+        -->
+        <div
+            v-if="cursors.next || cursors.prev"
+            class="flex items-center justify-end gap-2"
+        >
+            <Button
+                variant="outline"
+                size="sm"
+                :disabled="!cursors.prev"
+                @click="go(cursors.prev)"
+            >
+                <ChevronLeft class="h-4 w-4" />
+                Newer
+            </Button>
+            <Button
+                variant="outline"
+                size="sm"
+                :disabled="!cursors.next"
+                @click="go(cursors.next)"
+            >
+                Older
+                <ChevronRight class="h-4 w-4" />
+            </Button>
+        </div>
 
         <!-- Edit modal -->
         <Dialog

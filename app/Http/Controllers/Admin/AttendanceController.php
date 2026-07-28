@@ -24,15 +24,18 @@ class AttendanceController extends Controller
         $entries = TimeEntry::query()
             ->with(['user:id,name', 'user.employee:id,user_id,employee_number'])
             ->when($date, fn ($query) => $query->whereDate('work_date', $date))
-            ->get()
-            ->sortBy([
-                ['work_date', 'desc'],
-                ['user.name', 'asc'],
-                // A day can hold several shifts now; keep them in worked order.
-                ['clock_in_at', 'asc'],
-            ])
-            ->values()
-            ->map(fn (TimeEntry $entry): array => [
+            // Newest first. Sorting used to happen in PHP with employee name as
+            // the second key, which pushed a late punch below an earlier one
+            // just because the name sorted lower.
+            //
+            // The tiebreaker is id rather than clock_in_at: a row is created at
+            // punch-in, so a higher id is always the later shift, and unlike
+            // clock_in_at it is never null -- which a cursor cannot page past.
+            ->orderByDesc('work_date')
+            ->orderByDesc('id')
+            ->cursorPaginate(50)
+            ->withQueryString()
+            ->through(fn (TimeEntry $entry): array => [
                 'id' => $entry->id,
                 'employee_name' => $entry->user->name,
                 'employee_number' => $entry->user->employee?->employee_number,
@@ -69,7 +72,14 @@ class AttendanceController extends Controller
 
         return Inertia::render('admin/attendance/Index', [
             'date' => $date?->toDateString() ?? '',
-            'entries' => $entries,
+            'entries' => $entries->items(),
+            // Cursor rather than page numbers: attendance only grows, and an
+            // offset page 40 has to count past every row before it. A cursor
+            // also cannot skip or repeat a row when new punches land mid-browse.
+            'cursors' => [
+                'next' => $entries->nextPageUrl(),
+                'prev' => $entries->previousPageUrl(),
+            ],
         ]);
     }
 
@@ -173,13 +183,15 @@ class AttendanceController extends Controller
             ? 'data:image/png;base64,'.base64_encode((string) file_get_contents($logoPath))
             : null;
 
+        // Landscape: the punch detail runs to six columns, and portrait
+        // squeezed the timestamps and device into unreadable wraps.
         $pdf = Pdf::loadView('reports/attendance', [
             'from' => $from,
             'to' => $to,
             'rows' => $rows->all(),
             'totals' => $this->reportTotals($rows),
             'logo' => $logo,
-        ])->setPaper('a4');
+        ])->setPaper('a4', 'landscape');
 
         return $pdf->stream('Attendance-Report-'.$from->toDateString().'-to-'.$to->toDateString().'.pdf');
     }

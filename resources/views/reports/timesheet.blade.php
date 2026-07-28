@@ -3,10 +3,20 @@
 <head>
     <meta charset="utf-8">
     <style>
-        @page { margin: 0; }
+        /*
+           Margins belong to @page, not to a wrapper's padding: padding applies
+           once to the block, so everything after the first page break ran to
+           the paper edge.
+        */
+        @page { margin: 30px 40px 40px; }
         * { box-sizing: border-box; }
         body { margin: 0; font-family: 'DejaVu Sans', sans-serif; color: #1f2b3a; font-size: 10px; }
-        .page { padding: 30px 40px 44px; }
+        .page { padding: 0; }
+        /* Repeat column headings on every page a table spills onto. */
+        thead { display: table-header-group; }
+        tfoot { display: table-footer-group; }
+        /* Never split a row -- half a punch on each page is unreadable. */
+        tr { page-break-inside: avoid; }
         .header { width: 100%; border-collapse: collapse; }
         .header td { vertical-align: middle; }
         .logo { height: 40px; }

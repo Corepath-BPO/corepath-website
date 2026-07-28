@@ -95,7 +95,16 @@ it('copies the position job description template into the staff record', functio
         ->post(route('admin.staff.job-description.copy', $employee))
         ->assertRedirect();
 
-    expect($employee->fresh()->job_description)->toBe($template);
+    // Section order matters and is asserted; key order within a section does
+    // not, and MySQL's JSON type normalises it on the way back out.
+    $copied = $employee->fresh()->job_description;
+
+    expect($copied)->toHaveCount(count($template));
+
+    foreach ($template as $i => $section) {
+        expect($copied[$i]['title'])->toBe($section['title'])
+            ->and($copied[$i]['body'])->toBe($section['body']);
+    }
 });
 
 it('404s when copying from a position with no template', function (): void {

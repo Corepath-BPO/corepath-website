@@ -32,7 +32,9 @@ it('lets an admin save a position job description template', function (): void {
         ->assertRedirect()
         ->assertSessionHasNoErrors();
 
-    expect($position->fresh()->job_description)->toBe([
+    // Canonicalising, not identical: MySQL's JSON type normalises object key
+    // order, so a round-trip returns the same pairs in a different order.
+    expect($position->fresh()->job_description)->toEqualCanonicalizing([
         ['title' => 'Duties', 'body' => '<ul><li>Build apps</li></ul>'],
     ]);
 });

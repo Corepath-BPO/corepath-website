@@ -19,7 +19,8 @@ test('editing personal details is recorded with who changed what', function () {
     expect($log)->not->toBeNull()
         ->and($log->section)->toBe('EmployeePds')
         ->and($log->user_id)->toBe($employee->user_id)
-        ->and($log->changes['surname'])->toBe(['from' => 'Original', 'to' => 'Reyes']);
+        // MySQL's JSON type normalises object key order, so compare by content.
+        ->and($log->changes['surname'])->toEqualCanonicalizing(['from' => 'Original', 'to' => 'Reyes']);
 });
 
 test('admin edits are attributed to the admin, not the employee', function () {
