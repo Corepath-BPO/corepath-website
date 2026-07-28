@@ -21,25 +21,30 @@ class AttendanceController extends Controller
     {
         $date = $request->date('date');
 
-        // Shifts still running, pinned above the list.
+        // Shifts still running, shown above the list on the first page only.
         //
         // They are fetched separately rather than sorted to the top, because
         // ordering by "is this shift open" needs a raw expression and a cursor
         // cannot page past one: the WHERE it builds ignores the raw term, and
         // rows then repeat across pages -- 15 rows came back as 24 in testing.
         //
-        // Bounded by headcount, so no pagination is needed, and pinning keeps
-        // who is working now visible on every page rather than only the first.
-        $open = TimeEntry::query()
-            ->with(['user:id,name', 'user.employee:id,user_id,employee_number'])
-            ->when($date, fn ($query) => $query->whereDate('work_date', $date))
-            ->whereNotNull('clock_in_at')
-            ->whereNull('clock_out_at')
-            ->orderByDesc('work_date')
-            ->orderByDesc('id')
-            ->get()
-            ->map(fn (TimeEntry $entry): array => $this->row($entry))
-            ->all();
+        // Repeating them on every page was worse than the problem it solved:
+        // paging to older records and still seeing today's open shifts at the
+        // top reads as a broken sort rather than as a deliberate pin.
+        $onFirstPage = $request->query('cursor') === null;
+
+        $open = $onFirstPage
+            ? TimeEntry::query()
+                ->with(['user:id,name', 'user.employee:id,user_id,employee_number'])
+                ->when($date, fn ($query) => $query->whereDate('work_date', $date))
+                ->whereNotNull('clock_in_at')
+                ->whereNull('clock_out_at')
+                ->orderByDesc('work_date')
+                ->orderByDesc('id')
+                ->get()
+                ->map(fn (TimeEntry $entry): array => $this->row($entry))
+                ->all()
+            : [];
 
         $entries = TimeEntry::query()
             ->with(['user:id,name', 'user.employee:id,user_id,employee_number'])

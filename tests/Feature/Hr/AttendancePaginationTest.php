@@ -151,7 +151,7 @@ it('pins shifts still running above the settled ones', function (): void {
         );
 });
 
-it('does not repeat a pinned shift while paging', function (): void {
+it('shows running shifts on the first page only', function (): void {
     $admin = User::factory()->admin()->create();
     $staff = User::factory()->staff()->create();
 
@@ -173,13 +173,12 @@ it('does not repeat a pinned shift while paging', function (): void {
             $next = $page->toArray()['props']['cursors']['next'];
         });
 
-    // Still pinned on page two, and still absent from the paged rows -- the
-    // raw-order approach duplicated rows across pages instead.
+    // Gone on page two. Repeating it there looked like a broken sort: paging
+    // to older records but still seeing today's open shift at the top.
     $this->actingAs($admin)->get($next)
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
-            ->has('open', 1)
-            ->where('open.0.id', $running->id)
+            ->has('open', 0)
             ->has('entries', 10)
         );
 });
