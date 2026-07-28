@@ -78,6 +78,7 @@ class Timesheet
                 'duration' => self::duration((int) collect($itemized)->sum('seconds')),
                 'hours' => self::decimalHours((int) collect($itemized)->sum('seconds'), 2),
             ],
+            'devices' => self::devices($shifts),
             'stats' => self::stats($shifts, $workedSeconds, $breakSeconds),
         ];
     }
@@ -126,7 +127,54 @@ class Timesheet
             'net' => self::duration($netSeconds),
             'net_hours' => self::decimalHours($netSeconds),
             'punch_integrity' => self::percent(collect([$entry->punchIntegrity()])),
+            'device_in' => self::deviceLine($entry->clock_in_device, $entry->clock_in_ip),
+            'device_out' => self::deviceLine($entry->clock_out_device, $entry->clock_out_ip),
         ];
+    }
+
+    /**
+     * "Chrome on Windows · 203.0.113.9", or null when nothing was recorded.
+     *
+     * Punches taken before device capture existed have no device, and are left
+     * blank rather than labelled "Unknown" -- the data was never collected, as
+     * opposed to collected and unrecognised.
+     */
+    private static function deviceLine(?string $label, ?string $ip): ?string
+    {
+        if ($label === null && $ip === null) {
+            return null;
+        }
+
+        return collect([$label, $ip])->filter()->implode(' · ');
+    }
+
+    /**
+     * Punch-in devices tallied by class, commonest first.
+     *
+     * Counts shifts, not people: the useful question is what proportion of
+     * punches came from a phone rather than a workstation.
+     *
+     * @param  Collection<int, TimeEntry>  $shifts
+     * @return list<array{type: string, count: int, share: string}>
+     */
+    private static function devices(Collection $shifts): array
+    {
+        $recorded = $shifts->filter(fn (TimeEntry $e): bool => $e->clock_in_device_type !== null);
+
+        if ($recorded->isEmpty()) {
+            return [];
+        }
+
+        return $recorded
+            ->countBy('clock_in_device_type')
+            ->sortDesc()
+            ->map(fn (int $count, string $type): array => [
+                'type' => $type,
+                'count' => $count,
+                'share' => number_format($count / $recorded->count() * 100, 1).'%',
+            ])
+            ->values()
+            ->all();
     }
 
     /**

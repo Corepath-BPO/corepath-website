@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\TimeEntry;
+use App\Support\PunchDevice;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -28,10 +29,15 @@ class TimeClockController extends Controller
             ]));
         }
 
+        $device = PunchDevice::from($request);
+
         TimeEntry::create([
             'user_id' => $user->id,
             'work_date' => Carbon::today(),
             'clock_in_at' => now(),
+            'clock_in_device_type' => $device['type'],
+            'clock_in_device' => $device['label'],
+            'clock_in_ip' => $device['ip'],
         ]);
 
         return $this->success(__('Punched in. Have a great shift!'));
@@ -80,7 +86,12 @@ class TimeClockController extends Controller
             $entry->meal_break_end_at = now();
         }
 
+        $device = PunchDevice::from($request);
+
         $entry->clock_out_at = now();
+        $entry->clock_out_device_type = $device['type'];
+        $entry->clock_out_device = $device['label'];
+        $entry->clock_out_ip = $device['ip'];
         $entry->worked_minutes = $entry->calculateWorkedMinutes();
         $entry->save();
 

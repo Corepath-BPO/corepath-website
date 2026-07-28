@@ -98,6 +98,12 @@
                     <tr><td>Scheduled Duration</td><td class="v">{{ $shift['scheduled'] }}</td></tr>
                     <tr><td>Net Duration</td><td class="v">{{ $shift['net'] }} ( {{ $shift['net_hours'] }} )</td></tr>
                     <tr><td>Punch Integrity</td><td class="v">{{ $shift['punch_integrity'] }}</td></tr>
+                    @if ($shift['device_in'])
+                        <tr><td>Punched In On</td><td class="v">{{ $shift['device_in'] }}</td></tr>
+                    @endif
+                    @if ($shift['device_out'])
+                        <tr><td>Punched Out On</td><td class="v">{{ $shift['device_out'] }}</td></tr>
+                    @endif
                 </table>
             </div>
         @endforeach
@@ -142,6 +148,28 @@
             @endif
         </tbody>
     </table>
+
+    @if (count($sheet['devices']) > 0)
+        <h2>Devices Used</h2>
+        <table class="data">
+            <thead>
+                <tr>
+                    <th>Device</th>
+                    <th class="num">Punch-ins</th>
+                    <th class="num">Share</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach ($sheet['devices'] as $device)
+                    <tr>
+                        <td>{{ $device['type'] }}</td>
+                        <td class="num">{{ $device['count'] }}</td>
+                        <td class="num">{{ $device['share'] }}</td>
+                    </tr>
+                @endforeach
+            </tbody>
+        </table>
+    @endif
 
     <h2>Statistics</h2>
     <table class="stats">

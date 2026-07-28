@@ -12,9 +12,15 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
     'user_id',
     'work_date',
     'clock_in_at',
+    'clock_in_device_type',
+    'clock_in_device',
+    'clock_in_ip',
     'meal_break_start_at',
     'meal_break_end_at',
     'clock_out_at',
+    'clock_out_device_type',
+    'clock_out_device',
+    'clock_out_ip',
     'worked_minutes',
 ])]
 class TimeEntry extends Model
