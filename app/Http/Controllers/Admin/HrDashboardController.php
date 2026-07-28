@@ -16,17 +16,29 @@ use App\Models\TimeEntry;
 use App\Models\User;
 use App\Support\AnnouncementFeed;
 use App\Support\HolidayService;
+use App\Support\HrAnalytics;
+use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class HrDashboardController extends Controller
 {
-    public function __invoke(): Response
+    public function __invoke(Request $request): Response
     {
         $today = Carbon::today();
+        $departmentId = $request->integer('department') ?: null;
 
         return Inertia::render('admin/dashboards/Hr', [
+            'analytics' => HrAnalytics::for($departmentId),
+            'departmentOptions' => Department::query()
+                ->orderBy('name')
+                ->get(['id', 'name'])
+                ->map(fn (Department $department): array => [
+                    'value' => (string) $department->id,
+                    'label' => $department->name,
+                ])
+                ->all(),
             'hr' => [
                 'totalStaff' => Employee::count(),
                 'activeStaff' => Employee::where('employment_status', EmploymentStatus::Active->value)->count(),

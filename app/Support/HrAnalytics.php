@@ -1,0 +1,304 @@
+<?php
+
+namespace App\Support;
+
+use App\Enums\EducationLevel;
+use App\Enums\LeaveStatus;
+use App\Models\Department;
+use App\Models\Employee;
+use App\Models\EmployeeDocument;
+use App\Models\EmployeeEducation;
+use App\Models\LeaveRequest;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
+
+/**
+ * Workforce figures for the HR dashboard, overall or for one department.
+ *
+ * Only metrics the schema can actually answer live here. Regularization,
+ * promotions, transfers, performance, discipline, separations and salary all
+ * need records this application does not keep yet, and a chart reading zero
+ * because the data does not exist is worse than no chart at all.
+ */
+class HrAnalytics
+{
+    /**
+     * @return array<string, mixed>
+     */
+    public static function for(?int $departmentId = null): array
+    {
+        $employees = Employee::query()
+            ->when($departmentId, fn ($query) => $query->where('department_id', $departmentId))
+            ->with('user:id,name')
+            ->get();
+
+        return [
+            'scope' => [
+                'departmentId' => $departmentId,
+                'departmentName' => $departmentId !== null
+                    ? Department::find($departmentId)?->name
+                    : null,
+            ],
+            'headline' => self::headline($employees),
+            'byDepartment' => self::byDepartment($departmentId),
+            'demographics' => [
+                'generation' => self::generations($employees),
+                'gender' => self::countBy($employees, 'gender', 'Not recorded'),
+                'civilStatus' => self::countBy($employees, 'civil_status', 'Not recorded'),
+                'education' => self::education($employees),
+            ],
+            'tenure' => self::tenureBands($employees),
+            'leave' => self::leaveUtilisation($employees),
+            'fileCompleteness' => self::fileCompleteness($employees),
+        ];
+    }
+
+    /**
+     * @param  Collection<int, Employee>  $employees
+     * @return array<string, mixed>
+     */
+    private static function headline(Collection $employees): array
+    {
+        $hired = $employees->filter(fn (Employee $e): bool => $e->hire_date !== null);
+
+        $averageMonths = $hired->isEmpty()
+            ? 0
+            : $hired->avg(fn (Employee $e): float => $e->hire_date->diffInMonths(now()));
+
+        return [
+            'headcount' => $employees->count(),
+            'averageTenureMonths' => (int) round($averageMonths),
+            'averageTenureLabel' => self::tenureLabel((int) round($averageMonths)),
+            // Stated so a tenure figure is never read as covering everyone when
+            // it silently excludes staff with no hire date on file.
+            'withHireDate' => $hired->count(),
+        ];
+    }
+
+    /**
+     * Headcount per department, largest first.
+     *
+     * Always every department, even when one is filtered -- the bar chart is
+     * how you compare them, so narrowing it to a single bar defeats the point.
+     *
+     * @return list<array{label: string, value: int}>
+     */
+    private static function byDepartment(?int $departmentId): array
+    {
+        $counts = Employee::query()
+            ->selectRaw('department_id, count(*) as total')
+            ->groupBy('department_id')
+            ->pluck('total', 'department_id');
+
+        return Department::query()
+            ->orderBy('name')
+            ->get()
+            ->map(fn (Department $department): array => [
+                'label' => $department->name,
+                'value' => (int) ($counts[$department->id] ?? 0),
+                'highlighted' => $department->id === $departmentId,
+            ])
+            ->sortByDesc('value')
+            ->values()
+            ->all();
+    }
+
+    /**
+     * Age split by generation rather than raw age.
+     *
+     * Bands read better than a histogram of ages here, and they are what HR
+     * reporting asks for. Boundaries are the usual Pew cut-offs.
+     *
+     * @param  Collection<int, Employee>  $employees
+     * @return list<array{label: string, value: int}>
+     */
+    private static function generations(Collection $employees): array
+    {
+        $bands = [
+            'Gen Z (1997–2012)' => [1997, 2012],
+            'Millennial (1981–1996)' => [1981, 1996],
+            'Gen X (1965–1980)' => [1965, 1980],
+            'Boomer (1946–1964)' => [1946, 1964],
+        ];
+
+        $counts = collect($bands)->map(fn (array $range): int => $employees
+            ->filter(fn (Employee $e): bool => $e->birthdate !== null
+                && $e->birthdate->year >= $range[0]
+                && $e->birthdate->year <= $range[1])
+            ->count());
+
+        $unknown = $employees->filter(fn (Employee $e): bool => $e->birthdate === null)->count();
+
+        if ($unknown > 0) {
+            $counts = $counts->put('Not recorded', $unknown);
+        }
+
+        return $counts
+            ->map(fn (int $value, string $label): array => ['label' => $label, 'value' => $value])
+            ->values()
+            ->all();
+    }
+
+    /**
+     * Highest educational attainment per employee.
+     *
+     * Counts the employee once at their highest level, not once per
+     * qualification, or anyone with several degrees would skew every band.
+     *
+     * @param  Collection<int, Employee>  $employees
+     * @return list<array{label: string, value: int}>
+     */
+    private static function education(Collection $employees): array
+    {
+        $order = array_column(EducationLevel::cases(), 'value');
+
+        $highest = EmployeeEducation::query()
+            ->whereIn('employee_id', $employees->pluck('id'))
+            ->get()
+            ->groupBy('employee_id')
+            ->map(fn (Collection $rows): ?string => $rows
+                ->pluck('level')
+                ->filter()
+                ->map(fn ($level): string => is_string($level) ? $level : $level->value)
+                ->sortByDesc(fn (string $level): int => (int) array_search($level, $order, true))
+                ->first());
+
+        $counts = collect(EducationLevel::cases())
+            ->mapWithKeys(fn (EducationLevel $level): array => [
+                $level->label() => $highest->filter(fn (?string $v): bool => $v === $level->value)->count(),
+            ]);
+
+        $none = $employees->count() - $highest->filter()->count();
+
+        if ($none > 0) {
+            $counts = $counts->put('Not recorded', $none);
+        }
+
+        return $counts
+            ->map(fn (int $value, string $label): array => ['label' => $label, 'value' => $value])
+            ->values()
+            ->all();
+    }
+
+    /**
+     * @param  Collection<int, Employee>  $employees
+     * @return list<array{label: string, value: int}>
+     */
+    private static function tenureBands(Collection $employees): array
+    {
+        $bands = [
+            'Under 1 year' => [0, 11],
+            '1–2 years' => [12, 35],
+            '3–5 years' => [36, 71],
+            '5+ years' => [72, PHP_INT_MAX],
+        ];
+
+        $counts = collect($bands)->map(fn (array $range): int => $employees
+            ->filter(function (Employee $e) use ($range): bool {
+                if ($e->hire_date === null) {
+                    return false;
+                }
+
+                $months = $e->hire_date->diffInMonths(now());
+
+                return $months >= $range[0] && $months <= $range[1];
+            })
+            ->count());
+
+        $unknown = $employees->filter(fn (Employee $e): bool => $e->hire_date === null)->count();
+
+        if ($unknown > 0) {
+            $counts = $counts->put('Not recorded', $unknown);
+        }
+
+        return $counts
+            ->map(fn (int $value, string $label): array => ['label' => $label, 'value' => $value])
+            ->values()
+            ->all();
+    }
+
+    /**
+     * Approved leave days taken this year, by type.
+     *
+     * Approved only: pending and rejected requests are not utilisation.
+     *
+     * @param  Collection<int, Employee>  $employees
+     * @return array{rows: list<array{label: string, value: int}>, totalDays: int}
+     */
+    private static function leaveUtilisation(Collection $employees): array
+    {
+        $rows = LeaveRequest::query()
+            ->whereIn('user_id', $employees->pluck('user_id'))
+            ->where('status', LeaveStatus::Approved->value)
+            ->whereYear('start_date', Carbon::today()->year)
+            ->get()
+            ->groupBy(fn (LeaveRequest $leave): string => $leave->leave_type->label())
+            ->map(fn (Collection $group): int => (int) $group->sum('days'))
+            ->sortDesc();
+
+        return [
+            'rows' => $rows
+                ->map(fn (int $value, string $label): array => ['label' => $label, 'value' => $value])
+                ->values()
+                ->all(),
+            'totalDays' => (int) $rows->sum(),
+        ];
+    }
+
+    /**
+     * How many staff have a submitted 201 File and a document on record.
+     *
+     * A blunt measure on purpose: it answers "whose file is not complete", not
+     * "which document is missing", which needs a required-documents policy
+     * that does not exist yet.
+     *
+     * @param  Collection<int, Employee>  $employees
+     * @return array<string, mixed>
+     */
+    private static function fileCompleteness(Collection $employees): array
+    {
+        $total = $employees->count();
+
+        $withDocuments = EmployeeDocument::query()
+            ->whereIn('employee_id', $employees->pluck('id'))
+            ->distinct('employee_id')
+            ->count('employee_id');
+
+        $submitted = $employees->filter(fn (Employee $e): bool => $e->file_submitted_at !== null)->count();
+
+        return [
+            'total' => $total,
+            'submitted' => $submitted,
+            'withDocuments' => $withDocuments,
+            'submittedPercent' => $total > 0 ? (int) round($submitted / $total * 100) : 0,
+            'withDocumentsPercent' => $total > 0 ? (int) round($withDocuments / $total * 100) : 0,
+        ];
+    }
+
+    /**
+     * @param  Collection<int, Employee>  $employees
+     * @return list<array{label: string, value: int}>
+     */
+    private static function countBy(Collection $employees, string $field, string $emptyLabel): array
+    {
+        return $employees
+            ->map(fn (Employee $e): string => filled($e->{$field}) ? (string) $e->{$field} : $emptyLabel)
+            ->countBy()
+            ->sortDesc()
+            ->map(fn (int $value, string $label): array => ['label' => $label, 'value' => $value])
+            ->values()
+            ->all();
+    }
+
+    private static function tenureLabel(int $months): string
+    {
+        if ($months < 12) {
+            return $months.' mo';
+        }
+
+        $years = intdiv($months, 12);
+        $rest = $months % 12;
+
+        return $rest === 0 ? $years.' yr' : $years.' yr '.$rest.' mo';
+    }
+}
