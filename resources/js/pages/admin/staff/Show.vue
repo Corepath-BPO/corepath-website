@@ -212,8 +212,9 @@ defineOptions({
 const tabs = [
     { key: '201', label: 'Information Sheet' },
     { key: 'employment', label: 'Employment' },
-    { key: 'accounts', label: 'Accounts' },
-    { key: 'assets', label: 'Assets' },
+    // Accounts and equipment are one question -- what has this person been
+    // issued -- and two tabs made you check both to answer it.
+    { key: 'resources', label: 'Accounts & Assets' },
     { key: 'attendance', label: 'Attendance' },
     { key: 'leaves', label: 'Leave History' },
 ] as const;
@@ -623,7 +624,8 @@ const employmentTone = (status: string) => {
             </TabsContent>
 
             <!-- ACCOUNTS -->
-            <TabsContent value="accounts">
+            <!-- ACCOUNTS & ASSETS -->
+            <TabsContent value="resources" class="flex flex-col gap-4">
                 <Card class="gap-0 p-5">
                     <h2
                         class="text-xs font-bold tracking-wider text-muted-foreground uppercase"
@@ -670,10 +672,7 @@ const employmentTone = (status: string) => {
                         </li>
                     </ul>
                 </Card>
-            </TabsContent>
 
-            <!-- ASSETS -->
-            <TabsContent value="assets">
                 <Card class="gap-0 p-5">
                     <h2
                         class="text-xs font-bold tracking-wider text-muted-foreground uppercase"
