@@ -2,7 +2,6 @@
 import { router } from '@inertiajs/vue3';
 import { CalendarDays, FileCheck2, Timer, Users } from 'lucide-vue-next';
 import { computed } from 'vue';
-import BarList from '@/components/analytics/BarList.vue';
 import DonutChart from '@/components/analytics/DonutChart.vue';
 import StatTile from '@/components/analytics/StatTile.vue';
 import TrendAreaChart from '@/components/analytics/TrendAreaChart.vue';
@@ -144,14 +143,14 @@ const tenureHint = computed(() => {
             />
         </div>
 
-        <div class="grid gap-4 lg:grid-cols-2">
+        <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
             <Card class="gap-0 p-5">
                 <h3 class="text-sm font-semibold">Headcount by Department</h3>
                 <p class="mb-4 text-xs text-muted-foreground">
                     All departments, so the filtered one can be compared against
                     the rest.
                 </p>
-                <BarList :rows="analytics.byDepartment" unit="staff" />
+                <DonutChart :rows="analytics.byDepartment" />
             </Card>
 
             <Card class="gap-0 p-5">
@@ -159,7 +158,7 @@ const tenureHint = computed(() => {
                 <p class="mb-4 text-xs text-muted-foreground">
                     Staff per tenure band · {{ scopeLabel }}
                 </p>
-                <BarList :rows="analytics.tenure" unit="staff" />
+                <DonutChart :rows="analytics.tenure" />
             </Card>
 
             <Card class="gap-0 p-5">
@@ -167,9 +166,8 @@ const tenureHint = computed(() => {
                 <p class="mb-4 text-xs text-muted-foreground">
                     From recorded birthdates · {{ scopeLabel }}
                 </p>
-                <BarList
+                <DonutChart
                     :rows="analytics.demographics.generation"
-                    unit="staff"
                     empty-label="No birthdates recorded yet"
                 />
             </Card>
@@ -179,9 +177,8 @@ const tenureHint = computed(() => {
                 <p class="mb-4 text-xs text-muted-foreground">
                     Highest level per employee · {{ scopeLabel }}
                 </p>
-                <BarList
+                <DonutChart
                     :rows="analytics.demographics.education"
-                    unit="staff"
                     empty-label="No education records yet"
                 />
             </Card>
@@ -227,14 +224,13 @@ const tenureHint = computed(() => {
                 />
             </Card>
 
-            <Card class="gap-0 p-5 lg:col-span-2">
+            <Card class="gap-0 p-5 md:col-span-2 xl:col-span-3">
                 <h3 class="text-sm font-semibold">Leave Utilisation</h3>
                 <p class="mb-4 text-xs text-muted-foreground">
                     Approved days this year, by type · {{ scopeLabel }}
                 </p>
-                <BarList
+                <DonutChart
                     :rows="analytics.leave.rows"
-                    unit="days"
                     empty-label="No approved leave this year"
                 />
             </Card>

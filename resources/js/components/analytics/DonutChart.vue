@@ -1,16 +1,17 @@
 <script setup lang="ts">
 import { VisDonut, VisSingleContainer } from '@unovis/vue';
 import { computed } from 'vue';
-import { ChartContainer  } from '@/components/ui/chart';
-import type {ChartConfig} from '@/components/ui/chart';
+import { ChartContainer } from '@/components/ui/chart';
+import type { ChartConfig } from '@/components/ui/chart';
 
 /**
- * Parts of a whole, for a handful of categories.
+ * Parts of a whole.
  *
- * Only used where the total genuinely is the population and the slices are few
- * — gender, civil status. Anything with many categories, or where the job is
- * comparing magnitudes rather than reading shares, gets a bar list instead:
- * angles are harder to compare than lengths.
+ * The palette has five slots and they are never cycled, so a set with more
+ * categories than that keeps its four largest and folds the remainder into a
+ * single "Other" slice. Reusing a hue would put two different categories in
+ * the same colour with nothing to tell them apart; dropping the tail silently
+ * would make the shares add up to less than the whole.
  */
 const props = withDefaults(
     defineProps<{
@@ -24,32 +25,49 @@ const total = computed(() =>
     props.rows.reduce((sum, row) => sum + row.value, 0),
 );
 
-/** Non-zero only: an empty slice is a legend entry with nothing to point at. */
-const slices = computed(() => props.rows.filter((row) => row.value > 0));
+/** Fixed slot order, never cycled. */
+const PALETTE_SIZE = 5;
 
 /**
- * Fixed slot order, never cycled. Beyond five, the tail folds into one slice
- * rather than inventing a sixth hue.
+ * Non-zero slices, largest first, with any tail beyond the palette collected
+ * into "Other" so every slice keeps a colour of its own and the shares still
+ * sum to the whole.
  */
-const PALETTE_SIZE = 5;
+const slices = computed(() => {
+    const ranked = props.rows
+        .filter((row) => row.value > 0)
+        .sort((a, b) => b.value - a.value);
+
+    if (ranked.length <= PALETTE_SIZE) {
+        return ranked;
+    }
+
+    const kept = ranked.slice(0, PALETTE_SIZE - 1);
+    const rest = ranked.slice(PALETTE_SIZE - 1);
+
+    return [
+        ...kept,
+        {
+            label: `Other (${rest.length})`,
+            value: rest.reduce((sum, row) => sum + row.value, 0),
+        },
+    ];
+});
+
+const slot = (i: number): string => `var(--chart-${i + 1})`;
 
 const config = computed<ChartConfig>(() =>
     Object.fromEntries(
         slices.value.map((row, i) => [
             row.label,
-            {
-                label: row.label,
-                color: `var(--chart-${Math.min(i + 1, PALETTE_SIZE)})`,
-            },
+            { label: row.label, color: slot(i) },
         ]),
     ),
 );
 
 const values = computed(() => slices.value.map((row) => row.value));
 
-const colors = computed(() =>
-    slices.value.map((_, i) => `var(--chart-${Math.min(i + 1, PALETTE_SIZE)})`),
-);
+const colors = computed(() => slices.value.map((_, i) => slot(i)));
 
 const share = (value: number): string =>
     total.value === 0 ? '0%' : `${Math.round((value / total.value) * 100)}%`;
@@ -65,7 +83,11 @@ const value = (d: number) => d;
         {{ emptyLabel }}
     </p>
 
-    <div v-else class="flex flex-col gap-4 sm:flex-row sm:items-center">
+    <!--
+        Stacked, not side-by-side: these sit in third-width cards now, and a
+        legend beside a 160px donut wraps to one word per line.
+    -->
+    <div v-else class="flex flex-col items-center gap-4">
         <ChartContainer
             :config="config"
             class="aspect-square h-40 w-40 shrink-0"
@@ -86,7 +108,7 @@ const value = (d: number) => d;
             Legend is always present, and every slice is labelled with its own
             count and share, so identity never rests on colour alone.
         -->
-        <ul class="flex min-w-0 flex-1 flex-col gap-1.5">
+        <ul class="flex w-full min-w-0 flex-col gap-1.5">
             <li
                 v-for="(row, i) in slices"
                 :key="row.label"
@@ -95,7 +117,7 @@ const value = (d: number) => d;
                 <span
                     class="size-2.5 shrink-0 rounded-sm"
                     :style="{
-                        backgroundColor: `var(--chart-${Math.min(i + 1, PALETTE_SIZE)})`,
+                        backgroundColor: slot(i),
                     }"
                 />
                 <span class="truncate text-muted-foreground">{{

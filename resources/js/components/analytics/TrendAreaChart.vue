@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { VisArea, VisAxis, VisLine, VisXYContainer } from '@unovis/vue';
 import { computed } from 'vue';
-import { ChartContainer  } from '@/components/ui/chart';
-import type {ChartConfig} from '@/components/ui/chart';
+import { ChartContainer } from '@/components/ui/chart';
+import type { ChartConfig } from '@/components/ui/chart';
 
 /**
  * A measure over time.
