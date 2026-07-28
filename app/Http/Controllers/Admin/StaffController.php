@@ -19,11 +19,11 @@ use App\Models\Position;
 use App\Models\TimeEntry;
 use App\Models\User;
 use App\Notifications\StaffWelcomeNotification;
-use App\Support\AttendanceReport;
 use App\Support\Employee201Pdf;
 use App\Support\EmployeeFilePayload;
 use App\Support\ImageStorage;
 use App\Support\LeaveAccrual;
+use App\Support\Timesheet;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -211,19 +211,12 @@ class StaffController extends Controller
         $from = Carbon::parse($request->date('from') ?? now()->startOfMonth())->startOfDay();
         $to = Carbon::parse($request->date('to') ?? now())->endOfDay();
 
-        $report = AttendanceReport::forUser($employee->user_id, $from, $to);
-
-        $pdf = Pdf::loadView('reports/staff-attendance', [
-            'employee' => $employee,
-            'employeeName' => $employee->user->name,
-            'from' => $from,
-            'to' => $to,
-            'rows' => $report['rows'],
-            'totals' => $report['totals'],
+        $pdf = Pdf::loadView('reports/timesheet', [
+            'sheet' => Timesheet::forUser($employee->user, $from, $to),
             'logo' => $this->brandLogo(),
         ])->setPaper('a4');
 
-        return $pdf->stream('Attendance-'.Str::slug($employee->user->name).'.pdf');
+        return $pdf->stream('Timesheet-'.Str::slug($employee->user->name).'.pdf');
     }
 
     private function brandLogo(): ?string

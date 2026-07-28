@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Support\AttendanceReport;
+use App\Support\Timesheet;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -21,23 +21,16 @@ class MyAttendanceReportController extends Controller
         $from = Carbon::parse($request->date('from') ?? now()->startOfMonth())->startOfDay();
         $to = Carbon::parse($request->date('to') ?? now())->endOfDay();
 
-        $report = AttendanceReport::forUser($user->id, $from, $to);
-
         $logoPath = public_path('logo.png');
         $logo = is_file($logoPath)
             ? 'data:image/png;base64,'.base64_encode((string) file_get_contents($logoPath))
             : null;
 
-        $pdf = Pdf::loadView('reports/staff-attendance', [
-            'employee' => $user->employee,
-            'employeeName' => $user->name,
-            'from' => $from,
-            'to' => $to,
-            'rows' => $report['rows'],
-            'totals' => $report['totals'],
+        $pdf = Pdf::loadView('reports/timesheet', [
+            'sheet' => Timesheet::forUser($user, $from, $to),
             'logo' => $logo,
         ])->setPaper('a4');
 
-        return $pdf->stream('My-Attendance-'.Str::slug($user->name).'.pdf');
+        return $pdf->stream('Timesheet-'.Str::slug($user->name).'.pdf');
     }
 }
