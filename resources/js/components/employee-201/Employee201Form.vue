@@ -2,6 +2,7 @@
 import { useForm } from '@inertiajs/vue3';
 import { FileDown } from 'lucide-vue-next';
 import { onBeforeUnmount, onMounted, ref } from 'vue';
+import BirthdateInput from '@/components/BirthdateInput.vue';
 import InputError from '@/components/InputError.vue';
 import DocumentsSection from '@/components/employee-201/DocumentsSection.vue';
 import RepeatingSection from '@/components/employee-201/RepeatingSection.vue';
@@ -124,7 +125,7 @@ const personalFields: SimpleField[] = [
     { key: 'first_name', label: 'First Name' },
     { key: 'middle_name', label: 'Middle Name' },
     { key: 'name_extension', label: 'Ext. (Jr./Sr.)' },
-    { key: 'date_of_birth', label: 'Date of Birth', type: 'date' },
+    { key: 'date_of_birth', label: 'Date of Birth', type: 'birthdate' },
     { key: 'place_of_birth', label: 'Place of Birth' },
     { key: 'sex', label: 'Sex', type: 'select', options: sexOptions },
     {
@@ -495,8 +496,14 @@ onBeforeUnmount(() => {
                                 <Label :for="field.key">{{
                                     field.label
                                 }}</Label>
+                                <BirthdateInput
+                                    v-if="field.type === 'birthdate'"
+                                    :id="field.key"
+                                    v-model="form[field.key]"
+                                    :disabled="editingSection !== 'personal'"
+                                />
                                 <Select
-                                    v-if="field.type === 'select'"
+                                    v-else-if="field.type === 'select'"
                                     v-model="form[field.key]"
                                     :disabled="editingSection !== 'personal'"
                                 >

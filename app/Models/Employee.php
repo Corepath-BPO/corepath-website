@@ -72,7 +72,7 @@ class Employee extends Model
     {
         return [
             'hire_date' => 'date',
-            'birthdate' => 'date',
+            'birthdate' => 'date:Y-m-d',
             'file_submitted_at' => 'datetime',
             'declaration_required' => 'boolean',
             'declaration_blocks_app' => 'boolean',

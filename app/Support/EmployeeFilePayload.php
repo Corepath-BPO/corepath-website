@@ -11,6 +11,7 @@ use App\Models\EmployeeChangeRequest;
 use App\Models\EmployeeDocument;
 use App\Models\EmployeeEducation;
 use App\Models\EmployeeFileLog;
+use DateTimeInterface;
 
 class EmployeeFilePayload
 {
@@ -51,8 +52,20 @@ class EmployeeFilePayload
                 'id' => $employee->id,
                 'name' => $employee->user?->name,
             ],
+            // Reading the attribute directly returns the cast Carbon rather than
+            // the formatted value toArray() would give, and Carbon JSON-encodes
+            // to a UTC ISO string. A native date input rejects that outright, so
+            // the field renders blank and a stored birthdate looks unsaved. The
+            // UTC conversion also shifts the date: in Asia/Manila (UTC+8),
+            // midnight becomes 16:00 on the *previous* day.
             'pds' => collect($pds->getFillable())
-                ->mapWithKeys(fn (string $field): array => [$field => $pds->{$field}])
+                ->mapWithKeys(function (string $field) use ($pds): array {
+                    $value = $pds->{$field};
+
+                    return [$field => $value instanceof DateTimeInterface
+                        ? $value->format('Y-m-d')
+                        : $value];
+                })
                 ->all(),
             'educations' => $employee->educations
                 ->sortByDesc('period_to')

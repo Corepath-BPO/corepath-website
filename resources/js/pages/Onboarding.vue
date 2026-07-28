@@ -2,6 +2,7 @@
 import { Head, useForm, usePage } from '@inertiajs/vue3';
 import { CheckCircle2, KeyRound, Upload, UserCog } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
+import BirthdateInput from '@/components/BirthdateInput.vue';
 import InputError from '@/components/InputError.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -327,10 +328,9 @@ const submitProfile = () => {
                                 >
                                     Birthdate
                                 </label>
-                                <Input
+                                <BirthdateInput
                                     id="birthdate"
                                     v-model="profileForm.birthdate"
-                                    type="date"
                                     class="mt-2"
                                 />
                                 <InputError

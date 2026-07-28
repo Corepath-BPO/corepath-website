@@ -25,8 +25,8 @@ class EmployeeEligibility extends Model
     protected function casts(): array
     {
         return [
-            'exam_date' => 'date',
-            'validity_date' => 'date',
+            'exam_date' => 'date:Y-m-d',
+            'validity_date' => 'date:Y-m-d',
         ];
     }
 

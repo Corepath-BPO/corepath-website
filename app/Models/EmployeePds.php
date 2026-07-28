@@ -48,7 +48,10 @@ class EmployeePds extends Model
     protected function casts(): array
     {
         return [
-            'date_of_birth' => 'date',
+            // Y-m-d, not a bare date cast: these feed native date inputs, and a
+            // Carbon serializes to a UTC ISO string that shifts a Manila (UTC+8)
+            // midnight back to the previous day.
+            'date_of_birth' => 'date:Y-m-d',
             'height_m' => 'float',
             'weight_kg' => 'float',
             'perm_same_as_residential' => 'boolean',

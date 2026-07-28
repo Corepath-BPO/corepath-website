@@ -26,8 +26,8 @@ class EmployeeTraining extends Model
     protected function casts(): array
     {
         return [
-            'date_from' => 'date',
-            'date_to' => 'date',
+            'date_from' => 'date:Y-m-d',
+            'date_to' => 'date:Y-m-d',
             'ld_type' => LdType::class,
         ];
     }
