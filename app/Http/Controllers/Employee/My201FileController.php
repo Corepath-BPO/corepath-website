@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Employee;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\SubmitEmployeeFileRequest;
+use App\Models\EmployeeSalary;
 use App\Support\Declaration;
 use App\Support\Employee201Pdf;
 use App\Support\EmployeeFilePayload;
@@ -25,10 +26,36 @@ class My201FileController extends Controller
 
         $this->authorize('view', $employee);
 
-        return Inertia::render('employee-201/Show', EmployeeFilePayload::for(
-            $employee,
-            $request->user()->can('update', $employee),
-        ));
+        $employee->loadMissing(['department:id,name', 'position:id,title']);
+
+        return Inertia::render('employee-201/Show', [
+            ...EmployeeFilePayload::for(
+                $employee,
+                $request->user()->can('update', $employee),
+            ),
+            // Read-only throughout. Employment facts are HR-owned, and staff
+            // raise corrections through the change-request flow rather than
+            // editing them here.
+            'employment' => [
+                ['label' => 'Employee ID', 'value' => $employee->employee_number],
+                ['label' => 'Position', 'value' => $employee->position?->title],
+                ['label' => 'Department', 'value' => $employee->department?->name],
+                ['label' => 'Hire Date', 'value' => $employee->hire_date?->toFormattedDateString()],
+                ['label' => 'Phone', 'value' => $employee->phone],
+            ],
+            'jobDescription' => $employee->job_description ?? [],
+            // Their own pay only -- scoped to this employee, never anyone else.
+            'salaries' => $employee->salaries()->get()
+                ->map(fn (EmployeeSalary $salary): array => [
+                    'id' => $salary->id,
+                    'effective_date' => $salary->effective_date->toDateString(),
+                    'amount' => (float) $salary->amount,
+                    'change_type' => $salary->change_type->value,
+                    'change_type_label' => $salary->change_type->label(),
+                    'note' => $salary->note,
+                    'recorded_by' => null,
+                ]),
+        ]);
     }
 
     /**

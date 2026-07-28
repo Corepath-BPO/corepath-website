@@ -33,11 +33,19 @@ type Salary = {
     recorded_by: string | null;
 };
 
-const props = defineProps<{
-    salaries: Salary[];
-    options: { value: string; label: string }[];
-    storeUrl: string;
-}>();
+const props = withDefaults(
+    defineProps<{
+        salaries: Salary[];
+        options?: { value: string; label: string }[];
+        storeUrl?: string;
+        /**
+         * False on an employee's own view: pay is HR-owned, and staff raise
+         * corrections through the change-request flow rather than editing it.
+         */
+        canEdit?: boolean;
+    }>(),
+    { options: () => [], storeUrl: '', canEdit: true },
+);
 
 const { confirm } = useConfirm();
 
@@ -146,7 +154,13 @@ const remove = async (salary: Salary): Promise<void> => {
             >
                 Salary History
             </h2>
-            <Button type="button" variant="outline" size="sm" @click="openAdd">
+            <Button
+                v-if="canEdit"
+                type="button"
+                variant="outline"
+                size="sm"
+                @click="openAdd"
+            >
                 <Plus class="mr-1 size-4" /> Record change
             </Button>
         </div>
@@ -189,7 +203,12 @@ const remove = async (salary: Salary): Promise<void> => {
                             Change
                         </th>
                         <th class="py-2 pr-3 text-left font-semibold">Type</th>
-                        <th class="py-2 text-right font-semibold">Actions</th>
+                        <th
+                            v-if="canEdit"
+                            class="py-2 text-right font-semibold"
+                        >
+                            Actions
+                        </th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-sidebar-border/60">
@@ -235,7 +254,7 @@ const remove = async (salary: Salary): Promise<void> => {
                                 {{ salary.note }}
                             </p>
                         </td>
-                        <td class="py-2">
+                        <td v-if="canEdit" class="py-2">
                             <div class="flex justify-end gap-1">
                                 <Button
                                     size="icon"

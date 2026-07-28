@@ -8,6 +8,7 @@ use App\Models\User;
 use App\Support\HrAnalytics;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
+use Inertia\Testing\AssertableInertia as Assert;
 
 uses(RefreshDatabase::class);
 
@@ -179,4 +180,55 @@ it('keeps staff out of the salary routes', function (): void {
         ->assertForbidden();
 
     expect(EmployeeSalary::count())->toBe(0);
+});
+
+it('shows an employee their own employment and salary', function (): void {
+    Carbon::setTestNow('2026-07-01');
+
+    $user = User::factory()->staff()->create();
+    $employee = Employee::factory()->create(['user_id' => $user->id]);
+    EmployeeSalary::factory()->for($employee)->create([
+        'effective_date' => '2026-01-01',
+        'amount' => 42000,
+    ]);
+
+    $this->actingAs($user)
+        ->get(route('my.pds.show'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->has('employment')
+            ->has('salaries', 1)
+            ->where('salaries.0.amount', 42000)
+        );
+});
+
+it('never sends another employee salary to a staff member', function (): void {
+    $user = User::factory()->staff()->create();
+    Employee::factory()->create(['user_id' => $user->id]);
+
+    // Somebody else's pay must not appear in this response.
+    $other = Employee::factory()->create();
+    EmployeeSalary::factory()->for($other)->create(['amount' => 999000]);
+
+    $this->actingAs($user)
+        ->get(route('my.pds.show'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page->has('salaries', 0));
+});
+
+it('hides who recorded the change from the employee', function (): void {
+    $admin = User::factory()->admin()->create();
+    $user = User::factory()->staff()->create();
+    $employee = Employee::factory()->create(['user_id' => $user->id]);
+
+    EmployeeSalary::factory()->for($employee)->create([
+        'effective_date' => '2026-01-01',
+        'recorded_by' => $admin->id,
+    ]);
+
+    // Which admin set someone's pay is not the employee's business.
+    $this->actingAs($user)
+        ->get(route('my.pds.show'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page->where('salaries.0.recorded_by', null));
 });
