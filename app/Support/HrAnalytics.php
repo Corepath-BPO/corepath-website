@@ -50,7 +50,73 @@ class HrAnalytics
             'tenure' => self::tenureBands($employees),
             'leave' => self::leaveUtilisation($employees),
             'fileCompleteness' => self::fileCompleteness($employees),
+            'trends' => [
+                'headcount' => self::headcountTrend($employees),
+                'leaveByMonth' => self::leaveByMonth($employees),
+            ],
         ];
+    }
+
+    /**
+     * Headcount at the end of each of the last twelve months.
+     *
+     * Cumulative from hire dates, so it is a growth curve rather than a count
+     * of joiners. It cannot fall: departures are not recorded anywhere, which
+     * is exactly why turnover is not on the dashboard.
+     *
+     * @param  Collection<int, Employee>  $employees
+     * @return list<array{label: string, value: int}>
+     */
+    private static function headcountTrend(Collection $employees): array
+    {
+        $hired = $employees
+            ->filter(fn (Employee $e): bool => $e->hire_date !== null)
+            ->sortBy('hire_date');
+
+        return collect(range(11, 0))
+            ->map(function (int $monthsAgo) use ($hired): array {
+                $end = Carbon::today()->subMonths($monthsAgo)->endOfMonth();
+
+                return [
+                    'label' => $end->format('M'),
+                    'value' => $hired
+                        ->filter(fn (Employee $e): bool => $e->hire_date->lessThanOrEqualTo($end))
+                        ->count(),
+                ];
+            })
+            ->values()
+            ->all();
+    }
+
+    /**
+     * Approved leave days per month over the last twelve months.
+     *
+     * @param  Collection<int, Employee>  $employees
+     * @return list<array{label: string, value: int}>
+     */
+    private static function leaveByMonth(Collection $employees): array
+    {
+        $start = Carbon::today()->subMonths(11)->startOfMonth();
+
+        $days = LeaveRequest::query()
+            ->whereIn('user_id', $employees->pluck('user_id'))
+            ->where('status', LeaveStatus::Approved->value)
+            ->whereDate('start_date', '>=', $start)
+            ->get()
+            ->groupBy(fn (LeaveRequest $leave): string => $leave->start_date->format('Y-m'))
+            ->map(fn (Collection $group): int => (int) $group->sum('days'));
+
+        return collect(range(11, 0))
+            ->map(function (int $monthsAgo) use ($days): array {
+                $month = Carbon::today()->subMonths($monthsAgo);
+
+                return [
+                    'label' => $month->format('M'),
+                    'value' => (int) ($days[$month->format('Y-m')] ?? 0),
+                ];
+            })
+            ->values()
+            ->all();
     }
 
     /**

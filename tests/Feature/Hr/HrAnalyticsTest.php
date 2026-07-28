@@ -166,3 +166,40 @@ it('filters the dashboard by department from the query string', function (): voi
             ->where('analytics.scope.departmentName', 'Sales')
         );
 });
+
+it('builds a cumulative headcount trend over twelve months', function (): void {
+    Carbon::setTestNow('2026-07-15');
+
+    Employee::factory()->create(['hire_date' => '2025-09-10']);
+    Employee::factory()->create(['hire_date' => '2026-03-05']);
+
+    $trend = collect(HrAnalytics::for()['trends']['headcount']);
+
+    expect($trend)->toHaveCount(12)
+        // Cumulative, so the last point is everyone hired to date, not joiners.
+        ->and($trend->last()['value'])->toBe(2)
+        // The window opens at the end of Aug 2025, before either hire.
+        ->and($trend->first()['value'])->toBe(0)
+        // Rises once and then again, and never falls -- departures are not
+        // recorded, which is why turnover is absent from the dashboard.
+        ->and($trend->pluck('value')->unique()->values()->all())->toBe([0, 1, 2]);
+});
+
+it('reports approved leave days per month', function (): void {
+    Carbon::setTestNow('2026-07-15');
+
+    $user = User::factory()->staff()->create();
+    Employee::factory()->create(['user_id' => $user->id]);
+
+    LeaveRequest::factory()->create([
+        'user_id' => $user->id,
+        'status' => LeaveStatus::Approved->value,
+        'start_date' => '2026-07-02', 'end_date' => '2026-07-04', 'days' => 3,
+    ]);
+
+    $months = collect(HrAnalytics::for()['trends']['leaveByMonth']);
+
+    expect($months)->toHaveCount(12)
+        ->and($months->last()['value'])->toBe(3)
+        ->and($months->sum('value'))->toBe(3);
+});

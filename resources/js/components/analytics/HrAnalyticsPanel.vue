@@ -1,8 +1,11 @@
 <script setup lang="ts">
 import { router } from '@inertiajs/vue3';
+import { CalendarDays, FileCheck2, Timer, Users } from 'lucide-vue-next';
 import { computed } from 'vue';
 import BarList from '@/components/analytics/BarList.vue';
+import DonutChart from '@/components/analytics/DonutChart.vue';
 import StatTile from '@/components/analytics/StatTile.vue';
+import TrendAreaChart from '@/components/analytics/TrendAreaChart.vue';
 import { Card } from '@/components/ui/card';
 import {
     Select,
@@ -32,6 +35,7 @@ export type Analytics = {
     };
     tenure: Row[];
     leave: { rows: Row[]; totalDays: number };
+    trends: { headcount: Row[]; leaveByMonth: Row[] };
     fileCompleteness: {
         total: number;
         submitted: number;
@@ -111,21 +115,32 @@ const tenureHint = computed(() => {
         </div>
 
         <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <StatTile label="Headcount" :value="analytics.headline.headcount" />
+            <StatTile
+                label="Headcount"
+                :value="analytics.headline.headcount"
+                :icon="Users"
+                tone="sky"
+            />
             <StatTile
                 label="Average Tenure"
                 :value="analytics.headline.averageTenureLabel"
                 :hint="tenureHint"
+                :icon="Timer"
+                tone="emerald"
             />
             <StatTile
                 label="201 File Submitted"
                 :value="`${analytics.fileCompleteness.submittedPercent}%`"
                 :hint="`${analytics.fileCompleteness.submitted} of ${analytics.fileCompleteness.total} staff`"
+                :icon="FileCheck2"
+                tone="violet"
             />
             <StatTile
                 label="Leave Days Taken"
                 :value="analytics.leave.totalDays"
                 hint="approved, this year"
+                :icon="CalendarDays"
+                tone="amber"
             />
         </div>
 
@@ -176,7 +191,7 @@ const tenureHint = computed(() => {
                 <p class="mb-4 text-xs text-muted-foreground">
                     {{ scopeLabel }}
                 </p>
-                <BarList :rows="analytics.demographics.gender" unit="staff" />
+                <DonutChart :rows="analytics.demographics.gender" />
             </Card>
 
             <Card class="gap-0 p-5">
@@ -184,9 +199,31 @@ const tenureHint = computed(() => {
                 <p class="mb-4 text-xs text-muted-foreground">
                     {{ scopeLabel }}
                 </p>
-                <BarList
-                    :rows="analytics.demographics.civilStatus"
-                    unit="staff"
+                <DonutChart :rows="analytics.demographics.civilStatus" />
+            </Card>
+
+            <Card class="gap-0 p-5">
+                <h3 class="text-sm font-semibold">Headcount Growth</h3>
+                <p class="mb-4 text-xs text-muted-foreground">
+                    Cumulative from hire dates, last 12 months ·
+                    {{ scopeLabel }}
+                </p>
+                <TrendAreaChart
+                    :rows="analytics.trends.headcount"
+                    series-label="Staff"
+                    empty-label="No hire dates recorded yet"
+                />
+            </Card>
+
+            <Card class="gap-0 p-5">
+                <h3 class="text-sm font-semibold">Leave Days by Month</h3>
+                <p class="mb-4 text-xs text-muted-foreground">
+                    Approved days, last 12 months · {{ scopeLabel }}
+                </p>
+                <TrendAreaChart
+                    :rows="analytics.trends.leaveByMonth"
+                    series-label="Days"
+                    empty-label="No approved leave in the last 12 months"
                 />
             </Card>
 

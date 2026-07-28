@@ -259,8 +259,8 @@ const formatDay = (iso: string) => {
     <div class="flex flex-1 flex-col gap-6 p-4">
         <Tabs default-value="file" class="flex flex-1 flex-col gap-6">
             <TabsList class="self-start">
-                <TabsTrigger value="file">201 File Data</TabsTrigger>
-                <TabsTrigger value="analytics">HR Analytics</TabsTrigger>
+                <TabsTrigger value="file">Dashboard</TabsTrigger>
+                <TabsTrigger value="analytics">Analytics</TabsTrigger>
             </TabsList>
 
             <TabsContent value="file" class="flex flex-col gap-6">

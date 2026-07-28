@@ -124,11 +124,16 @@
     --border: oklch(0.922 0 0);
     --input: oklch(0.922 0 0);
     --ring: hsl(93 50% 51%);
-    --chart-1: oklch(0.87 0 0);
-    --chart-2: oklch(0.556 0 0);
-    --chart-3: oklch(0.439 0 0);
-    --chart-4: oklch(0.371 0 0);
-    --chart-5: oklch(0.269 0 0);
+    /* Categorical chart slots. The shipped ramp was five steps of pure grey
+       (chroma 0) and identical in both modes, which cannot separate categories
+       in a donut and inverts badly on a dark surface. These hues are validated
+       for lightness band, chroma floor, colour-blind separation and contrast.
+       Assign them in fixed order, never cycled. */
+    --chart-1: #2a78d6;
+    --chart-2: #eb6834;
+    --chart-3: #1baf7a;
+    --chart-4: #eda100;
+    --chart-5: #e87ba4;
     --radius: 0.625rem;
     --sidebar-background: hsl(0 0% 98%);
     --sidebar-foreground: oklch(0.145 0 0);
@@ -162,11 +167,12 @@
     --border: oklch(1 0 0 / 10%);
     --input: oklch(1 0 0 / 15%);
     --ring: hsl(93 53% 56%);
-    --chart-1: oklch(0.87 0 0);
-    --chart-2: oklch(0.556 0 0);
-    --chart-3: oklch(0.439 0 0);
-    --chart-4: oklch(0.371 0 0);
-    --chart-5: oklch(0.269 0 0);
+    /* Dark is stepped for the dark surface, not a flip of the light values. */
+    --chart-1: #3987e5;
+    --chart-2: #d95926;
+    --chart-3: #199e70;
+    --chart-4: #c98500;
+    --chart-5: #d55181;
     --sidebar-background: hsl(0 0% 7%);
     --sidebar-foreground: oklch(0.985 0 0);
     --sidebar-primary: hsl(93 53% 56%);
