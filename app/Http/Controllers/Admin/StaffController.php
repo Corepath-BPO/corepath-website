@@ -316,13 +316,16 @@ class StaffController extends Controller
                 'email' => $request->validated('email'),
             ]);
 
+            $status = EmploymentStatus::from($request->validated('employment_status'));
+
             $employee->update([
                 'employee_number' => $request->validated('employee_number'),
                 'department_id' => $request->validated('department_id'),
                 'position_id' => $request->validated('position_id'),
                 'hire_date' => $request->validated('hire_date'),
                 'phone' => $request->validated('phone'),
-                'employment_status' => $request->validated('employment_status'),
+                'employment_status' => $status,
+                'separated_on' => $this->separationDate($employee, $status),
             ]);
         });
 
@@ -332,6 +335,23 @@ class StaffController extends Controller
         ]);
 
         return to_route('admin.staff.index');
+    }
+
+    /**
+     * When a staff member's departure should be dated.
+     *
+     * Stamped the first time they leave Active and cleared if they are
+     * reinstated. An existing date is never overwritten -- editing an
+     * inactive employee's phone number would otherwise move their departure
+     * to today and silently rewrite the turnover chart.
+     */
+    private function separationDate(Employee $employee, EmploymentStatus $status): ?Carbon
+    {
+        if ($status === EmploymentStatus::Active) {
+            return null;
+        }
+
+        return $employee->separated_on ?? Carbon::today();
     }
 
     /**

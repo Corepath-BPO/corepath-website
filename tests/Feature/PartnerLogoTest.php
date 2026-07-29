@@ -218,3 +218,82 @@ test('dashboard counts partner logos', function () {
             ->etc()
         );
 });
+
+test('the home page receives each partner website to link to', function () {
+    PartnerLogo::factory()->linked('https://texasrenters.com')->create([
+        'name' => 'Linked Co',
+        'logo_path' => '/linked.png',
+    ]);
+    PartnerLogo::factory()->create([
+        'name' => 'Unlinked Co',
+        'logo_path' => '/unlinked.png',
+    ]);
+
+    $this->get(route('home'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('partnerLogos.0.name', 'Linked Co')
+            ->where('partnerLogos.0.href', 'https://texasrenters.com')
+            // Null rather than absent: the page renders a plain span for these
+            // instead of an anchor pointing nowhere.
+            ->where('partnerLogos.1.href', null)
+        );
+});
+
+test('admins can set and clear a partner website', function () {
+    Storage::fake('public');
+    $admin = User::factory()->create(['is_admin' => true]);
+    $logo = PartnerLogo::factory()->create([
+        'name' => 'Acme',
+        'logo_path' => '/storage/partner-logos/acme.png',
+    ]);
+
+    $this->actingAs($admin)
+        ->from(route('admin.partner-logos.index'))
+        ->put(route('admin.partner-logos.update', $logo), [
+            'name' => 'Acme',
+            'website_url' => 'https://acme.test',
+            'is_active' => true,
+        ])
+        ->assertSessionHasNoErrors();
+
+    expect($logo->fresh()->website_url)->toBe('https://acme.test');
+
+    $this->actingAs($admin)
+        ->from(route('admin.partner-logos.index'))
+        ->put(route('admin.partner-logos.update', $logo), [
+            'name' => 'Acme',
+            'website_url' => null,
+            'is_active' => true,
+        ])
+        ->assertSessionHasNoErrors();
+
+    expect($logo->fresh()->website_url)->toBeNull();
+});
+
+test('a partner website must be a real http url', function () {
+    Storage::fake('public');
+    $admin = User::factory()->create(['is_admin' => true]);
+
+    $this->actingAs($admin)
+        ->from(route('admin.partner-logos.index'))
+        ->post(route('admin.partner-logos.store'), [
+            'name' => 'Bad Link',
+            'logo' => UploadedFile::fake()->image('partner.png'),
+            'website_url' => 'javascript:alert(1)',
+            'is_active' => true,
+        ])
+        ->assertSessionHasErrors('website_url');
+
+    expect(PartnerLogo::count())->toBe(0);
+});
+
+test('the admin list exposes each partner website', function () {
+    $admin = User::factory()->create(['is_admin' => true]);
+    PartnerLogo::factory()->linked('https://acme.test')->create(['name' => 'Acme']);
+
+    $this->actingAs($admin)
+        ->get(route('admin.partner-logos.index'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('partnerLogos.0.website_url', 'https://acme.test')
+        );
+});

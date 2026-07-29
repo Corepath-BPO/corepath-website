@@ -56,7 +56,7 @@ defineOptions({
     layout: {
         breadcrumbs: [
             { title: 'Dashboard', href: dashboard() },
-            { title: 'My Time', href: myTime() },
+            { title: 'Attendance', href: myTime() },
         ],
     },
 });
@@ -121,11 +121,11 @@ const reportUrl = computed(
 </script>
 
 <template>
-    <Head title="My Time" />
+    <Head title="Attendance" />
 
     <div class="flex flex-1 flex-col gap-6 p-4">
         <PageHeader
-            title="My Time"
+            title="Attendance"
             description="Punch in and out and review your attendance, shift by shift."
         >
             <template #actions>

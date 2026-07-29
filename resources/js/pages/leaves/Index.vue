@@ -206,18 +206,18 @@ defineOptions({
     layout: {
         breadcrumbs: [
             { title: 'Dashboard', href: dashboard() },
-            { title: 'My Leaves', href: leaves.index() },
+            { title: 'Leaves', href: leaves.index() },
         ],
     },
 });
 </script>
 
 <template>
-    <Head title="My Leaves" />
+    <Head title="Leaves" />
 
     <div class="flex flex-1 flex-col gap-6 p-4">
         <PageHeader
-            title="My Leaves"
+            title="Leaves"
             description="Apply for leave and track the status of your applications."
         >
             <template #actions>

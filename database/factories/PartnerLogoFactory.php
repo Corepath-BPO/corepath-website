@@ -20,8 +20,19 @@ class PartnerLogoFactory extends Factory
         return [
             'name' => fake()->company(),
             'logo_path' => '/logo.png',
+            'website_url' => null,
             'is_active' => true,
         ];
+    }
+
+    /**
+     * A partner whose logo links out to their site.
+     */
+    public function linked(?string $url = null): static
+    {
+        return $this->state(fn (array $attributes): array => [
+            'website_url' => $url ?? fake()->url(),
+        ]);
     }
 
     /**

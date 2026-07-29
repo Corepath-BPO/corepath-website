@@ -21,6 +21,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
     'hire_date',
     'phone',
     'employment_status',
+    'separated_on',
     'file_submitted_at',
     'declaration_required',
     'declaration_blocks_app',
@@ -72,6 +73,7 @@ class Employee extends Model
     {
         return [
             'hire_date' => 'date:Y-m-d',
+            'separated_on' => 'date:Y-m-d',
             'birthdate' => 'date:Y-m-d',
             'file_submitted_at' => 'datetime',
             'declaration_required' => 'boolean',

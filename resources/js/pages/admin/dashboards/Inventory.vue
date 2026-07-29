@@ -11,6 +11,7 @@ import {
     KeyRound,
     PackageCheck,
 } from 'lucide-vue-next';
+import PageHeader from '@/components/PageHeader.vue';
 import { Card } from '@/components/ui/card';
 import * as adminAccounts from '@/routes/admin/accounts';
 import * as adminAssets from '@/routes/admin/assets';
@@ -88,12 +89,10 @@ const utilisation = (row: { total: number; available: number }) =>
             />
         </Link>
 
-        <div>
-            <h1 class="text-2xl font-bold tracking-tight">Inventory</h1>
-            <p class="mt-1 text-sm text-muted-foreground">
-                Equipment, accounts, issuances, and requests.
-            </p>
-        </div>
+        <PageHeader
+            title="Inventory"
+            description="Equipment, accounts, issuances, and requests."
+        />
 
         <!-- STAT CARDS -->
         <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">

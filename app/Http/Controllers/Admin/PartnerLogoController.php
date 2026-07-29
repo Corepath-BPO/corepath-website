@@ -24,6 +24,7 @@ class PartnerLogoController extends Controller
                     'id' => $logo->id,
                     'name' => $logo->name,
                     'logo_path' => $logo->logo_path,
+                    'website_url' => $logo->website_url,
                     'is_active' => $logo->is_active,
                     'created_at' => $logo->created_at?->diffForHumans(),
                 ]),

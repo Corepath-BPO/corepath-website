@@ -22,7 +22,7 @@ class HomeController extends Controller
     }
 
     /**
-     * @return Collection<int, array{name: string, src: string}>
+     * @return Collection<int, array{name: string, src: string, href: ?string}>
      */
     private function partnerLogos(): Collection
     {
@@ -37,6 +37,7 @@ class HomeController extends Controller
             ->map(fn (PartnerLogo $logo): array => [
                 'name' => $logo->name,
                 'src' => $logo->logo_path,
+                'href' => $logo->website_url,
             ]);
     }
 

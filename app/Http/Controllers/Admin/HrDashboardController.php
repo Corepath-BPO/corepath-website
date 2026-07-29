@@ -14,7 +14,6 @@ use App\Models\LeaveRequest;
 use App\Models\Position;
 use App\Models\TimeEntry;
 use App\Models\User;
-use App\Support\AnnouncementFeed;
 use App\Support\HolidayService;
 use App\Support\HrAnalytics;
 use Illuminate\Http\Request;
@@ -102,47 +101,10 @@ class HrDashboardController extends Controller
                     'end_date' => $leave->end_date->toDateString(),
                     'days' => $leave->days,
                 ]),
-            'calendar' => $this->miniCalendar($today),
-            'announcements' => AnnouncementFeed::latest(),
             'upcomingHolidays' => HolidayService::upcoming(5),
             'staffOptions' => $this->staffOptions(),
             'leaveTypes' => $this->leaveTypeOptions(),
         ]);
-    }
-
-    /**
-     * Approved + pending leave events for the current month, for the mini calendar.
-     *
-     * @return array{month: string, monthLabel: string, events: list<array{start_date: string, end_date: string, status: string}>, holidayDates: list<string>}
-     */
-    private function miniCalendar(Carbon $today): array
-    {
-        $monthStart = $today->copy()->startOfMonth();
-        $monthEnd = $today->copy()->endOfMonth();
-
-        $events = LeaveRequest::query()
-            ->whereIn('status', [LeaveStatus::Approved->value, LeaveStatus::Pending->value])
-            ->whereDate('start_date', '<=', $monthEnd)
-            ->whereDate('end_date', '>=', $monthStart)
-            ->get()
-            ->map(fn (LeaveRequest $leave): array => [
-                'start_date' => $leave->start_date->toDateString(),
-                'end_date' => $leave->end_date->toDateString(),
-                'status' => $leave->status->value,
-            ])
-            ->all();
-
-        $holidayDates = array_values(array_unique(array_map(
-            fn (array $holiday): string => $holiday['date'],
-            HolidayService::forMonth($monthStart),
-        )));
-
-        return [
-            'month' => $monthStart->toDateString(),
-            'monthLabel' => $monthStart->format('F Y'),
-            'events' => $events,
-            'holidayDates' => $holidayDates,
-        ];
     }
 
     /**

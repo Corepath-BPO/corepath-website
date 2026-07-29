@@ -20,6 +20,7 @@ class DatabaseSeeder extends Seeder
 
         $this->call(HrSeeder::class);
         $this->call(JobPostingSeeder::class);
+        $this->call(PartnerLogoSeeder::class);
         $this->call(DemoSeeder::class);
 
         collect([

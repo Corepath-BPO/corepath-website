@@ -3,9 +3,14 @@
 namespace App\Http\Middleware;
 
 use App\Enums\IssuanceStatus;
+use App\Enums\LeaveStatus;
 use App\Enums\Module;
 use App\Models\AssetRequest;
+use App\Models\EmployeeChangeRequest;
+use App\Models\LeaveMonetization;
+use App\Models\LeaveRequest;
 use App\Models\TimeEntry;
+use App\Support\AnnouncementFeed;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -51,6 +56,8 @@ class HandleInertiaRequests extends Middleware
             ],
             'activeWorkspace' => $this->activeWorkspace($request),
             'timeClock' => fn () => $this->timeClock($request),
+            'announcementFeed' => fn () => $this->announcementFeed($request),
+            'hrApprovals' => fn () => $this->hrApprovals($request),
             'pendingAgreements' => fn () => $this->pendingAgreements($request),
             'pendingAssetRequests' => fn () => $this->pendingAssetRequests($request),
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
@@ -107,6 +114,42 @@ class HandleInertiaRequests extends Middleware
         }
 
         return AssetRequest::pending()->count();
+    }
+
+    /**
+     * The latest announcements for the header bell, so they are reachable from
+     * every page rather than only the dashboards that render a feed.
+     *
+     * @return list<array{id: int, title: string, body: string, is_pinned: bool, author_name: ?string, created_at: ?string}>
+     */
+    private function announcementFeed(Request $request): array
+    {
+        if ($request->user() === null) {
+            return [];
+        }
+
+        return AnnouncementFeed::latest();
+    }
+
+    /**
+     * Queues awaiting an HR admin's decision, surfaced in the header bell so they
+     * are visible away from the HR dashboard. Zeroed for everyone else.
+     *
+     * @return array{leaves: int, changeRequests: int, monetizations: int}
+     */
+    private function hrApprovals(Request $request): array
+    {
+        $user = $request->user();
+
+        if ($user === null || ! $user->canAccessModule(Module::Hr)) {
+            return ['leaves' => 0, 'changeRequests' => 0, 'monetizations' => 0];
+        }
+
+        return [
+            'leaves' => LeaveRequest::where('status', LeaveStatus::Pending->value)->count(),
+            'changeRequests' => EmployeeChangeRequest::query()->pending()->count(),
+            'monetizations' => LeaveMonetization::where('status', LeaveStatus::Pending->value)->count(),
+        ];
     }
 
     /**

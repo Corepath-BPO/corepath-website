@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Model;
 #[Fillable([
     'name',
     'logo_path',
+    'website_url',
     'is_active',
 ])]
 class PartnerLogo extends Model

@@ -9,7 +9,8 @@ import {
     TrendingUp,
     Users,
 } from 'lucide-vue-next';
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
+import PageHeader from '@/components/PageHeader.vue';
 import { Card } from '@/components/ui/card';
 import { dashboard as companyDashboard } from '@/routes/admin/company';
 import * as adminContactRequests from '@/routes/admin/contact-requests';
@@ -44,27 +45,101 @@ defineOptions({
     },
 });
 
+/**
+ * Plot geometry, shared by the drawn line and by the hover maths so a tooltip
+ * can never drift from the point it is naming.
+ */
+const CHART_WIDTH = 700;
+const CHART_HEIGHT = 160;
+const CHART_PAD = 6;
+
+const xAt = (i: number, n: number) =>
+    n <= 1
+        ? CHART_WIDTH / 2
+        : CHART_PAD + (i / (n - 1)) * (CHART_WIDTH - CHART_PAD * 2);
+
 const lineChart = computed(() => {
     const data = props.analytics.daily;
-    const width = 700;
-    const height = 160;
-    const pad = 6;
     const max = Math.max(1, ...data.map((d) => d.views));
     const n = data.length;
-    const xAt = (i: number) =>
-        n <= 1 ? width / 2 : pad + (i / (n - 1)) * (width - pad * 2);
-    const yAt = (v: number) => height - pad - (v / max) * (height - pad * 2);
+    const yAt = (v: number) =>
+        CHART_HEIGHT - CHART_PAD - (v / max) * (CHART_HEIGHT - CHART_PAD * 2);
 
     const points = data.map(
-        (d, i) => `${xAt(i).toFixed(1)},${yAt(d.views).toFixed(1)}`,
+        (d, i) => `${xAt(i, n).toFixed(1)},${yAt(d.views).toFixed(1)}`,
     );
-    const baseline = (height - pad).toFixed(1);
+    const baseline = (CHART_HEIGHT - CHART_PAD).toFixed(1);
     const area = data.length
-        ? `M ${xAt(0).toFixed(1)},${baseline} L ${points.join(' L ')} L ${xAt(n - 1).toFixed(1)},${baseline} Z`
+        ? `M ${xAt(0, n).toFixed(1)},${baseline} L ${points.join(' L ')} L ${xAt(n - 1, n).toFixed(1)},${baseline} Z`
         : '';
 
-    return { width, height, line: points.join(' '), area };
+    return {
+        width: CHART_WIDTH,
+        height: CHART_HEIGHT,
+        line: points.join(' '),
+        area,
+        yAt,
+    };
 });
+
+// --- Hover tooltip ---
+const hoverIndex = ref<number | null>(null);
+
+/**
+ * Nearest day to the cursor.
+ *
+ * Measured against the rendered element rather than the viewBox: the svg is
+ * preserveAspectRatio="none", so it stretches to the card and its internal
+ * coordinates do not match screen pixels.
+ */
+const onChartMove = (event: MouseEvent) => {
+    const rect = (event.currentTarget as HTMLElement).getBoundingClientRect();
+    const n = props.analytics.daily.length;
+
+    if (n === 0 || rect.width === 0) {
+        return;
+    }
+
+    const svgX = ((event.clientX - rect.left) / rect.width) * CHART_WIDTH;
+    const span = CHART_WIDTH - CHART_PAD * 2;
+    const ratio = span === 0 ? 0 : (svgX - CHART_PAD) / span;
+
+    hoverIndex.value = Math.min(
+        n - 1,
+        Math.max(0, Math.round(ratio * (n - 1))),
+    );
+};
+
+const hoveredDay = computed(() => {
+    const i = hoverIndex.value;
+
+    if (i === null) {
+        return null;
+    }
+
+    const day = props.analytics.daily[i];
+
+    if (!day) {
+        return null;
+    }
+
+    const n = props.analytics.daily.length;
+
+    return {
+        ...day,
+        x: xAt(i, n),
+        // Percentages, so the marker and tooltip track the stretched svg.
+        leftPercent: (xAt(i, n) / CHART_WIDTH) * 100,
+        topPercent: (lineChart.value.yAt(day.views) / CHART_HEIGHT) * 100,
+    };
+});
+
+const formatTooltipDate = (iso: string) =>
+    new Date(iso + 'T00:00:00').toLocaleDateString('en-US', {
+        weekday: 'short',
+        month: 'short',
+        day: 'numeric',
+    });
 
 const formatChartDate = (iso: string) => {
     const d = new Date(iso + 'T00:00:00');
@@ -77,12 +152,10 @@ const formatChartDate = (iso: string) => {
     <Head title="Company Dashboard" />
 
     <div class="flex flex-1 flex-col gap-6 p-4">
-        <div>
-            <h1 class="text-2xl font-bold tracking-tight">Company Settings</h1>
-            <p class="mt-1 text-sm text-muted-foreground">
-                Marketing site content, leads, and traffic.
-            </p>
-        </div>
+        <PageHeader
+            title="Company Settings"
+            description="Marketing site content, leads, and traffic."
+        />
 
         <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
             <Link
@@ -237,21 +310,83 @@ const formatChartDate = (iso: string) => {
                 No pageviews recorded yet.
             </div>
             <div v-else class="mt-4">
-                <svg
-                    :viewBox="`0 0 ${lineChart.width} ${lineChart.height}`"
-                    preserveAspectRatio="none"
-                    class="h-44 w-full"
+                <div
+                    class="relative"
+                    @mousemove="onChartMove"
+                    @mouseleave="hoverIndex = null"
                 >
-                    <path :d="lineChart.area" class="fill-primary/10" />
-                    <polyline
-                        :points="lineChart.line"
-                        class="fill-none stroke-primary"
-                        stroke-width="2"
-                        stroke-linejoin="round"
-                        stroke-linecap="round"
-                        vector-effect="non-scaling-stroke"
+                    <svg
+                        :viewBox="`0 0 ${lineChart.width} ${lineChart.height}`"
+                        preserveAspectRatio="none"
+                        class="h-44 w-full"
+                    >
+                        <path :d="lineChart.area" class="fill-primary/10" />
+                        <polyline
+                            :points="lineChart.line"
+                            class="fill-none stroke-primary"
+                            stroke-width="2"
+                            stroke-linejoin="round"
+                            stroke-linecap="round"
+                            vector-effect="non-scaling-stroke"
+                        />
+                        <!--
+                            A vertical line survives the stretched aspect ratio;
+                            a circle would render as an ellipse, so the marker
+                            below is HTML instead.
+                        -->
+                        <line
+                            v-if="hoveredDay"
+                            :x1="hoveredDay.x"
+                            :x2="hoveredDay.x"
+                            :y1="0"
+                            :y2="lineChart.height"
+                            class="stroke-primary/40"
+                            stroke-width="1"
+                            stroke-dasharray="3 3"
+                            vector-effect="non-scaling-stroke"
+                        />
+                    </svg>
+
+                    <span
+                        v-if="hoveredDay"
+                        class="pointer-events-none absolute z-10 size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-background bg-primary"
+                        :style="{
+                            left: `${hoveredDay.leftPercent}%`,
+                            top: `${hoveredDay.topPercent}%`,
+                        }"
                     />
-                </svg>
+
+                    <!--
+                        Nudged to whichever side keeps it inside the card, so a
+                        day near either end is not clipped.
+                    -->
+                    <div
+                        v-if="hoveredDay"
+                        class="pointer-events-none absolute z-10 -translate-y-2 rounded-lg border border-border/50 bg-background px-2.5 py-1.5 text-xs shadow-xl"
+                        :style="{
+                            left: `${hoveredDay.leftPercent}%`,
+                            top: `${hoveredDay.topPercent}%`,
+                            transform:
+                                hoveredDay.leftPercent > 70
+                                    ? 'translate(-100%, -130%)'
+                                    : hoveredDay.leftPercent < 30
+                                      ? 'translate(0, -130%)'
+                                      : 'translate(-50%, -130%)',
+                        }"
+                    >
+                        <p class="font-medium whitespace-nowrap">
+                            {{ formatTooltipDate(hoveredDay.date) }}
+                        </p>
+                        <p class="whitespace-nowrap text-muted-foreground">
+                            <span
+                                class="font-mono font-medium text-foreground tabular-nums"
+                            >
+                                {{ hoveredDay.views }}
+                            </span>
+                            {{ hoveredDay.views === 1 ? 'view' : 'views' }}
+                        </p>
+                    </div>
+                </div>
                 <div
                     class="mt-2 flex justify-between text-xs text-muted-foreground"
                 >

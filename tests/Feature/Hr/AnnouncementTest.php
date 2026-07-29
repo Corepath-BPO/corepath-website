@@ -53,6 +53,27 @@ test('staff cannot manage announcements', function () {
         ->assertForbidden();
 });
 
+test('the header bell feed is shared with every authenticated page', function () {
+    $staff = User::factory()->staff()->create();
+    $staff->employee()->create([]);
+    Announcement::factory()->create(['title' => 'Visible']);
+    Announcement::factory()->unpublished()->create(['title' => 'Hidden']);
+
+    $this->actingAs($staff)
+        ->get(route('leaves.index'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->has('announcementFeed', 1)
+            ->where('announcementFeed.0.title', 'Visible'),
+        );
+});
+
+test('the header bell feed is empty for guests', function () {
+    Announcement::factory()->create();
+
+    $this->get('/')
+        ->assertInertia(fn (Assert $page) => $page->where('announcementFeed', []));
+});
+
 test('published announcements appear on the staff dashboard', function () {
     $staff = User::factory()->staff()->create();
     $staff->employee()->create([]);

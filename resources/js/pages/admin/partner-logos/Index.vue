@@ -1,6 +1,13 @@
 <script setup lang="ts">
 import { Head, router, useForm } from '@inertiajs/vue3';
-import { Image, Pencil, Plus, Trash2, Upload } from 'lucide-vue-next';
+import {
+    ExternalLink,
+    Image,
+    Pencil,
+    Plus,
+    Trash2,
+    Upload,
+} from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 import {
     destroy,
@@ -29,6 +36,7 @@ type PartnerLogo = {
     id: number;
     name: string;
     logo_path: string;
+    website_url: string | null;
     is_active: boolean;
     created_at: string;
 };
@@ -45,6 +53,7 @@ const previewUrl = ref<string | null>(null);
 const form = useForm({
     name: '',
     logo: null as File | null,
+    website_url: '',
     is_active: true,
 });
 
@@ -86,6 +95,7 @@ const openEdit = (logo: PartnerLogo) => {
     resetPreview();
     form.name = logo.name;
     form.logo = null;
+    form.website_url = logo.website_url ?? '';
     form.is_active = logo.is_active;
     dialogOpen.value = true;
 };
@@ -109,6 +119,8 @@ const submit = () => {
             const payload: Record<string, unknown> = {
                 _method: 'PUT',
                 name: data.name,
+                // Empty means "no site", which the column stores as null.
+                website_url: data.website_url || null,
                 is_active: data.is_active,
             };
 
@@ -228,6 +240,19 @@ defineOptions({
                         <p class="mt-1 truncate text-xs text-muted-foreground">
                             {{ logo.logo_path }}
                         </p>
+                        <a
+                            v-if="logo.website_url"
+                            :href="logo.website_url"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="mt-1 flex items-center gap-1 truncate text-xs font-medium text-primary hover:underline"
+                        >
+                            <ExternalLink class="h-3 w-3 shrink-0" />
+                            {{ logo.website_url }}
+                        </a>
+                        <p v-else class="mt-1 text-xs text-muted-foreground">
+                            No website linked
+                        </p>
 
                         <div class="mt-4 flex flex-wrap gap-2">
                             <Button
@@ -286,6 +311,31 @@ defineOptions({
                         </label>
                         <Input id="name" v-model="form.name" class="mt-2" />
                         <InputError class="mt-2" :message="form.errors.name" />
+                    </div>
+
+                    <div>
+                        <label class="text-sm font-medium" for="website_url">
+                            Website
+                            <span class="font-normal text-muted-foreground">
+                                (optional)
+                            </span>
+                        </label>
+                        <Input
+                            id="website_url"
+                            v-model="form.website_url"
+                            type="url"
+                            placeholder="https://example.com"
+                            class="mt-2"
+                        />
+                        <p class="mt-2 text-xs text-muted-foreground">
+                            Visitors who click this logo on the homepage are
+                            sent here, in a new tab. Leave blank and the logo
+                            stays unclickable.
+                        </p>
+                        <InputError
+                            class="mt-2"
+                            :message="form.errors.website_url"
+                        />
                     </div>
 
                     <div>

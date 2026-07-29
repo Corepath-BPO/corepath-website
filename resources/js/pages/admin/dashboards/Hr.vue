@@ -1,20 +1,16 @@
 <script setup lang="ts">
 import { Head, Link, useForm, usePage } from '@inertiajs/vue3';
 import {
-    AlertCircle,
     ArrowRight,
     Banknote,
     CalendarClock,
+    CalendarDays,
     CalendarOff,
     CalendarPlus,
-    ChevronRight,
     ClipboardCheck,
-    Megaphone,
-    Pin,
     UserCheck,
     UserPlus,
     Users,
-    FileClock,
 } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 import HrAnalyticsPanel from '@/components/analytics/HrAnalyticsPanel.vue';
@@ -40,15 +36,15 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { leaveCalendar } from '@/routes';
-import * as adminAnnouncements from '@/routes/admin/announcements';
-import * as adminChangeRequests from '@/routes/admin/change-requests';
-import { dashboard as hrDashboard } from '@/routes/admin/hr';
+import {
+    calendar as hrCalendar,
+    dashboard as hrDashboard,
+} from '@/routes/admin/hr';
 import * as adminLeaveMonetizations from '@/routes/admin/leave-monetizations';
 import * as adminLeaveRequests from '@/routes/admin/leave-requests';
 import * as adminStaff from '@/routes/admin/staff';
 
-const props = defineProps<{
+defineProps<{
     analytics: Analytics;
     departmentOptions: { value: string; label: string }[];
     hr: {
@@ -83,20 +79,6 @@ const props = defineProps<{
         end_date: string;
         days: number;
     }[];
-    calendar: {
-        month: string;
-        monthLabel: string;
-        events: { start_date: string; end_date: string; status: string }[];
-        holidayDates: string[];
-    };
-    announcements: {
-        id: number;
-        title: string;
-        body: string;
-        is_pinned: boolean;
-        author_name: string | null;
-        created_at: string;
-    }[];
     upcomingHolidays: { date: string; name: string; country: string }[];
     staffOptions: { id: number; name: string }[];
     leaveTypes: { value: string; label: string }[];
@@ -127,6 +109,9 @@ const greeting = computed(() => {
 
     return 'Good evening';
 });
+
+/** Tab values that render an analytics section; the order matches the tab list. */
+const analyticsSections = ['workforce', 'attendance', 'leave', 'pay'] as const;
 
 const todayLabel = new Date().toLocaleDateString('en-US', {
     weekday: 'long',
@@ -204,44 +189,6 @@ const formatRange = (start: string, end: string) =>
         ? formatDate(start)
         : `${formatDate(start)} – ${formatDate(end)}`;
 
-// --- Mini calendar ---
-const todayIso = new Date().toLocaleDateString('en-CA');
-const weekdays = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
-
-const calendarCells = computed(() => {
-    const start = new Date(props.calendar.month + 'T00:00:00');
-    const year = start.getFullYear();
-    const monthIndex = start.getMonth();
-    const firstWeekday = start.getDay();
-    const daysInMonth = new Date(year, monthIndex + 1, 0).getDate();
-
-    const cells: { date: string | null }[] = [];
-
-    for (let i = 0; i < firstWeekday; i++) {
-        cells.push({ date: null });
-    }
-
-    for (let day = 1; day <= daysInMonth; day++) {
-        const mm = String(monthIndex + 1).padStart(2, '0');
-        const dd = String(day).padStart(2, '0');
-        cells.push({ date: `${year}-${mm}-${dd}` });
-    }
-
-    while (cells.length % 7 !== 0) {
-        cells.push({ date: null });
-    }
-
-    return cells;
-});
-
-const dayHasLeave = (date: string) =>
-    props.calendar.events.some(
-        (e) => e.start_date <= date && date <= e.end_date,
-    );
-
-const dayIsHoliday = (date: string) =>
-    props.calendar.holidayDates.includes(date);
-
 const formatDay = (iso: string) => {
     const d = new Date(iso + 'T00:00:00');
 
@@ -257,86 +204,39 @@ const formatDay = (iso: string) => {
     <Head title="HR Dashboard" />
 
     <div class="flex flex-1 flex-col gap-6 p-4">
+        <!-- GREETING -->
+        <div
+            class="overflow-hidden rounded-xl bg-gradient-to-r from-primary to-emerald-600 p-6 text-white shadow-sm"
+        >
+            <h1 class="text-2xl font-bold tracking-tight">
+                {{ greeting }}, {{ firstName }}
+            </h1>
+            <p class="mt-1 text-sm text-white/80">
+                Here's what's happening across your team today.
+            </p>
+        </div>
+
         <Tabs default-value="file" class="flex flex-1 flex-col gap-6">
-            <TabsList class="self-start">
-                <TabsTrigger value="file">Dashboard</TabsTrigger>
-                <TabsTrigger value="analytics">Analytics</TabsTrigger>
-            </TabsList>
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <!--
+                    Analytics is split across four inline tabs rather than one
+                    long scroll: every chart on one page pushed pay and leave
+                    below several screens of demographics.
+                -->
+                <TabsList>
+                    <TabsTrigger value="file">Dashboard</TabsTrigger>
+                    <TabsTrigger value="workforce">Workforce</TabsTrigger>
+                    <TabsTrigger value="attendance">Attendance</TabsTrigger>
+                    <TabsTrigger value="leave">Leave</TabsTrigger>
+                    <TabsTrigger value="pay">Pay</TabsTrigger>
+                </TabsList>
+                <Badge variant="secondary" class="gap-1.5 px-3 py-1.5">
+                    <CalendarDays class="text-muted-foreground" />
+                    {{ todayLabel }}
+                </Badge>
+            </div>
 
             <TabsContent value="file" class="flex flex-col gap-6">
-                <!-- ALERTS -->
-                <Link
-                    v-if="hr.pendingLeaves > 0"
-                    :href="adminLeaveRequests.index().url"
-                    class="group flex items-center gap-3 rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 transition hover:bg-amber-500/15"
-                >
-                    <AlertCircle class="h-5 w-5 shrink-0 text-amber-600" />
-                    <p
-                        class="text-sm font-medium text-amber-700 dark:text-amber-400"
-                    >
-                        You have {{ hr.pendingLeaves }} leave
-                        {{ hr.pendingLeaves === 1 ? 'request' : 'requests' }}
-                        awaiting your approval.
-                    </p>
-                    <ChevronRight
-                        class="ml-auto h-4 w-4 text-amber-600 transition group-hover:translate-x-0.5"
-                    />
-                </Link>
-
-                <Link
-                    v-if="hr.pendingChangeRequests > 0"
-                    :href="adminChangeRequests.index().url"
-                    class="group flex items-center gap-3 rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 transition hover:bg-amber-500/15"
-                >
-                    <FileClock class="h-5 w-5 shrink-0 text-amber-600" />
-                    <p
-                        class="text-sm font-medium text-amber-700 dark:text-amber-400"
-                    >
-                        {{ hr.pendingChangeRequests }} Information Sheet
-                        {{
-                            hr.pendingChangeRequests === 1
-                                ? 'correction'
-                                : 'corrections'
-                        }}
-                        requested by staff.
-                    </p>
-                    <ChevronRight
-                        class="ml-auto h-4 w-4 text-amber-600 transition group-hover:translate-x-0.5"
-                    />
-                </Link>
-
-                <Link
-                    v-if="hr.pendingMonetizations > 0"
-                    :href="adminLeaveMonetizations.index().url"
-                    class="group flex items-center gap-3 rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 transition hover:bg-amber-500/15"
-                >
-                    <Banknote class="h-5 w-5 shrink-0 text-amber-600" />
-                    <p
-                        class="text-sm font-medium text-amber-700 dark:text-amber-400"
-                    >
-                        You have {{ hr.pendingMonetizations }} leave cash-out
-                        {{
-                            hr.pendingMonetizations === 1
-                                ? 'request'
-                                : 'requests'
-                        }}
-                        awaiting your approval.
-                    </p>
-                    <ChevronRight
-                        class="ml-auto h-4 w-4 text-amber-600 transition group-hover:translate-x-0.5"
-                    />
-                </Link>
-
-                <!-- GREETING -->
-                <div
-                    class="overflow-hidden rounded-xl bg-gradient-to-r from-primary to-emerald-600 p-6 text-white shadow-sm"
-                >
-                    <h1 class="text-2xl font-bold tracking-tight">
-                        {{ greeting }}, {{ firstName }}
-                    </h1>
-                    <p class="mt-1 text-sm text-white/80">{{ todayLabel }}</p>
-                </div>
-
                 <!-- COLORED STAT CARDS -->
                 <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                     <Link
@@ -476,7 +376,7 @@ const formatDay = (iso: string) => {
                             </p>
                         </div>
                         <Link
-                            :href="leaveCalendar().url"
+                            :href="hrCalendar().url"
                             class="text-xs font-medium text-primary hover:underline"
                         >
                             Calendar
@@ -523,9 +423,9 @@ const formatDay = (iso: string) => {
                     </ul>
                 </Card>
 
-                <!-- ACTION TO DO + SMALL CALENDAR -->
-                <div class="grid gap-4 lg:grid-cols-3">
-                    <Card class="gap-0 p-5 lg:col-span-2">
+                <!-- ACTION TO DO -->
+                <div class="grid gap-4">
+                    <Card class="gap-0 p-5">
                         <div class="flex items-center justify-between">
                             <p
                                 class="text-xs font-bold tracking-wider text-muted-foreground uppercase"
@@ -623,117 +523,10 @@ const formatDay = (iso: string) => {
                             </li>
                         </ul>
                     </Card>
-
-                    <!-- SMALL CALENDAR -->
-                    <Card class="gap-0 p-5">
-                        <div class="flex items-center justify-between">
-                            <p class="text-sm font-semibold">
-                                {{ calendar.monthLabel }}
-                            </p>
-                            <Link
-                                :href="leaveCalendar().url"
-                                class="text-xs font-medium text-primary hover:underline"
-                            >
-                                Open
-                            </Link>
-                        </div>
-                        <div
-                            class="mt-3 grid grid-cols-7 gap-1 text-center text-[10px] font-semibold text-muted-foreground"
-                        >
-                            <span v-for="(d, i) in weekdays" :key="i">{{
-                                d
-                            }}</span>
-                        </div>
-                        <div class="mt-1 grid grid-cols-7 gap-1">
-                            <div
-                                v-for="(cell, i) in calendarCells"
-                                :key="i"
-                                class="relative aspect-square"
-                            >
-                                <div
-                                    v-if="cell.date"
-                                    :class="[
-                                        'grid h-full w-full place-items-center rounded-md text-xs',
-                                        cell.date === todayIso
-                                            ? 'bg-primary font-bold text-primary-foreground'
-                                            : dayIsHoliday(cell.date)
-                                              ? 'font-semibold text-rose-600'
-                                              : 'text-foreground',
-                                    ]"
-                                >
-                                    {{ Number(cell.date.slice(8, 10)) }}
-                                    <span
-                                        v-if="
-                                            dayHasLeave(cell.date) &&
-                                            cell.date !== todayIso
-                                        "
-                                        class="absolute bottom-1 h-1 w-1 rounded-full bg-primary"
-                                    ></span>
-                                </div>
-                            </div>
-                        </div>
-                    </Card>
                 </div>
 
-                <!-- ANNOUNCEMENTS + UPCOMING HOLIDAYS -->
-                <div class="grid gap-4 lg:grid-cols-2">
-                    <Card class="gap-0 p-5">
-                        <div class="flex items-center justify-between">
-                            <div class="flex items-center gap-2">
-                                <div
-                                    class="grid h-8 w-8 place-items-center rounded-lg bg-amber-500/15 text-amber-600 dark:text-amber-400"
-                                >
-                                    <Megaphone class="h-4 w-4" />
-                                </div>
-                                <p
-                                    class="text-xs font-bold tracking-wider text-muted-foreground uppercase"
-                                >
-                                    Announcements
-                                </p>
-                            </div>
-                            <Link
-                                :href="adminAnnouncements.index().url"
-                                class="text-xs font-medium text-primary hover:underline"
-                            >
-                                Manage
-                            </Link>
-                        </div>
-                        <div
-                            v-if="announcements.length === 0"
-                            class="mt-4 py-6 text-center text-sm text-muted-foreground"
-                        >
-                            No announcements posted yet.
-                        </div>
-                        <ul
-                            v-else
-                            class="mt-3 divide-y divide-sidebar-border/60"
-                        >
-                            <li
-                                v-for="announcement in announcements"
-                                :key="announcement.id"
-                                class="py-3 first:pt-0"
-                            >
-                                <div class="flex items-center gap-2">
-                                    <Pin
-                                        v-if="announcement.is_pinned"
-                                        class="h-3.5 w-3.5 text-primary"
-                                    />
-                                    <p class="font-medium">
-                                        {{ announcement.title }}
-                                    </p>
-                                    <span class="text-xs text-muted-foreground">
-                                        · {{ announcement.created_at }}
-                                    </span>
-                                </div>
-                                <p
-                                    class="mt-1 line-clamp-2 text-sm text-muted-foreground"
-                                >
-                                    {{ announcement.body }}
-                                </p>
-                            </li>
-                        </ul>
-                    </Card>
-
+                <!-- UPCOMING HOLIDAYS -->
+                <div class="grid gap-4">
                     <Card class="gap-0 p-5">
                         <div class="flex items-center gap-2">
                             <div
@@ -977,10 +770,15 @@ const formatDay = (iso: string) => {
                 </Dialog>
             </TabsContent>
 
-            <TabsContent value="analytics">
+            <TabsContent
+                v-for="section in analyticsSections"
+                :key="section"
+                :value="section"
+            >
                 <HrAnalyticsPanel
                     :analytics="analytics"
                     :department-options="departmentOptions"
+                    :section="section"
                 />
             </TabsContent>
         </Tabs>

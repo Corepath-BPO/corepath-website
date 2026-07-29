@@ -17,7 +17,10 @@ test('an admin sees the HR dashboard with workforce stats', function () {
             ->component('admin/dashboards/Hr')
             ->has('hr')
             ->has('pendingLeaveRequests')
-            ->has('calendar')
+            // The mini calendar moved out to the HR calendar page, and
+            // announcements to the header bell, so neither is a prop here.
+            ->missing('calendar')
+            ->missing('announcements')
             ->etc(),
         );
 });

@@ -2,7 +2,6 @@
 import { Link, usePage } from '@inertiajs/vue3';
 import {
     CalendarDays,
-    CalendarRange,
     Clock,
     IdCard,
     Laptop,
@@ -13,7 +12,7 @@ import { computed } from 'vue';
 import { useCurrentUrl } from '@/composables/useCurrentUrl';
 import { useWorkspace } from '@/composables/useWorkspace';
 import { show as my201File } from '@/actions/App/Http/Controllers/Employee/My201FileController';
-import { dashboard, leaveCalendar, myAssets, myTime } from '@/routes';
+import { dashboard, myAssets, myTime } from '@/routes';
 import * as leaves from '@/routes/leaves';
 import { edit as editProfile } from '@/routes/profile';
 import type { NavItem } from '@/types';
@@ -35,7 +34,6 @@ const items = computed<NavItem[]>(() => [
         : { title: 'Leaves', href: leaves.index(), icon: CalendarDays },
     // Abbreviated: the bottom bar shares its width between five items.
     { title: 'PDS', href: my201File(), icon: IdCard },
-    { title: 'Calendar', href: leaveCalendar(), icon: CalendarRange },
     { title: 'Settings', href: editProfile(), icon: Settings },
 ]);
 </script>

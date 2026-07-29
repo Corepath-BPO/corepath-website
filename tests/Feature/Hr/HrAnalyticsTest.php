@@ -1,11 +1,13 @@
 <?php
 
 use App\Enums\EducationLevel;
+use App\Enums\EmploymentStatus;
 use App\Enums\LeaveStatus;
 use App\Models\Department;
 use App\Models\Employee;
 use App\Models\EmployeeEducation;
 use App\Models\LeaveRequest;
+use App\Models\TimeEntry;
 use App\Models\User;
 use App\Support\HrAnalytics;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -217,4 +219,186 @@ it('reports approved leave days per month', function (): void {
     expect($months)->toHaveCount(12)
         ->and($months->last()['value'])->toBe(3)
         ->and($months->sum('value'))->toBe(3);
+});
+
+it('counts hires per quarter over the last eight', function (): void {
+    Carbon::setTestNow('2026-07-15'); // Q3 2026
+
+    Employee::factory()->count(2)->create(['hire_date' => '2026-07-02']); // this quarter
+    Employee::factory()->create(['hire_date' => '2026-04-10']);           // last quarter
+    Employee::factory()->create(['hire_date' => '2020-01-05']);           // outside the window
+    Employee::factory()->create(['hire_date' => null]);
+
+    $quarters = collect(HrAnalytics::for()['hiringByQuarter']['rows']);
+
+    expect($quarters)->toHaveCount(8)
+        ->and($quarters->last()['label'])->toBe('Q3 26')
+        ->and($quarters->last()['hired'])->toBe(2)
+        ->and($quarters[6]['hired'])->toBe(1)
+        // The 2020 hire predates the window, so it is charted nowhere.
+        ->and($quarters->sum('hired'))->toBe(3);
+});
+
+it('counts departures per quarter from the date they left', function (): void {
+    Carbon::setTestNow('2026-07-15'); // Q3 2026
+
+    Employee::factory()->create([
+        'hire_date' => '2024-01-05',
+        'employment_status' => EmploymentStatus::Resigned,
+        'separated_on' => '2026-07-01',
+    ]);
+    Employee::factory()->create([
+        'hire_date' => '2024-01-05',
+        'employment_status' => EmploymentStatus::Terminated,
+        'separated_on' => '2026-04-20',
+    ]);
+    Employee::factory()->create(['hire_date' => '2024-01-05']); // still active
+
+    $hiring = HrAnalytics::for()['hiringByQuarter'];
+    $quarters = collect($hiring['rows']);
+
+    expect($quarters->last()['left'])->toBe(1)
+        ->and($quarters[6]['left'])->toBe(1)
+        ->and($quarters->sum('left'))->toBe(2)
+        ->and($hiring['undatedDepartures'])->toBe(0);
+});
+
+it('reports former staff with no leaving date rather than charting them', function (): void {
+    Carbon::setTestNow('2026-07-15');
+
+    // Marked inactive before departures were dated, so there is no quarter
+    // to place them in.
+    Employee::factory()->count(2)->create([
+        'hire_date' => '2024-01-05',
+        'employment_status' => EmploymentStatus::Inactive,
+        'separated_on' => null,
+    ]);
+
+    $hiring = HrAnalytics::for()['hiringByQuarter'];
+
+    expect(collect($hiring['rows'])->sum('left'))->toBe(0)
+        ->and($hiring['undatedDepartures'])->toBe(2);
+});
+
+it('counts a missed weekday as an absence but never approved leave', function (): void {
+    Carbon::setTestNow('2026-07-08'); // a Wednesday
+
+    $user = User::factory()->staff()->create();
+    Employee::factory()->create([
+        'user_id' => $user->id,
+        'hire_date' => '2026-07-06', // Monday
+    ]);
+
+    // Monday worked, Tuesday on approved leave, Wednesday nothing at all.
+    TimeEntry::factory()->create(['user_id' => $user->id, 'work_date' => '2026-07-06']);
+    LeaveRequest::factory()->create([
+        'user_id' => $user->id,
+        'status' => LeaveStatus::Approved->value,
+        'start_date' => '2026-07-07', 'end_date' => '2026-07-07', 'days' => 1,
+    ]);
+
+    $absences = HrAnalytics::for()['absences'];
+
+    expect($absences['total'])->toBe(1)
+        ->and(collect($absences['rows']))->toHaveCount(12)
+        ->and(collect($absences['rows'])->last()['value'])->toBe(1);
+});
+
+it('ignores days before an employee was hired', function (): void {
+    Carbon::setTestNow('2026-07-08');
+
+    $user = User::factory()->staff()->create();
+    Employee::factory()->create([
+        'user_id' => $user->id,
+        'hire_date' => '2026-07-08', // hired today, nothing before counts
+    ]);
+
+    expect(HrAnalytics::for()['absences']['total'])->toBe(1);
+});
+
+it('bands remaining leave credits and totals them', function (): void {
+    Employee::factory()->create(['leave_balance' => 0, 'leave_accrued_ytd' => 2.5]);
+    Employee::factory()->create(['leave_balance' => 3.5, 'leave_accrued_ytd' => 3.5]);
+    Employee::factory()->create(['leave_balance' => 7, 'leave_accrued_ytd' => 7]);
+    Employee::factory()->create(['leave_balance' => 12, 'leave_accrued_ytd' => 12]);
+
+    $balance = HrAnalytics::for()['leaveBalance'];
+
+    expect(collect($balance['rows'])->pluck('value', 'label')->all())->toBe([
+        'None left' => 1,
+        'Under 5 days' => 1,
+        '5–10 days' => 1,
+        'Over 10 days' => 1,
+    ])
+        ->and($balance['totalBalance'])->toBe(22.5)
+        ->and($balance['averageBalance'])->toBe(5.6)
+        ->and($balance['accruedThisYear'])->toBe(25.0);
+});
+
+it('counts leave requests this year by outcome', function (): void {
+    Carbon::setTestNow('2026-07-15');
+
+    $user = User::factory()->staff()->create();
+    Employee::factory()->create(['user_id' => $user->id]);
+
+    LeaveRequest::factory()->count(2)->create([
+        'user_id' => $user->id,
+        'status' => LeaveStatus::Approved->value,
+        'start_date' => '2026-07-02', 'end_date' => '2026-07-02', 'days' => 1,
+    ]);
+    LeaveRequest::factory()->create([
+        'user_id' => $user->id,
+        'status' => LeaveStatus::Pending->value,
+        'start_date' => '2026-07-03', 'end_date' => '2026-07-03', 'days' => 1,
+    ]);
+    // Last year, so outside the window.
+    LeaveRequest::factory()->create([
+        'user_id' => $user->id,
+        'status' => LeaveStatus::Approved->value,
+        'start_date' => '2025-07-03', 'end_date' => '2025-07-03', 'days' => 1,
+    ]);
+
+    $status = HrAnalytics::for()['leaveStatus'];
+
+    expect($status['total'])->toBe(3)
+        ->and(collect($status['rows'])->pluck('value', 'label')->all())
+        ->toBe(['Approved' => 2, 'Pending' => 1]);
+});
+
+it('stamps a leaving date when a staff member stops being active', function (): void {
+    Carbon::setTestNow('2026-07-15');
+
+    $admin = User::factory()->admin()->create();
+    $employee = Employee::factory()->create(['hire_date' => '2024-01-05']);
+
+    $payload = fn (string $status): array => [
+        'name' => $employee->user->name,
+        'email' => $employee->user->email,
+        'employee_number' => $employee->employee_number,
+        'department_id' => $employee->department_id,
+        'position_id' => $employee->position_id,
+        'hire_date' => '2024-01-05',
+        'phone' => $employee->phone,
+        'employment_status' => $status,
+    ];
+
+    $this->actingAs($admin)
+        ->put(route('admin.staff.update', $employee), $payload('resigned'))
+        ->assertRedirect();
+
+    expect($employee->fresh()->separated_on->toDateString())->toBe('2026-07-15');
+
+    // A later edit must not move the date they left.
+    Carbon::setTestNow('2026-09-01');
+
+    $this->actingAs($admin)
+        ->put(route('admin.staff.update', $employee), $payload('resigned'));
+
+    expect($employee->fresh()->separated_on->toDateString())->toBe('2026-07-15');
+
+    // Reinstated, so there is no leaving date any more.
+    $this->actingAs($admin)
+        ->put(route('admin.staff.update', $employee), $payload('active'));
+
+    expect($employee->fresh()->separated_on)->toBeNull();
 });

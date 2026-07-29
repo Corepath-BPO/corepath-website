@@ -531,6 +531,9 @@ defineOptions({
                                 <SelectItem value="inactive">
                                     Inactive
                                 </SelectItem>
+                                <SelectItem value="resigned">
+                                    Resigned
+                                </SelectItem>
                                 <SelectItem value="terminated">
                                     Terminated
                                 </SelectItem>

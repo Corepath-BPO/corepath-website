@@ -8,6 +8,7 @@ import {
     Sparkles,
     UserCheck,
 } from 'lucide-vue-next';
+import PageHeader from '@/components/PageHeader.vue';
 import { Badge } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
 import * as adminApplications from '@/routes/admin/applications';
@@ -44,12 +45,10 @@ defineOptions({
     <Head title="Recruitment Dashboard" />
 
     <div class="flex flex-1 flex-col gap-6 p-4">
-        <div>
-            <h1 class="text-2xl font-bold tracking-tight">Recruitment</h1>
-            <p class="mt-1 text-sm text-muted-foreground">
-                Job postings, applicants, and hiring pipeline.
-            </p>
-        </div>
+        <PageHeader
+            title="Recruitment"
+            description="Job postings, applicants, and hiring pipeline."
+        />
 
         <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
             <Link

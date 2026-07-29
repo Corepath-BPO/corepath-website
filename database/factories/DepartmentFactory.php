@@ -18,7 +18,12 @@ class DepartmentFactory extends Factory
     public function definition(): array
     {
         return [
-            'name' => fake()->unique()->randomElement([
+            // Only the number is drawn uniquely. Marking the eight-name pool
+            // unique too capped the factory at eight departments per process:
+            // the ninth call retried ten thousand times and then threw, which
+            // surfaced as an unrelated-looking failure in whichever test
+            // happened to cross the line.
+            'name' => fake()->randomElement([
                 'Operations', 'Customer Support', 'Human Resources', 'Finance',
                 'Information Technology', 'Quality Assurance', 'Sales', 'Training',
             ]).' '.fake()->unique()->numberBetween(1, 9999),

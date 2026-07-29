@@ -27,13 +27,13 @@ test('it computes nth-weekday holidays like Thanksgiving', function () {
 });
 
 test('the calendar page includes holidays', function () {
-    $staff = User::factory()->staff()->create();
+    $admin = User::factory()->admin()->create();
 
-    $this->actingAs($staff)
-        ->get(route('leave-calendar', ['month' => '2026-12']))
+    $this->actingAs($admin)
+        ->get(route('admin.hr.calendar', ['month' => '2026-12']))
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
-            ->component('LeaveCalendar')
+            ->component('admin/hr/Calendar')
             ->has('holidays'),
         );
 });

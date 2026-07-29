@@ -107,20 +107,25 @@ test('staff cannot approve leave requests', function () {
         ->assertForbidden();
 });
 
-test('the leave calendar renders for staff', function () {
+// Was the staff calendar, which the leaves page already covered and which has
+// been removed. The guarantee it protected -- staff can see their own leave --
+// now belongs to that page.
+test('the leaves page renders for staff', function () {
     $staff = User::factory()->staff()->create();
     LeaveRequest::factory()->for($staff)->create();
 
     $this->actingAs($staff)
-        ->get(route('leave-calendar'))
+        ->get(route('leaves.index'))
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
-            ->component('LeaveCalendar')
-            ->has('events'),
+            ->component('leaves/Index')
+            ->has('leaveRequests', 1),
         );
 });
 
-test('staff only see their own leaves on the calendar, not other employees', function () {
+// Carried over from the removed staff calendar: a coworker's leave must never
+// reach a staff member, whichever page they are on.
+test('staff only see their own leaves, not other employees', function () {
     $staff = User::factory()->staff()->create();
     $coworker = User::factory()->staff()->create();
 
@@ -138,11 +143,12 @@ test('staff only see their own leaves on the calendar, not other employees', fun
     ]);
 
     $this->actingAs($staff)
-        ->get(route('leave-calendar'))
+        ->get(route('leaves.index'))
         ->assertOk()
-        ->assertInertia(fn (Assert $page) => $page
-            ->has('events', 1)
-            ->where('events.0.employee_name', $staff->name)
-            ->where('events.0.is_own', true),
-        );
+        ->assertInertia(fn (Assert $page) => $page->has('leaveRequests', 1));
+
+    // And the whole-workforce view stays behind the admin middleware.
+    $this->actingAs($staff)
+        ->get(route('admin.hr.calendar'))
+        ->assertForbidden();
 });

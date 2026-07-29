@@ -25,6 +25,7 @@ class UpdatePartnerLogoRequest extends FormRequest
         return [
             'name' => ['required', 'string', 'max:255'],
             'logo' => ['nullable', 'file', 'image', 'mimes:png,jpg,jpeg,webp,svg,gif', 'max:2048'],
+            'website_url' => ['nullable', 'url:http,https', 'max:255'],
             'is_active' => ['boolean'],
         ];
     }

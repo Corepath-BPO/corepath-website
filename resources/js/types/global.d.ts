@@ -19,6 +19,19 @@ declare module '@inertiajs/core' {
             name: string;
             auth: Auth;
             timeClock: { status: string } | null;
+            hrApprovals: {
+                leaves: number;
+                changeRequests: number;
+                monetizations: number;
+            };
+            announcementFeed: {
+                id: number;
+                title: string;
+                body: string;
+                is_pinned: boolean;
+                author_name: string | null;
+                created_at: string | null;
+            }[];
             activeWorkspace: string | null;
             sidebarOpen: boolean;
             [key: string]: unknown;

@@ -47,6 +47,7 @@ type Testimonial = {
 type PartnerLogo = {
     name: string;
     src: string;
+    href?: string | null;
 };
 
 const props = withDefaults(
@@ -348,20 +349,16 @@ const setActiveTestimonial = (index: number) => {
     activeTestimonialIndex.value = index;
 };
 
-const fallbackBrandLogos: PartnerLogo[] = [
-    { name: 'Axis Industries', src: '/axis-industries-logo.png' },
-    { name: 'Crystal Creek Pest Control', src: '/crystal-creek-logo.png' },
-    { name: 'Texas Home Maintenance Pros', src: '/thmp-logo.png' },
-    { name: 'TexasRenters.com', src: '/texasrenters-logo.webp' },
-    { name: 'Texra Realty', src: '/texra-realty.png' },
-];
-
-const brandLogos = computed<PartnerLogo[]>(() => {
-    const source =
-        props.partnerLogos.length > 0 ? props.partnerLogos : fallbackBrandLogos;
-
-    return [...source].sort((a, b) => a.name.localeCompare(b.name));
-});
+/**
+ * No hardcoded fallback. The same five partners used to be baked in here and
+ * shown whenever the table came back empty, which left the strip looking
+ * populated while the admin screen was empty and nobody could add or remove
+ * one. They are rows now, so an empty strip means an empty table -- which is
+ * the truth, and is fixable from the admin.
+ */
+const brandLogos = computed<PartnerLogo[]>(() =>
+    [...props.partnerLogos].sort((a, b) => a.name.localeCompare(b.name)),
+);
 
 const tickerItems = [
     'Dedicated Offshore Teams',
@@ -704,13 +701,40 @@ onUnmounted(() => {
                                 class="brands-track flex shrink-0 items-center gap-14 px-7 md:gap-20 md:px-10"
                                 :aria-hidden="loop === 2"
                             >
-                                <img
+                                <!--
+                                    A link only where there is a site to visit,
+                                    so an unlinked partner never renders as a
+                                    dead anchor. The duplicated marquee track
+                                    is aria-hidden, and its copy is taken out
+                                    of the tab order to match.
+                                -->
+                                <component
+                                    :is="logo.href ? 'a' : 'span'"
                                     v-for="logo in brandLogos"
                                     :key="loop + '-' + logo.name"
-                                    :src="logo.src"
-                                    :alt="logo.name"
-                                    class="h-12 w-auto object-contain transition duration-300"
-                                />
+                                    :href="logo.href ?? undefined"
+                                    :target="logo.href ? '_blank' : undefined"
+                                    :rel="
+                                        logo.href
+                                            ? 'noopener noreferrer'
+                                            : undefined
+                                    "
+                                    :tabindex="
+                                        logo.href && loop === 1 ? undefined : -1
+                                    "
+                                    class="shrink-0"
+                                >
+                                    <img
+                                        :src="logo.src"
+                                        :alt="logo.name"
+                                        class="h-12 w-auto object-contain transition duration-300"
+                                        :class="
+                                            logo.href
+                                                ? 'hover:scale-105'
+                                                : undefined
+                                        "
+                                    />
+                                </component>
                             </div>
                         </div>
                     </div>

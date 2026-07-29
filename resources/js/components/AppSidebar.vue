@@ -6,7 +6,6 @@ import {
     Briefcase,
     Building2,
     CalendarDays,
-    CalendarRange,
     Check,
     ChevronsUpDown,
     ClipboardCheck,
@@ -51,7 +50,7 @@ import {
 import { isWorkspace, useWorkspace } from '@/composables/useWorkspace';
 import type { Workspace } from '@/composables/useWorkspace';
 import { show as my201File } from '@/actions/App/Http/Controllers/Employee/My201FileController';
-import { dashboard, leaveCalendar, myAssets, myTime } from '@/routes';
+import { dashboard, myAssets, myTime } from '@/routes';
 import * as adminAccounts from '@/routes/admin/accounts';
 import * as adminAnnouncements from '@/routes/admin/announcements';
 import * as adminApplications from '@/routes/admin/applications';
@@ -60,6 +59,7 @@ import * as adminAttendance from '@/routes/admin/attendance';
 import * as adminCareers from '@/routes/admin/careers';
 import * as adminContactRequests from '@/routes/admin/contact-requests';
 import * as adminDepartments from '@/routes/admin/departments';
+import * as adminHr from '@/routes/admin/hr';
 import * as adminIssuances from '@/routes/admin/issuances';
 import * as adminLeaveMonetizations from '@/routes/admin/leave-monetizations';
 import * as adminLeaveRequests from '@/routes/admin/leave-requests';
@@ -166,20 +166,19 @@ const dashboardItem = computed<NavItem>(() => ({
 const personalNavItems = computed<NavItem[]>(() => {
     const items: NavItem[] = [
         dashboardItem.value,
-        { title: 'My Time', href: myTime(), icon: Clock },
+        { title: 'Attendance', href: myTime(), icon: Clock },
         {
-            title: 'My Assets',
+            title: 'Assets',
             href: myAssets(),
             icon: Laptop,
             badge: pendingAgreements.value || undefined,
         },
         { title: 'Information Sheet', href: my201File(), icon: IdCard },
-        { title: 'Calendar', href: leaveCalendar(), icon: CalendarRange },
     ];
 
     if (!isAdmin.value) {
         items.splice(2, 0, {
-            title: 'My Leaves',
+            title: 'Leaves',
             href: leaves.index(),
             icon: CalendarDays,
         });
@@ -205,6 +204,7 @@ const hrNavItems: NavItem[] = [
         href: adminLeaveMonetizations.index(),
         icon: Banknote,
     },
+    { title: 'Calendar', href: adminHr.calendar(), icon: CalendarDays },
     { title: 'Attendance', href: adminAttendance.index(), icon: Clock },
     { title: 'Departments', href: adminDepartments.index(), icon: Building2 },
     { title: 'Positions', href: adminPositions.index(), icon: Briefcase },

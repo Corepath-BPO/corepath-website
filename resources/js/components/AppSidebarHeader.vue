@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import Breadcrumbs from '@/components/Breadcrumbs.vue';
+import NotificationsMenu from '@/components/NotificationsMenu.vue';
 import TimeClockToggle from '@/components/TimeClockToggle.vue';
 import { SidebarTrigger } from '@/components/ui/sidebar';
 import type { BreadcrumbItem } from '@/types';
@@ -29,6 +30,7 @@ withDefaults(
 
         <div class="ml-auto flex items-center gap-2">
             <TimeClockToggle />
+            <NotificationsMenu />
         </div>
     </header>
 </template>

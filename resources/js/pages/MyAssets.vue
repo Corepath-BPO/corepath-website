@@ -161,18 +161,18 @@ defineOptions({
     layout: {
         breadcrumbs: [
             { title: 'Dashboard', href: dashboard() },
-            { title: 'My Assets', href: myAssets() },
+            { title: 'Assets', href: myAssets() },
         ],
     },
 });
 </script>
 
 <template>
-    <Head title="My Assets" />
+    <Head title="Assets" />
 
     <div class="flex flex-1 flex-col gap-6 p-4">
         <PageHeader
-            title="My Assets"
+            title="Assets"
             description="Company equipment and accounts assigned to you."
         >
             <template #actions>

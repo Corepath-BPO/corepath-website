@@ -11,6 +11,7 @@ use App\Http\Controllers\Admin\ContactRequestController;
 use App\Http\Controllers\Admin\DepartmentController;
 use App\Http\Controllers\Admin\EmployeeChangeRequestController as AdminEmployeeChangeRequestController;
 use App\Http\Controllers\Admin\EmployeeSalaryController;
+use App\Http\Controllers\Admin\HrCalendarController;
 use App\Http\Controllers\Admin\HrDashboardController;
 use App\Http\Controllers\Admin\InventoryDashboardController;
 use App\Http\Controllers\Admin\IssuanceController;
@@ -40,7 +41,6 @@ use App\Http\Controllers\Employee\EmployeeVoluntaryWorkController;
 use App\Http\Controllers\Employee\EmployeeWorkExperienceController;
 use App\Http\Controllers\Employee\My201FileController;
 use App\Http\Controllers\HomeController;
-use App\Http\Controllers\LeaveCalendarController;
 use App\Http\Controllers\LeaveFormController;
 use App\Http\Controllers\LeaveMonetizationController;
 use App\Http\Controllers\LeaveMonetizationFormController;
@@ -61,7 +61,6 @@ Route::redirect('/about-2', '/about', 301);
 Route::redirect('/my-time', '/my/time', 301);
 Route::redirect('/my-time/report', '/my/time/report', 301);
 Route::redirect('/leaves', '/my/leaves', 301);
-Route::redirect('/leave-calendar', '/my/calendar', 301);
 Route::redirect('/my-assets', '/my/assets', 301);
 
 Route::middleware('track.pageview')->group(function () {
@@ -111,9 +110,6 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('my/leave-monetizations/{leaveMonetization}/form', LeaveMonetizationFormController::class)->name('leave-monetizations.form');
         Route::delete('my/leave-monetizations/{leaveMonetization}', [LeaveMonetizationController::class, 'destroy'])->name('leave-monetizations.destroy');
 
-        // Shared leave calendar.
-        Route::get('my/calendar', LeaveCalendarController::class)->name('leave-calendar');
-
         // Assigned assets & accounts.
         Route::get('my/assets', [MyAssetsController::class, 'index'])->name('my-assets');
         Route::post('my/assets/{issuance}/acknowledge', [MyAssetsController::class, 'acknowledge'])->name('my-assets.acknowledge');
@@ -157,6 +153,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::prefix('admin')->name('admin.')->middleware(['admin', 'module'])->group(function () {
             // One dashboard per workspace; the sidebar switcher lands here.
             Route::get('hr', HrDashboardController::class)->name('hr.dashboard');
+            Route::get('hr/calendar', HrCalendarController::class)->name('hr.calendar');
 
             // 201 File correction requests. Staff cannot edit a declared file,
             // so HR works from this queue.

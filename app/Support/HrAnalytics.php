@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use App\Enums\EducationLevel;
+use App\Enums\EmploymentStatus;
 use App\Enums\LeaveStatus;
 use App\Models\Department;
 use App\Models\Employee;
@@ -10,6 +11,8 @@ use App\Models\EmployeeDocument;
 use App\Models\EmployeeEducation;
 use App\Models\EmployeeSalary;
 use App\Models\LeaveRequest;
+use App\Models\TimeEntry;
+use Carbon\CarbonInterface;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 
@@ -50,12 +53,264 @@ class HrAnalytics
             ],
             'tenure' => self::tenureBands($employees),
             'leave' => self::leaveUtilisation($employees),
+            'leaveBalance' => self::leaveBalance($employees),
+            'leaveStatus' => self::leaveByStatus($employees),
+            'hiringByQuarter' => self::hiringByQuarter($employees),
+            'absences' => self::absences($employees),
             'fileCompleteness' => self::fileCompleteness($employees),
             'trends' => [
                 'headcount' => self::headcountTrend($employees),
                 'leaveByMonth' => self::leaveByMonth($employees),
             ],
             'pay' => self::pay($employees),
+        ];
+    }
+
+    /**
+     * Hires and departures per quarter over the last eight.
+     *
+     * Departures are counted from separated_on, which is stamped when an
+     * employee's status leaves Active. Anyone marked inactive before that
+     * column existed has no date and is charted nowhere rather than being
+     * assigned a quarter they did not leave in.
+     *
+     * @param  Collection<int, Employee>  $employees
+     * @return array{rows: list<array{label: string, hired: int, left: int}>, undatedDepartures: int}
+     */
+    private static function hiringByQuarter(Collection $employees): array
+    {
+        // CarbonInterface, not Carbon: the app runs on CarbonImmutable, so the
+        // dates arriving off a model are not Illuminate\Support\Carbon.
+        $quarterOf = fn (CarbonInterface $date): string => $date->year.'-'.$date->quarter;
+
+        $hired = $employees
+            ->filter(fn (Employee $e): bool => $e->hire_date !== null)
+            ->groupBy(fn (Employee $e): string => $quarterOf($e->hire_date))
+            ->map(fn (Collection $group): int => $group->count());
+
+        $departed = $employees->filter(
+            fn (Employee $e): bool => $e->employment_status->hasLeft()
+        );
+
+        $left = $departed
+            ->filter(fn (Employee $e): bool => $e->separated_on !== null)
+            ->groupBy(fn (Employee $e): string => $quarterOf($e->separated_on))
+            ->map(fn (Collection $group): int => $group->count());
+
+        $rows = collect(range(7, 0))
+            ->map(function (int $quartersAgo) use ($hired, $left): array {
+                $quarter = Carbon::today()->subQuarters($quartersAgo);
+                $key = $quarter->year.'-'.$quarter->quarter;
+
+                return [
+                    'label' => 'Q'.$quarter->quarter.' '.$quarter->format('y'),
+                    'hired' => (int) ($hired[$key] ?? 0),
+                    'left' => (int) ($left[$key] ?? 0),
+                ];
+            })
+            ->values()
+            ->all();
+
+        return [
+            'rows' => $rows,
+            // Surfaced in the UI rather than hidden: without it the chart
+            // reads as "nobody left" when the dates are merely missing.
+            'undatedDepartures' => $departed
+                ->filter(fn (Employee $e): bool => $e->separated_on === null)
+                ->count(),
+        ];
+    }
+
+    /**
+     * Unexplained absences per month over the last twelve.
+     *
+     * There is no roster, so an expected working day has to be assumed:
+     * Monday to Friday, excluding holidays. A day counts as an absence only
+     * when the employee was already hired, punched nothing, and had no
+     * approved leave covering it -- so approved leave never reads as absence.
+     *
+     * @param  Collection<int, Employee>  $employees
+     * @return array{rows: list<array{label: string, value: int}>, total: int}
+     */
+    private static function absences(Collection $employees): array
+    {
+        $today = Carbon::today();
+        $start = $today->copy()->subMonths(11)->startOfMonth();
+
+        $staff = $employees->filter(fn (Employee $e): bool => $e->hire_date !== null
+            && $e->employment_status === EmploymentStatus::Active);
+
+        if ($staff->isEmpty()) {
+            return ['rows' => self::emptyMonths(), 'total' => 0];
+        }
+
+        $userIds = $staff->pluck('user_id');
+
+        $worked = TimeEntry::query()
+            ->whereIn('user_id', $userIds)
+            ->whereDate('work_date', '>=', $start)
+            ->get(['user_id', 'work_date'])
+            ->map(fn (TimeEntry $entry): string => $entry->user_id.'|'.$entry->work_date->toDateString())
+            ->flip();
+
+        $onLeave = LeaveRequest::query()
+            ->whereIn('user_id', $userIds)
+            ->where('status', LeaveStatus::Approved->value)
+            ->whereDate('end_date', '>=', $start)
+            ->get(['user_id', 'start_date', 'end_date']);
+
+        $holidays = collect(HolidayService::forRange($start, $today))
+            ->pluck('date')
+            ->flip();
+
+        // Day walking is done on Y-m-d strings, not Carbon instances. The app
+        // runs on CarbonImmutable, where a `$cursor->addDay()` in a loop
+        // condition never advances the cursor and hangs the request; string
+        // dates make that mistake impossible and compare correctly anyway.
+        $lastDate = $today->toDateString();
+
+        // The expected working days, resolved once rather than per employee.
+        $workdays = [];
+
+        for ($date = $start->toDateString(); $date <= $lastDate; $date = self::nextDay($date)) {
+            if (! Carbon::parse($date)->isWeekend() && ! $holidays->has($date)) {
+                $workdays[] = $date;
+            }
+        }
+
+        // Every date each employee has approved leave for, flattened to a set
+        // so the inner loop is a lookup rather than a scan of their requests.
+        $covered = [];
+
+        foreach ($onLeave as $leave) {
+            $end = $leave->end_date->toDateString();
+
+            for ($date = $leave->start_date->toDateString(); $date <= $end; $date = self::nextDay($date)) {
+                $covered[$leave->user_id.'|'.$date] = true;
+            }
+        }
+
+        $counts = [];
+
+        foreach ($staff as $employee) {
+            $hiredOn = $employee->hire_date->toDateString();
+
+            foreach ($workdays as $date) {
+                if ($date < $hiredOn) {
+                    continue;
+                }
+
+                $key = $employee->user_id.'|'.$date;
+
+                if ($worked->has($key) || isset($covered[$key])) {
+                    continue;
+                }
+
+                $month = substr($date, 0, 7);
+                $counts[$month] = ($counts[$month] ?? 0) + 1;
+            }
+        }
+
+        $rows = collect(range(11, 0))
+            ->map(function (int $monthsAgo) use ($counts): array {
+                $month = Carbon::today()->subMonths($monthsAgo);
+
+                return [
+                    'label' => $month->format('M'),
+                    'value' => (int) ($counts[$month->format('Y-m')] ?? 0),
+                ];
+            })
+            ->values()
+            ->all();
+
+        return ['rows' => $rows, 'total' => array_sum($counts)];
+    }
+
+    /**
+     * The day after the given Y-m-d date, as a Y-m-d string.
+     */
+    private static function nextDay(string $date): string
+    {
+        return date('Y-m-d', strtotime($date.' +1 day'));
+    }
+
+    /**
+     * Twelve empty months, so a chart with no staff still renders its axis.
+     *
+     * @return list<array{label: string, value: int}>
+     */
+    private static function emptyMonths(): array
+    {
+        return collect(range(11, 0))
+            ->map(fn (int $monthsAgo): array => [
+                'label' => Carbon::today()->subMonths($monthsAgo)->format('M'),
+                'value' => 0,
+            ])
+            ->values()
+            ->all();
+    }
+
+    /**
+     * Remaining leave credits across the workforce, in bands.
+     *
+     * Banded rather than listed per employee: the question a dashboard answers
+     * is how many people are near zero or sitting on a large balance, not who
+     * holds exactly 7.5 days.
+     *
+     * @param  Collection<int, Employee>  $employees
+     * @return array{rows: list<array{label: string, value: int}>, totalBalance: float, averageBalance: float, accruedThisYear: float}
+     */
+    private static function leaveBalance(Collection $employees): array
+    {
+        $bands = [
+            'None left' => [0.0, 0.0],
+            'Under 5 days' => [0.1, 4.9],
+            '5–10 days' => [5.0, 10.0],
+            'Over 10 days' => [10.1, PHP_INT_MAX],
+        ];
+
+        $balances = $employees->map(fn (Employee $e): float => (float) $e->leave_balance);
+
+        $rows = collect($bands)
+            ->map(fn (array $range): int => $balances
+                ->filter(fn (float $balance): bool => $balance >= $range[0] && $balance <= $range[1])
+                ->count())
+            ->map(fn (int $value, string $label): array => ['label' => $label, 'value' => $value])
+            ->values()
+            ->all();
+
+        return [
+            'rows' => $rows,
+            'totalBalance' => round((float) $balances->sum(), 1),
+            'averageBalance' => $balances->isEmpty() ? 0.0 : round((float) $balances->avg(), 1),
+            'accruedThisYear' => round((float) $employees->sum(fn (Employee $e): float => (float) $e->leave_accrued_ytd), 1),
+        ];
+    }
+
+    /**
+     * Leave requests this year by outcome.
+     *
+     * Requests, not days: this is about how the queue is being decided, which
+     * a day count would blur -- one 10-day approval is not ten decisions.
+     *
+     * @param  Collection<int, Employee>  $employees
+     * @return array{rows: list<array{label: string, value: int}>, total: int}
+     */
+    private static function leaveByStatus(Collection $employees): array
+    {
+        $counts = LeaveRequest::query()
+            ->whereIn('user_id', $employees->pluck('user_id'))
+            ->whereYear('start_date', Carbon::today()->year)
+            ->get()
+            ->countBy(fn (LeaveRequest $leave): string => $leave->status->label());
+
+        return [
+            'rows' => $counts
+                ->map(fn (int $value, string $label): array => ['label' => $label, 'value' => $value])
+                ->sortByDesc('value')
+                ->values()
+                ->all(),
+            'total' => (int) $counts->sum(),
         ];
     }
 
