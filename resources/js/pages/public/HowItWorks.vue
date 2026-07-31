@@ -26,7 +26,7 @@ const bpoSteps = [
     {
         icon: ClipboardList,
         title: 'Identify Roles or Functions',
-        text: 'Admin support, customer service, property management tasks, accounting, operations, and more.',
+        text: 'Construction support, accounting and finance, or customer support and operations.',
     },
     {
         icon: Users,
