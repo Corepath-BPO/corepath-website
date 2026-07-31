@@ -46,7 +46,6 @@ class CareerController extends Controller
                 'description' => $jobPosting->description,
                 'banner_path' => $jobPosting->banner_path,
             ],
-            'justApplied' => (bool) session('application_submitted'),
         ]);
     }
 
@@ -83,6 +82,9 @@ class CareerController extends Controller
                     'value' => $t->value,
                     'label' => $t->label(),
                 ]),
+            // Set for the one render that follows a submission, which is what
+            // raises the confirmation dialog.
+            'justSubmitted' => (bool) session('application_submitted'),
         ]);
     }
 }

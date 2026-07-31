@@ -59,16 +59,11 @@ class JobApplicationController extends Controller
 
         $this->notifyRecruiters($application);
 
-        Inertia::flash('toast', [
-            'type' => 'success',
-            'message' => __('Thanks for applying. Our team will review your application and reach out.'),
-        ]);
-
-        // Back to the posting rather than the wizard: returning `back()` would
-        // re-render an empty five-step form, which reads as though the
-        // submission failed.
-        return to_route('careers.show', $jobPosting)
-            ->with('application_submitted', true);
+        // Back to the wizard, which answers with a confirmation dialog over the
+        // form. Redirecting to the posting instead would drop the applicant
+        // somewhere they have already been, with no acknowledgement of the
+        // thing they just spent ten minutes on.
+        return back()->with('application_submitted', true);
     }
 
     /**

@@ -127,30 +127,32 @@ test('an application is still stored when there is no recruiter to notify', func
     Mail::assertNothingSent();
 });
 
-test('a submitted application lands on a confirmation, not an empty form', function () {
+test('a submitted application returns to the wizard with a confirmation', function () {
     $posting = JobPosting::factory()->create();
 
-    $this->post(route('careers.apply', $posting), applicationPayload())
-        ->assertRedirect(route('careers.show', $posting))
+    // The wizard answers in place with a dialog. Redirecting to the posting
+    // would drop the applicant somewhere they have already been, with no
+    // acknowledgement of what they just spent ten minutes on.
+    $this->from(route('careers.apply.form', $posting))
+        ->post(route('careers.apply', $posting), applicationPayload())
+        ->assertRedirect(route('careers.apply.form', $posting))
         ->assertSessionHas('application_submitted', true);
 
-    // Returning `back()` would re-render the blank five-step wizard, which
-    // reads as though the submission failed. The posting page instead swaps its
-    // apply card for a confirmation, driven by this prop.
-    $this->followingRedirects()
+    $this->from(route('careers.apply.form', $posting))
+        ->followingRedirects()
         ->post(route('careers.apply', $posting), applicationPayload())
         ->assertOk()
         ->assertInertia(fn (AssertableInertia $page) => $page
-            ->component('public/Careers/Show')
-            ->where('justApplied', true)
+            ->component('public/Careers/Apply')
+            ->where('justSubmitted', true)
         );
 });
 
-test('the posting page shows no confirmation on an ordinary visit', function () {
+test('the wizard shows no confirmation on an ordinary visit', function () {
     $posting = JobPosting::factory()->create();
 
-    $this->get(route('careers.show', $posting))
-        ->assertInertia(fn (AssertableInertia $page) => $page->where('justApplied', false));
+    $this->get(route('careers.apply.form', $posting))
+        ->assertInertia(fn (AssertableInertia $page) => $page->where('justSubmitted', false));
 });
 
 test('a visitor can apply to a posting closing today', function () {

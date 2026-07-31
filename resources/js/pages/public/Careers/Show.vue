@@ -12,21 +12,17 @@ import { home } from '@/routes';
 import * as careers from '@/routes/careers';
 import { form as applyForm } from '@/routes/careers/apply';
 
-withDefaults(
-    defineProps<{
-        job: {
-            title: string;
-            slug: string;
-            location: string | null;
-            employment_type: string;
-            department_name: string | null;
-            description: string;
-            banner_path: string | null;
-        };
-        justApplied?: boolean;
-    }>(),
-    { justApplied: false },
-);
+defineProps<{
+    job: {
+        title: string;
+        slug: string;
+        location: string | null;
+        employment_type: string;
+        department_name: string | null;
+        description: string;
+        banner_path: string | null;
+    };
+}>();
 
 const heroPhoto = '/hero-bg.jpg';
 
@@ -140,43 +136,6 @@ const applicationChecklist = [
                         <!-- RIGHT: apply -->
                         <div class="lg:col-span-5">
                             <div
-                                v-if="justApplied"
-                                class="rounded-2xl border border-[#7bc043]/40 bg-[#edf7e8] p-7 lg:sticky lg:top-28 lg:p-8"
-                            >
-                                <span
-                                    class="grid h-12 w-12 place-items-center rounded-full bg-[#7bc043]"
-                                >
-                                    <CheckCircle2 class="h-7 w-7 text-white" />
-                                </span>
-                                <h2
-                                    class="mt-5 text-2xl font-black tracking-tight text-[#0b2545] md:text-3xl"
-                                >
-                                    Application received
-                                </h2>
-                                <p
-                                    class="mt-3 text-sm leading-6 text-[#4b6074]"
-                                >
-                                    Thank you. Your Electronic Employment
-                                    Application for {{ job.title }} has been
-                                    submitted, along with your documents and
-                                    references. Our recruitment team reviews
-                                    every application and will contact you
-                                    through your preferred method if there is a
-                                    fit.
-                                </p>
-                                <Link
-                                    :href="careers.index.url()"
-                                    class="group mt-6 inline-flex items-center gap-2 text-sm font-bold text-[#0b2545] transition hover:text-[#69a935]"
-                                >
-                                    Browse other roles
-                                    <ArrowRight
-                                        class="h-4 w-4 transition group-hover:translate-x-0.5"
-                                    />
-                                </Link>
-                            </div>
-
-                            <div
-                                v-else
                                 class="rounded-2xl border border-[#eceee6] bg-white p-7 lg:sticky lg:top-28 lg:p-8"
                             >
                                 <h2

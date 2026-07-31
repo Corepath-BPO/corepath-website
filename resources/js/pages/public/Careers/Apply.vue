@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { Link, useForm } from '@inertiajs/vue3';
+import { Link, router, useForm } from '@inertiajs/vue3';
 import {
     ArrowLeft,
     ArrowRight,
     Check,
+    CheckCircle2,
     ChevronRight,
     FileText,
     Paperclip,
@@ -13,7 +14,7 @@ import {
     Trash2,
     Upload,
 } from 'lucide-vue-next';
-import { computed, onMounted, ref, watch } from 'vue';
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 import InputError from '@/components/InputError.vue';
 import MarketingLayout from '@/layouts/MarketingLayout.vue';
 import { home } from '@/routes';
@@ -22,18 +23,22 @@ import * as careers from '@/routes/careers';
 type Option = { value: string; label: string };
 type SourceOption = Option & { requires_detail: boolean };
 
-const props = defineProps<{
-    job: {
-        title: string;
-        slug: string;
-        location: string | null;
-        employment_type: string;
-        department_name: string | null;
-    };
-    sources: SourceOption[];
-    contactMethods: Option[];
-    documentTypes: Option[];
-}>();
+const props = withDefaults(
+    defineProps<{
+        job: {
+            title: string;
+            slug: string;
+            location: string | null;
+            employment_type: string;
+            department_name: string | null;
+        };
+        sources: SourceOption[];
+        contactMethods: Option[];
+        documentTypes: Option[];
+        justSubmitted?: boolean;
+    }>(),
+    { justSubmitted: false },
+);
 
 type ReferenceInput = {
     name: string;
@@ -438,6 +443,45 @@ watch(
     () => saveDraft(),
     { deep: true },
 );
+
+/* -------------------------------------------------------------------------
+ * Confirmation
+ *
+ * The submission answers on this page rather than redirecting: after ten
+ * minutes of form-filling, being dropped on a page you have already seen is a
+ * poor acknowledgement. The dialog says it landed, then returns to the careers
+ * list on its own for anyone who walks away.
+ * ---------------------------------------------------------------------- */
+const RETURN_AFTER_SECONDS = 15;
+
+const secondsLeft = ref(RETURN_AFTER_SECONDS);
+let countdown: ReturnType<typeof setInterval> | undefined;
+
+const backToCareers = (): void => {
+    clearInterval(countdown);
+    router.visit(careers.index.url());
+};
+
+watch(
+    () => props.justSubmitted,
+    (submitted) => {
+        if (!submitted) {
+            return;
+        }
+
+        secondsLeft.value = RETURN_AFTER_SECONDS;
+        countdown = setInterval(() => {
+            secondsLeft.value -= 1;
+
+            if (secondsLeft.value <= 0) {
+                backToCareers();
+            }
+        }, 1000);
+    },
+    { immediate: true },
+);
+
+onUnmounted(() => clearInterval(countdown));
 
 const submit = (): void => {
     if (!validateStep(4)) {
@@ -1479,6 +1523,62 @@ const labelClass =
                     finish later. Uploaded files are not saved and will need to
                     be attached again.
                 </p>
+            </div>
+
+            <!-- CONFIRMATION -->
+            <div
+                v-if="justSubmitted"
+                class="fixed inset-0 z-50 flex items-center justify-center bg-[#0b2545]/70 px-5 py-10 backdrop-blur-sm"
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="submitted-heading"
+            >
+                <!-- Deliberately not dismissible: there is nothing behind it
+                     worth returning to, and the form it covers has been reset.
+                     Both ways out lead somewhere useful. -->
+                <div
+                    class="w-full max-w-lg rounded-2xl bg-white p-8 text-center sm:p-10"
+                >
+                    <span
+                        class="mx-auto grid h-16 w-16 place-items-center rounded-full bg-[#edf7e8]"
+                    >
+                        <CheckCircle2 class="h-9 w-9 text-[#7bc043]" />
+                    </span>
+
+                    <h2
+                        id="submitted-heading"
+                        class="mt-6 text-2xl font-black tracking-tight text-[#0b2545] md:text-3xl"
+                    >
+                        Application received
+                    </h2>
+
+                    <p class="mt-4 text-sm leading-7 text-[#4b6074]">
+                        Thank you. Your Electronic Employment Application for
+                        <span class="font-bold text-[#0b2545]">
+                            {{ job.title }}
+                        </span>
+                        has been submitted, along with your documents and
+                        references. Our recruitment team reviews every
+                        application and will contact you through your preferred
+                        method if there is a fit.
+                    </p>
+
+                    <button
+                        type="button"
+                        class="group mt-8 inline-flex w-full items-center justify-center gap-2 rounded-md bg-[#7bc043] px-6 py-3.5 text-sm font-bold text-white transition hover:bg-[#69a935]"
+                        @click="backToCareers"
+                    >
+                        Browse other roles
+                        <ArrowRight
+                            class="h-4 w-4 transition group-hover:translate-x-0.5"
+                        />
+                    </button>
+
+                    <p class="mt-4 text-xs text-[#7d8a9a]">
+                        Returning to careers in {{ secondsLeft }}
+                        {{ secondsLeft === 1 ? 'second' : 'seconds' }}.
+                    </p>
+                </div>
             </div>
         </main>
     </MarketingLayout>
