@@ -190,10 +190,24 @@ docker network create platform
 That is the entire host preparation. **MySQL is not touched.**
 
 The container connects to MySQL over its Unix socket, which compose bind-mounts
-from `/var/run/mysqld/mysqld.sock`. The socket is already world-accessible
-(`srwxrwxrwx`), so this needs no restart, no configuration change, and no new
-grant — socket connections authenticate as `'user'@'localhost'`, which the
-existing credentials already are.
+by mounting the **directory** `/var/run/mysqld`. The socket is already
+world-accessible (`srwxrwxrwx`), so this needs no restart, no configuration
+change, and no new grant — socket connections authenticate as
+`'user'@'localhost'`, which the existing credentials already are.
+
+Mount the directory, never `mysqld.sock` itself. Docker resolves a bind mount to
+its target inode at container start, so a socket-file mount pins the inode that
+existed then. When `mysqld` restarts it unlinks that socket and creates a new
+one, and every container is left connecting to an orphan: the site 500s with
+`SQLSTATE[HY000] [2002] Connection refused` while `mysqld` is healthy and every
+container still reports `healthy`, because the FPM health check never touches
+the database. Diagnose by comparing `stat -c %i /var/run/mysqld/mysqld.sock` on
+the host against the same command inside the container — differing inodes are
+this bug, matching inodes rule it out. Recovery is
+`docker compose up -d --force-recreate`. `unattended-upgrades` restarts
+`mysql.service`, so a socket-file mount makes this a recurring outage; it took
+the site down on 2026-07-28 and again on 2026-07-31 before the directory mount
+went in.
 
 Do **not** switch MySQL to TCP for this. `bind-address` is not dynamic in
 MySQL 8.0, so widening it requires restarting `mysqld` — and that same instance
