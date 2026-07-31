@@ -200,6 +200,37 @@ test('references are stored in the order they were listed', function () {
         ->and($references->pluck('position')->all())->toBe([0, 1]);
 });
 
+test('a reference must be reachable by email or phone', function () {
+    $posting = JobPosting::factory()->create();
+
+    // HR has to be able to contact them; a name and a job title is not a
+    // reference, it is a claim.
+    $this->post(route('careers.apply', $posting), applicationPayload([
+        'references' => [
+            ['name' => 'Ana Cruz', 'relationship' => 'Former Supervisor'],
+            ['name' => 'Ben Reyes', 'relationship' => 'Colleague'],
+        ],
+    ]))->assertSessionHasErrors(['references.0.email', 'references.0.phone']);
+
+    expect(JobApplication::query()->count())->toBe(0);
+});
+
+test('one contact channel is enough for a reference', function (string $field, string $value) {
+    $posting = JobPosting::factory()->create();
+
+    $this->post(route('careers.apply', $posting), applicationPayload([
+        'references' => [
+            ['name' => 'Ana Cruz', 'relationship' => 'Former Supervisor', $field => $value],
+            ['name' => 'Ben Reyes', 'relationship' => 'Colleague', $field => $value],
+        ],
+    ]))->assertRedirect()->assertSessionHasNoErrors();
+
+    expect(JobApplication::query()->first()->references)->toHaveCount(2);
+})->with([
+    'email only' => ['email', 'ana@acme.test'],
+    'phone only' => ['phone', '0917 000 0001'],
+]);
+
 test('at least two references are required', function () {
     $posting = JobPosting::factory()->create();
 

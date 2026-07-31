@@ -250,6 +250,12 @@ const validateStep = (index: number): boolean => {
                 errors[`references.${i}.relationship`] =
                     'How do you know this person?';
             }
+
+            // A reference HR cannot reach is of no use to anyone.
+            if (!reference.email.trim() && !reference.phone.trim()) {
+                errors[`references.${i}.contact`] =
+                    'Give an email address or a phone number for this reference.';
+            }
         });
     }
 
@@ -1133,7 +1139,9 @@ const labelClass =
                     <div v-if="step === 3" class="mt-7 space-y-5">
                         <p class="text-sm leading-6 text-[#4b6074]">
                             Provide at least two professional references. A
-                            former supervisor or manager is ideal.
+                            former supervisor or manager is ideal. Each one
+                            needs an email address or a phone number so our
+                            recruitment team can reach them.
                         </p>
 
                         <div
@@ -1231,9 +1239,6 @@ const labelClass =
                                         :class="labelClass"
                                     >
                                         Email
-                                        <span class="font-medium normal-case">
-                                            (optional)
-                                        </span>
                                     </label>
                                     <input
                                         :id="`reference_email_${index}`"
@@ -1258,9 +1263,6 @@ const labelClass =
                                         :class="labelClass"
                                     >
                                         Phone
-                                        <span class="font-medium normal-case">
-                                            (optional)
-                                        </span>
                                     </label>
                                     <input
                                         :id="`reference_phone_${index}`"
@@ -1269,8 +1271,23 @@ const labelClass =
                                         class="mt-2"
                                         :class="fieldClass"
                                     />
+                                    <InputError
+                                        class="mt-2"
+                                        :message="
+                                            errorFor(
+                                                `references.${index}.phone`,
+                                            )
+                                        "
+                                    />
                                 </div>
                             </div>
+
+                            <InputError
+                                class="mt-3"
+                                :message="
+                                    errorFor(`references.${index}.contact`)
+                                "
+                            />
                         </div>
 
                         <InputError :message="errorFor('references')" />

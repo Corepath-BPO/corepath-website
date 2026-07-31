@@ -100,8 +100,11 @@ class StoreJobApplicationRequest extends FormRequest
             'references.*.name' => ['required', 'string', 'max:255'],
             'references.*.relationship' => ['required', 'string', 'max:255'],
             'references.*.company' => ['nullable', 'string', 'max:255'],
-            'references.*.email' => ['nullable', 'email', 'max:255'],
-            'references.*.phone' => ['nullable', 'string', 'max:50'],
+            // A reference nobody can reach is not a reference. Either channel
+            // will do -- requiring both would reject a perfectly good referee
+            // who only gave a mobile number -- but one of them is mandatory.
+            'references.*.email' => ['required_without:references.*.phone', 'nullable', 'email', 'max:255'],
+            'references.*.phone' => ['required_without:references.*.email', 'nullable', 'string', 'max:50'],
         ];
     }
 
@@ -151,6 +154,8 @@ class StoreJobApplicationRequest extends FormRequest
     {
         return [
             'references.min' => 'Please provide at least two professional references.',
+            'references.*.email.required_without' => 'Give an email address or a phone number for this reference.',
+            'references.*.phone.required_without' => 'Give an email address or a phone number for this reference.',
             'signature_name.required' => 'Type your complete legal name to sign this application.',
         ];
     }
