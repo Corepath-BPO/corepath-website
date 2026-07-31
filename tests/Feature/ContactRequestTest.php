@@ -1,7 +1,9 @@
 <?php
 
 use App\Mail\NewContactRequestMail;
+use App\Mail\NewJobApplicationMail;
 use App\Models\ContactRequest;
+use App\Models\JobApplication;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Config;
@@ -82,6 +84,12 @@ test('local contact requests are emailed to the test inbox', function () {
 });
 
 test('contact request email uses corepath branding', function () {
+    // Deliberately wrong: the brand in an email must not depend on APP_NAME.
+    // That is per-environment, and a deployment that leaves it at the default
+    // -- as .env.example does -- would email customers as "Laravel". Setting it
+    // here means the assertion holds regardless of the local .env.
+    config()->set('app.name', 'Laravel');
+
     $contactRequest = ContactRequest::factory()->create([
         'name' => 'Jane Doe',
         'email' => 'jane@example.com',
@@ -97,6 +105,20 @@ test('contact request email uses corepath branding', function () {
         ->toContain('CorePathBPO.com Corp')
         ->toContain('New website request')
         ->toContain('Customer support specialist')
+        ->not->toContain('Laravel');
+});
+
+test('the job application email carries the same branding', function () {
+    config()->set('app.name', 'Laravel');
+
+    $application = JobApplication::factory()->create(['full_name' => 'Maria Santos']);
+
+    $html = (new NewJobApplicationMail($application))->render();
+
+    expect($html)
+        ->toContain('https://corepathbpo.com/logo-transparent.png')
+        ->toContain('CorePathBPO.com Corp')
+        ->toContain('Maria Santos')
         ->not->toContain('Laravel');
 });
 
