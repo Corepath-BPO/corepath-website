@@ -12,87 +12,67 @@ export const photos = {
         'https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=1200&q=80',
 };
 
-export const roles = [
-    'Administrative & Executive Support',
-    'Property Management Support',
-    'Marketing & Lead Generation Support',
-    'Accounting & Bookkeeping',
-    'Customer Support: Call, Email, Chat',
-    'Operations & Workflow Support',
-    'IT & Systems Support',
-];
-
-export const servicesList = [
+/**
+ * Three specialized practice areas rather than a long undifferentiated service
+ * list — a generalist menu reads as "we'll try anything", named practice areas
+ * read as depth. The titles here are mirrored in config/seo.php for the
+ * /services Service schema; keep the two in step.
+ */
+export const practiceAreas = [
     {
-        title: 'Administrative & Executive Support',
+        title: 'Construction Support',
+        roles: [
+            'Construction Estimators',
+            'Project Coordinators',
+            'Administrative Assistants',
+        ],
         items: [
-            'Email and calendar management',
-            'Data entry and reporting',
-            'Document preparation and processing',
-            'CRM data management and cleanup',
-            'Research and lead generation',
-            'Executive assistant support',
-            'Travel coordination and scheduling',
+            'Quantity takeoffs and material surveys',
+            'Bid preparation and proposal assembly',
+            'Subcontractor RFQs and bid leveling',
+            'Submittals, RFIs, and drawing logs',
+            'Project scheduling and progress tracking',
+            'Change order and purchase order tracking',
+            'Permit and compliance document management',
+            'Daily reports and job cost entry',
         ],
     },
     {
-        title: 'Property Management Support',
+        title: 'Accounting & Finance',
+        roles: ['Bookkeepers', 'Staff Accountants', 'Payroll Specialists'],
         items: [
-            'Leasing coordination and applicant follow-ups',
-            'Maintenance coordination and vendor scheduling',
-            'Tenant communication and support',
-            'Work order management',
-            'Rent collection follow-ups and reminders',
-            'Move-in and move-out coordination',
-            'Property listing management',
-        ],
-    },
-    {
-        title: 'Accounting & Financial Support',
-        items: [
+            'Accounts payable and receivable',
             'Invoice processing and billing',
-            'Accounts payable and receivable support',
-            'Bank and account reconciliations',
-            'Financial reporting and data entry',
+            'Bank and credit card reconciliations',
+            'Month-end close support',
+            'Journal entries and financial reporting',
+            'Payroll processing and timesheet review',
             'Expense tracking and categorization',
-            'Payroll support coordination',
             'Vendor payment tracking',
         ],
     },
     {
-        title: 'Customer Support & Communication',
+        title: 'Customer Support & Operations',
+        roles: [
+            'Customer Service Representatives',
+            'Dispatchers',
+            'Administrative Coordinators',
+        ],
         items: [
             'Inbound and outbound calls',
             'Email and chat support',
             'Appointment setting and confirmations',
-            'Customer follow-ups and retention outreach',
+            'Technician and crew dispatching',
+            'Work order management',
             'Complaint handling and escalation support',
-            'Call logging and CRM updates',
-        ],
-    },
-    {
-        title: 'Leasing & Sales Support',
-        items: [
-            'Lead qualification and follow-up',
-            'Showing scheduling coordination',
-            'Application processing support',
-            'Sales pipeline updates',
-            'CRM management for prospects',
-            'Follow-up campaigns by email or text',
-        ],
-    },
-    {
-        title: 'Operations & Workflow Support',
-        items: [
-            'Task and workflow management',
-            'Process documentation and SOP creation',
-            'Internal reporting and KPI tracking',
-            'File and document organization',
-            'Quality assurance support',
-            'Automation support coordination',
+            'CRM updates and call logging',
+            'Internal reporting and SOP documentation',
         ],
     },
 ];
+
+/** Flat list of the job titles across every practice area, for role grids. */
+export const roles = practiceAreas.flatMap((area) => area.roles);
 
 export const processSteps = [
     {

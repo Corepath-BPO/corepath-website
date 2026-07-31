@@ -55,13 +55,15 @@ return [
     |--------------------------------------------------------------------------
     */
 
+    /**
+     * Mirrors the practice areas in resources/js/lib/marketing.ts. Keep the two
+     * in step: this is what crawlers read as the offer catalog, so drift here
+     * advertises services the page itself no longer lists.
+     */
     'services' => [
-        'Administrative Support',
-        'Property Management Support',
-        'Accounting & Bookkeeping',
-        'Customer Service',
-        'Leasing Support',
-        'Operations Support',
+        'Construction Support',
+        'Accounting & Finance',
+        'Customer Support & Operations',
     ],
 
     /*
@@ -119,7 +121,7 @@ return [
 
         'services' => [
             'title' => 'Services | CorePathBPO',
-            'description' => 'Dedicated offshore staff for admin, property management, accounting, customer service, leasing, and operations — fully supported by CorePathBPO.',
+            'description' => 'Dedicated offshore staff across three practice areas — construction support, accounting and finance, and customer support and operations — fully supported by CorePathBPO.',
             'sitemap' => ['priority' => 0.9, 'changefreq' => 'monthly'],
         ],
 

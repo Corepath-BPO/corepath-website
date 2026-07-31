@@ -40,7 +40,29 @@ test('services page renders Service schema with offer catalog', function () {
     expect($body)
         ->toContain('"@type":"Service"')
         ->toContain('"serviceType":"Business Process Outsourcing"')
-        ->toContain('"name":"Administrative Support"');
+        ->toContain('"name":"Construction Support"')
+        ->toContain('"name":"Accounting & Finance"')
+        ->toContain('"name":"Customer Support & Operations"');
+});
+
+/**
+ * The offer catalog is what crawlers read as the list of things CorePath sells,
+ * so a service left behind here keeps being advertised long after the page
+ * stops listing it. The site markets three practice areas; the catalog must say
+ * exactly those three and nothing else.
+ */
+test('the offer catalog advertises only the three practice areas', function () {
+    expect(config('seo.services'))->toBe([
+        'Construction Support',
+        'Accounting & Finance',
+        'Customer Support & Operations',
+    ]);
+
+    $body = $this->get(route('services'))->getContent();
+
+    foreach (['Property Management Support', 'Leasing Support', 'Administrative Support'] as $retired) {
+        expect($body)->not->toContain('"name":"'.$retired.'"');
+    }
 });
 
 test('faq page renders FAQPage schema with all questions', function () {

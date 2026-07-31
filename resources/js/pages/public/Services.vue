@@ -8,22 +8,20 @@ import {
     ChevronRight,
     Phone,
     ShieldCheck,
-    Users,
 } from 'lucide-vue-next';
 import { onMounted, onUnmounted } from 'vue';
 import DecorShape from '@/components/marketing/DecorShape.vue';
 import TypewriterText from '@/components/marketing/TypewriterText.vue';
 import MarketingLayout from '@/layouts/MarketingLayout.vue';
-import { roles, servicesList } from '@/lib/marketing';
+import { practiceAreas } from '@/lib/marketing';
 import { contact, home } from '@/routes';
 
 const heroPhoto = '/services.jpg';
 
 const rotatingRoles = [
-    'admin support',
-    'accounting',
-    'customer service',
-    'leasing',
+    'construction support',
+    'accounting & finance',
+    'customer support',
     'operations',
 ];
 
@@ -74,7 +72,7 @@ onUnmounted(() => {
 <template>
     <MarketingLayout
         title="Services | CorePathBPO"
-        description="Dedicated offshore staff for admin, property management, accounting, customer service, leasing, and operations — fully supported by CorePathBPO."
+        description="Dedicated offshore staff across three practice areas — construction support, accounting and finance, and customer support and operations — fully supported by CorePathBPO."
         transparent-header
     >
         <main class="bg-white">
@@ -132,61 +130,14 @@ onUnmounted(() => {
                     <p
                         class="mt-5 max-w-xl text-base leading-7 text-white/75 md:text-lg md:leading-8"
                     >
-                        Build reliable support across admin, property
-                        management, accounting, customer service, leasing,
-                        marketing, and operations.
+                        We staff three practice areas rather than a little of
+                        everything — so the people you hire already know the
+                        work.
                     </p>
                 </div>
             </section>
 
-            <!-- ROLES WE SUPPORT -->
-            <section class="relative overflow-hidden bg-white py-16 lg:py-20">
-                <DecorShape
-                    variant="dots"
-                    color="#7bc043"
-                    class="mk-float pointer-events-none absolute top-12 right-8 h-28 w-28 opacity-25"
-                />
-                <DecorShape
-                    variant="wave"
-                    color="#0b2545"
-                    class="mk-float-alt pointer-events-none absolute bottom-10 left-8 h-12 w-48 opacity-20"
-                />
-                <div class="relative mx-auto max-w-7xl px-5 lg:px-8">
-                    <div class="grid gap-10 lg:grid-cols-[0.8fr_1.2fr]">
-                        <div>
-                            <p
-                                class="text-xs font-bold tracking-wider text-[#7bc043] uppercase"
-                            >
-                                Roles We Support
-                            </p>
-                            <h2
-                                class="mt-3 text-2xl font-black tracking-tight text-[#0b2545] md:text-3xl"
-                            >
-                                Build the team you need
-                            </h2>
-                            <p class="mt-3 text-sm leading-6 text-[#4b6074]">
-                                From admin to accounting, leasing to IT —
-                                dedicated employees trained on your systems and
-                                aligned to your processes.
-                            </p>
-                        </div>
-                        <div class="grid gap-2.5 sm:grid-cols-2">
-                            <div
-                                v-for="role in roles"
-                                :key="role"
-                                class="flex items-center gap-3 rounded-lg border border-[#eceee6] bg-white p-4 text-sm font-bold text-[#0b2545]"
-                            >
-                                <Users
-                                    class="h-4 w-4 shrink-0 text-[#7bc043]"
-                                />
-                                {{ role }}
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            <!-- SERVICES GRID -->
+            <!-- PRACTICE AREAS -->
             <section
                 class="relative overflow-hidden bg-[#f5f7f9] py-16 lg:py-20"
             >
@@ -210,32 +161,48 @@ onUnmounted(() => {
                         <p
                             class="text-xs font-bold tracking-wider text-[#7bc043] uppercase"
                         >
-                            Service Areas
+                            Practice Areas
                         </p>
                         <h2
                             class="mt-3 text-2xl font-black tracking-tight text-[#0b2545] md:text-3xl"
                         >
-                            What your offshore team can handle
+                            Three areas, staffed deeply
                         </h2>
+                        <p class="mt-3 text-sm leading-6 text-[#4b6074]">
+                            We recruit against these roles year-round, so
+                            candidates arrive knowing the vocabulary, the
+                            software, and the deadlines your team works to.
+                        </p>
                     </div>
                     <div
                         data-stagger-group
-                        class="stagger-grid mt-10 grid gap-5 md:grid-cols-2"
+                        class="stagger-grid mt-10 grid gap-5 lg:grid-cols-3"
                     >
                         <article
-                            v-for="(service, index) in servicesList"
-                            :key="service.title"
-                            class="stagger-item rounded-2xl border border-[#eceee6] bg-white p-7"
+                            v-for="(area, index) in practiceAreas"
+                            :key="area.title"
+                            class="stagger-item flex flex-col rounded-2xl border border-[#eceee6] bg-white p-7"
                             :style="{ '--stagger-delay': `${index * 70}ms` }"
                         >
                             <h3
                                 class="text-lg font-black tracking-tight text-[#0b2545]"
                             >
-                                {{ service.title }}
+                                {{ area.title }}
                             </h3>
-                            <ul class="mt-5 space-y-2.5">
+                            <ul class="mt-4 flex flex-wrap gap-2">
                                 <li
-                                    v-for="item in service.items"
+                                    v-for="role in area.roles"
+                                    :key="role"
+                                    class="rounded-full bg-[#edf7e8] px-3 py-1 text-xs font-bold text-[#0b2545]"
+                                >
+                                    {{ role }}
+                                </li>
+                            </ul>
+                            <ul
+                                class="mt-5 space-y-2.5 border-t border-[#eceee6] pt-5"
+                            >
+                                <li
+                                    v-for="item in area.items"
                                     :key="item"
                                     class="flex gap-3 text-sm leading-6 text-[#4b6074]"
                                 >
@@ -399,14 +366,14 @@ onUnmounted(() => {
                                 <h2
                                     class="text-3xl leading-tight font-black tracking-tight md:text-4xl"
                                 >
-                                    Don't see your role here?
+                                    Not sure which area fits?
                                 </h2>
                                 <p
                                     class="mt-4 text-base leading-7 text-white/75"
                                 >
-                                    We tailor teams to each business. Tell us
-                                    what you're scaling and we'll map a setup
-                                    that fits.
+                                    Tell us what you're scaling and we'll map
+                                    the roles to it — or tell you honestly if
+                                    it's outside what we staff.
                                 </p>
                             </div>
                             <div

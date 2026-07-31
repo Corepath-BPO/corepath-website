@@ -1487,8 +1487,9 @@ onUnmounted(() => {
                                 Build the team you need
                             </h2>
                             <p class="mt-3 text-sm leading-6 text-[#4b6074]">
-                                From admin to accounting, leasing to IT —
-                                dedicated employees trained on your systems.
+                                Construction support, accounting and finance,
+                                customer support and operations — dedicated
+                                employees trained on your systems.
                             </p>
                         </div>
                         <div class="grid gap-2.5 sm:grid-cols-2">
