@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { Head, router } from '@inertiajs/vue3';
-import { FileText, Users } from 'lucide-vue-next';
+import { FileText, Trash2, Users } from 'lucide-vue-next';
 import { ref } from 'vue';
+import { destroy } from '@/actions/App/Http/Controllers/Admin/JobApplicationController';
 import PageHeader from '@/components/PageHeader.vue';
 import { Button } from '@/components/ui/button';
 import {
@@ -11,6 +12,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
+import { useConfirm } from '@/composables/useConfirm';
 import { dashboard } from '@/routes';
 import * as adminApplications from '@/routes/admin/applications';
 import * as adminCareers from '@/routes/admin/careers';
@@ -49,6 +51,24 @@ const applyFilters = () => {
         },
         { preserveState: true, preserveScroll: true, replace: true },
     );
+};
+
+const { confirm } = useConfirm();
+
+const remove = async (application: Application): Promise<void> => {
+    const ok = await confirm({
+        title: 'Delete this application?',
+        // Names what goes with it, so nobody discovers afterwards that the
+        // uploads went too.
+        message: `Delete ${application.full_name}'s application? Their resume, supporting documents, references, and notes will be permanently removed.`,
+        confirmLabel: 'Delete',
+    });
+
+    if (!ok) {
+        return;
+    }
+
+    router.delete(destroy(application.id).url, { preserveScroll: true });
 };
 
 const statusClasses = (status: string) =>
@@ -214,7 +234,7 @@ defineOptions({
                             {{ a.applied_at ?? '—' }}
                         </td>
                         <td class="px-5 py-3">
-                            <div class="flex justify-end">
+                            <div class="flex justify-end gap-2">
                                 <Button
                                     type="button"
                                     variant="outline"
@@ -225,6 +245,15 @@ defineOptions({
                                         <FileText class="h-4 w-4" />
                                         View
                                     </a>
+                                </Button>
+                                <Button
+                                    type="button"
+                                    variant="destructive"
+                                    size="sm"
+                                    :title="`Delete ${a.full_name}'s application`"
+                                    @click="remove(a)"
+                                >
+                                    <Trash2 class="h-4 w-4" />
                                 </Button>
                             </div>
                         </td>

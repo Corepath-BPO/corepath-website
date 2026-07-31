@@ -1,8 +1,16 @@
 <script setup lang="ts">
 import { Head, router, useForm } from '@inertiajs/vue3';
-import { Check, Download, ExternalLink, FileText, X } from 'lucide-vue-next';
+import {
+    Check,
+    Download,
+    ExternalLink,
+    FileText,
+    Trash2,
+    X,
+} from 'lucide-vue-next';
 import { ref } from 'vue';
 import {
+    destroy,
     storeNote,
     update,
 } from '@/actions/App/Http/Controllers/Admin/JobApplicationController';
@@ -24,6 +32,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
+import { useConfirm } from '@/composables/useConfirm';
 import { dashboard } from '@/routes';
 import * as adminApplications from '@/routes/admin/applications';
 import * as applicationDocuments from '@/routes/admin/applications/documents';
@@ -126,6 +135,24 @@ const documentUrl = (document: SupportingDocument): string =>
         document: document.id,
     }).url;
 
+const { confirm } = useConfirm();
+
+const remove = async (): Promise<void> => {
+    const ok = await confirm({
+        title: 'Delete this application?',
+        // Says what is actually lost: the record and the uploads go together,
+        // and neither comes back.
+        message: `Delete ${props.application.full_name}'s application? Their resume, supporting documents, references, and notes will be permanently removed.`,
+        confirmLabel: 'Delete',
+    });
+
+    if (!ok) {
+        return;
+    }
+
+    router.delete(destroy(props.application.id).url);
+};
+
 const previewDocument = (document: SupportingDocument): void => {
     if (document.preview === 'none') {
         return;
@@ -197,6 +224,10 @@ defineOptions({
                 <Button type="button" @click="previewResume">
                     <FileText class="h-4 w-4" />
                     Preview resume
+                </Button>
+                <Button type="button" variant="destructive" @click="remove">
+                    <Trash2 class="h-4 w-4" />
+                    Delete
                 </Button>
             </template>
         </PageHeader>

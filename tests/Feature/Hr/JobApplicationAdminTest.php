@@ -166,3 +166,39 @@ test('a non-admin cannot download a supporting document', function () {
         ->get(route('admin.applications.documents.show', [$document->job_application_id, $document]))
         ->assertForbidden();
 });
+
+test('an admin can delete an application and its uploads go with it', function () {
+    Storage::fake('local');
+    $admin = User::factory()->create(['is_admin' => true]);
+    $application = JobApplication::factory()->create(['resume_path' => 'resumes/cv.pdf']);
+    $document = JobApplicationDocument::factory()->for($application)->create([
+        'path' => 'application-documents/cert.pdf',
+    ]);
+    JobApplicationReference::factory()->for($application)->create();
+    Storage::disk('local')->put($application->resume_path, 'pdf');
+    Storage::disk('local')->put($document->path, 'pdf');
+
+    $this->actingAs($admin)
+        ->delete(route('admin.applications.destroy', $application))
+        ->assertRedirect(route('admin.applications.index'));
+
+    expect(JobApplication::find($application->id))->toBeNull()
+        ->and(JobApplicationDocument::find($document->id))->toBeNull()
+        ->and(JobApplicationReference::where('job_application_id', $application->id)->count())->toBe(0);
+
+    // The rows cascade in the database, but files do not -- leaving a deleted
+    // applicant's resume on disk would be the whole point of deleting missed.
+    Storage::disk('local')->assertMissing($application->resume_path);
+    Storage::disk('local')->assertMissing($document->path);
+});
+
+test('a non-admin cannot delete an application', function () {
+    $user = User::factory()->create(['is_admin' => false]);
+    $application = JobApplication::factory()->create();
+
+    $this->actingAs($user)
+        ->delete(route('admin.applications.destroy', $application))
+        ->assertForbidden();
+
+    expect(JobApplication::find($application->id))->not->toBeNull();
+});
