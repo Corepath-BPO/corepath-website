@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3';
-import { ExternalLink, Link2, Users } from 'lucide-vue-next';
-import { computed } from 'vue';
+import { Download, ExternalLink, Link2, Users } from 'lucide-vue-next';
+import QRCode from 'qrcode';
+import { computed, ref, watchEffect } from 'vue';
 import { toast } from 'vue-sonner';
 import PageHeader from '@/components/PageHeader.vue';
 import { Button } from '@/components/ui/button';
@@ -102,6 +103,43 @@ const summary = computed(() => [
 const publicUrl = computed(
     () => `${window.location.origin}${careers.show.url(props.posting.slug)}`,
 );
+
+/**
+ * Rendered client-side rather than fetched, so the code cannot leak a posting
+ * URL to a third-party generator and still works without internet.
+ *
+ * Two sizes: an SVG for the screen, and a 1024px PNG for download, because the
+ * usual destination is a printed poster or flyer where a screen-resolution
+ * image would not scan reliably.
+ */
+const qrSvg = ref('');
+
+watchEffect(async () => {
+    if (!props.posting.is_open) {
+        qrSvg.value = '';
+
+        return;
+    }
+
+    qrSvg.value = await QRCode.toString(publicUrl.value, {
+        type: 'svg',
+        margin: 1,
+        color: { dark: '#0b2545', light: '#ffffff' },
+    });
+});
+
+const downloadQr = async (): Promise<void> => {
+    const dataUrl = await QRCode.toDataURL(publicUrl.value, {
+        width: 1024,
+        margin: 2,
+        color: { dark: '#0b2545', light: '#ffffff' },
+    });
+
+    const link = document.createElement('a');
+    link.href = dataUrl;
+    link.download = `${props.posting.slug}-qr.png`;
+    link.click();
+};
 
 const copyLink = async (): Promise<void> => {
     try {
@@ -259,6 +297,38 @@ defineOptions({
                         Signed-in staff are not counted, so previewing your own
                         posting will not skew these.
                     </p>
+                </div>
+
+                <!-- Only for a live posting: the public route 404s on a draft
+                     or a closed one, and a printed QR outlives the poster it
+                     is on -- pointing one at a dead page is worse than not
+                     offering it. -->
+                <div
+                    v-if="posting.is_open"
+                    class="rounded-xl border border-sidebar-border/70 bg-card p-5 dark:border-sidebar-border"
+                >
+                    <h2 class="text-sm font-semibold">Scan to apply</h2>
+                    <p class="mt-1 text-xs text-muted-foreground">
+                        Points at the public posting. Good for posters, flyers,
+                        and job fairs.
+                    </p>
+
+                    <!-- Generated locally, so the markup is ours, not remote
+                         input. -->
+                    <div
+                        class="mx-auto mt-4 w-40 rounded-lg bg-white p-2 [&_svg]:h-full [&_svg]:w-full"
+                        v-html="qrSvg"
+                    ></div>
+
+                    <Button
+                        type="button"
+                        variant="secondary"
+                        class="mt-4 w-full"
+                        @click="downloadQr"
+                    >
+                        <Download class="h-4 w-4" />
+                        Download PNG
+                    </Button>
                 </div>
 
                 <div
