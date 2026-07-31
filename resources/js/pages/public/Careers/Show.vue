@@ -1,60 +1,43 @@
 <script setup lang="ts">
-import { Link, useForm } from '@inertiajs/vue3';
-import { ChevronRight, MapPin } from 'lucide-vue-next';
-import InputError from '@/components/InputError.vue';
+import { Link } from '@inertiajs/vue3';
+import {
+    ArrowRight,
+    CheckCircle2,
+    ChevronRight,
+    MapPin,
+} from 'lucide-vue-next';
 import DecorShape from '@/components/marketing/DecorShape.vue';
 import MarketingLayout from '@/layouts/MarketingLayout.vue';
 import { home } from '@/routes';
 import * as careers from '@/routes/careers';
+import { form as applyForm } from '@/routes/careers/apply';
 
-const props = defineProps<{
-    job: {
-        title: string;
-        slug: string;
-        location: string | null;
-        employment_type: string;
-        department_name: string | null;
-        description: string;
-        banner_path: string | null;
-    };
-}>();
+withDefaults(
+    defineProps<{
+        job: {
+            title: string;
+            slug: string;
+            location: string | null;
+            employment_type: string;
+            department_name: string | null;
+            description: string;
+            banner_path: string | null;
+        };
+        justApplied?: boolean;
+    }>(),
+    { justApplied: false },
+);
 
 const heroPhoto = '/hero-bg.jpg';
 
-const form = useForm<{
-    full_name: string;
-    email: string;
-    phone: string;
-    linkedin_url: string;
-    portfolio_url: string;
-    expected_salary: string;
-    available_from: string;
-    resume: File | null;
-    website: string;
-}>({
-    full_name: '',
-    email: '',
-    phone: '',
-    linkedin_url: '',
-    portfolio_url: '',
-    expected_salary: '',
-    available_from: '',
-    resume: null,
-    website: '',
-});
-
-const onResume = (event: Event) => {
-    const target = event.target as HTMLInputElement;
-    form.resume = target.files?.[0] ?? null;
-};
-
-const submit = () => {
-    form.post(careers.apply(props.job.slug).url, {
-        forceFormData: true,
-        preserveScroll: true,
-        onSuccess: () => form.reset(),
-    });
-};
+// Set expectations before the wizard opens -- the form asks for references and
+// a signed declaration, which is not what most job boards have trained
+// applicants to expect from an "Apply" button.
+const applicationChecklist = [
+    'Resume or CV as a PDF',
+    'Two professional references',
+    'Any certifications or supporting documents',
+];
 </script>
 
 <template>
@@ -154,9 +137,46 @@ const submit = () => {
                             ></div>
                         </div>
 
-                        <!-- RIGHT: apply form -->
+                        <!-- RIGHT: apply -->
                         <div class="lg:col-span-5">
                             <div
+                                v-if="justApplied"
+                                class="rounded-2xl border border-[#7bc043]/40 bg-[#edf7e8] p-7 lg:sticky lg:top-28 lg:p-8"
+                            >
+                                <span
+                                    class="grid h-12 w-12 place-items-center rounded-full bg-[#7bc043]"
+                                >
+                                    <CheckCircle2 class="h-7 w-7 text-white" />
+                                </span>
+                                <h2
+                                    class="mt-5 text-2xl font-black tracking-tight text-[#0b2545] md:text-3xl"
+                                >
+                                    Application received
+                                </h2>
+                                <p
+                                    class="mt-3 text-sm leading-6 text-[#4b6074]"
+                                >
+                                    Thank you. Your Electronic Employment
+                                    Application for {{ job.title }} has been
+                                    submitted, along with your documents and
+                                    references. Our recruitment team reviews
+                                    every application and will contact you
+                                    through your preferred method if there is a
+                                    fit.
+                                </p>
+                                <Link
+                                    :href="careers.index.url()"
+                                    class="group mt-6 inline-flex items-center gap-2 text-sm font-bold text-[#0b2545] transition hover:text-[#69a935]"
+                                >
+                                    Browse other roles
+                                    <ArrowRight
+                                        class="h-4 w-4 transition group-hover:translate-x-0.5"
+                                    />
+                                </Link>
+                            </div>
+
+                            <div
+                                v-else
                                 class="rounded-2xl border border-[#eceee6] bg-white p-7 lg:sticky lg:top-28 lg:p-8"
                             >
                                 <h2
@@ -164,233 +184,43 @@ const submit = () => {
                                 >
                                     Apply for this role
                                 </h2>
-
-                                <form
-                                    class="mt-8 space-y-5"
-                                    @submit.prevent="submit"
-                                    novalidate
+                                <p
+                                    class="mt-3 text-sm leading-6 text-[#4b6074]"
                                 >
-                                    <div
-                                        aria-hidden="true"
-                                        class="pointer-events-none absolute -left-[9999px] h-0 w-0 overflow-hidden"
+                                    Set aside about ten minutes. You will need
+                                    your resume as a PDF and the details of two
+                                    professional references.
+                                </p>
+
+                                <ul class="mt-6 space-y-2.5">
+                                    <li
+                                        v-for="requirement in applicationChecklist"
+                                        :key="requirement"
+                                        class="flex gap-3 text-sm leading-6 text-[#4b6074]"
                                     >
-                                        <label for="website">
-                                            Do not fill this field
-                                        </label>
-                                        <input
-                                            id="website"
-                                            v-model="form.website"
-                                            type="text"
-                                            tabindex="-1"
-                                            autocomplete="off"
+                                        <CheckCircle2
+                                            class="mt-0.5 h-4 w-4 shrink-0 text-[#7bc043]"
                                         />
-                                    </div>
+                                        {{ requirement }}
+                                    </li>
+                                </ul>
 
-                                    <div class="grid gap-5 sm:grid-cols-2">
-                                        <div>
-                                            <label
-                                                for="full_name"
-                                                class="block text-xs font-bold tracking-wider text-[#7d8a9a] uppercase"
-                                            >
-                                                Full name
-                                            </label>
-                                            <input
-                                                id="full_name"
-                                                v-model="form.full_name"
-                                                type="text"
-                                                autocomplete="name"
-                                                required
-                                                placeholder="Jane Doe"
-                                                class="mt-2 block w-full rounded-lg border border-[#eceee6] bg-white px-4 py-3 text-sm text-[#0b2545] placeholder-[#a5b0bd] transition focus:border-[#7bc043] focus:ring-2 focus:ring-[#7bc043]/30 focus:outline-none"
-                                            />
-                                            <InputError
-                                                class="mt-2"
-                                                :message="form.errors.full_name"
-                                            />
-                                        </div>
-                                        <div>
-                                            <label
-                                                for="email"
-                                                class="block text-xs font-bold tracking-wider text-[#7d8a9a] uppercase"
-                                            >
-                                                Email
-                                            </label>
-                                            <input
-                                                id="email"
-                                                v-model="form.email"
-                                                type="email"
-                                                autocomplete="email"
-                                                required
-                                                placeholder="jane@company.com"
-                                                class="mt-2 block w-full rounded-lg border border-[#eceee6] bg-white px-4 py-3 text-sm text-[#0b2545] placeholder-[#a5b0bd] transition focus:border-[#7bc043] focus:ring-2 focus:ring-[#7bc043]/30 focus:outline-none"
-                                            />
-                                            <InputError
-                                                class="mt-2"
-                                                :message="form.errors.email"
-                                            />
-                                        </div>
-                                    </div>
+                                <Link
+                                    :href="applyForm.url(job.slug)"
+                                    class="group mt-7 inline-flex w-full items-center justify-center gap-2 rounded-md bg-[#7bc043] px-6 py-3.5 text-sm font-bold text-white transition hover:bg-[#69a935]"
+                                >
+                                    Start your application
+                                    <ArrowRight
+                                        class="h-4 w-4 transition group-hover:translate-x-0.5"
+                                    />
+                                </Link>
 
-                                    <div class="grid gap-5 sm:grid-cols-2">
-                                        <div>
-                                            <label
-                                                for="phone"
-                                                class="block text-xs font-bold tracking-wider text-[#7d8a9a] uppercase"
-                                            >
-                                                Phone
-                                            </label>
-                                            <input
-                                                id="phone"
-                                                v-model="form.phone"
-                                                type="tel"
-                                                autocomplete="tel"
-                                                required
-                                                placeholder="+1 (555) 123-4567"
-                                                class="mt-2 block w-full rounded-lg border border-[#eceee6] bg-white px-4 py-3 text-sm text-[#0b2545] placeholder-[#a5b0bd] transition focus:border-[#7bc043] focus:ring-2 focus:ring-[#7bc043]/30 focus:outline-none"
-                                            />
-                                            <InputError
-                                                class="mt-2"
-                                                :message="form.errors.phone"
-                                            />
-                                        </div>
-                                        <div>
-                                            <label
-                                                for="expected_salary"
-                                                class="block text-xs font-bold tracking-wider text-[#7d8a9a] uppercase"
-                                            >
-                                                Expected salary
-                                            </label>
-                                            <input
-                                                id="expected_salary"
-                                                v-model="form.expected_salary"
-                                                type="text"
-                                                autocomplete="off"
-                                                placeholder="e.g. $800/mo"
-                                                class="mt-2 block w-full rounded-lg border border-[#eceee6] bg-white px-4 py-3 text-sm text-[#0b2545] placeholder-[#a5b0bd] transition focus:border-[#7bc043] focus:ring-2 focus:ring-[#7bc043]/30 focus:outline-none"
-                                            />
-                                            <InputError
-                                                class="mt-2"
-                                                :message="
-                                                    form.errors.expected_salary
-                                                "
-                                            />
-                                        </div>
-                                    </div>
-
-                                    <div class="grid gap-5 sm:grid-cols-2">
-                                        <div>
-                                            <label
-                                                for="linkedin_url"
-                                                class="block text-xs font-bold tracking-wider text-[#7d8a9a] uppercase"
-                                            >
-                                                LinkedIn URL
-                                            </label>
-                                            <input
-                                                id="linkedin_url"
-                                                v-model="form.linkedin_url"
-                                                type="url"
-                                                autocomplete="off"
-                                                placeholder="https://linkedin.com/in/…"
-                                                class="mt-2 block w-full rounded-lg border border-[#eceee6] bg-white px-4 py-3 text-sm text-[#0b2545] placeholder-[#a5b0bd] transition focus:border-[#7bc043] focus:ring-2 focus:ring-[#7bc043]/30 focus:outline-none"
-                                            />
-                                            <InputError
-                                                class="mt-2"
-                                                :message="
-                                                    form.errors.linkedin_url
-                                                "
-                                            />
-                                        </div>
-                                        <div>
-                                            <label
-                                                for="portfolio_url"
-                                                class="block text-xs font-bold tracking-wider text-[#7d8a9a] uppercase"
-                                            >
-                                                Portfolio URL
-                                            </label>
-                                            <input
-                                                id="portfolio_url"
-                                                v-model="form.portfolio_url"
-                                                type="url"
-                                                autocomplete="off"
-                                                placeholder="https://…"
-                                                class="mt-2 block w-full rounded-lg border border-[#eceee6] bg-white px-4 py-3 text-sm text-[#0b2545] placeholder-[#a5b0bd] transition focus:border-[#7bc043] focus:ring-2 focus:ring-[#7bc043]/30 focus:outline-none"
-                                            />
-                                            <InputError
-                                                class="mt-2"
-                                                :message="
-                                                    form.errors.portfolio_url
-                                                "
-                                            />
-                                        </div>
-                                    </div>
-
-                                    <div class="grid gap-5 sm:grid-cols-2">
-                                        <div>
-                                            <label
-                                                for="available_from"
-                                                class="block text-xs font-bold tracking-wider text-[#7d8a9a] uppercase"
-                                            >
-                                                Available from
-                                            </label>
-                                            <input
-                                                id="available_from"
-                                                v-model="form.available_from"
-                                                type="date"
-                                                autocomplete="off"
-                                                class="mt-2 block w-full rounded-lg border border-[#eceee6] bg-white px-4 py-3 text-sm text-[#0b2545] placeholder-[#a5b0bd] transition focus:border-[#7bc043] focus:ring-2 focus:ring-[#7bc043]/30 focus:outline-none"
-                                            />
-                                            <InputError
-                                                class="mt-2"
-                                                :message="
-                                                    form.errors.available_from
-                                                "
-                                            />
-                                        </div>
-                                        <div>
-                                            <label
-                                                for="resume"
-                                                class="block text-xs font-bold tracking-wider text-[#7d8a9a] uppercase"
-                                            >
-                                                Resume (PDF)
-                                            </label>
-                                            <input
-                                                id="resume"
-                                                type="file"
-                                                accept="application/pdf"
-                                                required
-                                                class="mt-2 block w-full rounded-lg border border-[#eceee6] bg-white px-4 py-3 text-sm text-[#0b2545] file:mr-3 file:rounded-md file:border-0 file:bg-[#0b2545] file:px-4 file:py-2 file:text-sm file:font-semibold file:text-white hover:file:bg-[#0b2545]/90"
-                                                @change="onResume"
-                                            />
-                                            <InputError
-                                                class="mt-2"
-                                                :message="form.errors.resume"
-                                            />
-                                        </div>
-                                    </div>
-
-                                    <div
-                                        v-if="form.recentlySuccessful"
-                                        class="rounded-lg border border-[#7bc043]/30 bg-[#edf7e8] px-4 py-3 text-sm font-bold text-[#0b2545]"
-                                    >
-                                        Thanks for applying. Our team will
-                                        review your application and reach out if
-                                        there's a fit.
-                                    </div>
-
-                                    <div class="pt-2">
-                                        <button
-                                            type="submit"
-                                            :disabled="form.processing"
-                                            class="group inline-flex items-center justify-center gap-2 rounded-md bg-[#7bc043] px-6 py-3 text-sm font-bold text-white transition hover:bg-[#69a935] disabled:cursor-not-allowed disabled:opacity-60"
-                                        >
-                                            {{
-                                                form.processing
-                                                    ? 'Submitting…'
-                                                    : 'Submit application'
-                                            }}
-                                        </button>
-                                    </div>
-                                </form>
+                                <p
+                                    class="mt-4 text-xs leading-5 text-[#7d8a9a]"
+                                >
+                                    Your answers are saved on this device as you
+                                    go, so you can stop and finish later.
+                                </p>
                             </div>
                         </div>
                     </div>

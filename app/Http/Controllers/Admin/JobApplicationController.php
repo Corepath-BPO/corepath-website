@@ -10,9 +10,11 @@ use App\Http\Requests\UpdateJobApplicationStatusRequest;
 use App\Jobs\ScreenJobApplication;
 use App\Mail\NewJobApplicationMail;
 use App\Models\JobApplication;
+use App\Models\JobApplicationDocument;
 use App\Models\JobPosting;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -28,13 +30,27 @@ class JobApplicationController extends Controller
 
         $resumePath = $request->file('resume')->store('resumes', 'local');
 
-        $application = $jobPosting->applications()->create([
-            ...$request->safe()->except('resume'),
-            'resume_path' => $resumePath,
-            'status' => ApplicationStatus::New,
-            'ip_address' => $request->ip(),
-            'user_agent' => $request->userAgent(),
-        ]);
+        // The application, its documents, and its references are one legal
+        // record -- a half-written one would show a reviewer an application
+        // whose declarations reference documents that were never stored.
+        $application = DB::transaction(function () use ($request, $jobPosting, $resumePath): JobApplication {
+            $application = $jobPosting->applications()->create([
+                ...$request->safe()->except(['resume', 'documents', 'references']),
+                'resume_path' => $resumePath,
+                'status' => ApplicationStatus::New,
+                'ip_address' => $request->ip(),
+                'user_agent' => $request->userAgent(),
+                'signed_at' => now(),
+            ]);
+
+            $this->storeSupportingDocuments($request, $application);
+
+            foreach (array_values($request->validated('references', [])) as $position => $reference) {
+                $application->references()->create([...$reference, 'position' => $position]);
+            }
+
+            return $application;
+        });
 
         ScreenJobApplication::dispatch($application);
 
@@ -49,7 +65,42 @@ class JobApplicationController extends Controller
             'message' => __('Thanks for applying. Our team will review your application and reach out.'),
         ]);
 
-        return back();
+        // Back to the posting rather than the wizard: returning `back()` would
+        // re-render an empty five-step form, which reads as though the
+        // submission failed.
+        return to_route('careers.show', $jobPosting)
+            ->with('application_submitted', true);
+    }
+
+    /**
+     * Persists the optional attachments. Types are read from the validated
+     * input while the files come from the request's file bag, which is the only
+     * place the UploadedFile instances are reliably indexed the same way.
+     */
+    private function storeSupportingDocuments(StoreJobApplicationRequest $request, JobApplication $application): void
+    {
+        $documents = $request->validated('documents', []);
+
+        // Merging the file bag into the validated input does not preserve the
+        // submitted key order, so without this the attachments are stored -- and
+        // listed back to the reviewer -- in an arbitrary order.
+        ksort($documents);
+
+        foreach ($documents as $index => $document) {
+            $file = $request->file("documents.{$index}.file");
+
+            if ($file === null) {
+                continue;
+            }
+
+            $application->documents()->create([
+                'type' => $document['type'],
+                'path' => $file->store('application-documents', 'local'),
+                'original_name' => $file->getClientOriginalName(),
+                'size' => $file->getSize(),
+                'mime_type' => $file->getMimeType(),
+            ]);
+        }
     }
 
     public function index(Request $request): Response
@@ -83,7 +134,7 @@ class JobApplicationController extends Controller
 
     public function show(JobApplication $jobApplication): Response
     {
-        $jobApplication->load(['jobPosting:id,title', 'notes.author:id,name']);
+        $jobApplication->load(['jobPosting:id,title', 'notes.author:id,name', 'documents', 'references']);
 
         return Inertia::render('admin/applications/Show', [
             'application' => [
@@ -91,6 +142,10 @@ class JobApplicationController extends Controller
                 'full_name' => $jobApplication->full_name,
                 'email' => $jobApplication->email,
                 'phone' => $jobApplication->phone,
+                'current_address' => $jobApplication->current_address,
+                'preferred_contact' => $jobApplication->preferred_contact?->label(),
+                'source' => $jobApplication->source?->label(),
+                'source_detail' => $jobApplication->source_detail,
                 'linkedin_url' => $jobApplication->linkedin_url,
                 'portfolio_url' => $jobApplication->portfolio_url,
                 'expected_salary' => $jobApplication->expected_salary,
@@ -101,6 +156,29 @@ class JobApplicationController extends Controller
                 'fit_score' => $jobApplication->fit_score,
                 'fit_summary' => $jobApplication->fit_summary,
                 'screening_status' => $jobApplication->screening_status,
+                'signature_name' => $jobApplication->signature_name,
+                'signed_at' => $jobApplication->signed_at?->toDayDateTimeString(),
+                'declarations' => [
+                    ['label' => 'Applicant declaration', 'accepted' => $jobApplication->certified_information_true],
+                    ['label' => 'Background verification', 'accepted' => $jobApplication->authorized_background_check],
+                    ['label' => 'Documents authentic', 'accepted' => $jobApplication->certified_documents_authentic],
+                    ['label' => 'Recruitment communications', 'accepted' => $jobApplication->consented_to_communications],
+                    ['label' => 'Data privacy', 'accepted' => $jobApplication->consented_to_data_privacy],
+                ],
+                'documents' => $jobApplication->documents->map(fn ($d): array => [
+                    'id' => $d->id,
+                    'type' => $d->type->label(),
+                    'original_name' => $d->original_name,
+                    'size_kb' => (int) ceil($d->size / 1024),
+                ]),
+                'references' => $jobApplication->references->map(fn ($r): array => [
+                    'id' => $r->id,
+                    'name' => $r->name,
+                    'relationship' => $r->relationship,
+                    'company' => $r->company,
+                    'email' => $r->email,
+                    'phone' => $r->phone,
+                ]),
                 'notes' => $jobApplication->notes->map(fn ($n): array => [
                     'id' => $n->id,
                     'body' => $n->body,
@@ -151,6 +229,22 @@ class JobApplicationController extends Controller
             $jobApplication->resume_path,
             Str::slug($jobApplication->full_name).'-resume.pdf',
             ['Content-Type' => 'application/pdf'],
+        );
+    }
+
+    /**
+     * Nested under the application so a document can never be fetched against
+     * an application it does not belong to, even with a guessed id.
+     */
+    public function document(JobApplication $jobApplication, JobApplicationDocument $document): StreamedResponse
+    {
+        abort_unless($document->job_application_id === $jobApplication->id, 404);
+        abort_unless(Storage::disk('local')->exists($document->path), 404);
+
+        return Storage::disk('local')->response(
+            $document->path,
+            $document->original_name,
+            ['Content-Type' => $document->mime_type],
         );
     }
 }

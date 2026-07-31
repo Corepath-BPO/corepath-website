@@ -1,5 +1,8 @@
 <?php
 
+use App\Enums\ApplicationDocumentType;
+use App\Enums\ApplicationSource;
+use App\Enums\PreferredContactMethod;
 use App\Jobs\ScreenJobApplication;
 use App\Mail\NewJobApplicationMail;
 use App\Models\JobApplication;
@@ -9,74 +12,230 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
+use Inertia\Testing\AssertableInertia;
 
 uses(RefreshDatabase::class);
 
 beforeEach(function () {
+    withoutInertiaPageCheck();
     Storage::fake('local');
     Mail::fake();
     Queue::fake();
 });
 
-test('a visitor can apply to an open posting', function () {
-    $posting = JobPosting::factory()->create();
-
-    $response = $this->post(route('careers.apply', $posting), [
+/**
+ * A complete Electronic Employment Application. Tests override single keys to
+ * assert on one rule at a time; without a shared baseline every test would
+ * restate thirty fields and drift out of step with the form.
+ *
+ * @param  array<string, mixed>  $overrides
+ * @return array<string, mixed>
+ */
+function applicationPayload(array $overrides = []): array
+{
+    return [
+        'source' => ApplicationSource::Indeed->value,
         'full_name' => 'Jane Doe',
         'email' => 'jane@example.com',
         'phone' => '09171234567',
+        'current_address' => '12 Rizal St, Oroquieta City',
+        'preferred_contact' => PreferredContactMethod::Email->value,
         'linkedin_url' => 'https://linkedin.com/in/jane',
         'portfolio_url' => null,
         'expected_salary' => '45,000',
         'available_from' => now()->addWeek()->toDateString(),
         'resume' => UploadedFile::fake()->create('resume.pdf', 200, 'application/pdf'),
-    ]);
+        'references' => [
+            ['name' => 'Ana Cruz', 'relationship' => 'Former Supervisor', 'company' => 'Acme', 'email' => 'ana@acme.test', 'phone' => '0917000001'],
+            ['name' => 'Ben Reyes', 'relationship' => 'Colleague', 'company' => 'Acme', 'email' => 'ben@acme.test', 'phone' => '0917000002'],
+        ],
+        'certified_information_true' => true,
+        'authorized_background_check' => true,
+        'certified_documents_authentic' => true,
+        'consented_to_communications' => true,
+        'consented_to_data_privacy' => true,
+        'signature_name' => 'Jane Doe',
+        ...$overrides,
+    ];
+}
 
-    $response->assertRedirect();
+test('a visitor can apply to an open posting', function () {
+    $posting = JobPosting::factory()->create();
+
+    $this->post(route('careers.apply', $posting), applicationPayload())
+        ->assertRedirect();
 
     $application = JobApplication::query()->first();
+
     expect($application)->not->toBeNull()
         ->and($application->full_name)->toBe('Jane Doe')
-        ->and($application->job_posting_id)->toBe($posting->id);
+        ->and($application->job_posting_id)->toBe($posting->id)
+        ->and($application->source)->toBe(ApplicationSource::Indeed)
+        ->and($application->current_address)->toBe('12 Rizal St, Oroquieta City')
+        ->and($application->preferred_contact)->toBe(PreferredContactMethod::Email);
 
     Storage::disk('local')->assertExists($application->resume_path);
     Mail::assertSent(NewJobApplicationMail::class);
     Queue::assertPushed(ScreenJobApplication::class);
 });
 
+test('a submitted application lands on a confirmation, not an empty form', function () {
+    $posting = JobPosting::factory()->create();
+
+    $this->post(route('careers.apply', $posting), applicationPayload())
+        ->assertRedirect(route('careers.show', $posting))
+        ->assertSessionHas('application_submitted', true);
+
+    // Returning `back()` would re-render the blank five-step wizard, which
+    // reads as though the submission failed. The posting page instead swaps its
+    // apply card for a confirmation, driven by this prop.
+    $this->followingRedirects()
+        ->post(route('careers.apply', $posting), applicationPayload())
+        ->assertOk()
+        ->assertInertia(fn (AssertableInertia $page) => $page
+            ->component('public/Careers/Show')
+            ->where('justApplied', true)
+        );
+});
+
+test('the posting page shows no confirmation on an ordinary visit', function () {
+    $posting = JobPosting::factory()->create();
+
+    $this->get(route('careers.show', $posting))
+        ->assertInertia(fn (AssertableInertia $page) => $page->where('justApplied', false));
+});
+
 test('a visitor can apply to a posting closing today', function () {
     $posting = JobPosting::factory()->create(['closes_at' => now()->toDateString()]);
 
-    $response = $this->post(route('careers.apply', $posting), [
-        'full_name' => 'Jane Doe',
-        'email' => 'jane@example.com',
-        'phone' => '09171234567',
-        'linkedin_url' => 'https://linkedin.com/in/jane',
-        'portfolio_url' => null,
-        'expected_salary' => '45,000',
-        'available_from' => now()->addWeek()->toDateString(),
-        'resume' => UploadedFile::fake()->create('resume.pdf', 200, 'application/pdf'),
-    ]);
+    $this->post(route('careers.apply', $posting), applicationPayload())
+        ->assertRedirect();
 
-    $response->assertRedirect();
+    expect(JobApplication::query()->first())->not->toBeNull();
+});
+
+test('the declarations are recorded with a signature and a timestamp', function () {
+    $posting = JobPosting::factory()->create();
+
+    $this->post(route('careers.apply', $posting), applicationPayload());
 
     $application = JobApplication::query()->first();
-    expect($application)->not->toBeNull()
-        ->and($application->full_name)->toBe('Jane Doe')
-        ->and($application->job_posting_id)->toBe($posting->id);
 
-    Storage::disk('local')->assertExists($application->resume_path);
-    Mail::assertSent(NewJobApplicationMail::class);
+    expect($application->certified_information_true)->toBeTrue()
+        ->and($application->authorized_background_check)->toBeTrue()
+        ->and($application->certified_documents_authentic)->toBeTrue()
+        ->and($application->consented_to_communications)->toBeTrue()
+        ->and($application->consented_to_data_privacy)->toBeTrue()
+        ->and($application->signature_name)->toBe('Jane Doe')
+        ->and($application->signed_at)->not->toBeNull();
+});
+
+test('an application cannot be submitted with a declaration left unaccepted', function (string $declaration) {
+    $posting = JobPosting::factory()->create();
+
+    $this->post(route('careers.apply', $posting), applicationPayload([$declaration => false]))
+        ->assertSessionHasErrors($declaration);
+
+    expect(JobApplication::query()->count())->toBe(0);
+})->with([
+    'certified_information_true',
+    'authorized_background_check',
+    'certified_documents_authentic',
+    'consented_to_communications',
+    'consented_to_data_privacy',
+]);
+
+test('an application requires an electronic signature', function () {
+    $posting = JobPosting::factory()->create();
+
+    $this->post(route('careers.apply', $posting), applicationPayload(['signature_name' => '']))
+        ->assertSessionHasErrors('signature_name');
+
+    expect(JobApplication::query()->count())->toBe(0);
+});
+
+test('supporting documents are stored against the application', function () {
+    $posting = JobPosting::factory()->create();
+
+    $this->post(route('careers.apply', $posting), applicationPayload([
+        'documents' => [
+            ['type' => ApplicationDocumentType::CoverLetter->value, 'file' => UploadedFile::fake()->create('cover.pdf', 50, 'application/pdf')],
+            ['type' => ApplicationDocumentType::Certification->value, 'file' => UploadedFile::fake()->image('prc.jpg')],
+        ],
+    ]))->assertRedirect();
+
+    $documents = JobApplication::query()->first()->documents;
+
+    expect($documents)->toHaveCount(2)
+        ->and($documents->pluck('type')->all())->toBe([
+            ApplicationDocumentType::CoverLetter,
+            ApplicationDocumentType::Certification,
+        ])
+        ->and($documents->firstWhere('type', ApplicationDocumentType::CoverLetter)->original_name)->toBe('cover.pdf');
+
+    $documents->each(fn ($document) => Storage::disk('local')->assertExists($document->path));
+});
+
+test('an executable disguised as a supporting document is rejected', function () {
+    $posting = JobPosting::factory()->create();
+
+    $this->post(route('careers.apply', $posting), applicationPayload([
+        'documents' => [
+            ['type' => ApplicationDocumentType::Other->value, 'file' => UploadedFile::fake()->create('payload.exe', 10)],
+        ],
+    ]))->assertSessionHasErrors('documents.0.file');
+
+    expect(JobApplication::query()->count())->toBe(0);
+});
+
+test('references are stored in the order they were listed', function () {
+    $posting = JobPosting::factory()->create();
+
+    $this->post(route('careers.apply', $posting), applicationPayload());
+
+    $references = JobApplication::query()->first()->references;
+
+    expect($references)->toHaveCount(2)
+        ->and($references->pluck('name')->all())->toBe(['Ana Cruz', 'Ben Reyes'])
+        ->and($references->pluck('position')->all())->toBe([0, 1]);
+});
+
+test('at least two references are required', function () {
+    $posting = JobPosting::factory()->create();
+
+    $this->post(route('careers.apply', $posting), applicationPayload([
+        'references' => [
+            ['name' => 'Ana Cruz', 'relationship' => 'Former Supervisor'],
+        ],
+    ]))->assertSessionHasErrors('references');
+
+    expect(JobApplication::query()->count())->toBe(0);
+});
+
+test('a source of Other must say what it was', function () {
+    $posting = JobPosting::factory()->create();
+
+    $this->post(route('careers.apply', $posting), applicationPayload([
+        'source' => ApplicationSource::Other->value,
+    ]))->assertSessionHasErrors('source_detail');
+
+    $this->post(route('careers.apply', $posting), applicationPayload([
+        'source' => ApplicationSource::Other->value,
+        'source_detail' => 'Job fair at MSU',
+    ]))->assertRedirect();
+
+    expect(JobApplication::query()->first()->source_detail)->toBe('Job fair at MSU');
 });
 
 test('application requires a pdf resume and core fields', function () {
     $posting = JobPosting::factory()->create();
 
-    $this->post(route('careers.apply', $posting), [
+    $this->post(route('careers.apply', $posting), applicationPayload([
         'full_name' => '',
         'email' => 'not-an-email',
+        'current_address' => '',
         'resume' => UploadedFile::fake()->create('resume.txt', 10, 'text/plain'),
-    ])->assertSessionHasErrors(['full_name', 'email', 'phone', 'resume']);
+    ]))->assertSessionHasErrors(['full_name', 'email', 'current_address', 'resume']);
 
     expect(JobApplication::query()->count())->toBe(0);
 });
@@ -84,24 +243,37 @@ test('application requires a pdf resume and core fields', function () {
 test('cannot apply to a draft posting', function () {
     $posting = JobPosting::factory()->draft()->create();
 
-    $this->post(route('careers.apply', $posting), [
-        'full_name' => 'Jane Doe',
-        'email' => 'jane@example.com',
-        'phone' => '09171234567',
-        'resume' => UploadedFile::fake()->create('resume.pdf', 100, 'application/pdf'),
-    ])->assertNotFound();
+    $this->post(route('careers.apply', $posting), applicationPayload())
+        ->assertNotFound();
+});
+
+test('a draft posting 404s before it reports validation errors', function () {
+    $posting = JobPosting::factory()->draft()->create();
+
+    // A closed posting must give nothing away, not a field-by-field guide to
+    // submitting a valid application against it.
+    $this->post(route('careers.apply', $posting), ['full_name' => ''])
+        ->assertNotFound();
+});
+
+test('the apply wizard is not reachable for a draft posting', function () {
+    $posting = JobPosting::factory()->draft()->create();
+
+    $this->get(route('careers.apply.form', $posting))->assertNotFound();
+});
+
+test('the apply wizard renders for an open posting', function () {
+    $posting = JobPosting::factory()->create();
+
+    $this->get(route('careers.apply.form', $posting))->assertOk();
 });
 
 test('a filled honeypot is rejected as spam', function () {
     $posting = JobPosting::factory()->create();
 
-    $this->post(route('careers.apply', $posting), [
-        'full_name' => 'Spam Bot',
-        'email' => 'bot@example.com',
-        'phone' => '000',
+    $this->post(route('careers.apply', $posting), applicationPayload([
         'website' => 'http://spam.example',
-        'resume' => UploadedFile::fake()->create('resume.pdf', 100, 'application/pdf'),
-    ])->assertSessionHasErrors('website');
+    ]))->assertSessionHasErrors('website');
 
     expect(JobApplication::query()->count())->toBe(0);
 });
@@ -109,16 +281,28 @@ test('a filled honeypot is rejected as spam', function () {
 test('applications are throttled', function () {
     $posting = JobPosting::factory()->create();
 
-    $payload = fn () => [
-        'full_name' => 'Jane Doe',
-        'email' => 'jane@example.com',
-        'phone' => '09171234567',
-        'resume' => UploadedFile::fake()->create('resume.pdf', 100, 'application/pdf'),
-    ];
-
     for ($i = 0; $i < 3; $i++) {
-        $this->post(route('careers.apply', $posting), $payload())->assertRedirect();
+        $this->post(route('careers.apply', $posting), applicationPayload())->assertRedirect();
     }
 
-    $this->post(route('careers.apply', $posting), $payload())->assertStatus(429);
+    $this->post(route('careers.apply', $posting), applicationPayload())->assertStatus(429);
+});
+
+test('deleting an application removes its uploaded documents from disk', function () {
+    $posting = JobPosting::factory()->create();
+
+    $this->post(route('careers.apply', $posting), applicationPayload([
+        'documents' => [
+            ['type' => ApplicationDocumentType::Portfolio->value, 'file' => UploadedFile::fake()->create('folio.pdf', 40, 'application/pdf')],
+        ],
+    ]));
+
+    $application = JobApplication::query()->first();
+    $paths = [$application->resume_path, ...$application->documents->pluck('path')];
+
+    $application->delete();
+
+    foreach ($paths as $path) {
+        Storage::disk('local')->assertMissing($path);
+    }
 });

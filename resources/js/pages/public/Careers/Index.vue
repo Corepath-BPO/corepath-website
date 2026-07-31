@@ -34,10 +34,6 @@ const heroPhoto = '/hero-bg.jpg';
 
 const search = ref('');
 const department = ref('');
-const employmentType = ref('');
-const location = ref('');
-
-const locationOf = (job: Job): string => job.location ?? 'Flexible';
 
 const uniqueSorted = (values: (string | null)[]): string[] =>
     [...new Set(values.filter((value): value is string => !!value))].sort(
@@ -46,12 +42,6 @@ const uniqueSorted = (values: (string | null)[]): string[] =>
 
 const departments = computed(() =>
     uniqueSorted(props.jobs.map((job) => job.department_name)),
-);
-const employmentTypes = computed(() =>
-    uniqueSorted(props.jobs.map((job) => job.employment_type)),
-);
-const locations = computed(() =>
-    uniqueSorted(props.jobs.map((job) => locationOf(job))),
 );
 
 const filteredJobs = computed(() => {
@@ -62,31 +52,18 @@ const filteredJobs = computed(() => {
             term === '' || job.title.toLowerCase().includes(term);
         const matchesDepartment =
             department.value === '' || job.department_name === department.value;
-        const matchesType =
-            employmentType.value === '' ||
-            job.employment_type === employmentType.value;
-        const matchesLocation =
-            location.value === '' || locationOf(job) === location.value;
 
-        return (
-            matchesTerm && matchesDepartment && matchesType && matchesLocation
-        );
+        return matchesTerm && matchesDepartment;
     });
 });
 
 const hasActiveFilters = computed(
-    () =>
-        search.value !== '' ||
-        department.value !== '' ||
-        employmentType.value !== '' ||
-        location.value !== '',
+    () => search.value !== '' || department.value !== '',
 );
 
 const resetFilters = (): void => {
     search.value = '';
     department.value = '';
-    employmentType.value = '';
-    location.value = '';
 };
 
 const selectClass =
@@ -180,10 +157,8 @@ const selectClass =
                         <div
                             class="rounded-2xl border border-[#eceee6] bg-[#f8faf6] p-4 lg:p-5"
                         >
-                            <div
-                                class="grid gap-3 md:grid-cols-2 lg:grid-cols-4"
-                            >
-                                <div class="relative lg:col-span-1">
+                            <div class="grid gap-3 md:grid-cols-2">
+                                <div class="relative">
                                     <Search
                                         class="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[#a5b0bd]"
                                     />
@@ -209,38 +184,6 @@ const selectClass =
                                         :value="name"
                                     >
                                         {{ name }}
-                                    </option>
-                                </select>
-
-                                <select
-                                    v-if="employmentTypes.length > 1"
-                                    v-model="employmentType"
-                                    aria-label="Filter by employment type"
-                                    :class="selectClass"
-                                >
-                                    <option value="">All types</option>
-                                    <option
-                                        v-for="type in employmentTypes"
-                                        :key="type"
-                                        :value="type"
-                                    >
-                                        {{ type }}
-                                    </option>
-                                </select>
-
-                                <select
-                                    v-if="locations.length > 1"
-                                    v-model="location"
-                                    aria-label="Filter by location"
-                                    :class="selectClass"
-                                >
-                                    <option value="">All locations</option>
-                                    <option
-                                        v-for="place in locations"
-                                        :key="place"
-                                        :value="place"
-                                    >
-                                        {{ place }}
                                     </option>
                                 </select>
                             </div>

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Head, router, useForm } from '@inertiajs/vue3';
-import { ExternalLink } from 'lucide-vue-next';
+import { Check, Download, ExternalLink, X } from 'lucide-vue-next';
 import {
     storeNote,
     update,
@@ -17,6 +17,7 @@ import {
 } from '@/components/ui/select';
 import { dashboard } from '@/routes';
 import * as adminApplications from '@/routes/admin/applications';
+import * as applicationDocuments from '@/routes/admin/applications/documents';
 import * as adminCareers from '@/routes/admin/careers';
 
 type Note = {
@@ -26,11 +27,31 @@ type Note = {
     created_at: string | null;
 };
 
+type SupportingDocument = {
+    id: number;
+    type: string;
+    original_name: string;
+    size_kb: number;
+};
+
+type ProfessionalReference = {
+    id: number;
+    name: string;
+    relationship: string;
+    company: string | null;
+    email: string | null;
+    phone: string | null;
+};
+
 type Application = {
     id: number;
     full_name: string;
     email: string;
     phone: string;
+    current_address: string | null;
+    preferred_contact: string | null;
+    source: string | null;
+    source_detail: string | null;
     linkedin_url: string | null;
     portfolio_url: string | null;
     expected_salary: string | null;
@@ -41,6 +62,11 @@ type Application = {
     fit_score: number | null;
     fit_summary: string | null;
     screening_status: string;
+    signature_name: string | null;
+    signed_at: string | null;
+    declarations: { label: string; accepted: boolean }[];
+    documents: SupportingDocument[];
+    references: ProfessionalReference[];
     notes: Note[];
 };
 
@@ -205,7 +231,162 @@ defineOptions({
                             </dt>
                             <dd>{{ application.available_from ?? '—' }}</dd>
                         </div>
+                        <div>
+                            <dt class="text-muted-foreground">
+                                Preferred contact
+                            </dt>
+                            <dd>{{ application.preferred_contact ?? '—' }}</dd>
+                        </div>
+                        <div>
+                            <dt class="text-muted-foreground">Source</dt>
+                            <dd>
+                                {{ application.source ?? '—'
+                                }}<template v-if="application.source_detail">
+                                    — {{ application.source_detail }}
+                                </template>
+                            </dd>
+                        </div>
+                        <div class="sm:col-span-2">
+                            <dt class="text-muted-foreground">
+                                Current address
+                            </dt>
+                            <dd class="whitespace-pre-line">
+                                {{ application.current_address ?? '—' }}
+                            </dd>
+                        </div>
                     </dl>
+                </div>
+
+                <div
+                    class="rounded-xl border border-sidebar-border/70 bg-card p-5 dark:border-sidebar-border"
+                >
+                    <h2 class="text-sm font-semibold">
+                        Professional references
+                    </h2>
+                    <p
+                        v-if="application.references.length === 0"
+                        class="mt-3 text-sm text-muted-foreground"
+                    >
+                        No references on file. This application predates the
+                        Electronic Employment Application form.
+                    </p>
+                    <ul v-else class="mt-3 grid gap-3 sm:grid-cols-2">
+                        <li
+                            v-for="reference in application.references"
+                            :key="reference.id"
+                            class="rounded-lg border border-sidebar-border/70 p-3 text-sm"
+                        >
+                            <p class="font-semibold">{{ reference.name }}</p>
+                            <p class="text-muted-foreground">
+                                {{ reference.relationship
+                                }}<template v-if="reference.company">
+                                    · {{ reference.company }}
+                                </template>
+                            </p>
+                            <p v-if="reference.email" class="mt-1">
+                                <a
+                                    :href="`mailto:${reference.email}`"
+                                    class="text-primary hover:underline"
+                                >
+                                    {{ reference.email }}
+                                </a>
+                            </p>
+                            <p
+                                v-if="reference.phone"
+                                class="text-muted-foreground"
+                            >
+                                {{ reference.phone }}
+                            </p>
+                        </li>
+                    </ul>
+                </div>
+
+                <div
+                    v-if="application.documents.length > 0"
+                    class="rounded-xl border border-sidebar-border/70 bg-card p-5 dark:border-sidebar-border"
+                >
+                    <h2 class="text-sm font-semibold">Supporting documents</h2>
+                    <ul class="mt-3 space-y-2">
+                        <li
+                            v-for="document in application.documents"
+                            :key="document.id"
+                            class="flex items-center justify-between gap-4 rounded-lg border border-sidebar-border/70 px-3 py-2 text-sm"
+                        >
+                            <span class="min-w-0">
+                                <span class="block font-semibold">
+                                    {{ document.type }}
+                                </span>
+                                <span
+                                    class="block truncate text-muted-foreground"
+                                >
+                                    {{ document.original_name }} ·
+                                    {{ document.size_kb }} KB
+                                </span>
+                            </span>
+                            <Button
+                                type="button"
+                                variant="secondary"
+                                size="sm"
+                                as-child
+                            >
+                                <a
+                                    :href="
+                                        applicationDocuments.show({
+                                            jobApplication: application.id,
+                                            document: document.id,
+                                        }).url
+                                    "
+                                    target="_blank"
+                                    rel="noopener"
+                                >
+                                    <Download class="h-4 w-4" />
+                                    Open
+                                </a>
+                            </Button>
+                        </li>
+                    </ul>
+                </div>
+
+                <div
+                    class="rounded-xl border border-sidebar-border/70 bg-card p-5 dark:border-sidebar-border"
+                >
+                    <h2 class="text-sm font-semibold">
+                        Declarations and signature
+                    </h2>
+                    <ul class="mt-3 grid gap-2 sm:grid-cols-2">
+                        <li
+                            v-for="declaration in application.declarations"
+                            :key="declaration.label"
+                            class="flex items-center gap-2 text-sm"
+                        >
+                            <component
+                                :is="declaration.accepted ? Check : X"
+                                :class="[
+                                    'h-4 w-4 shrink-0',
+                                    declaration.accepted
+                                        ? 'text-emerald-600'
+                                        : 'text-muted-foreground',
+                                ]"
+                            />
+                            {{ declaration.label }}
+                        </li>
+                    </ul>
+                    <p
+                        v-if="application.signature_name"
+                        class="mt-4 border-t border-sidebar-border/70 pt-3 text-sm"
+                    >
+                        Signed
+                        <span class="font-semibold">
+                            {{ application.signature_name }}
+                        </span>
+                        <span class="text-muted-foreground">
+                            · {{ application.signed_at }}
+                        </span>
+                    </p>
+                    <p v-else class="mt-4 text-sm text-muted-foreground">
+                        Not electronically signed — this application predates
+                        the Electronic Employment Application form.
+                    </p>
                 </div>
 
                 <div

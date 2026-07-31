@@ -72,6 +72,7 @@ Route::middleware('track.pageview')->group(function () {
     Route::inertia('/contact', 'public/Contact')->name('contact');
     Route::get('/careers', [PublicCareerController::class, 'index'])->name('careers.index');
     Route::get('/careers/{jobPosting:slug}', [PublicCareerController::class, 'show'])->name('careers.show');
+    Route::get('/careers/{jobPosting:slug}/apply', [PublicCareerController::class, 'apply'])->name('careers.apply.form');
 });
 
 Route::post('/careers/{jobPosting:slug}/apply', [JobApplicationController::class, 'store'])
@@ -185,6 +186,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::get('applications', [JobApplicationController::class, 'index'])->name('applications.index');
             Route::get('applications/{jobApplication}', [JobApplicationController::class, 'show'])->name('applications.show');
             Route::get('applications/{jobApplication}/resume', [JobApplicationController::class, 'resume'])->name('applications.resume');
+            Route::get('applications/{jobApplication}/documents/{document}', [JobApplicationController::class, 'document'])->name('applications.documents.show');
             Route::put('applications/{jobApplication}', [JobApplicationController::class, 'update'])->name('applications.update');
             Route::post('applications/{jobApplication}/notes', [JobApplicationController::class, 'storeNote'])->name('applications.notes.store');
             Route::delete('applications/{jobApplication}', [JobApplicationController::class, 'destroy'])->name('applications.destroy');

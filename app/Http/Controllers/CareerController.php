@@ -2,6 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\ApplicationDocumentType;
+use App\Enums\ApplicationSource;
+use App\Enums\PreferredContactMethod;
 use App\Models\JobPosting;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -43,6 +46,43 @@ class CareerController extends Controller
                 'description' => $jobPosting->description,
                 'banner_path' => $jobPosting->banner_path,
             ],
+            'justApplied' => (bool) session('application_submitted'),
+        ]);
+    }
+
+    /**
+     * The Electronic Employment Application wizard. The option lists are sent
+     * from the enums rather than duplicated in the Vue component so a new
+     * source or document type appears on the form automatically.
+     */
+    public function apply(JobPosting $jobPosting): Response
+    {
+        abort_unless($jobPosting->isOpen(), 404);
+
+        return Inertia::render('public/Careers/Apply', [
+            'job' => [
+                'title' => $jobPosting->title,
+                'slug' => $jobPosting->slug,
+                'location' => $jobPosting->location,
+                'employment_type' => $jobPosting->employment_type,
+                'department_name' => $jobPosting->department?->name,
+            ],
+            'sources' => collect(ApplicationSource::cases())
+                ->map(fn (ApplicationSource $s): array => [
+                    'value' => $s->value,
+                    'label' => $s->label(),
+                    'requires_detail' => $s->requiresDetail(),
+                ]),
+            'contactMethods' => collect(PreferredContactMethod::cases())
+                ->map(fn (PreferredContactMethod $m): array => [
+                    'value' => $m->value,
+                    'label' => $m->label(),
+                ]),
+            'documentTypes' => collect(ApplicationDocumentType::cases())
+                ->map(fn (ApplicationDocumentType $t): array => [
+                    'value' => $t->value,
+                    'label' => $t->label(),
+                ]),
         ]);
     }
 }
