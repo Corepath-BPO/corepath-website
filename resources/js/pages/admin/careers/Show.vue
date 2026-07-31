@@ -1,11 +1,17 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3';
-import { Download, ExternalLink, Link2, Users } from 'lucide-vue-next';
-import QRCode from 'qrcode';
+import {
+    Download,
+    ExternalLink,
+    FileImage,
+    Link2,
+    Users,
+} from 'lucide-vue-next';
 import { computed, ref, watchEffect } from 'vue';
 import { toast } from 'vue-sonner';
 import PageHeader from '@/components/PageHeader.vue';
 import { Button } from '@/components/ui/button';
+import { renderPostingPoster, renderPostingQr } from '@/lib/postingQr';
 import { dashboard } from '@/routes';
 import * as adminApplications from '@/routes/admin/applications';
 import * as adminCareers from '@/routes/admin/careers';
@@ -104,41 +110,47 @@ const publicUrl = computed(
     () => `${window.location.origin}${careers.show.url(props.posting.slug)}`,
 );
 
-/**
- * Rendered client-side rather than fetched, so the code cannot leak a posting
- * URL to a third-party generator and still works without internet.
- *
- * Two sizes: an SVG for the screen, and a 1024px PNG for download, because the
- * usual destination is a printed poster or flyer where a screen-resolution
- * image would not scan reliably.
- */
-const qrSvg = ref('');
+const qrImage = ref('');
 
+// Drawn at 2x the displayed size so it stays crisp on a retina screen.
 watchEffect(async () => {
     if (!props.posting.is_open) {
-        qrSvg.value = '';
+        qrImage.value = '';
 
         return;
     }
 
-    qrSvg.value = await QRCode.toString(publicUrl.value, {
-        type: 'svg',
-        margin: 1,
-        color: { dark: '#0b2545', light: '#ffffff' },
-    });
+    const canvas = await renderPostingQr(publicUrl.value, 360);
+    qrImage.value = canvas.toDataURL('image/png');
 });
 
-const downloadQr = async (): Promise<void> => {
-    const dataUrl = await QRCode.toDataURL(publicUrl.value, {
-        width: 1024,
-        margin: 2,
-        color: { dark: '#0b2545', light: '#ffffff' },
-    });
+const posterSubtitle = computed(() =>
+    [props.posting.employment_type, props.posting.location]
+        .filter(Boolean)
+        .join(' · '),
+);
 
+const download = (dataUrl: string, suffix: string): void => {
     const link = document.createElement('a');
     link.href = dataUrl;
-    link.download = `${props.posting.slug}-qr.png`;
+    link.download = `${props.posting.slug}-${suffix}.png`;
     link.click();
+};
+
+const downloadQr = async (): Promise<void> => {
+    const canvas = await renderPostingQr(publicUrl.value, 1024);
+    download(canvas.toDataURL('image/png'), 'qr');
+};
+
+const downloadPoster = async (): Promise<void> => {
+    download(
+        await renderPostingPoster({
+            title: props.posting.title,
+            subtitle: posterSubtitle.value,
+            url: publicUrl.value,
+        }),
+        'poster',
+    );
 };
 
 const copyLink = async (): Promise<void> => {
@@ -240,6 +252,113 @@ defineOptions({
                         v-html="posting.description"
                     ></div>
                 </div>
+
+                <div
+                    v-if="applications.length === 0"
+                    class="flex flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-sidebar-border/70 bg-card py-16 text-center dark:border-sidebar-border"
+                >
+                    <div
+                        class="grid h-12 w-12 place-items-center rounded-full bg-primary/10 text-primary"
+                    >
+                        <Users class="h-5 w-5" />
+                    </div>
+                    <p class="text-sm font-medium">Nobody has applied yet</p>
+                </div>
+
+                <div
+                    v-else
+                    class="overflow-x-auto rounded-xl border border-sidebar-border/70 bg-card dark:border-sidebar-border"
+                >
+                    <table class="w-full text-sm">
+                        <thead
+                            class="border-b border-sidebar-border/60 bg-muted/30"
+                        >
+                            <tr class="text-xs text-muted-foreground">
+                                <th class="px-5 py-3 text-left font-semibold">
+                                    Applicant
+                                </th>
+                                <th class="px-5 py-3 text-left font-semibold">
+                                    Status
+                                </th>
+                                <th class="px-5 py-3 text-left font-semibold">
+                                    Fit
+                                </th>
+                                <th class="px-5 py-3 text-left font-semibold">
+                                    Applied
+                                </th>
+                                <th class="px-5 py-3 text-right font-semibold">
+                                    Actions
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr
+                                v-for="application in applications"
+                                :key="application.id"
+                                class="border-b border-sidebar-border/40 last:border-0"
+                            >
+                                <td class="px-5 py-3">
+                                    <p class="font-medium">
+                                        {{ application.full_name }}
+                                    </p>
+                                    <p class="text-xs text-muted-foreground">
+                                        {{ application.email }}
+                                    </p>
+                                </td>
+                                <td class="px-5 py-3">
+                                    <span
+                                        :class="[
+                                            'rounded-full px-2 py-0.5 text-xs font-semibold',
+                                            statusClasses(application.status),
+                                        ]"
+                                    >
+                                        {{ application.status_label }}
+                                    </span>
+                                </td>
+                                <td class="px-5 py-3">
+                                    <span
+                                        v-if="application.fit_score !== null"
+                                        :class="[
+                                            'rounded-full px-2 py-0.5 text-xs font-semibold',
+                                            fitScoreClasses(
+                                                application.fit_score,
+                                            ),
+                                        ]"
+                                    >
+                                        {{ application.fit_score }}%
+                                    </span>
+                                    <span
+                                        v-else
+                                        class="text-xs text-muted-foreground"
+                                    >
+                                        —
+                                    </span>
+                                </td>
+                                <td class="px-5 py-3 text-muted-foreground">
+                                    {{ application.applied_at }}
+                                </td>
+                                <td class="px-5 py-3 text-right">
+                                    <Button
+                                        type="button"
+                                        variant="secondary"
+                                        size="sm"
+                                        as-child
+                                    >
+                                        <Link
+                                            :href="
+                                                adminApplications.show(
+                                                    application.id,
+                                                ).url
+                                            "
+                                        >
+                                            Review
+                                        </Link>
+                                    </Button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
             </div>
 
             <div class="space-y-6">
@@ -304,34 +423,6 @@ defineOptions({
                      is on -- pointing one at a dead page is worse than not
                      offering it. -->
                 <div
-                    v-if="posting.is_open"
-                    class="rounded-xl border border-sidebar-border/70 bg-card p-5 dark:border-sidebar-border"
-                >
-                    <h2 class="text-sm font-semibold">Scan to apply</h2>
-                    <p class="mt-1 text-xs text-muted-foreground">
-                        Points at the public posting. Good for posters, flyers,
-                        and job fairs.
-                    </p>
-
-                    <!-- Generated locally, so the markup is ours, not remote
-                         input. -->
-                    <div
-                        class="mx-auto mt-4 w-40 rounded-lg bg-white p-2 [&_svg]:h-full [&_svg]:w-full"
-                        v-html="qrSvg"
-                    ></div>
-
-                    <Button
-                        type="button"
-                        variant="secondary"
-                        class="mt-4 w-full"
-                        @click="downloadQr"
-                    >
-                        <Download class="h-4 w-4" />
-                        Download PNG
-                    </Button>
-                </div>
-
-                <div
                     class="rounded-xl border border-sidebar-border/70 bg-card p-5 dark:border-sidebar-border"
                 >
                     <h2 class="text-sm font-semibold">Applications</h2>
@@ -350,104 +441,62 @@ defineOptions({
                         </div>
                     </dl>
                 </div>
-            </div>
-        </div>
 
-        <div
-            v-if="applications.length === 0"
-            class="flex flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-sidebar-border/70 bg-card py-16 text-center dark:border-sidebar-border"
-        >
-            <div
-                class="grid h-12 w-12 place-items-center rounded-full bg-primary/10 text-primary"
-            >
-                <Users class="h-5 w-5" />
-            </div>
-            <p class="text-sm font-medium">Nobody has applied yet</p>
-        </div>
+                <div
+                    v-if="posting.is_open"
+                    class="rounded-xl border border-sidebar-border/70 bg-card p-5 dark:border-sidebar-border"
+                >
+                    <h2 class="text-sm font-semibold">Scan to apply</h2>
+                    <p class="mt-1 text-xs text-muted-foreground">
+                        Points at the public posting. Good for posters, flyers,
+                        and job fairs.
+                    </p>
 
-        <div
-            v-else
-            class="overflow-x-auto rounded-xl border border-sidebar-border/70 bg-card dark:border-sidebar-border"
-        >
-            <table class="w-full text-sm">
-                <thead class="border-b border-sidebar-border/60 bg-muted/30">
-                    <tr class="text-xs text-muted-foreground">
-                        <th class="px-5 py-3 text-left font-semibold">
-                            Applicant
-                        </th>
-                        <th class="px-5 py-3 text-left font-semibold">
-                            Status
-                        </th>
-                        <th class="px-5 py-3 text-left font-semibold">Fit</th>
-                        <th class="px-5 py-3 text-left font-semibold">
-                            Applied
-                        </th>
-                        <th class="px-5 py-3 text-right font-semibold">
-                            Actions
-                        </th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr
-                        v-for="application in applications"
-                        :key="application.id"
-                        class="border-b border-sidebar-border/40 last:border-0"
+                    <div
+                        class="mt-4 rounded-xl bg-gradient-to-b from-[#0b2545] to-[#123a63] p-5"
                     >
-                        <td class="px-5 py-3">
-                            <p class="font-medium">
-                                {{ application.full_name }}
-                            </p>
-                            <p class="text-xs text-muted-foreground">
-                                {{ application.email }}
-                            </p>
-                        </td>
-                        <td class="px-5 py-3">
-                            <span
-                                :class="[
-                                    'rounded-full px-2 py-0.5 text-xs font-semibold',
-                                    statusClasses(application.status),
-                                ]"
-                            >
-                                {{ application.status_label }}
-                            </span>
-                        </td>
-                        <td class="px-5 py-3">
-                            <span
-                                v-if="application.fit_score !== null"
-                                :class="[
-                                    'rounded-full px-2 py-0.5 text-xs font-semibold',
-                                    fitScoreClasses(application.fit_score),
-                                ]"
-                            >
-                                {{ application.fit_score }}%
-                            </span>
-                            <span v-else class="text-xs text-muted-foreground">
-                                —
-                            </span>
-                        </td>
-                        <td class="px-5 py-3 text-muted-foreground">
-                            {{ application.applied_at }}
-                        </td>
-                        <td class="px-5 py-3 text-right">
-                            <Button
-                                type="button"
-                                variant="secondary"
-                                size="sm"
-                                as-child
-                            >
-                                <Link
-                                    :href="
-                                        adminApplications.show(application.id)
-                                            .url
-                                    "
-                                >
-                                    Review
-                                </Link>
-                            </Button>
-                        </td>
-                    </tr>
-                </tbody>
-            </table>
+                        <img
+                            v-if="qrImage"
+                            :src="qrImage"
+                            :alt="`QR code linking to the ${posting.title} posting`"
+                            class="mx-auto w-44 rounded-lg bg-white p-2"
+                        />
+                        <div
+                            v-else
+                            class="mx-auto h-44 w-44 animate-pulse rounded-lg bg-white/10"
+                        ></div>
+                        <p
+                            class="mt-4 text-center text-xs font-bold tracking-wider text-[#7bc043] uppercase"
+                        >
+                            Scan to apply
+                        </p>
+                        <p
+                            class="mt-1 text-center text-[0.7rem] break-all text-white/60"
+                        >
+                            {{ publicUrl }}
+                        </p>
+                    </div>
+
+                    <div class="mt-4 grid gap-2 sm:grid-cols-2">
+                        <Button
+                            type="button"
+                            variant="secondary"
+                            @click="downloadPoster"
+                        >
+                            <FileImage class="h-4 w-4" />
+                            Poster
+                        </Button>
+                        <Button
+                            type="button"
+                            variant="outline"
+                            @click="downloadQr"
+                        >
+                            <Download class="h-4 w-4" />
+                            QR only
+                        </Button>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
 </template>
