@@ -180,6 +180,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::delete('users/{user}', [UserController::class, 'destroy'])->name('users.destroy');
             Route::get('careers', [CareerController::class, 'index'])->name('careers.index');
             Route::post('careers', [CareerController::class, 'store'])->name('careers.store');
+            Route::get('careers/{jobPosting:id}', [CareerController::class, 'show'])->name('careers.show');
             Route::put('careers/{jobPosting:id}', [CareerController::class, 'update'])->name('careers.update');
             Route::delete('careers/{jobPosting:id}', [CareerController::class, 'destroy'])->name('careers.destroy');
 

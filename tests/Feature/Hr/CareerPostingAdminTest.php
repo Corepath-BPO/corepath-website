@@ -1,7 +1,9 @@
 <?php
 
+use App\Enums\ApplicationStatus;
 use App\Models\JobApplication;
 use App\Models\JobPosting;
+use App\Models\PageView;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -94,4 +96,66 @@ test('index exposes postings with application counts', function () {
             ->where('postings.0.title', 'Counted')
             ->where('postings.0.applications_count', 2)
         );
+});
+
+test('the posting page lists its applications with a status breakdown', function () {
+    $admin = User::factory()->create(['is_admin' => true]);
+    $posting = JobPosting::factory()->create(['title' => 'Construction Estimator']);
+    JobApplication::factory()->create(['job_posting_id' => $posting->id, 'status' => ApplicationStatus::New]);
+    JobApplication::factory()->create(['job_posting_id' => $posting->id, 'status' => ApplicationStatus::Shortlisted]);
+    // Belongs to a different posting, so it must not appear here.
+    JobApplication::factory()->create(['full_name' => 'Someone Else']);
+
+    $this->actingAs($admin)
+        ->get(route('admin.careers.show', $posting))
+        ->assertOk()
+        ->assertInertia(fn (AssertableInertia $page) => $page
+            ->component('admin/careers/Show')
+            ->where('posting.title', 'Construction Estimator')
+            ->has('applications', 2)
+            ->where('statusCounts.new', 1)
+            ->where('statusCounts.shortlisted', 1)
+        );
+});
+
+test('the posting page reports public traffic', function () {
+    $admin = User::factory()->create(['is_admin' => true]);
+    $posting = JobPosting::factory()->create();
+    JobApplication::factory()->create(['job_posting_id' => $posting->id]);
+
+    // Two views from one visitor, plus one on the apply wizard.
+    PageView::factory()->count(2)->create(['path' => '/careers/'.$posting->slug, 'ip_hash' => 'same-visitor']);
+    PageView::factory()->create(['path' => '/careers/'.$posting->slug.'/apply']);
+    // Another posting's traffic must not be counted against this one.
+    PageView::factory()->create(['path' => '/careers/some-other-role']);
+
+    $this->actingAs($admin)
+        ->get(route('admin.careers.show', $posting))
+        ->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('analytics.views', 2)
+            ->where('analytics.visitors', 1)
+            ->where('analytics.apply_views', 1)
+            // 50, not 50.0: a whole-number float serializes without a decimal.
+            ->where('analytics.conversion', 50)
+        );
+});
+
+test('conversion is null rather than zero when nobody has visited', function () {
+    $admin = User::factory()->create(['is_admin' => true]);
+    $posting = JobPosting::factory()->create();
+
+    // 0% would imply people looked and did not apply; nobody looked at all.
+    $this->actingAs($admin)
+        ->get(route('admin.careers.show', $posting))
+        ->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('analytics.views', 0)
+            ->where('analytics.conversion', null)
+        );
+});
+
+test('a non-admin cannot open the posting page', function () {
+    $user = User::factory()->create(['is_admin' => false]);
+    $posting = JobPosting::factory()->create();
+
+    $this->actingAs($user)->get(route('admin.careers.show', $posting))->assertForbidden();
 });

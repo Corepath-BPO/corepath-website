@@ -6,7 +6,9 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreJobPostingRequest;
 use App\Http\Requests\UpdateJobPostingRequest;
 use App\Models\Department;
+use App\Models\JobApplication;
 use App\Models\JobPosting;
+use App\Models\PageView;
 use App\Models\Position;
 use App\Support\ImageStorage;
 use Illuminate\Http\RedirectResponse;
@@ -54,6 +56,73 @@ class CareerController extends Controller
                     'is_vacant' => $position->employees_count === 0,
                 ]),
         ]);
+    }
+
+    public function show(JobPosting $jobPosting): Response
+    {
+        $jobPosting->load(['department:id,name', 'applications' => fn ($q) => $q->latest()]);
+
+        return Inertia::render('admin/careers/Show', [
+            'posting' => [
+                'id' => $jobPosting->id,
+                'title' => $jobPosting->title,
+                'slug' => $jobPosting->slug,
+                'location' => $jobPosting->location,
+                'employment_type' => $jobPosting->employment_type,
+                'department_name' => $jobPosting->department?->name,
+                'description' => $jobPosting->description,
+                'banner_path' => $jobPosting->banner_path,
+                'is_published' => $jobPosting->is_published,
+                // A posting can be published yet past its closing date, which
+                // is the difference between "live" and merely "not a draft".
+                'is_open' => $jobPosting->isOpen(),
+                'published_at' => $jobPosting->published_at?->toFormattedDateString(),
+                'closes_at' => $jobPosting->closes_at?->toFormattedDateString(),
+                'created_at' => $jobPosting->created_at?->toFormattedDateString(),
+            ],
+            'applications' => $jobPosting->applications->map(fn (JobApplication $a): array => [
+                'id' => $a->id,
+                'full_name' => $a->full_name,
+                'email' => $a->email,
+                'status' => $a->status->value,
+                'status_label' => $a->status->label(),
+                'fit_score' => $a->fit_score,
+                'screening_status' => $a->screening_status,
+                'applied_at' => $a->created_at?->diffForHumans(),
+            ]),
+            'statusCounts' => $jobPosting->applications
+                ->countBy(fn (JobApplication $a): string => $a->status->value),
+            'analytics' => $this->trafficFor($jobPosting),
+        ]);
+    }
+
+    /**
+     * Public traffic to this posting. TrackPageView skips authenticated users,
+     * so an admin previewing their own posting does not inflate the count, and
+     * it records by path -- there is no posting id on a page view.
+     *
+     * @return array{views: int, views_30d: int, visitors: int, apply_views: int, conversion: float|null}
+     */
+    private function trafficFor(JobPosting $jobPosting): array
+    {
+        $path = '/careers/'.$jobPosting->slug;
+
+        $views = PageView::query()->where('path', $path);
+        $totalViews = (clone $views)->count();
+
+        return [
+            'views' => $totalViews,
+            'views_30d' => (clone $views)->where('created_at', '>=', now()->subDays(30))->count(),
+            // Distinct hashed IPs -- an approximation of people rather than
+            // page loads, since the hash is all the tracker keeps.
+            'visitors' => (clone $views)->distinct('ip_hash')->count('ip_hash'),
+            'apply_views' => PageView::query()->where('path', $path.'/apply')->count(),
+            // Applications per view. Null rather than zero when nobody has
+            // visited, so the page can say "no data" instead of implying 0%.
+            'conversion' => $totalViews > 0
+                ? round($jobPosting->applications->count() / $totalViews * 100, 1)
+                : null,
+        ];
     }
 
     public function store(StoreJobPostingRequest $request): RedirectResponse

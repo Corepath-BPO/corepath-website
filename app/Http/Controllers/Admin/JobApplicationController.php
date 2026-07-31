@@ -198,6 +198,14 @@ class JobApplicationController extends Controller
                     'type' => $d->type->label(),
                     'original_name' => $d->original_name,
                     'size_kb' => (int) ceil($d->size / 1024),
+                    // Browsers render PDFs and images inline but only download
+                    // Word files, so the client needs to know which of the
+                    // three it is before offering a preview.
+                    'preview' => match (true) {
+                        $d->mime_type === 'application/pdf' => 'pdf',
+                        str_starts_with($d->mime_type, 'image/') => 'image',
+                        default => 'none',
+                    },
                 ]),
                 'references' => $jobApplication->references->map(fn ($r): array => [
                     'id' => $r->id,

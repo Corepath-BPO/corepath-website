@@ -41,6 +41,7 @@ type SupportingDocument = {
     type: string;
     original_name: string;
     size_kb: number;
+    preview: 'pdf' | 'image' | 'none';
 };
 
 type ProfessionalReference = {
@@ -84,7 +85,59 @@ const props = defineProps<{
     statuses: { value: string; label: string }[];
 }>();
 
-const resumeOpen = ref(false);
+/**
+ * One dialog serves the resume and every supporting document. Word files have
+ * no inline preview in any browser, so those keep a download-only link rather
+ * than opening an empty frame.
+ */
+type Preview = {
+    title: string;
+    subtitle: string;
+    url: string;
+    kind: 'pdf' | 'image';
+};
+
+const preview = ref<Preview | null>(null);
+
+/**
+ * Browsers open a PDF at its natural page size and letterbox the rest, so a
+ * wide frame shows the document as a narrow column in a grey surround. `FitH`
+ * is the PDF open parameter for "fit the page to the frame width".
+ */
+const fitToWidth = (url: string): string => `${url}#view=FitH&toolbar=1`;
+
+const previewResume = (): void => {
+    preview.value = {
+        title: `${props.application.full_name} — resume`,
+        subtitle: [
+            `Applied for ${props.application.posting_title ?? 'a role'}`,
+            props.application.applied_at,
+        ]
+            .filter(Boolean)
+            .join(' · '),
+        url: adminApplications.resume(props.application.id).url,
+        kind: 'pdf',
+    };
+};
+
+const documentUrl = (document: SupportingDocument): string =>
+    applicationDocuments.show({
+        jobApplication: props.application.id,
+        document: document.id,
+    }).url;
+
+const previewDocument = (document: SupportingDocument): void => {
+    if (document.preview === 'none') {
+        return;
+    }
+
+    preview.value = {
+        title: document.type,
+        subtitle: `${document.original_name} · ${document.size_kb} KB`,
+        url: documentUrl(document),
+        kind: document.preview,
+    };
+};
 
 const changeStatus = (value: unknown) => {
     if (typeof value !== 'string') {
@@ -141,7 +194,7 @@ defineOptions({
             <template #actions>
                 <!-- The resume card now sits below references, documents, and
                      declarations, so the quickest way to it stays up here. -->
-                <Button type="button" @click="resumeOpen = true">
+                <Button type="button" @click="previewResume">
                     <FileText class="h-4 w-4" />
                     Preview resume
                 </Button>
@@ -330,26 +383,35 @@ defineOptions({
                                     {{ document.size_kb }} KB
                                 </span>
                             </span>
-                            <Button
-                                type="button"
-                                variant="secondary"
-                                size="sm"
-                                as-child
-                            >
-                                <a
-                                    :href="
-                                        applicationDocuments.show({
-                                            jobApplication: application.id,
-                                            document: document.id,
-                                        }).url
-                                    "
-                                    target="_blank"
-                                    rel="noopener"
+                            <span class="flex shrink-0 gap-2">
+                                <!-- Word files have no inline preview in any
+                                     browser, so those offer download only
+                                     rather than an empty frame. -->
+                                <Button
+                                    v-if="document.preview !== 'none'"
+                                    type="button"
+                                    size="sm"
+                                    @click="previewDocument(document)"
                                 >
-                                    <Download class="h-4 w-4" />
-                                    Open
-                                </a>
-                            </Button>
+                                    <FileText class="h-4 w-4" />
+                                    Preview
+                                </Button>
+                                <Button
+                                    type="button"
+                                    variant="secondary"
+                                    size="sm"
+                                    as-child
+                                >
+                                    <a
+                                        :href="documentUrl(document)"
+                                        target="_blank"
+                                        rel="noopener"
+                                    >
+                                        <Download class="h-4 w-4" />
+                                        Open
+                                    </a>
+                                </Button>
+                            </span>
                         </li>
                     </ul>
                 </div>
@@ -401,7 +463,7 @@ defineOptions({
                 >
                     <h2 class="text-sm font-semibold">Resume</h2>
                     <div class="mt-3 flex flex-wrap gap-2">
-                        <Button type="button" @click="resumeOpen = true">
+                        <Button type="button" @click="previewResume">
                             <FileText class="h-4 w-4" />
                             Preview resume
                         </Button>
@@ -480,44 +542,59 @@ defineOptions({
             </div>
         </div>
 
-        <Dialog v-model:open="resumeOpen">
+        <Dialog
+            :open="preview !== null"
+            @update:open="(open) => (open ? null : (preview = null))"
+        >
+            <!-- Roughly a page of A4 on screen: the dialog's own `sm:max-w-lg`
+                 renders a document as an unreadable column, but stretching to
+                 the viewport makes for uncomfortably long lines. Both
+                 breakpoints need overriding to change it at all. -->
             <DialogContent
-                class="flex h-[90vh] max-w-5xl flex-col gap-4 sm:max-w-5xl"
+                v-if="preview"
+                class="h-[90vh] w-[92vw] max-w-3xl sm:max-w-3xl"
             >
-                <DialogHeader>
-                    <DialogTitle
-                        >{{ application.full_name }} — resume</DialogTitle
+                <div class="flex h-full min-h-0 flex-col gap-4">
+                    <DialogHeader>
+                        <DialogTitle>{{ preview.title }}</DialogTitle>
+                        <DialogDescription>
+                            {{ preview.subtitle }}
+                        </DialogDescription>
+                    </DialogHeader>
+
+                    <!-- Rendered only while open, so a heavy PDF is fetched
+                         when a reviewer asks for it rather than on every visit
+                         to the page, and released again on close. -->
+                    <iframe
+                        v-if="preview.kind === 'pdf'"
+                        :src="fitToWidth(preview.url)"
+                        class="min-h-0 w-full flex-1 rounded-lg border border-sidebar-border/70"
+                        :title="preview.title"
+                    ></iframe>
+                    <div
+                        v-else
+                        class="flex min-h-0 flex-1 items-center justify-center overflow-auto rounded-lg border border-sidebar-border/70 bg-muted/30 p-4"
                     >
-                    <DialogDescription>
-                        Applied for
-                        {{ application.posting_title ?? 'a role' }}
-                        <template v-if="application.applied_at">
-                            on {{ application.applied_at }}
-                        </template>
-                    </DialogDescription>
-                </DialogHeader>
+                        <img
+                            :src="preview.url"
+                            :alt="preview.title"
+                            class="max-h-full max-w-full object-contain"
+                        />
+                    </div>
 
-                <!-- Mounted only while open so a heavy PDF is not fetched on
-                     every visit to the page, and is dropped again on close. -->
-                <iframe
-                    v-if="resumeOpen"
-                    :src="adminApplications.resume(application.id).url"
-                    class="min-h-0 flex-1 rounded-lg border border-sidebar-border/70"
-                    title="Resume PDF"
-                ></iframe>
-
-                <DialogFooter>
-                    <Button type="button" variant="secondary" as-child>
-                        <a
-                            :href="adminApplications.resume(application.id).url"
-                            target="_blank"
-                            rel="noopener"
-                        >
-                            <ExternalLink class="h-4 w-4" />
-                            Open in new tab
-                        </a>
-                    </Button>
-                </DialogFooter>
+                    <DialogFooter>
+                        <Button type="button" variant="secondary" as-child>
+                            <a
+                                :href="preview.url"
+                                target="_blank"
+                                rel="noopener"
+                            >
+                                <ExternalLink class="h-4 w-4" />
+                                Open in new tab
+                            </a>
+                        </Button>
+                    </DialogFooter>
+                </div>
             </DialogContent>
         </Dialog>
     </div>

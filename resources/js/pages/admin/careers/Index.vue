@@ -1,7 +1,9 @@
 <script setup lang="ts">
-import { Head, router, useForm } from '@inertiajs/vue3';
+import { Head, Link, router, useForm } from '@inertiajs/vue3';
 import {
     Briefcase,
+    ExternalLink,
+    Eye,
     Pencil,
     Plus,
     Search,
@@ -39,6 +41,7 @@ import { useConfirm } from '@/composables/useConfirm';
 import { dashboard } from '@/routes';
 import * as adminApplications from '@/routes/admin/applications';
 import * as adminCareers from '@/routes/admin/careers';
+import * as careers from '@/routes/careers';
 
 const { confirm } = useConfirm();
 
@@ -118,6 +121,11 @@ const filterSelectClass =
 const dialogOpen = ref(false);
 const editingId = ref<number | null>(null);
 
+// Nearly every role is based at the Oroquieta City office, so it is the
+// default rather than something to retype on each posting. Still editable for
+// the occasional remote or Cebu-based role.
+const DEFAULT_LOCATION = 'Oroquieta City, Misamis Occidental';
+
 const form = useForm<{
     title: string;
     department_id: number | '' | null;
@@ -130,7 +138,7 @@ const form = useForm<{
 }>({
     title: '',
     department_id: '',
-    location: '',
+    location: DEFAULT_LOCATION,
     employment_type: 'Full-time',
     description: '',
     is_published: false,
@@ -425,6 +433,43 @@ defineOptions({
                             </td>
                             <td class="px-5 py-3">
                                 <div class="flex justify-end gap-2">
+                                    <Button
+                                        type="button"
+                                        variant="secondary"
+                                        size="sm"
+                                        as-child
+                                    >
+                                        <Link
+                                            :href="
+                                                adminCareers.show(posting.id)
+                                                    .url
+                                            "
+                                            title="View posting and applicants"
+                                        >
+                                            <Eye class="h-4 w-4" />
+                                        </Link>
+                                    </Button>
+                                    <!-- Only for a published posting: the
+                                         public route 404s on a draft, so the
+                                         link would be a dead end. -->
+                                    <Button
+                                        v-if="posting.is_published"
+                                        type="button"
+                                        variant="outline"
+                                        size="sm"
+                                        as-child
+                                    >
+                                        <a
+                                            :href="
+                                                careers.show.url(posting.slug)
+                                            "
+                                            target="_blank"
+                                            rel="noopener"
+                                            title="Open the live page"
+                                        >
+                                            <ExternalLink class="h-4 w-4" />
+                                        </a>
+                                    </Button>
                                     <Button
                                         type="button"
                                         variant="outline"

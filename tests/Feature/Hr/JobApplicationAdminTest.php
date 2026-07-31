@@ -109,6 +109,29 @@ test('the application detail exposes the full employment application', function 
         );
 });
 
+test('documents report whether the browser can preview them inline', function () {
+    $admin = User::factory()->create(['is_admin' => true]);
+    $application = JobApplication::factory()->create();
+
+    // Word files have no inline preview in any browser, so the admin page
+    // offers download only for those rather than an empty frame.
+    foreach ([
+        'application/pdf' => 'pdf',
+        'image/jpeg' => 'image',
+        'image/png' => 'image',
+        'application/vnd.openxmlformats-officedocument.wordprocessingml.document' => 'none',
+    ] as $mime => $expected) {
+        $application->documents()->delete();
+        JobApplicationDocument::factory()->for($application)->create(['mime_type' => $mime]);
+
+        $this->actingAs($admin)
+            ->get(route('admin.applications.show', $application))
+            ->assertInertia(fn (AssertableInertia $page) => $page
+                ->where('application.documents.0.preview', $expected)
+            );
+    }
+});
+
 test('an admin can download a supporting document', function () {
     Storage::fake('local');
     $admin = User::factory()->create(['is_admin' => true]);

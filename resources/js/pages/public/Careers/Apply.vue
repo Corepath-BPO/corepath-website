@@ -277,13 +277,11 @@ const validateStep = (index: number): boolean => {
     return Object.keys(errors).length === 0;
 };
 
-const scrollToTop = (): void => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-};
-
+// Deliberately no scrolling on a step change. Jumping to the top of the page
+// on every Continue and Back is disorienting, and the sticky step indicator
+// keeps the applicant's place visible without moving the viewport.
 const goTo = (index: number): void => {
     step.value = index;
-    scrollToTop();
 };
 
 const next = (): void => {
