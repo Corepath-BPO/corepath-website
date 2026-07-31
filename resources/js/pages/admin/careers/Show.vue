@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3';
-import { ExternalLink, Users } from 'lucide-vue-next';
+import { ExternalLink, Link2, Users } from 'lucide-vue-next';
 import { computed } from 'vue';
+import { toast } from 'vue-sonner';
 import PageHeader from '@/components/PageHeader.vue';
 import { Button } from '@/components/ui/button';
 import { dashboard } from '@/routes';
@@ -94,6 +95,25 @@ const summary = computed(() => [
     { label: 'Hired', value: props.statusCounts.hired ?? 0 },
 ]);
 
+/**
+ * Absolute, because the point of copying is to paste it somewhere outside the
+ * app -- a job board, an email, a message. Wayfinder returns a path.
+ */
+const publicUrl = computed(
+    () => `${window.location.origin}${careers.show.url(props.posting.slug)}`,
+);
+
+const copyLink = async (): Promise<void> => {
+    try {
+        await navigator.clipboard.writeText(publicUrl.value);
+        toast.success('Link copied.');
+    } catch {
+        // The Clipboard API needs a secure context and permission, so it can
+        // refuse. Showing the URL beats a button that silently does nothing.
+        toast.error('Could not copy. The link is: ' + publicUrl.value);
+    }
+};
+
 /** Blank fields are dropped rather than listed as empty rows. */
 const details = computed<[string, string][]>(() =>
     (
@@ -127,23 +147,21 @@ defineOptions({
             :description="`${posting.employment_type}${posting.location ? ` · ${posting.location}` : ''}`"
         >
             <template #actions>
-                <!-- Only offered for a live posting: the public route 404s on a
-                     draft or a closed one, so the link would be a dead end. -->
-                <Button
-                    v-if="posting.is_open"
-                    type="button"
-                    variant="secondary"
-                    as-child
-                >
-                    <a
-                        :href="careers.show.url(posting.slug)"
-                        target="_blank"
-                        rel="noopener"
-                    >
-                        <ExternalLink class="h-4 w-4" />
-                        View on site
-                    </a>
-                </Button>
+                <!-- Both only for a live posting: the public route 404s on a
+                     draft or a closed one, so the link would be a dead end and
+                     copying it would spread a broken URL. -->
+                <template v-if="posting.is_open">
+                    <Button type="button" variant="secondary" @click="copyLink">
+                        <Link2 class="h-4 w-4" />
+                        Copy link
+                    </Button>
+                    <Button type="button" variant="secondary" as-child>
+                        <a :href="publicUrl" target="_blank" rel="noopener">
+                            <ExternalLink class="h-4 w-4" />
+                            View on site
+                        </a>
+                    </Button>
+                </template>
             </template>
         </PageHeader>
 
