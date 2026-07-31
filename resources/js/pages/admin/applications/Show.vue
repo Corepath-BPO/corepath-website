@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Head, router, useForm } from '@inertiajs/vue3';
-import { Check, Download, ExternalLink, X } from 'lucide-vue-next';
+import { Check, Download, ExternalLink, FileText, X } from 'lucide-vue-next';
+import { ref } from 'vue';
 import {
     storeNote,
     update,
@@ -8,6 +9,14 @@ import {
 import InputError from '@/components/InputError.vue';
 import PageHeader from '@/components/PageHeader.vue';
 import { Button } from '@/components/ui/button';
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogFooter,
+    DialogHeader,
+    DialogTitle,
+} from '@/components/ui/dialog';
 import {
     Select,
     SelectContent,
@@ -75,6 +84,8 @@ const props = defineProps<{
     statuses: { value: string; label: string }[];
 }>();
 
+const resumeOpen = ref(false);
+
 const changeStatus = (value: unknown) => {
     if (typeof value !== 'string') {
         return;
@@ -128,15 +139,11 @@ defineOptions({
             :description="`Applied for ${application.posting_title ?? 'a role'} · ${application.applied_at ?? ''}`"
         >
             <template #actions>
-                <Button type="button" variant="secondary" as-child>
-                    <a
-                        :href="adminApplications.resume(application.id).url"
-                        target="_blank"
-                        rel="noopener"
-                    >
-                        <ExternalLink class="h-4 w-4" />
-                        Open in new tab
-                    </a>
+                <!-- The resume card now sits below references, documents, and
+                     declarations, so the quickest way to it stays up here. -->
+                <Button type="button" @click="resumeOpen = true">
+                    <FileText class="h-4 w-4" />
+                    Preview resume
                 </Button>
             </template>
         </PageHeader>
@@ -393,11 +400,24 @@ defineOptions({
                     class="rounded-xl border border-sidebar-border/70 bg-card p-5 dark:border-sidebar-border"
                 >
                     <h2 class="text-sm font-semibold">Resume</h2>
-                    <iframe
-                        :src="adminApplications.resume(application.id).url"
-                        class="mt-3 h-[600px] w-full rounded-lg border border-sidebar-border/70"
-                        title="Resume PDF"
-                    ></iframe>
+                    <div class="mt-3 flex flex-wrap gap-2">
+                        <Button type="button" @click="resumeOpen = true">
+                            <FileText class="h-4 w-4" />
+                            Preview resume
+                        </Button>
+                        <Button type="button" variant="secondary" as-child>
+                            <a
+                                :href="
+                                    adminApplications.resume(application.id).url
+                                "
+                                target="_blank"
+                                rel="noopener"
+                            >
+                                <ExternalLink class="h-4 w-4" />
+                                Open in new tab
+                            </a>
+                        </Button>
+                    </div>
                 </div>
             </div>
 
@@ -459,5 +479,46 @@ defineOptions({
                 </div>
             </div>
         </div>
+
+        <Dialog v-model:open="resumeOpen">
+            <DialogContent
+                class="flex h-[90vh] max-w-5xl flex-col gap-4 sm:max-w-5xl"
+            >
+                <DialogHeader>
+                    <DialogTitle
+                        >{{ application.full_name }} — resume</DialogTitle
+                    >
+                    <DialogDescription>
+                        Applied for
+                        {{ application.posting_title ?? 'a role' }}
+                        <template v-if="application.applied_at">
+                            on {{ application.applied_at }}
+                        </template>
+                    </DialogDescription>
+                </DialogHeader>
+
+                <!-- Mounted only while open so a heavy PDF is not fetched on
+                     every visit to the page, and is dropped again on close. -->
+                <iframe
+                    v-if="resumeOpen"
+                    :src="adminApplications.resume(application.id).url"
+                    class="min-h-0 flex-1 rounded-lg border border-sidebar-border/70"
+                    title="Resume PDF"
+                ></iframe>
+
+                <DialogFooter>
+                    <Button type="button" variant="secondary" as-child>
+                        <a
+                            :href="adminApplications.resume(application.id).url"
+                            target="_blank"
+                            rel="noopener"
+                        >
+                            <ExternalLink class="h-4 w-4" />
+                            Open in new tab
+                        </a>
+                    </Button>
+                </DialogFooter>
+            </DialogContent>
+        </Dialog>
     </div>
 </template>
