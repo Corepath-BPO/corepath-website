@@ -1,6 +1,8 @@
 <?php
 
+use App\Enums\ApplicationStatus;
 use App\Models\Issuance;
+use App\Models\JobApplication;
 use App\Models\LeaveRequest;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -44,4 +46,36 @@ test('staff without HR access see no approval counts', function () {
             ->where('hrApprovals.changeRequests', 0)
             ->where('hrApprovals.monetizations', 0),
         );
+});
+
+test('untriaged applications are counted for the header bell', function () {
+    $admin = User::factory()->admin()->create();
+    JobApplication::factory()->count(2)->create(['status' => ApplicationStatus::New]);
+    // Already picked up by someone, so it is no longer waiting to be noticed.
+    JobApplication::factory()->create(['status' => ApplicationStatus::Reviewing]);
+
+    $this->actingAs($admin)
+        ->get(route('leaves.index'))
+        ->assertInertia(fn (Assert $page) => $page->where('newApplications', 2));
+});
+
+test('applications are only counted for users with Recruitment access', function () {
+    // /admin/applications belongs to Recruitment, so anyone else would only get
+    // a 403 from the link the bell offers.
+    $hrOnly = User::factory()->create(['is_admin' => true, 'module_access' => ['hr']]);
+    JobApplication::factory()->count(2)->create(['status' => ApplicationStatus::New]);
+
+    $this->actingAs($hrOnly)
+        ->get(route('leaves.index'))
+        ->assertInertia(fn (Assert $page) => $page->where('newApplications', 0));
+});
+
+test('staff see no application count', function () {
+    $staff = User::factory()->staff()->create();
+    $staff->employee()->create([]);
+    JobApplication::factory()->create(['status' => ApplicationStatus::New]);
+
+    $this->actingAs($staff)
+        ->get(route('leaves.index'))
+        ->assertInertia(fn (Assert $page) => $page->where('newApplications', 0));
 });

@@ -9,9 +9,11 @@ import {
     Inbox,
     Megaphone,
     Pin,
+    UserPlus,
 } from 'lucide-vue-next';
 import type { FunctionalComponent } from 'vue';
 import { computed } from 'vue';
+import { show as my201File } from '@/actions/App/Http/Controllers/Employee/My201FileController';
 import { Button } from '@/components/ui/button';
 import {
     DropdownMenu,
@@ -23,6 +25,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { myAssets } from '@/routes';
 import * as adminAnnouncements from '@/routes/admin/announcements';
+import * as adminApplications from '@/routes/admin/applications';
 import * as adminChangeRequests from '@/routes/admin/change-requests';
 import * as adminLeaveMonetizations from '@/routes/admin/leave-monetizations';
 import * as adminLeaveRequests from '@/routes/admin/leave-requests';
@@ -67,13 +70,32 @@ const pendingAssetRequests = computed<number>(
     () => (page.props.pendingAssetRequests as number | undefined) ?? 0,
 );
 
+const newApplications = computed<number>(
+    () => (page.props.newApplications as number | undefined) ?? 0,
+);
+
+const pendingDeclaration = computed<boolean>(
+    () => page.props.pendingDeclaration === true,
+);
+
 /** Only the queues with something waiting, so the bell never lists empty work. */
 const approvalItems = computed<ApprovalItem[]>(() => {
     const { leaves, changeRequests, monetizations } = approvals.value;
     const items: ApprovalItem[] = [];
 
-    // The user's own signature comes first: it is the only item here that
-    // nobody else can clear for them.
+    // The user's own obligations come first: nobody else can clear these for
+    // them, and the 201 declaration blocks nothing, so without a prompt it is
+    // simply never done.
+    if (pendingDeclaration.value) {
+        items.push({
+            key: 'declaration',
+            icon: FileSignature,
+            message:
+                'Your Employee Information Sheet needs your certification.',
+            href: my201File.url(),
+        });
+    }
+
     if (pendingAgreements.value > 0) {
         items.push({
             key: 'agreements',
@@ -116,6 +138,17 @@ const approvalItems = computed<ApprovalItem[]>(() => {
             icon: Inbox,
             message: `${pendingAssetRequests.value} asset ${pendingAssetRequests.value === 1 ? 'request' : 'requests'} awaiting review.`,
             href: adminRequests.index().url,
+        });
+    }
+
+    if (newApplications.value > 0) {
+        items.push({
+            key: 'applications',
+            icon: UserPlus,
+            message: `${newApplications.value} new job ${newApplications.value === 1 ? 'application' : 'applications'} to review.`,
+            // Filtered to the ones nobody has triaged, which is what the count
+            // counts -- landing on the full list would not match the badge.
+            href: adminApplications.index({ query: { status: 'new' } }).url,
         });
     }
 

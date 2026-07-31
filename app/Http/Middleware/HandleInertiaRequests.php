@@ -2,11 +2,13 @@
 
 namespace App\Http\Middleware;
 
+use App\Enums\ApplicationStatus;
 use App\Enums\IssuanceStatus;
 use App\Enums\LeaveStatus;
 use App\Enums\Module;
 use App\Models\AssetRequest;
 use App\Models\EmployeeChangeRequest;
+use App\Models\JobApplication;
 use App\Models\LeaveMonetization;
 use App\Models\LeaveRequest;
 use App\Models\TimeEntry;
@@ -60,6 +62,7 @@ class HandleInertiaRequests extends Middleware
             'hrApprovals' => fn () => $this->hrApprovals($request),
             'pendingAgreements' => fn () => $this->pendingAgreements($request),
             'pendingAssetRequests' => fn () => $this->pendingAssetRequests($request),
+            'newApplications' => fn () => $this->newApplications($request),
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
         ];
     }
@@ -114,6 +117,22 @@ class HandleInertiaRequests extends Middleware
         }
 
         return AssetRequest::pending()->count();
+    }
+
+    /**
+     * Applications nobody has triaged yet, for the header bell. Scoped to
+     * Recruitment rather than every admin: that is the module that owns
+     * /admin/applications, so anyone else would only get a 403 from the link.
+     */
+    private function newApplications(Request $request): int
+    {
+        $user = $request->user();
+
+        if ($user === null || ! $user->canAccessModule(Module::Recruitment)) {
+            return 0;
+        }
+
+        return JobApplication::where('status', ApplicationStatus::New)->count();
     }
 
     /**
