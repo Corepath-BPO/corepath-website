@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Http\Middleware\HandleInertiaRequests;
 use App\Mail\MicrosoftGraphTransport;
 use App\Services\ResumeScreening\ClaudeResumeScreener;
 use App\Services\ResumeScreening\OpenAiResumeScreener;
@@ -12,9 +13,45 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
+use Inertia\ExceptionResponse;
+use Inertia\Inertia;
 
 class AppServiceProvider extends ServiceProvider
 {
+    /**
+     * Copy for the statuses worth explaining. Anything not listed keeps
+     * Laravel's default response rather than being dressed up as a friendly
+     * page -- an unexpected status is a bug to see, not to smooth over.
+     *
+     * @var array<int, array{title: string, message: string}>
+     */
+    private const ERROR_PAGES = [
+        403 => [
+            'title' => 'You do not have access to this page',
+            'message' => 'Your account is not permitted to view this. If you think it should be, ask an administrator to check your access.',
+        ],
+        404 => [
+            'title' => 'We could not find that page',
+            'message' => 'The page may have been moved or removed, or the link that brought you here may be out of date.',
+        ],
+        419 => [
+            'title' => 'Your session expired',
+            'message' => 'You were away long enough that we signed you out for safety. Refresh the page and sign in again to carry on.',
+        ],
+        429 => [
+            'title' => 'Too many requests',
+            'message' => 'That came through faster than we allow. Wait a moment and try again.',
+        ],
+        500 => [
+            'title' => 'Something went wrong on our end',
+            'message' => 'This is our fault, not yours. The problem has been logged and our team will look into it.',
+        ],
+        503 => [
+            'title' => 'We are down for maintenance',
+            'message' => 'We are making a short update and will be back shortly. Please try again in a few minutes.',
+        ],
+    ];
+
     /**
      * Register any application services.
      */
@@ -43,6 +80,46 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->configureDefaults();
         $this->registerMicrosoftGraphMailer();
+        $this->registerInertiaErrorPages();
+    }
+
+    /**
+     * Render HTTP errors as a branded Inertia page.
+     *
+     * Without this an Inertia visit that fails gets Laravel's own error
+     * response, which the client cannot merge into the page: in production
+     * that reads as a blank screen, and in development it lands in a modal
+     * over whatever you were looking at.
+     */
+    protected function registerInertiaErrorPages(): void
+    {
+        Inertia::handleExceptionsUsing(function (ExceptionResponse $response): ?ExceptionResponse {
+            $status = $response->statusCode();
+
+            if (! array_key_exists($status, self::ERROR_PAGES)) {
+                return null;
+            }
+
+            // A 5xx in development means a stack trace is more useful than an
+            // apology; 4xx carry no trace worth reading, so those stay branded
+            // everywhere and can be checked locally.
+            if ($status >= 500 && config('app.debug')) {
+                return null;
+            }
+
+            return $response
+                ->render('Error', [
+                    'status' => $status,
+                    'title' => self::ERROR_PAGES[$status]['title'],
+                    'message' => self::ERROR_PAGES[$status]['message'],
+                ])
+                // Gives the page the right asset version and root view.
+                // Shared data is deliberately NOT included: those props query
+                // the database, so on a 500 caused by the database being down
+                // the error page would throw on its way to explaining the
+                // error, leaving the blank screen it exists to replace.
+                ->usingMiddleware(HandleInertiaRequests::class);
+        });
     }
 
     /**
