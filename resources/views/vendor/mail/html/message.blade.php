@@ -21,7 +21,9 @@
 {{-- Footer --}}
 <x-slot:footer>
 <x-mail::footer>
-© {{ date('Y') }} {{ config('app.name') }}. {{ __('All rights reserved.') }}
+**CorePathBPO.com Corp** — dedicated offshore teams with office, HR, IT, payroll, and infrastructure support.
+
+© {{ date('Y') }} CorePathBPO.com Corp. {{ __('All rights reserved.') }}
 </x-mail::footer>
 </x-slot:footer>
 </x-mail::layout>

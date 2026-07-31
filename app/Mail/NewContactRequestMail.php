@@ -35,12 +35,7 @@ class NewContactRequestMail extends Mailable
      */
     public function content(): Content
     {
-        return new Content(
-            view: 'mail.contact-requests.new',
-            with: [
-                'logoUrl' => 'https://corepathbpo.com/logo-transparent.png',
-            ],
-        );
+        return new Content(markdown: 'mail.contact-requests.new');
     }
 
     /**

@@ -2,11 +2,9 @@
 <tr>
 <td class="header">
 <a href="{{ $url }}" style="display: inline-block;">
-@if (trim($slot) === 'Laravel')
-<img src="https://laravel.com/img/notification-logo-v2.1.png" class="logo" alt="Laravel Logo">
-@else
-{!! $slot !!}
-@endif
+{{-- Absolute and remote on purpose: mail clients cannot resolve a relative
+     asset path, and inlining the logo would bloat every message. --}}
+<img src="https://corepathbpo.com/logo-transparent.png" class="logo" alt="{{ $slot }}">
 </a>
 </td>
 </tr>
