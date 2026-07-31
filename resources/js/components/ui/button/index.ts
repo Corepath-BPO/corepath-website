@@ -16,8 +16,14 @@ export const buttonVariants = cva(
           "bg-primary text-primary-foreground hover:bg-primary/90",
         destructive:
           "bg-destructive text-white hover:bg-destructive/90 focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40 dark:bg-destructive/60",
+        // Deviation from stock shadcn-vue: text-foreground. Stock sets a
+        // background but no text colour, so the label inherits from whatever
+        // contains it -- inside PageHeader's coloured banner that is
+        // text-white, giving white on white in light mode. Naming the colour
+        // makes the button legible wherever it is placed; in an ordinary
+        // container it is the value it already inherited.
         outline:
-          "border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:bg-input/30 dark:border-input dark:hover:bg-input/50",
+          "border bg-background text-foreground shadow-xs hover:bg-accent hover:text-accent-foreground dark:bg-input/30 dark:border-input dark:hover:bg-input/50",
         secondary:
           "bg-secondary text-secondary-foreground hover:bg-secondary/80",
         ghost:
