@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Enums\ApplicationStatus;
+use App\Enums\Module;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreJobApplicationNoteRequest;
 use App\Http\Requests\StoreJobApplicationRequest;
@@ -12,9 +13,11 @@ use App\Mail\NewJobApplicationMail;
 use App\Models\JobApplication;
 use App\Models\JobApplicationDocument;
 use App\Models\JobPosting;
+use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -54,11 +57,7 @@ class JobApplicationController extends Controller
 
         ScreenJobApplication::dispatch($application);
 
-        $recipient = config('app.env') === 'local'
-            ? 'it@texasrenters.com'
-            : 'john@corepathbpo.com';
-
-        Mail::to($recipient)->send(new NewJobApplicationMail($application));
+        $this->notifyRecruiters($application);
 
         Inertia::flash('toast', [
             'type' => 'success',
@@ -70,6 +69,35 @@ class JobApplicationController extends Controller
         // submission failed.
         return to_route('careers.show', $jobPosting)
             ->with('application_submitted', true);
+    }
+
+    /**
+     * Notifies everyone who can act on the application -- admins granted the
+     * Recruitment module, which is the module that owns /admin/applications.
+     * Addressing anyone else would send a link they can only get a 403 from.
+     *
+     * Each recipient is mailed separately so the recruiters' addresses are not
+     * disclosed to one another in a shared To: header.
+     */
+    private function notifyRecruiters(JobApplication $application): void
+    {
+        $recruiters = User::query()
+            ->withModuleAccess(Module::Recruitment)
+            ->get(['id', 'name', 'email']);
+
+        if ($recruiters->isEmpty()) {
+            // Silence here would look identical to "nobody has applied yet",
+            // so the gap is recorded rather than swallowed.
+            Log::warning('Job application received but no user has Recruitment module access to notify.', [
+                'application_id' => $application->id,
+            ]);
+
+            return;
+        }
+
+        foreach ($recruiters as $recruiter) {
+            Mail::to($recruiter)->send(new NewJobApplicationMail($application));
+        }
     }
 
     /**

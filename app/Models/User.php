@@ -8,6 +8,8 @@ use App\Enums\UserRole;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -73,6 +75,21 @@ class User extends Authenticatable
         $value = $module instanceof Module ? $module->value : $module;
 
         return in_array($value, $this->module_access ?? [], true);
+    }
+
+    /**
+     * The database-side counterpart of canAccessModule(), for addressing
+     * notifications to everyone who can act on them. Mirrors that method's two
+     * conditions -- admin, and the module granted -- so a recipient is never
+     * emailed a link they would only get a 403 from.
+     *
+     * @param  Builder<User>  $query
+     */
+    #[Scope]
+    protected function withModuleAccess(Builder $query, Module $module): void
+    {
+        $query->where('is_admin', true)
+            ->whereJsonContains('module_access', $module->value);
     }
 
     public function isStaff(): bool

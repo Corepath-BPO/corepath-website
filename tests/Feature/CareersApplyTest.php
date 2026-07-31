@@ -7,6 +7,7 @@ use App\Jobs\ScreenJobApplication;
 use App\Mail\NewJobApplicationMail;
 use App\Models\JobApplication;
 use App\Models\JobPosting;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Mail;
@@ -75,8 +76,55 @@ test('a visitor can apply to an open posting', function () {
         ->and($application->preferred_contact)->toBe(PreferredContactMethod::Email);
 
     Storage::disk('local')->assertExists($application->resume_path);
-    Mail::assertSent(NewJobApplicationMail::class);
     Queue::assertPushed(ScreenJobApplication::class);
+});
+
+test('every recruiter is notified, and nobody else', function () {
+    $posting = JobPosting::factory()->create();
+
+    $recruiter = User::factory()->create(['is_admin' => true, 'module_access' => ['recruitment']]);
+    $alsoRecruiter = User::factory()->create(['is_admin' => true, 'module_access' => ['hr', 'recruitment']]);
+    // Module access is what gates /admin/applications, so an HR-only admin and
+    // a staff account would both only get a 403 from the link.
+    $hrOnly = User::factory()->create(['is_admin' => true, 'module_access' => ['hr']]);
+    $staff = User::factory()->create(['is_admin' => false, 'module_access' => ['recruitment']]);
+
+    $this->post(route('careers.apply', $posting), applicationPayload());
+
+    Mail::assertSent(NewJobApplicationMail::class, 2);
+
+    foreach ([$recruiter, $alsoRecruiter] as $notified) {
+        Mail::assertSent(
+            NewJobApplicationMail::class,
+            fn (NewJobApplicationMail $mail) => $mail->hasTo($notified->email),
+        );
+    }
+
+    foreach ([$hrOnly, $staff] as $excluded) {
+        Mail::assertNotSent(
+            NewJobApplicationMail::class,
+            fn (NewJobApplicationMail $mail) => $mail->hasTo($excluded->email),
+        );
+    }
+});
+
+test('recruiters are mailed separately so their addresses are not disclosed', function () {
+    $posting = JobPosting::factory()->create();
+    User::factory()->count(3)->create(['is_admin' => true, 'module_access' => ['recruitment']]);
+
+    $this->post(route('careers.apply', $posting), applicationPayload());
+
+    // Three separate messages, not one with three names in the To: header.
+    Mail::assertSent(NewJobApplicationMail::class, 3);
+});
+
+test('an application is still stored when there is no recruiter to notify', function () {
+    $posting = JobPosting::factory()->create();
+
+    $this->post(route('careers.apply', $posting), applicationPayload())->assertRedirect();
+
+    expect(JobApplication::query()->count())->toBe(1);
+    Mail::assertNothingSent();
 });
 
 test('a submitted application lands on a confirmation, not an empty form', function () {
