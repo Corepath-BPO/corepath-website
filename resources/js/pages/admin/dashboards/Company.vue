@@ -6,6 +6,7 @@ import {
     Image,
     Mail,
     MessageSquareQuote,
+    Newspaper,
     TrendingUp,
     Users,
 } from 'lucide-vue-next';
@@ -13,19 +14,22 @@ import { computed, ref } from 'vue';
 import PageHeader from '@/components/PageHeader.vue';
 import { Card } from '@/components/ui/card';
 import { dashboard as companyDashboard } from '@/routes/admin/company';
-import * as adminContactRequests from '@/routes/admin/contact-requests';
+import * as adminConsultations from '@/routes/admin/consultations';
 import * as adminPartnerLogos from '@/routes/admin/partner-logos';
+import * as adminPosts from '@/routes/admin/posts';
 import * as adminTestimonials from '@/routes/admin/testimonials';
 import * as adminUsers from '@/routes/admin/users';
 
 const props = defineProps<{
     stats: {
-        contactRequests: number;
-        newContactRequests: number;
+        consultations: number;
+        newConsultations: number;
         testimonials: number;
         publishedTestimonials: number;
         partnerLogos: number;
         activePartnerLogos: number;
+        posts: number;
+        livePosts: number;
         users: number;
         admins: number;
     };
@@ -157,9 +161,29 @@ const formatChartDate = (iso: string) => {
             description="Marketing site content, leads, and traffic."
         />
 
-        <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+        <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
             <Link
-                :href="adminContactRequests.index().url"
+                :href="adminPosts.index().url"
+                class="group rounded-xl border border-rose-500/20 bg-gradient-to-br from-rose-500/15 to-rose-500/5 p-5 transition hover:shadow-md"
+            >
+                <div class="flex items-center justify-between">
+                    <div
+                        class="grid h-10 w-10 place-items-center rounded-lg bg-rose-500/20 text-rose-600 dark:text-rose-400"
+                    >
+                        <Newspaper class="h-5 w-5" />
+                    </div>
+                    <ArrowRight
+                        class="h-4 w-4 text-rose-600/60 transition group-hover:translate-x-0.5"
+                    />
+                </div>
+                <p class="mt-4 text-3xl font-black">{{ stats.posts }}</p>
+                <p class="text-xs font-medium text-muted-foreground">
+                    Blog Posts · {{ stats.livePosts }} live
+                </p>
+            </Link>
+
+            <Link
+                :href="adminConsultations.index().url"
                 class="group rounded-xl border border-sky-500/20 bg-gradient-to-br from-sky-500/15 to-sky-500/5 p-5 transition hover:shadow-md"
             >
                 <div class="flex items-center justify-between">
@@ -173,10 +197,10 @@ const formatChartDate = (iso: string) => {
                     />
                 </div>
                 <p class="mt-4 text-3xl font-black">
-                    {{ stats.contactRequests }}
+                    {{ stats.consultations }}
                 </p>
                 <p class="text-xs font-medium text-muted-foreground">
-                    Contact Requests · {{ stats.newContactRequests }} new
+                    Consultations · {{ stats.newConsultations }} new
                 </p>
             </Link>
 

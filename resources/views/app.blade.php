@@ -3,11 +3,16 @@
     $seoOrg = config('seo.organization', []);
     $seoRouteName = optional(request()->route())->getName();
     $seoPage = config("seo.pages.{$seoRouteName}", []);
-    $seoTitle = $seoPage['title'] ?? $seoDefaults['title'];
-    $seoDescription = $seoPage['description'] ?? $seoDefaults['description'];
-    $seoImagePath = $seoPage['image'] ?? $seoDefaults['image'];
+    // Metadata a controller shared for one record rather than for the route --
+    // a blog article, say, whose title cannot live in config/seo.php. SSR is
+    // off, so this is the only copy a crawler ever sees.
+    $seoOverrides = request()->attributes->get('seoOverrides', []);
+    $seoTitle = $seoOverrides['title'] ?? $seoPage['title'] ?? $seoDefaults['title'];
+    $seoDescription = $seoOverrides['description'] ?? $seoPage['description'] ?? $seoDefaults['description'];
+    $seoImagePath = $seoOverrides['image'] ?? $seoPage['image'] ?? $seoDefaults['image'];
+    $seoType = $seoOverrides['type'] ?? 'website';
     $seoSiteUrl = rtrim($seoDefaults['site_url'], '/');
-    $seoCanonical = $seoPage['canonical'] ?? ($seoSiteUrl . '/' . ltrim(request()->path(), '/'));
+    $seoCanonical = $seoOverrides['canonical'] ?? $seoPage['canonical'] ?? ($seoSiteUrl . '/' . ltrim(request()->path(), '/'));
     $seoCanonical = rtrim($seoCanonical, '/') ?: $seoSiteUrl;
     $seoImage = str_starts_with($seoImagePath, 'http')
         ? $seoImagePath
@@ -142,7 +147,7 @@
             <title data-inertia>{{ $seoTitle }}</title>
             <meta data-inertia head-key="description" name="description" content="{{ $seoDescription }}">
             <link data-inertia head-key="canonical" rel="canonical" href="{{ $seoCanonical }}">
-            <meta data-inertia head-key="og:type" property="og:type" content="website">
+            <meta data-inertia head-key="og:type" property="og:type" content="{{ $seoType }}">
             <meta data-inertia head-key="og:site_name" property="og:site_name" content="{{ $seoDefaults['site_name'] }}">
             <meta data-inertia head-key="og:title" property="og:title" content="{{ $seoTitle }}">
             <meta data-inertia head-key="og:description" property="og:description" content="{{ $seoDescription }}">
@@ -153,6 +158,10 @@
             <meta data-inertia head-key="twitter:description" name="twitter:description" content="{{ $seoDescription }}">
             <meta data-inertia head-key="twitter:image" name="twitter:image" content="{{ $seoImage }}">
         </x-inertia::head>
+
+        @if (isset($seoOverrides['schema']))
+            @php($seoSchemas[] = $seoOverrides['schema'])
+        @endif
 
         @foreach ($seoSchemas as $i => $schema)
             <script type="application/ld+json">{!! json_encode($schema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>

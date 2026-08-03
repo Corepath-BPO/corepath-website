@@ -26,7 +26,7 @@ test('hr-only admin is blocked from recruitment and company', function () {
 
     $this->actingAs($hr)->get(route('admin.staff.index'))->assertOk();
     $this->actingAs($hr)->get(route('admin.careers.index'))->assertForbidden();
-    $this->actingAs($hr)->get(route('admin.contact-requests.index'))->assertForbidden();
+    $this->actingAs($hr)->get(route('admin.consultations.index'))->assertForbidden();
 });
 
 test('inventory-only admin reaches inventory but not other modules', function () {

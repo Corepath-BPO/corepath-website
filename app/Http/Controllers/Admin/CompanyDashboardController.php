@@ -3,9 +3,10 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\ContactRequest;
+use App\Models\Consultation;
 use App\Models\PageView;
 use App\Models\PartnerLogo;
+use App\Models\Post;
 use App\Models\Testimonial;
 use App\Models\User;
 use Illuminate\Support\Carbon;
@@ -17,18 +18,21 @@ class CompanyDashboardController extends Controller
 {
     public function __invoke(): Response
     {
-        $contactRequestsTableExists = Schema::hasTable('contact_requests');
+        $consultationsTableExists = Schema::hasTable('contact_requests');
         $testimonialsTableExists = Schema::hasTable('testimonials');
         $partnerLogosTableExists = Schema::hasTable('partner_logos');
+        $postsTableExists = Schema::hasTable('posts');
 
         return Inertia::render('admin/dashboards/Company', [
             'stats' => [
-                'contactRequests' => $contactRequestsTableExists ? ContactRequest::count() : 0,
-                'newContactRequests' => $contactRequestsTableExists ? ContactRequest::where('status', 'new')->count() : 0,
+                'consultations' => $consultationsTableExists ? Consultation::count() : 0,
+                'newConsultations' => $consultationsTableExists ? Consultation::where('status', 'new')->count() : 0,
                 'testimonials' => $testimonialsTableExists ? Testimonial::count() : 0,
                 'publishedTestimonials' => $testimonialsTableExists ? Testimonial::where('is_published', true)->count() : 0,
                 'partnerLogos' => $partnerLogosTableExists ? PartnerLogo::count() : 0,
                 'activePartnerLogos' => $partnerLogosTableExists ? PartnerLogo::where('is_active', true)->count() : 0,
+                'posts' => $postsTableExists ? Post::count() : 0,
+                'livePosts' => $postsTableExists ? Post::query()->live()->count() : 0,
                 'users' => User::count(),
                 'admins' => User::where('is_admin', true)->count(),
             ],

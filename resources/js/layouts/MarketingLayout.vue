@@ -19,6 +19,7 @@ import {
     login,
     services,
 } from '@/routes';
+import * as blog from '@/routes/blog';
 import * as careers from '@/routes/careers';
 
 const props = withDefaults(
@@ -67,6 +68,7 @@ const navItems = computed(() => [
     { label: 'About', href: about.url() },
     { label: 'Services', href: services.url() },
     { label: 'Careers', href: careers.index.url() },
+    { label: 'Blog', href: blog.index.url() },
     { label: 'How It Works', href: howItWorks.url() },
     { label: 'FAQ', href: faq.url() },
     { label: 'Contact', href: contact.url() },

@@ -2,13 +2,13 @@
 import { Head, router } from '@inertiajs/vue3';
 import { Mail, Search, Trash2 } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
-import { destroy } from '@/actions/App/Http/Controllers/Admin/ContactRequestController';
+import { destroy } from '@/actions/App/Http/Controllers/Admin/ConsultationController';
 import PageHeader from '@/components/PageHeader.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useConfirm } from '@/composables/useConfirm';
 import { dashboard } from '@/routes';
-import * as adminContactRequests from '@/routes/admin/contact-requests';
+import * as adminConsultations from '@/routes/admin/consultations';
 
 const { confirm } = useConfirm();
 
@@ -52,8 +52,8 @@ const filteredRequests = computed(() => {
 
 const deleteRequest = async (requestId: number) => {
     const ok = await confirm({
-        title: 'Delete contact request?',
-        message: 'This permanently removes the contact request.',
+        title: 'Delete consultation?',
+        message: 'This permanently removes the consultation request.',
         confirmLabel: 'Delete',
     });
 
@@ -71,8 +71,8 @@ defineOptions({
         breadcrumbs: [
             { title: 'Dashboard', href: dashboard() },
             {
-                title: 'Contact Requests',
-                href: adminContactRequests.index(),
+                title: 'Consultations',
+                href: adminConsultations.index(),
             },
         ],
     },
@@ -80,12 +80,12 @@ defineOptions({
 </script>
 
 <template>
-    <Head title="Contact Requests" />
+    <Head title="Consultations" />
 
     <div class="flex flex-1 flex-col gap-6 p-4">
         <PageHeader
-            title="Contact Requests"
-            description="Submissions from the public contact form."
+            title="Consultations"
+            description="Clients who asked for a consultation through the contact form."
         />
 
         <div class="flex sm:justify-end">
@@ -111,11 +111,11 @@ defineOptions({
             >
                 <Mail class="h-5 w-5" />
             </div>
-            <p class="text-sm font-medium">No contact requests yet</p>
+            <p class="text-sm font-medium">No consultation requests yet</p>
             <p class="max-w-sm text-xs text-muted-foreground">
                 {{
                     search
-                        ? 'No contact requests match your search.'
+                        ? 'No consultation requests match your search.'
                         : 'When visitors submit the contact form on your website, requests will appear here.'
                 }}
             </p>

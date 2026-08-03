@@ -9,7 +9,7 @@ import {
     Phone,
     Send,
 } from 'lucide-vue-next';
-import { store as storeContactRequest } from '@/actions/App/Http/Controllers/ContactRequestController';
+import { store as storeConsultation } from '@/actions/App/Http/Controllers/ConsultationController';
 import InputError from '@/components/InputError.vue';
 import DecorShape from '@/components/marketing/DecorShape.vue';
 import TypewriterText from '@/components/marketing/TypewriterText.vue';
@@ -28,7 +28,7 @@ const form = useForm({
 });
 
 const submitForm = () => {
-    form.submit(storeContactRequest(), {
+    form.submit(storeConsultation(), {
         preserveScroll: true,
         onSuccess: () => form.reset(),
     });

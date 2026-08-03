@@ -2,7 +2,7 @@
 
 namespace App\Models;
 
-use Database\Factories\ContactRequestFactory;
+use Database\Factories\ConsultationFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -19,10 +19,20 @@ use Illuminate\Database\Eloquent\Model;
     'user_agent',
     'read_at',
 ])]
-class ContactRequest extends Model
+class Consultation extends Model
 {
-    /** @use HasFactory<ContactRequestFactory> */
+    /** @use HasFactory<ConsultationFactory> */
     use HasFactory;
+
+    /**
+     * These were called contact requests until the queue was renamed to match
+     * what they actually are: clients asking for a consultation. Only the name
+     * changed, so the table keeps holding the submissions it always has --
+     * renaming it would buy nothing and rewrite live records to get it.
+     *
+     * @var string
+     */
+    protected $table = 'contact_requests';
 
     /**
      * Get the attributes that should be cast.

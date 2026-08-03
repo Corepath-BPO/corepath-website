@@ -2,18 +2,18 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Requests\StoreContactRequest;
-use App\Mail\NewContactRequestMail;
-use App\Models\ContactRequest;
+use App\Http\Requests\StoreConsultationRequest;
+use App\Mail\NewConsultationMail;
+use App\Models\Consultation;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Mail;
 use Inertia\Inertia;
 
-class ContactRequestController extends Controller
+class ConsultationController extends Controller
 {
-    public function store(StoreContactRequest $request): RedirectResponse
+    public function store(StoreConsultationRequest $request): RedirectResponse
     {
-        $contactRequest = ContactRequest::create([
+        $consultation = Consultation::create([
             ...$request->validated(),
             'ip_address' => $request->ip(),
             'user_agent' => $request->userAgent(),
@@ -23,7 +23,7 @@ class ContactRequestController extends Controller
             ? 'it@texasrenters.com'
             : 'john@corepathbpo.com';
 
-        Mail::to($recipient)->send(new NewContactRequestMail($contactRequest));
+        Mail::to($recipient)->send(new NewConsultationMail($consultation));
 
         Inertia::flash('toast', [
             'type' => 'success',

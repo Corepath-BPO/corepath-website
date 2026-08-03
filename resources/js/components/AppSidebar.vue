@@ -12,6 +12,7 @@ import {
     ClipboardList,
     Clock,
     FileText,
+    FolderTree,
     IdCard,
     Image,
     Inbox,
@@ -21,6 +22,7 @@ import {
     Mail,
     Megaphone,
     MessageSquareQuote,
+    Newspaper,
     Package,
     Settings2,
     UserPlus,
@@ -29,6 +31,7 @@ import {
     FileClock,
 } from 'lucide-vue-next';
 import { computed, onMounted, watch } from 'vue';
+import { show as my201File } from '@/actions/App/Http/Controllers/Employee/My201FileController';
 import AppLogo from '@/components/AppLogo.vue';
 import NavMain from '@/components/NavMain.vue';
 import NavUser from '@/components/NavUser.vue';
@@ -49,7 +52,6 @@ import {
 } from '@/components/ui/sidebar';
 import { isWorkspace, useWorkspace } from '@/composables/useWorkspace';
 import type { Workspace } from '@/composables/useWorkspace';
-import { show as my201File } from '@/actions/App/Http/Controllers/Employee/My201FileController';
 import { dashboard, myAssets, myTime } from '@/routes';
 import * as adminAccounts from '@/routes/admin/accounts';
 import * as adminAnnouncements from '@/routes/admin/announcements';
@@ -57,7 +59,8 @@ import * as adminApplications from '@/routes/admin/applications';
 import * as adminAssets from '@/routes/admin/assets';
 import * as adminAttendance from '@/routes/admin/attendance';
 import * as adminCareers from '@/routes/admin/careers';
-import * as adminContactRequests from '@/routes/admin/contact-requests';
+import * as adminChangeRequests from '@/routes/admin/change-requests';
+import * as adminConsultations from '@/routes/admin/consultations';
 import * as adminDepartments from '@/routes/admin/departments';
 import * as adminHr from '@/routes/admin/hr';
 import * as adminIssuances from '@/routes/admin/issuances';
@@ -65,8 +68,9 @@ import * as adminLeaveMonetizations from '@/routes/admin/leave-monetizations';
 import * as adminLeaveRequests from '@/routes/admin/leave-requests';
 import * as adminPartnerLogos from '@/routes/admin/partner-logos';
 import * as adminPositions from '@/routes/admin/positions';
+import * as adminPostCategories from '@/routes/admin/post-categories';
+import * as adminPosts from '@/routes/admin/posts';
 import * as adminRequests from '@/routes/admin/requests';
-import * as adminChangeRequests from '@/routes/admin/change-requests';
 import * as adminStaff from '@/routes/admin/staff';
 import * as adminTestimonials from '@/routes/admin/testimonials';
 import * as adminUsers from '@/routes/admin/users';
@@ -233,9 +237,15 @@ const inventoryNavItems = computed<NavItem[]>(() => [
 ]);
 
 const websiteNavItems: NavItem[] = [
+    { title: 'Blog', href: adminPosts.index(), icon: Newspaper },
     {
-        title: 'Contact Requests',
-        href: adminContactRequests.index(),
+        title: 'Blog Categories',
+        href: adminPostCategories.index(),
+        icon: FolderTree,
+    },
+    {
+        title: 'Consultations',
+        href: adminConsultations.index(),
         icon: Mail,
     },
     {

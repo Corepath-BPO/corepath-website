@@ -7,7 +7,7 @@ use App\Http\Controllers\Admin\AssetRequestController as AdminAssetRequestContro
 use App\Http\Controllers\Admin\AttendanceController;
 use App\Http\Controllers\Admin\CareerController;
 use App\Http\Controllers\Admin\CompanyDashboardController;
-use App\Http\Controllers\Admin\ContactRequestController;
+use App\Http\Controllers\Admin\ConsultationController;
 use App\Http\Controllers\Admin\DepartmentController;
 use App\Http\Controllers\Admin\EmployeeChangeRequestController as AdminEmployeeChangeRequestController;
 use App\Http\Controllers\Admin\EmployeeSalaryController;
@@ -20,13 +20,17 @@ use App\Http\Controllers\Admin\LeaveController;
 use App\Http\Controllers\Admin\LeaveMonetizationController as AdminLeaveMonetizationController;
 use App\Http\Controllers\Admin\PartnerLogoController;
 use App\Http\Controllers\Admin\PositionController;
+use App\Http\Controllers\Admin\PostCategoryController;
+use App\Http\Controllers\Admin\PostController;
+use App\Http\Controllers\Admin\PostImageController;
 use App\Http\Controllers\Admin\RecruitmentDashboardController;
 use App\Http\Controllers\Admin\StaffController;
 use App\Http\Controllers\Admin\TestimonialController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\AssetRequestController;
+use App\Http\Controllers\BlogController;
 use App\Http\Controllers\CareerController as PublicCareerController;
-use App\Http\Controllers\ContactRequestController as PublicContactRequestController;
+use App\Http\Controllers\ConsultationController as PublicConsultationController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Employee\EmployeeChangeRequestController;
 use App\Http\Controllers\Employee\EmployeeChildController;
@@ -70,6 +74,8 @@ Route::middleware('track.pageview')->group(function () {
     Route::inertia('/how-it-works', 'public/HowItWorks')->name('how-it-works');
     Route::inertia('/faq', 'public/Faq')->name('faq');
     Route::inertia('/contact', 'public/Contact')->name('contact');
+    Route::get('/blog', [BlogController::class, 'index'])->name('blog.index');
+    Route::get('/blog/{post:slug}', [BlogController::class, 'show'])->name('blog.show');
     Route::get('/careers', [PublicCareerController::class, 'index'])->name('careers.index');
     Route::get('/careers/{jobPosting:slug}', [PublicCareerController::class, 'show'])->name('careers.show');
     Route::get('/careers/{jobPosting:slug}/apply', [PublicCareerController::class, 'apply'])->name('careers.apply.form');
@@ -79,7 +85,9 @@ Route::post('/careers/{jobPosting:slug}/apply', [JobApplicationController::class
     ->middleware('throttle:3,10')
     ->name('careers.apply');
 
-Route::post('/contact', [PublicContactRequestController::class, 'store'])
+// The public page stays /contact -- that is what visitors look for and what is
+// indexed. Only the admin queue behind it is named for what it collects.
+Route::post('/contact', [PublicConsultationController::class, 'store'])
     ->middleware('throttle:3,10')
     ->name('contact.store');
 
@@ -172,8 +180,25 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::post('partner-logos', [PartnerLogoController::class, 'store'])->name('partner-logos.store');
             Route::put('partner-logos/{partnerLogo}', [PartnerLogoController::class, 'update'])->name('partner-logos.update');
             Route::delete('partner-logos/{partnerLogo}', [PartnerLogoController::class, 'destroy'])->name('partner-logos.destroy');
-            Route::get('contact-requests', [ContactRequestController::class, 'index'])->name('contact-requests.index');
-            Route::delete('contact-requests/{contactRequest}', [ContactRequestController::class, 'destroy'])->name('contact-requests.destroy');
+            // Blog. Create and edit are full pages rather than dialogs -- an
+            // article is written over several sittings, and a modal cannot
+            // survive a page reload.
+            Route::get('posts', [PostController::class, 'index'])->name('posts.index');
+            Route::get('posts/create', [PostController::class, 'create'])->name('posts.create');
+            Route::post('posts', [PostController::class, 'store'])->name('posts.store');
+            Route::post('posts/images', [PostImageController::class, 'store'])->name('post-images.store');
+            Route::get('posts/{post:id}/edit', [PostController::class, 'edit'])->name('posts.edit');
+            Route::put('posts/{post:id}', [PostController::class, 'update'])->name('posts.update');
+            Route::post('posts/{post:id}/toggle', [PostController::class, 'toggle'])->name('posts.toggle');
+            Route::delete('posts/{post:id}', [PostController::class, 'destroy'])->name('posts.destroy');
+
+            Route::get('post-categories', [PostCategoryController::class, 'index'])->name('post-categories.index');
+            Route::post('post-categories', [PostCategoryController::class, 'store'])->name('post-categories.store');
+            Route::put('post-categories/{postCategory:id}', [PostCategoryController::class, 'update'])->name('post-categories.update');
+            Route::delete('post-categories/{postCategory:id}', [PostCategoryController::class, 'destroy'])->name('post-categories.destroy');
+
+            Route::get('consultations', [ConsultationController::class, 'index'])->name('consultations.index');
+            Route::delete('consultations/{consultation}', [ConsultationController::class, 'destroy'])->name('consultations.destroy');
             Route::get('users', [UserController::class, 'index'])->name('users.index');
             Route::post('users', [UserController::class, 'store'])->name('users.store');
             Route::put('users/{user}', [UserController::class, 'update'])->name('users.update');

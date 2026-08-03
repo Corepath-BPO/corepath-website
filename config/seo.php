@@ -137,6 +137,12 @@ return [
             'sitemap' => ['priority' => 0.7, 'changefreq' => 'monthly'],
         ],
 
+        'blog.index' => [
+            'title' => 'Blog | CorePathBPO',
+            'description' => 'Insights on offshore staffing, outsourcing, and building dedicated teams — written by the CorePathBPO team.',
+            'sitemap' => ['priority' => 0.8, 'changefreq' => 'weekly'],
+        ],
+
         'contact' => [
             'title' => 'Contact | CorePathBPO',
             'description' => 'Get in touch with CorePathBPO. Schedule a consultation and discover how a dedicated offshore team can reduce your cost while scaling your operations.',

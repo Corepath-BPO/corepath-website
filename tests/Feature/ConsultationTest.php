@@ -1,8 +1,8 @@
 <?php
 
-use App\Mail\NewContactRequestMail;
+use App\Mail\NewConsultationMail;
 use App\Mail\NewJobApplicationMail;
-use App\Models\ContactRequest;
+use App\Models\Consultation;
 use App\Models\JobApplication;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -12,7 +12,7 @@ use Inertia\Testing\AssertableInertia as Assert;
 
 uses(RefreshDatabase::class);
 
-test('visitors can submit a contact request', function () {
+test('visitors can submit a consultation request', function () {
     Mail::fake();
 
     $response = $this
@@ -31,9 +31,9 @@ test('visitors can submit a contact request', function () {
         ->assertSessionHas('inertia.flash_data.toast.message')
         ->assertRedirect(route('contact'));
 
-    $contactRequest = ContactRequest::first();
+    $consultation = Consultation::first();
 
-    expect($contactRequest)
+    expect($consultation)
         ->not->toBeNull()
         ->name->toBe('Jane Doe')
         ->email->toBe('jane@example.com')
@@ -41,14 +41,14 @@ test('visitors can submit a contact request', function () {
         ->message->toBe('We need help scaling a support team.')
         ->status->toBe('new');
 
-    Mail::assertSent(NewContactRequestMail::class, function (NewContactRequestMail $mail) use ($contactRequest) {
+    Mail::assertSent(NewConsultationMail::class, function (NewConsultationMail $mail) use ($consultation) {
         return $mail->hasTo('john@corepathbpo.com')
             && $mail->hasReplyTo('jane@example.com')
-            && $mail->contactRequest->is($contactRequest);
+            && $mail->consultation->is($consultation);
     });
 });
 
-test('contact request validation errors are returned', function () {
+test('consultation request validation errors are returned', function () {
     Mail::fake();
 
     $response = $this
@@ -63,11 +63,11 @@ test('contact request validation errors are returned', function () {
         ->assertSessionHasErrors(['name', 'email', 'message'])
         ->assertRedirect(route('contact'));
 
-    expect(ContactRequest::count())->toBe(0);
+    expect(Consultation::count())->toBe(0);
     Mail::assertNothingSent();
 });
 
-test('local contact requests are emailed to the test inbox', function () {
+test('local consultation requests are emailed to the test inbox', function () {
     Mail::fake();
     Config::set('app.env', 'local');
 
@@ -80,17 +80,17 @@ test('local contact requests are emailed to the test inbox', function () {
         ])
         ->assertRedirect(route('contact'));
 
-    Mail::assertSent(NewContactRequestMail::class, 'it@texasrenters.com');
+    Mail::assertSent(NewConsultationMail::class, 'it@texasrenters.com');
 });
 
-test('contact request email uses corepath branding', function () {
+test('consultation request email uses corepath branding', function () {
     // Deliberately wrong: the brand in an email must not depend on APP_NAME.
     // That is per-environment, and a deployment that leaves it at the default
     // -- as .env.example does -- would email customers as "Laravel". Setting it
     // here means the assertion holds regardless of the local .env.
     config()->set('app.name', 'Laravel');
 
-    $contactRequest = ContactRequest::factory()->create([
+    $consultation = Consultation::factory()->create([
         'name' => 'Jane Doe',
         'email' => 'jane@example.com',
         'company' => 'Acme Property Group',
@@ -98,12 +98,12 @@ test('contact request email uses corepath branding', function () {
         'message' => 'We need help scaling a support team.',
     ]);
 
-    $html = (new NewContactRequestMail($contactRequest))->render();
+    $html = (new NewConsultationMail($consultation))->render();
 
     expect($html)
         ->toContain('https://corepathbpo.com/logo-transparent.png')
         ->toContain('CorePathBPO.com Corp')
-        ->toContain('New website request')
+        ->toContain('New consultation request')
         ->toContain('Customer support specialist')
         ->not->toContain('Laravel');
 });
@@ -122,7 +122,7 @@ test('the job application email carries the same branding', function () {
         ->not->toContain('Laravel');
 });
 
-test('contact request submissions are throttled', function () {
+test('consultation request submissions are throttled', function () {
     Mail::fake();
 
     $payload = [
@@ -145,14 +145,14 @@ test('contact request submissions are throttled', function () {
         ->post(route('contact.store'), $payload)
         ->assertStatus(429);
 
-    expect(ContactRequest::count())->toBe(3);
-    Mail::assertSent(NewContactRequestMail::class, 3);
+    expect(Consultation::count())->toBe(3);
+    Mail::assertSent(NewConsultationMail::class, 3);
 });
 
 test('admins can see contact requests', function () {
     $admin = User::factory()->create(['is_admin' => true]);
 
-    ContactRequest::factory()->create([
+    Consultation::factory()->create([
         'name' => 'Jane Doe',
         'email' => 'jane@example.com',
         'company' => 'Acme Property Group',
@@ -162,10 +162,10 @@ test('admins can see contact requests', function () {
 
     $this
         ->actingAs($admin)
-        ->get(route('admin.contact-requests.index'))
+        ->get(route('admin.consultations.index'))
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
-            ->component('admin/contact-requests/Index')
+            ->component('admin/consultations/Index')
             ->has('requests', 1)
             ->where('requests.0.name', 'Jane Doe')
             ->where('requests.0.email', 'jane@example.com')
@@ -175,13 +175,13 @@ test('admins can see contact requests', function () {
 
 test('admins can delete contact requests', function () {
     $admin = User::factory()->create(['is_admin' => true]);
-    $contactRequest = ContactRequest::factory()->create();
+    $consultation = Consultation::factory()->create();
 
     $this
         ->actingAs($admin)
-        ->from(route('admin.contact-requests.index'))
-        ->delete(route('admin.contact-requests.destroy', $contactRequest))
-        ->assertRedirect(route('admin.contact-requests.index'));
+        ->from(route('admin.consultations.index'))
+        ->delete(route('admin.consultations.destroy', $consultation))
+        ->assertRedirect(route('admin.consultations.index'));
 
-    expect($contactRequest->fresh())->toBeNull();
+    expect($consultation->fresh())->toBeNull();
 });

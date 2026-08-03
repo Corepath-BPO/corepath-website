@@ -2,7 +2,7 @@
 
 namespace App\Mail;
 
-use App\Models\ContactRequest;
+use App\Models\Consultation;
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Attachment;
@@ -10,14 +10,14 @@ use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Queue\SerializesModels;
 
-class NewContactRequestMail extends Mailable
+class NewConsultationMail extends Mailable
 {
     use Queueable, SerializesModels;
 
     /**
      * Create a new message instance.
      */
-    public function __construct(public ContactRequest $contactRequest) {}
+    public function __construct(public Consultation $consultation) {}
 
     /**
      * Get the message envelope.
@@ -25,8 +25,8 @@ class NewContactRequestMail extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            replyTo: [$this->contactRequest->email],
-            subject: "New contact request from {$this->contactRequest->name}",
+            replyTo: [$this->consultation->email],
+            subject: "New consultation request from {$this->consultation->name}",
         );
     }
 
@@ -35,7 +35,7 @@ class NewContactRequestMail extends Mailable
      */
     public function content(): Content
     {
-        return new Content(markdown: 'mail.contact-requests.new');
+        return new Content(markdown: 'mail.consultations.new');
     }
 
     /**

@@ -1,5 +1,6 @@
 <?php
 
+use Stevebauman\Purify\Cache\CacheDefinitionCache;
 use Stevebauman\Purify\Definitions\Html5Definition;
 
 return [
@@ -45,6 +46,25 @@ return [
             'HTML.Allowed' => 'h1,h2,h3,h4,h5,h6,b,u,strong,i,em,s,del,a[href|title],ul,ol,li,p[style],br,span,img[width|height|alt|src],blockquote',
             'HTML.ForbiddenElements' => '',
             'CSS.AllowedProperties' => 'font,font-size,font-weight,font-style,font-family,text-decoration,padding-left,color,background-color,text-align',
+            'AutoFormat.AutoParagraph' => false,
+            'AutoFormat.RemoveEmpty' => false,
+        ],
+
+        /*
+         * Blog article bodies. A wider allow-list than the default because the
+         * blog editor offers headings, quotes, code, rules, and inline images,
+         * and anything not listed here is silently dropped on save -- an author
+         * would see their image vanish with no error to explain it.
+         */
+        'post' => [
+            'Core.Encoding' => 'utf-8',
+            'HTML.Doctype' => 'HTML 4.01 Transitional',
+            'HTML.Allowed' => 'h1,h2,h3,h4,h5,h6,p[style],br,hr,b,strong,i,em,u,s,del,code,pre,blockquote,a[href|title|target|rel],ul,ol,li,img[src|alt|title|width|height|class],figure,figcaption,span,table,thead,tbody,tr,th,td',
+            'HTML.ForbiddenElements' => '',
+            // Links written by an editor may open in a new tab; anything else
+            // (a named frame) is stripped.
+            'Attr.AllowedFrameTargets' => '_blank',
+            'CSS.AllowedProperties' => 'font-weight,font-style,text-decoration,text-align',
             'AutoFormat.AutoParagraph' => false,
             'AutoFormat.RemoveEmpty' => false,
         ],
@@ -103,7 +123,7 @@ return [
 
     'serializer' => [
         'driver' => env('CACHE_STORE', env('CACHE_DRIVER', 'file')),
-        'cache' => \Stevebauman\Purify\Cache\CacheDefinitionCache::class,
+        'cache' => CacheDefinitionCache::class,
     ],
 
     // 'serializer' => [

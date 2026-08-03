@@ -2,13 +2,13 @@
 
 namespace Database\Factories;
 
-use App\Models\ContactRequest;
+use App\Models\Consultation;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends Factory<ContactRequest>
+ * @extends Factory<Consultation>
  */
-class ContactRequestFactory extends Factory
+class ConsultationFactory extends Factory
 {
     /**
      * Define the model's default state.

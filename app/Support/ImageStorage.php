@@ -24,6 +24,11 @@ class ImageStorage
         'staff-photos' => [512, 512],
         'partner-logos' => [480, 240],
         'job-banners' => [1600, 900],
+        'post-covers' => [1600, 900],
+        // Body images are not cropped to a banner shape: a portrait photo or a
+        // tall screenshot inside an article is legitimate, so both dimensions
+        // get the same generous bound.
+        'post-images' => [1600, 1600],
     ];
 
     /**
