@@ -1,20 +1,27 @@
 <?php
 
+use App\Enums\ApplicationActivity;
 use App\Enums\ApplicationDocumentType;
 use App\Enums\ApplicationSource;
 use App\Enums\ApplicationStatus;
 use App\Enums\PreferredContactMethod;
+use App\Mail\ApplicationStatusChangedMail;
 use App\Models\JobApplication;
+use App\Models\JobApplicationActivity;
 use App\Models\JobApplicationDocument;
 use App\Models\JobApplicationReference;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia;
 
 uses(RefreshDatabase::class);
 
-beforeEach(fn () => withoutInertiaPageCheck());
+beforeEach(function () {
+    withoutInertiaPageCheck();
+    Mail::fake();
+});
 
 test('non-admin cannot view applications', function () {
     $user = User::factory()->create(['is_admin' => false]);
@@ -45,6 +52,158 @@ test('admin can update status', function () {
         ->assertRedirect();
 
     expect($application->fresh()->status)->toBe(ApplicationStatus::Reviewing);
+});
+
+test('moving an application to a candidate-facing status emails the applicant', function (string $status, string $subject) {
+    $admin = User::factory()->create(['is_admin' => true]);
+    $application = JobApplication::factory()->create([
+        'status' => ApplicationStatus::New,
+        'full_name' => 'Maria Santos',
+        'email' => 'maria@example.com',
+    ]);
+
+    $this->actingAs($admin)
+        ->put(route('admin.applications.update', $application), ['status' => $status]);
+
+    Mail::assertQueued(
+        ApplicationStatusChangedMail::class,
+        fn (ApplicationStatusChangedMail $mail) => $mail->hasTo('maria@example.com')
+            && str_starts_with($mail->envelope()->subject, $subject),
+    );
+})->with([
+    'reviewing' => ['reviewing', 'Your application is under review'],
+    'shortlisted' => ['shortlisted', 'You have been shortlisted'],
+    'rejected' => ['rejected', 'Update on your application'],
+]);
+
+test('hiring does not email the applicant, because the offer is made in person', function () {
+    $admin = User::factory()->create(['is_admin' => true]);
+    $application = JobApplication::factory()->create(['status' => ApplicationStatus::Shortlisted]);
+
+    $this->actingAs($admin)
+        ->put(route('admin.applications.update', $application), ['status' => 'hired']);
+
+    expect($application->fresh()->status)->toBe(ApplicationStatus::Hired);
+    Mail::assertNothingQueued();
+});
+
+test('re-selecting the status an application already has emails nobody', function () {
+    $admin = User::factory()->create(['is_admin' => true]);
+    $application = JobApplication::factory()->create(['status' => ApplicationStatus::Rejected]);
+
+    $this->actingAs($admin)
+        ->put(route('admin.applications.update', $application), ['status' => 'rejected']);
+
+    Mail::assertNothingQueued();
+});
+
+test('the status email speaks to the applicant about their own posting', function () {
+    $application = JobApplication::factory()->create([
+        'status' => ApplicationStatus::Shortlisted,
+        'full_name' => 'Maria Santos',
+    ]);
+
+    $html = (new ApplicationStatusChangedMail($application))->render();
+
+    expect($html)
+        ->toContain('You have been shortlisted')
+        ->toContain('Maria')
+        ->toContain($application->jobPosting->title)
+        ->toContain($application->reference());
+});
+
+test('a rejection reads as a decision, not as a next step', function () {
+    $application = JobApplication::factory()->create(['status' => ApplicationStatus::Rejected]);
+
+    $html = (new ApplicationStatusChangedMail($application))->render();
+
+    // A button here would tell someone who has just been turned down that
+    // there is something left for them to do.
+    expect($html)
+        ->toContain('Update on your application')
+        ->not->toContain('class="button');
+});
+
+test('a status change is written to the activity history with both sides of it', function () {
+    $admin = User::factory()->create(['is_admin' => true, 'name' => 'Alicia Reyes']);
+    $application = JobApplication::factory()->create(['status' => ApplicationStatus::New]);
+
+    $this->actingAs($admin)
+        ->put(route('admin.applications.update', $application), ['status' => 'shortlisted']);
+
+    $activity = $application->activities()->first();
+
+    expect($activity->action)->toBe(ApplicationActivity::StatusChanged)
+        ->and($activity->description())->toBe('Status changed from New to Shortlisted')
+        ->and($activity->actorName())->toBe('Alicia Reyes')
+        ->and($activity->notifiedApplicant())->toBeTrue();
+});
+
+test('a status change that emails nobody is still recorded, and says so', function () {
+    $admin = User::factory()->create(['is_admin' => true]);
+    $application = JobApplication::factory()->create(['status' => ApplicationStatus::Shortlisted]);
+
+    $this->actingAs($admin)
+        ->put(route('admin.applications.update', $application), ['status' => 'hired']);
+
+    $activity = $application->activities()->first();
+
+    expect($activity->description())->toBe('Status changed from Shortlisted to Hired')
+        ->and($activity->notifiedApplicant())->toBeFalse();
+});
+
+test('re-selecting the same status writes no history', function () {
+    $admin = User::factory()->create(['is_admin' => true]);
+    $application = JobApplication::factory()->create(['status' => ApplicationStatus::Reviewing]);
+
+    $this->actingAs($admin)
+        ->put(route('admin.applications.update', $application), ['status' => 'reviewing']);
+
+    expect($application->activities()->count())->toBe(0);
+});
+
+test('adding a note is recorded against whoever wrote it', function () {
+    $admin = User::factory()->create(['is_admin' => true, 'name' => 'Alicia Reyes']);
+    $application = JobApplication::factory()->create();
+
+    $this->actingAs($admin)
+        ->post(route('admin.applications.notes.store', $application), ['body' => 'Strong candidate']);
+
+    $activity = $application->activities()->first();
+
+    expect($activity->action)->toBe(ApplicationActivity::NoteAdded)
+        ->and($activity->actorName())->toBe('Alicia Reyes');
+});
+
+test('the detail page lists the history newest first', function () {
+    $admin = User::factory()->create(['is_admin' => true]);
+    $application = JobApplication::factory()->create();
+
+    JobApplicationActivity::factory()->for($application)->submitted()
+        ->create(['created_at' => now()->subDays(2)]);
+    JobApplicationActivity::factory()->for($application)
+        ->statusChanged(ApplicationStatus::New, ApplicationStatus::Rejected)
+        ->create(['created_at' => now()->subDay()]);
+
+    $this->actingAs($admin)
+        ->get(route('admin.applications.show', $application))
+        ->assertInertia(fn (AssertableInertia $page) => $page
+            ->has('application.activities', 2)
+            ->where('application.activities.0.description', 'Status changed from New to Rejected')
+            ->where('application.activities.0.notified_applicant', true)
+            ->where('application.activities.1.description', 'Application submitted')
+            ->where('application.activities.1.actor', 'Applicant')
+        );
+});
+
+test('deleting an application takes its history with it', function () {
+    $admin = User::factory()->create(['is_admin' => true]);
+    $application = JobApplication::factory()->create();
+    JobApplicationActivity::factory()->for($application)->submitted()->create();
+
+    $this->actingAs($admin)->delete(route('admin.applications.destroy', $application));
+
+    expect(JobApplicationActivity::query()->count())->toBe(0);
 });
 
 test('admin can add a note authored by them', function () {

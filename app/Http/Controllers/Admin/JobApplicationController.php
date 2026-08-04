@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Enums\ApplicationActivity;
 use App\Enums\ApplicationStatus;
 use App\Enums\Module;
 use App\Http\Controllers\Controller;
@@ -9,8 +10,11 @@ use App\Http\Requests\StoreJobApplicationNoteRequest;
 use App\Http\Requests\StoreJobApplicationRequest;
 use App\Http\Requests\UpdateJobApplicationStatusRequest;
 use App\Jobs\ScreenJobApplication;
+use App\Mail\ApplicationReceivedMail;
+use App\Mail\ApplicationStatusChangedMail;
 use App\Mail\NewJobApplicationMail;
 use App\Models\JobApplication;
+use App\Models\JobApplicationActivity;
 use App\Models\JobApplicationDocument;
 use App\Models\JobPosting;
 use App\Models\User;
@@ -55,9 +59,14 @@ class JobApplicationController extends Controller
             return $application;
         });
 
+        $application->recordActivity(ApplicationActivity::Submitted, [
+            'posting' => $jobPosting->title,
+        ]);
+
         ScreenJobApplication::dispatch($application);
 
         $this->notifyRecruiters($application);
+        $this->acknowledgeToApplicant($application);
 
         // Back to the wizard, which answers with a confirmation dialog over the
         // form. Redirecting to the posting instead would drop the applicant
@@ -93,6 +102,17 @@ class JobApplicationController extends Controller
         foreach ($recruiters as $recruiter) {
             Mail::to($recruiter)->send(new NewJobApplicationMail($application));
         }
+    }
+
+    /**
+     * Confirms the submission to the applicant. Queued, so the applicant's
+     * request is not held open while the mail API is called -- and so a mail
+     * outage cannot fail a submission that has already been stored.
+     */
+    private function acknowledgeToApplicant(JobApplication $application): void
+    {
+        Mail::to($application->email, $application->full_name)
+            ->send(new ApplicationReceivedMail($application));
     }
 
     /**
@@ -157,7 +177,13 @@ class JobApplicationController extends Controller
 
     public function show(JobApplication $jobApplication): Response
     {
-        $jobApplication->load(['jobPosting:id,title', 'notes.author:id,name', 'documents', 'references']);
+        $jobApplication->load([
+            'jobPosting:id,title',
+            'notes.author:id,name',
+            'documents',
+            'references',
+            'activities.actor:id,name',
+        ]);
 
         return Inertia::render('admin/applications/Show', [
             'application' => [
@@ -216,17 +242,59 @@ class JobApplicationController extends Controller
                     'author' => $n->author?->name,
                     'created_at' => $n->created_at?->diffForHumans(),
                 ]),
+                'activities' => $jobApplication->activities->map(fn (JobApplicationActivity $a): array => [
+                    'id' => $a->id,
+                    'description' => $a->description(),
+                    'actor' => $a->actorName(),
+                    'notified_applicant' => $a->notifiedApplicant(),
+                    // Both forms: the relative one is what a reviewer scans,
+                    // the exact one is what an audit needs.
+                    'happened_at' => $a->created_at?->diffForHumans(),
+                    'happened_at_exact' => $a->created_at?->toDayDateTimeString(),
+                ]),
             ],
             'statuses' => collect(ApplicationStatus::cases())
-                ->map(fn (ApplicationStatus $s): array => ['value' => $s->value, 'label' => $s->label()]),
+                ->map(fn (ApplicationStatus $s): array => [
+                    'value' => $s->value,
+                    'label' => $s->label(),
+                    // Drives the reviewer's confirmation prompt: an emailed
+                    // status is not something they can take back.
+                    'notifies_applicant' => $s->notifiesApplicant(),
+                ]),
         ]);
     }
 
     public function update(UpdateJobApplicationStatusRequest $request, JobApplication $jobApplication): RedirectResponse
     {
-        $jobApplication->update(['status' => $request->validated('status')]);
+        $previous = $jobApplication->status;
+        $status = $request->enum('status', ApplicationStatus::class);
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => __('Status updated.')]);
+        $jobApplication->update(['status' => $status]);
+
+        // Re-selecting the status an application already has is a no-op the
+        // reviewer did not intend to be seen by anyone, so it must not mail
+        // the applicant a second copy of the same update.
+        $applicantNotified = $status !== $previous && $status->notifiesApplicant();
+
+        if ($applicantNotified) {
+            Mail::to($jobApplication->email, $jobApplication->full_name)
+                ->send(new ApplicationStatusChangedMail($jobApplication));
+        }
+
+        if ($status !== $previous) {
+            $jobApplication->recordActivity(ApplicationActivity::StatusChanged, [
+                'from' => $previous->value,
+                'to' => $status->value,
+                'notified' => $applicantNotified,
+            ]);
+        }
+
+        Inertia::flash('toast', [
+            'type' => 'success',
+            'message' => $applicantNotified
+                ? __('Status updated. :name has been emailed.', ['name' => $jobApplication->full_name])
+                : __('Status updated.'),
+        ]);
 
         return back();
     }
@@ -237,6 +305,8 @@ class JobApplicationController extends Controller
             'user_id' => $request->user()->id,
             'body' => $request->validated('body'),
         ]);
+
+        $jobApplication->recordActivity(ApplicationActivity::NoteAdded);
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Note added.')]);
 

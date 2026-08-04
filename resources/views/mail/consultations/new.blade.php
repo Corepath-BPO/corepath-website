@@ -1,4 +1,8 @@
 <x-mail::message>
+<x-slot:preheader>{{ $consultation->name }}{{ $consultation->company ? ' — '.$consultation->company : '' }} requested a consultation.</x-slot:preheader>
+
+<x-mail::eyebrow>New enquiry</x-mail::eyebrow>
+
 # New consultation request
 
 **{{ $consultation->name }}** asked for a consultation. It has been saved in the admin dashboard.

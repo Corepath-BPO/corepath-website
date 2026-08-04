@@ -8,7 +8,7 @@ import {
     Trash2,
     X,
 } from 'lucide-vue-next';
-import { ref } from 'vue';
+import { ref, watch } from 'vue';
 import {
     destroy,
     storeNote,
@@ -43,6 +43,15 @@ type Note = {
     body: string;
     author: string | null;
     created_at: string | null;
+};
+
+type Activity = {
+    id: number;
+    description: string;
+    actor: string;
+    notified_applicant: boolean;
+    happened_at: string | null;
+    happened_at_exact: string | null;
 };
 
 type SupportingDocument = {
@@ -87,11 +96,16 @@ type Application = {
     documents: SupportingDocument[];
     references: ProfessionalReference[];
     notes: Note[];
+    activities: Activity[];
 };
 
 const props = defineProps<{
     application: Application;
-    statuses: { value: string; label: string }[];
+    statuses: {
+        value: string;
+        label: string;
+        notifies_applicant: boolean;
+    }[];
 }>();
 
 /**
@@ -166,10 +180,41 @@ const previewDocument = (document: SupportingDocument): void => {
     };
 };
 
-const changeStatus = (value: unknown) => {
-    if (typeof value !== 'string') {
+/**
+ * Mirrors the persisted status so a cancelled confirmation snaps the control
+ * back to what the record actually says, instead of leaving the select showing
+ * a status nobody saved.
+ */
+const selectedStatus = ref(props.application.status);
+
+watch(
+    () => props.application.status,
+    (status) => (selectedStatus.value = status),
+);
+
+const changeStatus = async (value: unknown): Promise<void> => {
+    if (typeof value !== 'string' || value === props.application.status) {
         return;
     }
+
+    const target = props.statuses.find((s) => s.value === value);
+
+    // Emailing an applicant cannot be taken back, so the reviewer is told
+    // exactly who is about to be written to before a mis-click sends it.
+    if (target?.notifies_applicant) {
+        const ok = await confirm({
+            title: `Email the applicant?`,
+            message: `Marking ${props.application.full_name} as ${target.label} emails them at ${props.application.email} right away. This cannot be undone.`,
+            confirmLabel: `Mark as ${target.label}`,
+            destructive: value === 'rejected',
+        });
+
+        if (!ok) {
+            return;
+        }
+    }
+
+    selectedStatus.value = value;
 
     router.put(
         update(props.application.id).url,
@@ -520,7 +565,7 @@ defineOptions({
                 >
                     <h2 class="text-sm font-semibold">Status</h2>
                     <Select
-                        :model-value="application.status"
+                        :model-value="selectedStatus"
                         @update:model-value="changeStatus"
                     >
                         <SelectTrigger class="mt-3 w-full"
@@ -531,10 +576,20 @@ defineOptions({
                                 v-for="s in statuses"
                                 :key="s.value"
                                 :value="s.value"
-                                >{{ s.label }}</SelectItem
+                                >{{ s.label
+                                }}<span
+                                    v-if="s.notifies_applicant"
+                                    class="ml-2 text-xs text-muted-foreground"
+                                    >emails applicant</span
+                                ></SelectItem
                             >
                         </SelectContent>
                     </Select>
+                    <p class="mt-3 text-xs text-muted-foreground">
+                        Reviewing, Shortlisted, and Rejected email the applicant
+                        as soon as you set them. Hired does not — make that
+                        offer yourself.
+                    </p>
                 </div>
 
                 <div
@@ -569,6 +624,59 @@ defineOptions({
                             </p>
                         </li>
                     </ul>
+                </div>
+
+                <div
+                    class="rounded-xl border border-sidebar-border/70 bg-card p-5 dark:border-sidebar-border"
+                >
+                    <h2 class="text-sm font-semibold">Activity history</h2>
+                    <p
+                        v-if="application.activities.length === 0"
+                        class="mt-3 text-sm text-muted-foreground"
+                    >
+                        Nothing recorded yet. History starts from the
+                        application's next change.
+                    </p>
+                    <ol v-else class="mt-4 space-y-4">
+                        <li
+                            v-for="activity in application.activities"
+                            :key="activity.id"
+                            class="relative pl-5 text-sm"
+                        >
+                            <!-- Timeline rail: a dot per entry, joined by a
+                                 line that stops at the last one. -->
+                            <span
+                                class="absolute top-1.5 left-0 h-2 w-2 rounded-full"
+                                :class="
+                                    activity.notified_applicant
+                                        ? 'bg-[#7bc043]'
+                                        : 'bg-muted-foreground/40'
+                                "
+                            />
+                            <span
+                                class="absolute top-4 bottom-[-1rem] left-[3px] w-px bg-border last:hidden"
+                            />
+                            <p class="leading-snug">
+                                {{ activity.description }}
+                            </p>
+                            <p class="mt-1 text-xs text-muted-foreground">
+                                {{ activity.actor }} ·
+                                <span
+                                    :title="
+                                        activity.happened_at_exact ?? undefined
+                                    "
+                                >
+                                    {{ activity.happened_at }}
+                                </span>
+                                <span
+                                    v-if="activity.notified_applicant"
+                                    class="text-[#59922f]"
+                                >
+                                    · applicant emailed
+                                </span>
+                            </p>
+                        </li>
+                    </ol>
                 </div>
             </div>
         </div>

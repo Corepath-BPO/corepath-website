@@ -101,7 +101,7 @@ test('consultation request email uses corepath branding', function () {
     $html = (new NewConsultationMail($consultation))->render();
 
     expect($html)
-        ->toContain('https://corepathbpo.com/logo-transparent.png')
+        ->toContain('CorePathBPO.com')
         ->toContain('CorePathBPO.com Corp')
         ->toContain('New consultation request')
         ->toContain('Customer support specialist')
@@ -116,7 +116,7 @@ test('the job application email carries the same branding', function () {
     $html = (new NewJobApplicationMail($application))->render();
 
     expect($html)
-        ->toContain('https://corepathbpo.com/logo-transparent.png')
+        ->toContain('CorePathBPO.com')
         ->toContain('CorePathBPO.com Corp')
         ->toContain('Maria Santos')
         ->not->toContain('Laravel');

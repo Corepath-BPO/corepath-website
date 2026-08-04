@@ -20,4 +20,20 @@ enum ApplicationStatus: string
             self::Hired => 'Hired',
         };
     }
+
+    /**
+     * Whether moving an application *into* this status emails the applicant.
+     *
+     * New is excluded because the acknowledgement is sent when the application
+     * is submitted, not on a transition -- a reviewer moving a record back to
+     * New should not re-send it. Hired is excluded because an offer is made
+     * personally, and an automated "you're hired" would arrive ahead of it.
+     */
+    public function notifiesApplicant(): bool
+    {
+        return match ($this) {
+            self::Reviewing, self::Shortlisted, self::Rejected => true,
+            self::New, self::Hired => false,
+        };
+    }
 }

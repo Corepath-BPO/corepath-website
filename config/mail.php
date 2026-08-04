@@ -119,4 +119,21 @@ return [
         'name' => env('MAIL_FROM_NAME', env('APP_NAME', 'Laravel')),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Monitored Contact Addresses
+    |--------------------------------------------------------------------------
+    |
+    | Mail leaves the no-reply mailbox, so anything that asks a recipient to
+    | get in touch -- reply-to headers and "email us" copy -- must point at a
+    | mailbox somebody reads. Recruitment is separated from general enquiries
+    | so applicants reach HR rather than the sales inbox.
+    |
+    */
+
+    'contacts' => [
+        'general' => env('MAIL_CONTACT_GENERAL', 'john@corepathbpo.com'),
+        'recruitment' => env('MAIL_CONTACT_RECRUITMENT', 'hr@corepathbpo.com'),
+    ],
+
 ];

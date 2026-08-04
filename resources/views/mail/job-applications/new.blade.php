@@ -1,4 +1,8 @@
 <x-mail::message>
+<x-slot:preheader>{{ $application->full_name }} applied for {{ $application->jobPosting->title }}.</x-slot:preheader>
+
+<x-mail::eyebrow>Careers</x-mail::eyebrow>
+
 # New application
 
 **{{ $application->full_name }}** applied for {{ $application->jobPosting->title }}.

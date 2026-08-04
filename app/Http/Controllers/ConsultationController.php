@@ -21,7 +21,7 @@ class ConsultationController extends Controller
 
         $recipient = config('app.env') === 'local'
             ? 'it@texasrenters.com'
-            : 'john@corepathbpo.com';
+            : config('mail.contacts.general');
 
         Mail::to($recipient)->send(new NewConsultationMail($consultation));
 

@@ -1,9 +1,11 @@
 <?php
 
+use App\Enums\ApplicationActivity;
 use App\Enums\ApplicationDocumentType;
 use App\Enums\ApplicationSource;
 use App\Enums\PreferredContactMethod;
 use App\Jobs\ScreenJobApplication;
+use App\Mail\ApplicationReceivedMail;
 use App\Mail\NewJobApplicationMail;
 use App\Models\JobApplication;
 use App\Models\JobPosting;
@@ -124,7 +126,63 @@ test('an application is still stored when there is no recruiter to notify', func
     $this->post(route('careers.apply', $posting), applicationPayload())->assertRedirect();
 
     expect(JobApplication::query()->count())->toBe(1);
-    Mail::assertNothingSent();
+
+    // Nobody holds the Recruitment module, so no recruiter copy goes out --
+    // but the applicant is still acknowledged.
+    Mail::assertNotSent(NewJobApplicationMail::class);
+    Mail::assertQueued(ApplicationReceivedMail::class);
+});
+
+test('a submission opens the application history, with the applicant as the actor', function () {
+    $posting = JobPosting::factory()->create(['title' => 'Accounting Assistant']);
+
+    $this->post(route('careers.apply', $posting), applicationPayload());
+
+    $activity = JobApplication::query()->first()->activities()->first();
+
+    // No signed-in user: the applicant is a visitor, so the entry must name
+    // them rather than leave the actor blank.
+    expect($activity->action)->toBe(ApplicationActivity::Submitted)
+        ->and($activity->user_id)->toBeNull()
+        ->and($activity->actorName())->toBe('Applicant')
+        ->and($activity->description())->toBe('Application submitted');
+});
+
+test('the applicant is emailed an acknowledgement of their own submission', function () {
+    $posting = JobPosting::factory()->create(['title' => 'Accounting Assistant']);
+
+    $this->post(route('careers.apply', $posting), applicationPayload());
+
+    Mail::assertQueued(
+        ApplicationReceivedMail::class,
+        fn (ApplicationReceivedMail $mail) => $mail->hasTo('jane@example.com')
+            && $mail->hasSubject('We received your application — Accounting Assistant'),
+    );
+});
+
+test('the acknowledgement is queued so a mail outage cannot fail a submission', function () {
+    $posting = JobPosting::factory()->create();
+
+    $this->post(route('careers.apply', $posting), applicationPayload());
+
+    // Sent, not queued, would hold the applicant's request open for the length
+    // of a Graph API round trip.
+    Mail::assertNotSent(ApplicationReceivedMail::class);
+    Mail::assertQueued(ApplicationReceivedMail::class, 1);
+});
+
+test('the acknowledgement carries the position, reference and reply-to', function () {
+    $posting = JobPosting::factory()->create(['title' => 'Customer Support Specialist']);
+
+    $this->post(route('careers.apply', $posting), applicationPayload());
+
+    $application = JobApplication::query()->first();
+    $html = (new ApplicationReceivedMail($application))->render();
+
+    expect($html)
+        ->toContain('Customer Support Specialist')
+        ->toContain($application->reference())
+        ->toContain('We received your application');
 });
 
 test('a submitted application returns to the wizard with a confirmation', function () {

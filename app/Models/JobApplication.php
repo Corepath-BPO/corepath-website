@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\ApplicationActivity;
 use App\Enums\ApplicationSource;
 use App\Enums\ApplicationStatus;
 use App\Enums\PreferredContactMethod;
@@ -11,6 +12,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 
 #[Fillable([
@@ -67,6 +69,16 @@ class JobApplication extends Model
     }
 
     /**
+     * A stable, human-readable reference the applicant can quote back to us.
+     * The raw id is not shown on its own because a bare number reads like an
+     * applicant count.
+     */
+    public function reference(): string
+    {
+        return 'CP-'.str_pad((string) $this->id, 5, '0', STR_PAD_LEFT);
+    }
+
+    /**
      * @return BelongsTo<JobPosting, $this>
      */
     public function jobPosting(): BelongsTo
@@ -80,6 +92,32 @@ class JobApplication extends Model
     public function notes(): HasMany
     {
         return $this->hasMany(JobApplicationNote::class)->latest();
+    }
+
+    /**
+     * @return HasMany<JobApplicationActivity, $this>
+     */
+    public function activities(): HasMany
+    {
+        return $this->hasMany(JobApplicationActivity::class)->latest();
+    }
+
+    /**
+     * Append one entry to the application's history.
+     *
+     * The actor defaults to whoever is signed in, and stays null for the
+     * applicant's own submission and for queued screening -- neither of which
+     * runs inside an authenticated request.
+     *
+     * @param  array<string, mixed>  $context
+     */
+    public function recordActivity(ApplicationActivity $action, array $context = []): JobApplicationActivity
+    {
+        return $this->activities()->create([
+            'user_id' => Auth::id(),
+            'action' => $action,
+            'context' => $context === [] ? null : $context,
+        ]);
     }
 
     /**

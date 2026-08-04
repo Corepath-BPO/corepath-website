@@ -2,6 +2,7 @@
 
 namespace App\Jobs;
 
+use App\Enums\ApplicationActivity;
 use App\Models\JobApplication;
 use App\Services\ResumeScreening\ResumeScreener;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -45,9 +46,14 @@ class ScreenJobApplication implements ShouldQueue
                 'fit_summary' => $result->summary,
                 'screening_status' => 'completed',
             ]);
+
+            $application->recordActivity(ApplicationActivity::ScreeningCompleted, [
+                'fit_score' => $result->score,
+            ]);
         } catch (Throwable $e) {
             report($e);
             $application->update(['screening_status' => 'failed']);
+            $application->recordActivity(ApplicationActivity::ScreeningFailed);
         }
     }
 }

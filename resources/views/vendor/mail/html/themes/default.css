@@ -1,20 +1,36 @@
+/* CorePathBPO transactional email theme.
+
+   Laravel inlines this file onto the rendered markup, so every rule here must
+   be an inlinable property on a simple selector. Responsive and pseudo-state
+   rules live in the <style> block of html/layout.blade.php instead. Brand
+   tokens mirror the marketing site: navy #0b2545, green #7bc043. */
+
 /* Base */
 
 body,
 body *:not(html):not(style):not(br):not(tr):not(code) {
     box-sizing: border-box;
     font-family:
-        -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial,
-        sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol';
+        'Inter',
+        -apple-system,
+        BlinkMacSystemFont,
+        'Segoe UI',
+        Roboto,
+        Helvetica,
+        Arial,
+        sans-serif,
+        'Apple Color Emoji',
+        'Segoe UI Emoji';
     position: relative;
 }
 
 body {
     -webkit-text-size-adjust: none;
-    background-color: #f5f7f9;
-    color: #4b6074;
+    -webkit-font-smoothing: antialiased;
+    background-color: #eef2f6;
+    color: #4a5a6a;
     height: 100%;
-    line-height: 1.4;
+    line-height: 1.6;
     margin: 0;
     padding: 0;
     width: 100% !important;
@@ -24,12 +40,13 @@ p,
 ul,
 ol,
 blockquote {
-    line-height: 1.4;
+    line-height: 1.65;
     text-align: start;
 }
 
 a {
-    color: #0b2545;
+    color: #59922f;
+    text-decoration: none;
 }
 
 a img {
@@ -40,31 +57,47 @@ a img {
 
 h1 {
     color: #0b2545;
-    font-size: 22px;
-    font-weight: bold;
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: -0.4px;
+    line-height: 1.3;
     margin-top: 0;
+    margin-bottom: 14px;
     text-align: start;
 }
 
 h2 {
-    font-size: 16px;
-    font-weight: bold;
+    color: #0b2545;
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -0.2px;
+    line-height: 1.4;
     margin-top: 0;
+    margin-bottom: 10px;
     text-align: start;
 }
 
 h3 {
-    font-size: 14px;
-    font-weight: bold;
+    color: #0b2545;
+    font-size: 15px;
+    font-weight: 700;
     margin-top: 0;
+    margin-bottom: 8px;
     text-align: left;
 }
 
 p {
-    font-size: 16px;
-    line-height: 1.5em;
+    color: #4a5a6a;
+    font-size: 15px;
+    line-height: 1.65;
     margin-top: 0;
+    margin-bottom: 16px;
     text-align: left;
+}
+
+p strong {
+    color: #0b2545;
+    font-weight: 600;
 }
 
 p.sub {
@@ -81,7 +114,7 @@ img {
     -premailer-cellpadding: 0;
     -premailer-cellspacing: 0;
     -premailer-width: 100%;
-    background-color: #fafafa;
+    background-color: #eef2f6;
     margin: 0;
     padding: 0;
     width: 100%;
@@ -100,23 +133,42 @@ img {
 
 .header {
     background-color: #0b2545;
-    padding: 26px 0;
-    text-align: center;
+    border-radius: 16px 16px 0 0;
+    padding: 26px 40px;
 }
 
 .header a {
-    color: #0b2545;
-    font-size: 19px;
-    font-weight: bold;
+    color: #ffffff;
+    font-weight: 700;
     text-decoration: none;
 }
 
-/* Logo */
+/* Heavier than `.header a`, which would otherwise win on font-size once the
+   stylesheet is inlined. */
+.header a.brand-name {
+    color: #ffffff;
+    font-size: 23px;
+    font-weight: 700;
+    letter-spacing: -0.4px;
+    line-height: 1.2;
+    text-decoration: none;
+}
 
-.logo {
-    height: auto;
-    max-width: 180px;
-    width: 180px;
+.header-tagline {
+    color: #93aec6;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 1.1px;
+    line-height: 1.4;
+    margin: 5px 0 0;
+    text-transform: uppercase;
+}
+
+.accent-bar {
+    background-color: #7bc043;
+    font-size: 0;
+    line-height: 0;
+    height: 4px;
 }
 
 /* Body */
@@ -125,9 +177,7 @@ img {
     -premailer-cellpadding: 0;
     -premailer-cellspacing: 0;
     -premailer-width: 100%;
-    background-color: #f5f7f9;
-    border-bottom: 1px solid #f5f7f9;
-    border-top: 1px solid #f5f7f9;
+    background-color: #eef2f6;
     margin: 0;
     padding: 0;
     width: 100%;
@@ -136,33 +186,40 @@ img {
 .inner-body {
     -premailer-cellpadding: 0;
     -premailer-cellspacing: 0;
-    -premailer-width: 570px;
+    -premailer-width: 600px;
     background-color: #ffffff;
-    border-color: #e5ece2;
-    border-radius: 14px;
-    border-width: 1px;
-    box-shadow:
-        0 1px 3px 0 rgba(0, 0, 0, 0.1),
-        0 1px 2px -1px rgba(0, 0, 0, 0.1);
+    border-radius: 0 0 16px 16px;
     margin: 0 auto;
     padding: 0;
-    width: 570px;
+    width: 600px;
 }
 
 .inner-body a {
-    word-break: break-all;
+    color: #59922f;
+    font-weight: 500;
+    word-break: break-word;
+}
+
+.header-shell {
+    -premailer-cellpadding: 0;
+    -premailer-cellspacing: 0;
+    -premailer-width: 600px;
+    margin: 0 auto;
+    width: 600px;
 }
 
 /* Subcopy */
 
 .subcopy {
-    border-top: 1px solid #edf1ea;
-    margin-top: 25px;
-    padding-top: 25px;
+    border-top: 1px solid #eaeff4;
+    margin-top: 28px;
+    padding-top: 24px;
 }
 
 .subcopy p {
-    font-size: 14px;
+    color: #7d8fa1;
+    font-size: 13px;
+    line-height: 1.6;
 }
 
 /* Footer */
@@ -170,21 +227,34 @@ img {
 .footer {
     -premailer-cellpadding: 0;
     -premailer-cellspacing: 0;
-    -premailer-width: 570px;
+    -premailer-width: 600px;
     margin: 0 auto;
     padding: 0;
     text-align: center;
-    width: 570px;
+    width: 600px;
+}
+
+.footer-cell {
+    padding: 28px 32px 10px;
 }
 
 .footer p {
-    color: #7d8a9a;
+    color: #7d8fa1;
     font-size: 12px;
+    line-height: 1.7;
+    margin-top: 0;
+    margin-bottom: 12px;
     text-align: center;
 }
 
+.footer p strong {
+    color: #4a5a6a;
+    font-weight: 600;
+}
+
 .footer a {
-    color: #7d8a9a;
+    color: #7d8fa1;
+    font-weight: 500;
     text-decoration: underline;
 }
 
@@ -194,27 +264,48 @@ img {
     -premailer-cellpadding: 0;
     -premailer-cellspacing: 0;
     -premailer-width: 100%;
-    margin: 30px auto;
+    margin: 24px auto;
     width: 100%;
 }
 
 .table th {
-    border-bottom: 1px solid #e4e4e7;
+    border-bottom: 1px solid #e4ebf2;
+    color: #8ea0b2;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.9px;
     margin: 0;
-    padding-bottom: 8px;
+    padding-bottom: 10px;
+    text-transform: uppercase;
 }
 
 .table td {
-    color: #52525b;
-    font-size: 15px;
-    line-height: 18px;
+    border-bottom: 1px solid #f1f5f9;
+    color: #0b2545;
+    font-size: 14px;
+    line-height: 1.5;
     margin: 0;
-    padding: 10px 0;
+    padding: 12px 0;
+    vertical-align: top;
+}
+
+.table th:first-child,
+.table td:first-child {
+    padding-right: 20px;
+}
+
+.table td strong {
+    color: #7d8fa1;
+    font-weight: 600;
+}
+
+.table td a {
+    font-weight: 500;
 }
 
 .content-cell {
     max-width: 100vw;
-    padding: 32px;
+    padding: 40px;
 }
 
 /* Buttons */
@@ -223,65 +314,80 @@ img {
     -premailer-cellpadding: 0;
     -premailer-cellspacing: 0;
     -premailer-width: 100%;
-    margin: 30px auto;
+    margin: 28px auto 8px;
     padding: 0;
     text-align: center;
     width: 100%;
     float: unset;
 }
 
+/* The `.inner-body a` link rules outrank a bare `.button` rule once the
+   stylesheet is inlined, so button labels are set on a heavier selector. */
+.inner-body a.button,
+.action a.button {
+    color: #ffffff;
+    font-weight: 700;
+}
+
 .button {
     -webkit-text-size-adjust: none;
     border-radius: 8px;
-    color: #fff;
+    color: #ffffff;
     display: inline-block;
-    font-weight: 600;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.2px;
+    line-height: 1;
     overflow: hidden;
     text-decoration: none;
 }
 
-.button-blue,
-.button-primary {
-    background-color: #0b2545;
-    border-bottom: 10px solid #0b2545;
-    border-left: 22px solid #0b2545;
-    border-right: 22px solid #0b2545;
-    border-top: 10px solid #0b2545;
-}
-
 .button-green,
+.button-primary,
 .button-success {
     background-color: #7bc043;
-    border-bottom: 8px solid #7bc043;
-    border-left: 18px solid #7bc043;
-    border-right: 18px solid #7bc043;
-    border-top: 8px solid #7bc043;
+    border-bottom: 14px solid #7bc043;
+    border-left: 26px solid #7bc043;
+    border-right: 26px solid #7bc043;
+    border-top: 14px solid #7bc043;
+}
+
+.button-blue,
+.button-navy {
+    background-color: #0b2545;
+    border-bottom: 14px solid #0b2545;
+    border-left: 26px solid #0b2545;
+    border-right: 26px solid #0b2545;
+    border-top: 14px solid #0b2545;
 }
 
 .button-red,
 .button-error {
     background-color: #dc2626;
-    border-bottom: 8px solid #dc2626;
-    border-left: 18px solid #dc2626;
-    border-right: 18px solid #dc2626;
-    border-top: 8px solid #dc2626;
+    border-bottom: 14px solid #dc2626;
+    border-left: 26px solid #dc2626;
+    border-right: 26px solid #dc2626;
+    border-top: 14px solid #dc2626;
 }
 
 /* Panels */
 
 .panel {
-    border-left: #7bc043 solid 4px;
-    margin: 21px 0;
+    border-left: #7bc043 solid 3px;
+    border-radius: 4px 10px 10px 4px;
+    margin: 24px 0;
+    overflow: hidden;
 }
 
 .panel-content {
-    background-color: #f5f7f9;
+    background-color: #f4f8f0;
     color: #0b2545;
-    padding: 16px;
+    padding: 18px 20px;
 }
 
 .panel-content p {
-    color: #0b2545;
+    color: #33475b;
+    font-size: 14px;
 }
 
 .panel-item {
@@ -294,6 +400,27 @@ img {
 }
 
 /* Utilities */
+
+.eyebrow {
+    color: #59922f;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+    margin-bottom: 10px;
+    text-transform: uppercase;
+}
+
+.preheader {
+    color: transparent;
+    display: none;
+    height: 0;
+    max-height: 0;
+    max-width: 0;
+    opacity: 0;
+    overflow: hidden;
+    visibility: hidden;
+    width: 0;
+}
 
 .break-all {
     word-break: break-all;
