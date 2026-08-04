@@ -8,7 +8,7 @@ import {
     Trash2,
     X,
 } from 'lucide-vue-next';
-import { ref, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
 import {
     destroy,
     storeNote,
@@ -190,6 +190,12 @@ const selectedStatus = ref(props.application.status);
 watch(
     () => props.application.status,
     (status) => (selectedStatus.value = status),
+);
+
+const selectedStatusLabel = computed(
+    () =>
+        props.statuses.find((s) => s.value === selectedStatus.value)?.label ??
+        selectedStatus.value,
 );
 
 const changeStatus = async (value: unknown): Promise<void> => {
@@ -568,9 +574,13 @@ defineOptions({
                         :model-value="selectedStatus"
                         @update:model-value="changeStatus"
                     >
-                        <SelectTrigger class="mt-3 w-full"
-                            ><SelectValue
-                        /></SelectTrigger>
+                        <!-- The trigger renders its own label. Left to itself
+                             it mirrors the selected item's whole text, which
+                             would drag the "emails applicant" badge along with
+                             it and read "Shortlistedemails applicant". -->
+                        <SelectTrigger class="mt-3 w-full">
+                            <SelectValue>{{ selectedStatusLabel }}</SelectValue>
+                        </SelectTrigger>
                         <SelectContent>
                             <SelectItem
                                 v-for="s in statuses"
