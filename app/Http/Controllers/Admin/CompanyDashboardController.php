@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Enums\ConsultationStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Consultation;
 use App\Models\PageView;
@@ -26,7 +27,11 @@ class CompanyDashboardController extends Controller
         return Inertia::render('admin/dashboards/Company', [
             'stats' => [
                 'consultations' => $consultationsTableExists ? Consultation::count() : 0,
-                'newConsultations' => $consultationsTableExists ? Consultation::where('status', 'new')->count() : 0,
+                'newConsultations' => $consultationsTableExists ? Consultation::where('status', ConsultationStatus::New)->count() : 0,
+                // The number that should make someone act: leads with a
+                // follow-up owed today or earlier that nobody has closed.
+                'dueConsultations' => $consultationsTableExists ? Consultation::query()->dueForFollowUp()->count() : 0,
+                'wonConsultations' => $consultationsTableExists ? Consultation::where('status', ConsultationStatus::Won)->count() : 0,
                 'testimonials' => $testimonialsTableExists ? Testimonial::count() : 0,
                 'publishedTestimonials' => $testimonialsTableExists ? Testimonial::where('is_published', true)->count() : 0,
                 'partnerLogos' => $partnerLogosTableExists ? PartnerLogo::count() : 0,

@@ -23,6 +23,7 @@ class DatabaseSeeder extends Seeder
         $this->call(PartnerLogoSeeder::class);
         $this->call(PostSeeder::class);
         $this->call(DemoSeeder::class);
+        $this->call(ConsultationSeeder::class);
 
         collect([
             [

@@ -24,6 +24,8 @@ const props = defineProps<{
     stats: {
         consultations: number;
         newConsultations: number;
+        dueConsultations: number;
+        wonConsultations: number;
         testimonials: number;
         publishedTestimonials: number;
         partnerLogos: number;
@@ -200,7 +202,20 @@ const formatChartDate = (iso: string) => {
                     {{ stats.consultations }}
                 </p>
                 <p class="text-xs font-medium text-muted-foreground">
-                    Consultations · {{ stats.newConsultations }} new
+                    Consultations · {{ stats.newConsultations }} new ·
+                    {{ stats.wonConsultations }} won
+                </p>
+                <!-- Follow-ups nobody has answered are the only figure here
+                     worth interrupting someone over, so it is the one that
+                     gets a colour. -->
+                <p
+                    v-if="stats.dueConsultations > 0"
+                    class="mt-1 text-xs font-semibold text-rose-600 dark:text-rose-400"
+                >
+                    {{ stats.dueConsultations }} follow-up{{
+                        stats.dueConsultations === 1 ? '' : 's'
+                    }}
+                    due
                 </p>
             </Link>
 

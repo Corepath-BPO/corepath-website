@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\ConsultationEvent;
 use App\Http\Requests\StoreConsultationRequest;
+use App\Mail\ConsultationReceivedMail;
 use App\Mail\NewConsultationMail;
 use App\Models\Consultation;
 use Illuminate\Http\RedirectResponse;
@@ -19,11 +21,17 @@ class ConsultationController extends Controller
             'user_agent' => $request->userAgent(),
         ]);
 
-        $recipient = config('app.env') === 'local'
-            ? 'it@texasrenters.com'
-            : config('mail.contacts.general');
+        // Opens the lead's history, so its timeline starts where the client
+        // started it rather than at whatever an admin did to it first.
+        $consultation->recordActivity(ConsultationEvent::Submitted);
 
-        Mail::to($recipient)->send(new NewConsultationMail($consultation));
+        Mail::to(config('mail.contacts.general'))->send(new NewConsultationMail($consultation));
+
+        // The client's own receipt. The confirmation on screen goes away when
+        // they close the tab, which until now left them with nothing showing
+        // they had reached us at all.
+        Mail::to($consultation->email, $consultation->name)
+            ->send(new ConsultationReceivedMail($consultation));
 
         Inertia::flash('toast', [
             'type' => 'success',

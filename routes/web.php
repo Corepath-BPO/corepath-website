@@ -198,6 +198,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::delete('post-categories/{postCategory:id}', [PostCategoryController::class, 'destroy'])->name('post-categories.destroy');
 
             Route::get('consultations', [ConsultationController::class, 'index'])->name('consultations.index');
+            Route::get('consultations/{consultation}', [ConsultationController::class, 'show'])->name('consultations.show');
+            Route::put('consultations/{consultation}', [ConsultationController::class, 'update'])->name('consultations.update');
+            Route::post('consultations/{consultation}/notes', [ConsultationController::class, 'storeNote'])->name('consultations.notes.store');
             Route::delete('consultations/{consultation}', [ConsultationController::class, 'destroy'])->name('consultations.destroy');
             Route::get('users', [UserController::class, 'index'])->name('users.index');
             Route::post('users', [UserController::class, 'store'])->name('users.store');

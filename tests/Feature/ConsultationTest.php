@@ -1,5 +1,8 @@
 <?php
 
+use App\Enums\ConsultationEvent;
+use App\Enums\ConsultationStatus;
+use App\Mail\ConsultationReceivedMail;
 use App\Mail\NewConsultationMail;
 use App\Mail\NewJobApplicationMail;
 use App\Models\Consultation;
@@ -39,13 +42,88 @@ test('visitors can submit a consultation request', function () {
         ->email->toBe('jane@example.com')
         ->position_wanted->toBe('Customer support specialist')
         ->message->toBe('We need help scaling a support team.')
-        ->status->toBe('new');
+        ->status->toBe(ConsultationStatus::New);
 
     Mail::assertSent(NewConsultationMail::class, function (NewConsultationMail $mail) use ($consultation) {
         return $mail->hasTo('john@corepathbpo.com')
             && $mail->hasReplyTo('jane@example.com')
             && $mail->consultation->is($consultation);
     });
+});
+
+test('the client is emailed a receipt for their own request', function () {
+    Mail::fake();
+
+    $this
+        ->from(route('contact'))
+        ->post(route('contact.store'), [
+            'name' => 'Jane Doe',
+            'email' => 'jane@example.com',
+            'message' => 'We need help scaling a support team.',
+        ]);
+
+    // Queued, so a slow mail API never holds up the client's submission and a
+    // mail outage cannot fail a request that has already been stored.
+    Mail::assertQueued(
+        ConsultationReceivedMail::class,
+        fn (ConsultationReceivedMail $mail) => $mail->hasTo('jane@example.com')
+            && $mail->hasReplyTo('john@corepathbpo.com'),
+    );
+});
+
+test('the receipt shows the client what they sent and who to reply to', function () {
+    config()->set('app.name', 'Laravel');
+
+    $consultation = Consultation::factory()->create([
+        'name' => 'Jane Doe',
+        'company' => 'Acme Property Group',
+        'message' => 'We need help scaling a support team.',
+    ]);
+
+    $html = (new ConsultationReceivedMail($consultation))->render();
+
+    expect($html)
+        ->toContain('We received your request')
+        ->toContain('Jane')
+        ->toContain('We need help scaling a support team.')
+        ->toContain('Acme Property Group')
+        ->toContain('CorePathBPO.com')
+        ->not->toContain('Laravel');
+});
+
+test('the receipt is sent from the unmonitored address and promises contact', function () {
+    config()->set('mail.from.address', 'no-reply@corepathbpo.com');
+
+    $consultation = Consultation::factory()->create(['name' => 'Jane Doe']);
+    $mail = new ConsultationReceivedMail($consultation);
+    $html = $mail->render();
+
+    // Sent from no-reply, so the body must not tell the client to reply to it.
+    // A reply-to on the real mailbox still works, but most people read the
+    // From address and give up -- so the address to write to is spelled out.
+    expect($mail->hasReplyTo(config('mail.contacts.general')))->toBeTrue()
+        ->and($html)->toContain('someone will reach out to you within one business day')
+        ->and($html)->toContain('not monitored')
+        ->and($html)->toContain(config('mail.contacts.general'))
+        ->and($html)->not->toContain('reply to this email');
+});
+
+test('a submitted request opens its own history', function () {
+    Mail::fake();
+
+    $this->post(route('contact.store'), [
+        'name' => 'Jane Doe',
+        'email' => 'jane@example.com',
+        'message' => 'We need help scaling a support team.',
+    ]);
+
+    $activity = Consultation::first()->activities()->sole();
+
+    // The client has no user row, so the entry names them rather than
+    // attributing their own submission to whoever opens it first.
+    expect($activity->action)->toBe(ConsultationEvent::Submitted)
+        ->and($activity->user_id)->toBeNull()
+        ->and($activity->actorName())->toBe('Client');
 });
 
 test('consultation request validation errors are returned', function () {
@@ -67,8 +145,11 @@ test('consultation request validation errors are returned', function () {
     Mail::assertNothingSent();
 });
 
-test('local consultation requests are emailed to the test inbox', function () {
+test('consultation requests go to the configured inbox in every environment', function () {
     Mail::fake();
+    // Local used to be diverted to a hardcoded test inbox. It is not any more,
+    // and this pins that down: the environment does not get to redirect a
+    // client's enquiry somewhere nobody is reading it.
     Config::set('app.env', 'local');
 
     $this
@@ -80,7 +161,11 @@ test('local consultation requests are emailed to the test inbox', function () {
         ])
         ->assertRedirect(route('contact'));
 
-    Mail::assertSent(NewConsultationMail::class, 'it@texasrenters.com');
+    Mail::assertSent(
+        NewConsultationMail::class,
+        fn (NewConsultationMail $mail) => $mail->hasTo(config('mail.contacts.general'))
+            && ! $mail->hasTo('it@texasrenters.com'),
+    );
 });
 
 test('consultation request email uses corepath branding', function () {
