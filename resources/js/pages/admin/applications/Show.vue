@@ -596,9 +596,10 @@ defineOptions({
                         </SelectContent>
                     </Select>
                     <p class="mt-3 text-xs text-muted-foreground">
-                        Reviewing, Shortlisted, and Rejected email the applicant
-                        as soon as you set them. Hired does not — make that
-                        offer yourself.
+                        Reviewing, Shortlisted, Interviewing, and Rejected email
+                        the applicant as soon as you set them. Interviewing does
+                        not name a time — you still arrange that with them.
+                        Hired does not email at all: make that offer yourself.
                     </p>
                 </div>
 

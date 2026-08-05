@@ -1,8 +1,11 @@
 <script setup lang="ts">
 import { Head, router } from '@inertiajs/vue3';
 import { FileText, Trash2, Users } from 'lucide-vue-next';
-import { ref } from 'vue';
-import { destroy } from '@/actions/App/Http/Controllers/Admin/JobApplicationController';
+import { ref, watch } from 'vue';
+import {
+    destroy,
+    update,
+} from '@/actions/App/Http/Controllers/Admin/JobApplicationController';
 import PageHeader from '@/components/PageHeader.vue';
 import { Button } from '@/components/ui/button';
 import {
@@ -31,7 +34,11 @@ type Application = {
 const props = defineProps<{
     applications: Application[];
     postings: { id: number; title: string }[];
-    statuses: { value: string; label: string }[];
+    statuses: {
+        value: string;
+        label: string;
+        notifies_applicant: boolean;
+    }[];
     filters: { status: string | null; posting: number | null };
 }>();
 
@@ -71,11 +78,68 @@ const remove = async (application: Application): Promise<void> => {
     router.delete(destroy(application.id).url, { preserveScroll: true });
 };
 
+/**
+ * Mirrors each row's persisted status, so a cancelled confirmation snaps that
+ * row's select back to what the record actually says rather than leaving it
+ * showing a status nobody saved.
+ */
+const selectedStatuses = ref<Record<number, string>>({});
+
+watch(
+    () => props.applications,
+    (applications) => {
+        selectedStatuses.value = Object.fromEntries(
+            applications.map((a) => [a.id, a.status]),
+        );
+    },
+    { immediate: true },
+);
+
+const statusLabel = (status: string): string =>
+    props.statuses.find((s) => s.value === status)?.label ?? status;
+
+const changeStatus = async (
+    application: Application,
+    value: unknown,
+): Promise<void> => {
+    if (typeof value !== 'string' || value === application.status) {
+        return;
+    }
+
+    const target = props.statuses.find((s) => s.value === value);
+
+    // Emailing an applicant cannot be taken back, so the reviewer is told
+    // exactly who is about to be written to before a mis-click sends it.
+    if (target?.notifies_applicant) {
+        const ok = await confirm({
+            title: 'Email the applicant?',
+            message: `Marking ${application.full_name} as ${target.label} emails them at ${application.email} right away. This cannot be undone.`,
+            confirmLabel: `Mark as ${target.label}`,
+            destructive: value === 'rejected',
+        });
+
+        if (!ok) {
+            selectedStatuses.value[application.id] = application.status;
+
+            return;
+        }
+    }
+
+    selectedStatuses.value[application.id] = value;
+
+    router.put(
+        update(application.id).url,
+        { status: value },
+        { preserveScroll: true },
+    );
+};
+
 const statusClasses = (status: string) =>
     ({
         new: 'bg-blue-500/10 text-blue-600',
         reviewing: 'bg-amber-500/10 text-amber-600',
         shortlisted: 'bg-emerald-500/10 text-emerald-600',
+        interviewing: 'bg-teal-500/10 text-teal-600',
         rejected: 'bg-rose-500/10 text-rose-600',
         hired: 'bg-violet-500/10 text-violet-600',
     })[status] ?? 'bg-muted text-muted-foreground';
@@ -109,7 +173,7 @@ defineOptions({
     <div class="flex flex-1 flex-col gap-6 p-4">
         <PageHeader
             title="Applications"
-            description="Review and track job applicants."
+            description="Review and track job applicants. Setting Reviewing, Shortlisted, or Rejected emails the applicant straight away."
         />
 
         <div class="flex flex-wrap gap-3">
@@ -198,13 +262,41 @@ defineOptions({
                             {{ a.posting_title ?? '—' }}
                         </td>
                         <td class="px-5 py-3">
-                            <span
-                                :class="[
-                                    'rounded-full px-2.5 py-1 text-xs font-medium capitalize',
-                                    statusClasses(a.status),
-                                ]"
-                                >{{ a.status }}</span
+                            <Select
+                                :model-value="selectedStatuses[a.id]"
+                                @update:model-value="
+                                    (value) => changeStatus(a, value)
+                                "
                             >
+                                <!-- The trigger renders its own label. Left to
+                                     itself it mirrors the selected item's whole
+                                     text, which would drag the "emails
+                                     applicant" badge along with it and read
+                                     "Shortlistedemails applicant". -->
+                                <SelectTrigger
+                                    :class="[
+                                        'h-8 w-36 border-transparent text-xs font-medium',
+                                        statusClasses(a.status),
+                                    ]"
+                                >
+                                    <SelectValue>{{
+                                        statusLabel(a.status)
+                                    }}</SelectValue>
+                                </SelectTrigger>
+                                <SelectContent>
+                                    <SelectItem
+                                        v-for="s in statuses"
+                                        :key="s.value"
+                                        :value="s.value"
+                                        >{{ s.label
+                                        }}<span
+                                            v-if="s.notifies_applicant"
+                                            class="ml-2 text-xs text-muted-foreground"
+                                            >emails applicant</span
+                                        ></SelectItem
+                                    >
+                                </SelectContent>
+                            </Select>
                         </td>
                         <td class="px-5 py-3">
                             <span

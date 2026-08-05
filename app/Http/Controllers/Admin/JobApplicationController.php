@@ -170,7 +170,13 @@ class JobApplicationController extends Controller
                 ]),
             'postings' => JobPosting::query()->orderBy('title')->get(['id', 'title']),
             'statuses' => collect(ApplicationStatus::cases())
-                ->map(fn (ApplicationStatus $s): array => ['value' => $s->value, 'label' => $s->label()]),
+                ->map(fn (ApplicationStatus $s): array => [
+                    'value' => $s->value,
+                    'label' => $s->label(),
+                    // The list sets statuses in place, so it needs the same
+                    // warning the detail page gives before an email goes out.
+                    'notifies_applicant' => $s->notifiesApplicant(),
+                ]),
             'filters' => ['status' => $status, 'posting' => $postingId],
         ]);
     }

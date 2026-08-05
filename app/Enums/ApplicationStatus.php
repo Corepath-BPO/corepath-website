@@ -7,6 +7,7 @@ enum ApplicationStatus: string
     case New = 'new';
     case Reviewing = 'reviewing';
     case Shortlisted = 'shortlisted';
+    case Interviewing = 'interviewing';
     case Rejected = 'rejected';
     case Hired = 'hired';
 
@@ -16,6 +17,7 @@ enum ApplicationStatus: string
             self::New => 'New',
             self::Reviewing => 'Reviewing',
             self::Shortlisted => 'Shortlisted',
+            self::Interviewing => 'Interviewing',
             self::Rejected => 'Rejected',
             self::Hired => 'Hired',
         };
@@ -32,7 +34,7 @@ enum ApplicationStatus: string
     public function notifiesApplicant(): bool
     {
         return match ($this) {
-            self::Reviewing, self::Shortlisted, self::Rejected => true,
+            self::Reviewing, self::Shortlisted, self::Interviewing, self::Rejected => true,
             self::New, self::Hired => false,
         };
     }

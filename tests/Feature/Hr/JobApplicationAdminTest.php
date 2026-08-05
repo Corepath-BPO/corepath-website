@@ -43,6 +43,22 @@ test('admin can list and filter applications by status', function () {
         );
 });
 
+test('the list tells the reviewer which statuses email the applicant', function () {
+    $admin = User::factory()->create(['is_admin' => true]);
+    JobApplication::factory()->create();
+
+    $this->actingAs($admin)
+        ->get(route('admin.applications.index'))
+        ->assertOk()
+        ->assertInertia(fn (AssertableInertia $page) => $page
+            ->component('admin/applications/Index')
+            ->where('statuses', fn ($statuses) => collect($statuses)
+                ->firstWhere('value', 'shortlisted')['notifies_applicant'] === true
+                && collect($statuses)->firstWhere('value', 'hired')['notifies_applicant'] === false
+            )
+        );
+});
+
 test('admin can update status', function () {
     $admin = User::factory()->create(['is_admin' => true]);
     $application = JobApplication::factory()->create(['status' => ApplicationStatus::New]);
@@ -73,8 +89,43 @@ test('moving an application to a candidate-facing status emails the applicant', 
 })->with([
     'reviewing' => ['reviewing', 'Your application is under review'],
     'shortlisted' => ['shortlisted', 'You have been shortlisted'],
+    'interviewing' => ['interviewing', 'Next step: interview'],
     'rejected' => ['rejected', 'Update on your application'],
 ]);
+
+test('the interview email names the step without inventing a time', function () {
+    $application = JobApplication::factory()->create([
+        'status' => ApplicationStatus::Interviewing,
+        'full_name' => 'Maria Santos',
+    ]);
+
+    $html = (new ApplicationStatusChangedMail($application))->render();
+
+    // It has to earn its place next to the shortlisted mail, which already
+    // promises contact about the next step. This one names the step and says
+    // what to have ready -- and cannot name a time, because HR agrees that
+    // with the applicant directly.
+    expect($html)
+        ->toContain('We would like to interview you')
+        ->toContain('Maria')
+        ->toContain('agree a time')
+        ->and($html)->not->toContain('You have been shortlisted');
+});
+
+test('every status that emails the applicant has copy written for it', function () {
+    $subjects = collect(ApplicationStatus::cases())
+        ->filter(fn (ApplicationStatus $status): bool => $status->notifiesApplicant())
+        ->map(function (ApplicationStatus $status): string {
+            $application = JobApplication::factory()->create(['status' => $status]);
+
+            return (new ApplicationStatusChangedMail($application))->envelope()->subject;
+        });
+
+    // A new notifying status that nobody wrote copy for falls through to the
+    // "under review" default and silently mails the wrong thing. Distinct
+    // subjects is the cheapest way to catch that.
+    expect($subjects->unique())->toHaveCount($subjects->count());
+});
 
 test('hiring does not email the applicant, because the offer is made in person', function () {
     $admin = User::factory()->create(['is_admin' => true]);

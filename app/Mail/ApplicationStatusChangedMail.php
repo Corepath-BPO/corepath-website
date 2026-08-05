@@ -35,6 +35,7 @@ class ApplicationStatusChangedMail extends Mailable implements ShouldQueue
             subject: match ($this->application->status) {
                 ApplicationStatus::Reviewing => "Your application is under review — {$title}",
                 ApplicationStatus::Shortlisted => "You have been shortlisted — {$title}",
+                ApplicationStatus::Interviewing => "Next step: interview — {$title}",
                 default => "Update on your application — {$title}",
             },
         );
@@ -71,6 +72,17 @@ class ApplicationStatusChangedMail extends Mailable implements ShouldQueue
                 'intro' => "Congratulations, {$firstName} — you have been shortlisted for **{$title}**.",
                 'detail' => 'Your application stood out to our recruitment team and we would like to take things further. Someone from the team will contact you shortly to arrange the next step.',
                 'closing' => 'Please keep an eye on your inbox and your phone over the next few days.',
+            ],
+            // Deliberately not a second copy of the shortlisted mail, which
+            // already promises contact about the next step. This one names the
+            // step, says who reaches out, and tells them what to have ready --
+            // it cannot name a time, because HR agrees that with them directly.
+            ApplicationStatus::Interviewing => [
+                'eyebrow' => 'Next step',
+                'heading' => 'We would like to interview you',
+                'intro' => "Good news, {$firstName} — your application for **{$title}** is moving to the interview stage.",
+                'detail' => 'Someone from our recruitment team will contact you directly to agree a time that suits you. Interviews run during business hours, usually at our office, though we can arrange an online interview where distance makes that difficult.',
+                'closing' => 'Please keep your phone reachable over the next few days, and have your government IDs and any certificates to hand in case we ask for them at the interview.',
             ],
             ApplicationStatus::Rejected => [
                 'eyebrow' => 'Application update',

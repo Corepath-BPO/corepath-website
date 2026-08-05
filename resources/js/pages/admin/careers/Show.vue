@@ -64,6 +64,7 @@ const statusClasses = (status: string) =>
         new: 'bg-blue-500/10 text-blue-600',
         reviewing: 'bg-amber-500/10 text-amber-600',
         shortlisted: 'bg-emerald-500/10 text-emerald-600',
+        interviewing: 'bg-teal-500/10 text-teal-600',
         rejected: 'bg-rose-500/10 text-rose-600',
         hired: 'bg-violet-500/10 text-violet-600',
     })[status] ?? 'bg-muted text-muted-foreground';
@@ -99,6 +100,7 @@ const summary = computed(() => [
     { label: 'New', value: props.statusCounts.new ?? 0 },
     { label: 'Reviewing', value: props.statusCounts.reviewing ?? 0 },
     { label: 'Shortlisted', value: props.statusCounts.shortlisted ?? 0 },
+    { label: 'Interviewing', value: props.statusCounts.interviewing ?? 0 },
     { label: 'Hired', value: props.statusCounts.hired ?? 0 },
 ]);
 
