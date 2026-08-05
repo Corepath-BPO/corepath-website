@@ -20,6 +20,7 @@ use App\Models\JobPosting;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response as HttpResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
@@ -113,6 +114,14 @@ class JobApplicationController extends Controller
     {
         Mail::to($application->email, $application->full_name)
             ->send(new ApplicationReceivedMail($application));
+
+        // Recorded as its own entry rather than folded into "Application
+        // submitted", so a reviewer asking "did anyone write to this person"
+        // can see that we did, and read exactly what was sent.
+        $application->recordActivity(ApplicationActivity::AcknowledgementSent, [
+            'notified' => true,
+            'to' => $application->email,
+        ]);
     }
 
     /**
@@ -253,6 +262,11 @@ class JobApplicationController extends Controller
                     'description' => $a->description(),
                     'actor' => $a->actorName(),
                     'notified_applicant' => $a->notifiedApplicant(),
+                    // Null unless this entry actually sent mail, which is what
+                    // decides whether the reviewer is offered a preview.
+                    'email_url' => $a->hasPreviewableEmail()
+                        ? route('admin.applications.activities.email', [$jobApplication, $a])
+                        : null,
                     // Both forms: the relative one is what a reviewer scans,
                     // the exact one is what an audit needs.
                     'happened_at' => $a->created_at?->diffForHumans(),
@@ -303,6 +317,22 @@ class JobApplicationController extends Controller
         ]);
 
         return back();
+    }
+
+    /**
+     * The email this history entry sent, rendered as the applicant received it.
+     *
+     * Returned as a bare HTML document rather than an Inertia page: the point
+     * is to see the mail's own layout untouched, and the client shows it in an
+     * iframe so the admin theme cannot bleed into it.
+     */
+    public function activityEmail(JobApplication $jobApplication, JobApplicationActivity $activity): HttpResponse
+    {
+        abort_unless($activity->job_application_id === $jobApplication->id, 404);
+        abort_unless($activity->hasPreviewableEmail(), 404);
+
+        return response($activity->renderSentEmail())
+            ->header('Content-Type', 'text/html; charset=UTF-8');
     }
 
     public function storeNote(StoreJobApplicationNoteRequest $request, JobApplication $jobApplication): RedirectResponse

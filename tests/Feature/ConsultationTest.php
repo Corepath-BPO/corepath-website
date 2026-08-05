@@ -117,7 +117,9 @@ test('a submitted request opens its own history', function () {
         'message' => 'We need help scaling a support team.',
     ]);
 
-    $activity = Consultation::first()->activities()->sole();
+    $activity = Consultation::first()->activities()
+        ->where('action', ConsultationEvent::Submitted)
+        ->sole();
 
     // The client has no user row, so the entry names them rather than
     // attributing their own submission to whoever opens it first.

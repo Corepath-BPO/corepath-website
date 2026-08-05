@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Head, router, useForm } from '@inertiajs/vue3';
-import { Trash2 } from 'lucide-vue-next';
+import { ExternalLink, MailOpen, Trash2 } from 'lucide-vue-next';
 import { ref, watch } from 'vue';
 import {
     destroy,
@@ -11,6 +11,14 @@ import InputError from '@/components/InputError.vue';
 import PageHeader from '@/components/PageHeader.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogFooter,
+    DialogHeader,
+    DialogTitle,
+} from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import {
@@ -36,6 +44,9 @@ type Activity = {
     id: number;
     description: string;
     actor: string;
+    notified_client: boolean;
+    /** Set only on entries that actually sent mail. */
+    email_url: string | null;
     happened_at: string | null;
     happened_at_exact: string | null;
 };
@@ -136,6 +147,19 @@ const changeFollowUp = (): void => {
 
 const statusLabel = (status: string): string =>
     props.statuses.find((s) => s.value === status)?.label ?? status;
+
+/**
+ * Shows the mail exactly as the client got it. The server renders it as a bare
+ * HTML document and the iframe keeps it that way -- the admin theme has no way
+ * into it, so what is on screen is what was sent.
+ */
+const emailPreview = ref<Activity | null>(null);
+
+const previewEmail = (activity: Activity): void => {
+    if (activity.email_url !== null) {
+        emailPreview.value = activity;
+    }
+};
 
 const noteForm = useForm({ body: '' });
 
@@ -378,9 +402,16 @@ defineOptions({
                             class="relative pl-5 text-sm"
                         >
                             <!-- Timeline rail: a dot per entry, joined by a
-                                 line that stops at the last one. -->
+                                 line that stops at the last one. Entries that
+                                 reached the client are marked, because those
+                                 are the ones that cannot be taken back. -->
                             <span
-                                class="absolute top-1.5 left-0 h-2 w-2 rounded-full bg-muted-foreground/40"
+                                class="absolute top-1.5 left-0 h-2 w-2 rounded-full"
+                                :class="
+                                    activity.notified_client
+                                        ? 'bg-[#7bc043]'
+                                        : 'bg-muted-foreground/40'
+                                "
                             />
                             <span
                                 class="absolute top-4 bottom-[-1rem] left-[3px] w-px bg-border last:hidden"
@@ -397,11 +428,80 @@ defineOptions({
                                 >
                                     {{ activity.happened_at }}
                                 </span>
+                                <span
+                                    v-if="activity.notified_client"
+                                    class="text-[#59922f]"
+                                >
+                                    · client emailed
+                                </span>
                             </p>
+                            <!-- Only on entries that actually sent something,
+                                 so the button never offers a mail that never
+                                 left. -->
+                            <Button
+                                v-if="activity.email_url"
+                                type="button"
+                                variant="outline"
+                                size="sm"
+                                class="mt-2 h-7"
+                                @click="previewEmail(activity)"
+                            >
+                                <MailOpen class="h-3.5 w-3.5" />
+                                View email
+                            </Button>
                         </li>
                     </ol>
                 </div>
             </div>
         </div>
+
+        <Dialog
+            :open="emailPreview !== null"
+            @update:open="(open) => (open ? null : (emailPreview = null))"
+        >
+            <!-- Roughly a page on screen: the dialog's own `sm:max-w-lg` renders
+                 an email as an unreadable column, but stretching to the viewport
+                 makes for uncomfortably long lines. Both breakpoints need
+                 overriding to change it at all. -->
+            <DialogContent
+                v-if="emailPreview"
+                class="h-[90vh] w-[92vw] max-w-3xl sm:max-w-3xl"
+            >
+                <div class="flex h-full min-h-0 flex-col gap-4">
+                    <DialogHeader>
+                        <DialogTitle>{{
+                            emailPreview.description
+                        }}</DialogTitle>
+                        <DialogDescription>
+                            Sent to {{ consultation.email }} ·
+                            {{ emailPreview.happened_at_exact }}
+                        </DialogDescription>
+                    </DialogHeader>
+
+                    <!-- The mail brings its own background, so the frame gets
+                         no styling of its own beyond a border. Rendered only
+                         while open, so it is fetched when someone asks for it
+                         rather than on every visit to the page. -->
+                    <iframe
+                        :src="emailPreview.email_url ?? undefined"
+                        class="min-h-0 w-full flex-1 rounded-lg border border-sidebar-border/70 bg-white"
+                        :title="emailPreview.description"
+                    ></iframe>
+
+                    <DialogFooter>
+                        <Button type="button" variant="secondary" as-child>
+                            <a
+                                :href="emailPreview.email_url ?? undefined"
+                                target="_blank"
+                                rel="noopener"
+                            >
+                                <ExternalLink class="h-4 w-4" />
+                                Open in new tab
+                            </a>
+                        </Button>
+                    </DialogFooter>
+                </div>
+            </DialogContent>
+        </Dialog>
     </div>
 </template>

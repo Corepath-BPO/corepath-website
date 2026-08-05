@@ -200,6 +200,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::get('consultations', [ConsultationController::class, 'index'])->name('consultations.index');
             Route::get('consultations/{consultation}', [ConsultationController::class, 'show'])->name('consultations.show');
             Route::put('consultations/{consultation}', [ConsultationController::class, 'update'])->name('consultations.update');
+            Route::get('consultations/{consultation}/activities/{activity}/email', [ConsultationController::class, 'activityEmail'])->name('consultations.activities.email');
             Route::post('consultations/{consultation}/notes', [ConsultationController::class, 'storeNote'])->name('consultations.notes.store');
             Route::delete('consultations/{consultation}', [ConsultationController::class, 'destroy'])->name('consultations.destroy');
             Route::get('users', [UserController::class, 'index'])->name('users.index');
@@ -217,6 +218,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::get('applications/{jobApplication}/resume', [JobApplicationController::class, 'resume'])->name('applications.resume');
             Route::get('applications/{jobApplication}/documents/{document}', [JobApplicationController::class, 'document'])->name('applications.documents.show');
             Route::put('applications/{jobApplication}', [JobApplicationController::class, 'update'])->name('applications.update');
+            Route::get('applications/{jobApplication}/activities/{activity}/email', [JobApplicationController::class, 'activityEmail'])->name('applications.activities.email');
             Route::post('applications/{jobApplication}/notes', [JobApplicationController::class, 'storeNote'])->name('applications.notes.store');
             Route::delete('applications/{jobApplication}', [JobApplicationController::class, 'destroy'])->name('applications.destroy');
 

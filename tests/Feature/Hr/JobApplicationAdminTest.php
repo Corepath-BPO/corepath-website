@@ -112,6 +112,93 @@ test('the interview email names the step without inventing a time', function () 
         ->and($html)->not->toContain('You have been shortlisted');
 });
 
+test('the confirmation sent on submission is written to the history', function () {
+    $application = JobApplication::factory()->create(['email' => 'maria@example.com']);
+
+    $activity = $application->recordActivity(ApplicationActivity::AcknowledgementSent, [
+        'notified' => true,
+        'to' => 'maria@example.com',
+    ]);
+
+    // A reviewer asking "has anyone written to this person" should see that we
+    // did, without having to know the submission always sends one.
+    expect($activity->description())->toBe('Confirmation emailed to applicant')
+        ->and($activity->notifiedApplicant())->toBeTrue()
+        ->and($activity->hasPreviewableEmail())->toBeTrue();
+});
+
+test('an admin can read back the email an entry sent', function () {
+    $admin = User::factory()->create(['is_admin' => true]);
+    $application = JobApplication::factory()->create(['full_name' => 'Maria Santos']);
+
+    $activity = $application->recordActivity(ApplicationActivity::AcknowledgementSent, [
+        'notified' => true,
+    ]);
+
+    $this->actingAs($admin)
+        ->get(route('admin.applications.activities.email', [$application, $activity]))
+        ->assertOk()
+        ->assertHeader('Content-Type', 'text/html; charset=UTF-8')
+        // Bare HTML, not an Inertia page: the mail's own layout has to survive.
+        ->assertSee('We received your application', false)
+        ->assertSee('Maria', false);
+});
+
+test('a status email is previewed as it was sent, not as the record reads now', function () {
+    $admin = User::factory()->create(['is_admin' => true]);
+    $application = JobApplication::factory()->create(['status' => ApplicationStatus::Rejected]);
+
+    $activity = $application->recordActivity(ApplicationActivity::StatusChanged, [
+        'from' => 'new',
+        'to' => 'shortlisted',
+        'notified' => true,
+    ]);
+
+    // The candidate was shortlisted and later rejected. Rendering from the
+    // application's current status would show the reviewer a rejection they
+    // never sent at that point in the history.
+    $this->actingAs($admin)
+        ->get(route('admin.applications.activities.email', [$application, $activity]))
+        ->assertOk()
+        ->assertSee('You have been shortlisted', false)
+        ->assertDontSee('we have decided to move forward with other candidates', false);
+
+    expect($application->fresh()->status)->toBe(ApplicationStatus::Rejected);
+});
+
+test('an entry that emailed nobody has no email to read back', function () {
+    $admin = User::factory()->create(['is_admin' => true]);
+    $application = JobApplication::factory()->create();
+
+    // Hired changes the status without mailing, and a note is internal. Neither
+    // may offer a preview of a message that was never sent.
+    $silent = $application->recordActivity(ApplicationActivity::StatusChanged, [
+        'from' => 'shortlisted',
+        'to' => 'hired',
+        'notified' => false,
+    ]);
+    $note = $application->recordActivity(ApplicationActivity::NoteAdded);
+
+    expect($silent->hasPreviewableEmail())->toBeFalse()
+        ->and($note->hasPreviewableEmail())->toBeFalse();
+
+    $this->actingAs($admin)
+        ->get(route('admin.applications.activities.email', [$application, $silent]))
+        ->assertNotFound();
+});
+
+test('an email cannot be read through an application it does not belong to', function () {
+    $admin = User::factory()->create(['is_admin' => true]);
+    $mine = JobApplication::factory()->create();
+    $theirs = JobApplication::factory()->create();
+
+    $activity = $theirs->recordActivity(ApplicationActivity::AcknowledgementSent, ['notified' => true]);
+
+    $this->actingAs($admin)
+        ->get(route('admin.applications.activities.email', [$mine, $activity]))
+        ->assertNotFound();
+});
+
 test('every status that emails the applicant has copy written for it', function () {
     $subjects = collect(ApplicationStatus::cases())
         ->filter(fn (ApplicationStatus $status): bool => $status->notifiesApplicant())

@@ -138,7 +138,10 @@ test('a submission opens the application history, with the applicant as the acto
 
     $this->post(route('careers.apply', $posting), applicationPayload());
 
-    $activity = JobApplication::query()->first()->activities()->first();
+    $application = JobApplication::query()->first();
+    $activity = $application->activities()
+        ->where('action', ApplicationActivity::Submitted)
+        ->sole();
 
     // No signed-in user: the applicant is a visitor, so the entry must name
     // them rather than leave the actor blank.
@@ -146,6 +149,24 @@ test('a submission opens the application history, with the applicant as the acto
         ->and($activity->user_id)->toBeNull()
         ->and($activity->actorName())->toBe('Applicant')
         ->and($activity->description())->toBe('Application submitted');
+});
+
+test('the acknowledgement is recorded alongside the submission it answers', function () {
+    $posting = JobPosting::factory()->create(['title' => 'Accounting Assistant']);
+
+    $this->post(route('careers.apply', $posting), applicationPayload());
+
+    $application = JobApplication::query()->first();
+    $activity = $application->activities()
+        ->where('action', ApplicationActivity::AcknowledgementSent)
+        ->sole();
+
+    // Sent by the app, not by a person, and it is the entry a reviewer can
+    // open to read exactly what the applicant was told.
+    expect($activity->actorName())->toBe('System')
+        ->and($activity->notifiedApplicant())->toBeTrue()
+        ->and($activity->hasPreviewableEmail())->toBeTrue()
+        ->and($activity->description())->toBe('Confirmation emailed to applicant');
 });
 
 test('the applicant is emailed an acknowledgement of their own submission', function () {

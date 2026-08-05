@@ -76,6 +76,39 @@ class ConsultationActivity extends Model
         return $this->action === ConsultationEvent::Submitted ? 'Client' : 'System';
     }
 
+    /**
+     * Whether this entry emailed the client, which is the part of the history
+     * that cannot be taken back.
+     */
+    public function notifiedClient(): bool
+    {
+        return (bool) ($this->context['notified'] ?? false);
+    }
+
+    /**
+     * Whether the mail this entry sent can be shown back to whoever picks the
+     * lead up. Both conditions matter: the event has to have a mailable, and it
+     * has to have actually sent it.
+     */
+    public function hasPreviewableEmail(): bool
+    {
+        return $this->notifiedClient() && $this->action->previewableMail() !== null;
+    }
+
+    /**
+     * Rebuilds the mail this entry sent. The receipt renders from fields the
+     * client submitted and nobody edits afterwards, so it reads the same today
+     * as it did when it left.
+     */
+    public function renderSentEmail(): string
+    {
+        $mailable = $this->action->previewableMail();
+
+        abort_if($mailable === null, 404);
+
+        return (new $mailable($this->consultation))->render();
+    }
+
     private function statusDescription(): string
     {
         $from = $this->statusLabel('from');

@@ -32,6 +32,127 @@ function companyAdmin(string $name = 'Company Admin'): User
     ]);
 }
 
+test('a new lead lands on whoever is emailed about new leads', function () {
+    $john = companyAdmin('John Reyes');
+    $john->update(['email' => config('mail.contacts.general')]);
+
+    $this->post(route('contact.store'), [
+        'name' => 'Jane Doe',
+        'email' => 'jane@example.com',
+        'message' => 'We need help scaling a support team.',
+    ]);
+
+    $consultation = Consultation::sole();
+
+    // Assigned from the general contact address rather than a hardcoded name,
+    // so the person notified and the person who owns it cannot drift apart.
+    expect($consultation->assigned_to)->toBe($john->id)
+        // Recorded like any other assignment, so the queue never shows a lead
+        // with an owner and no explanation of how it got one.
+        ->and($consultation->activities()->get()->map->description())
+        ->toContain('Assigned to John Reyes');
+});
+
+test('a new lead stays unassigned when nobody matches the contact address', function () {
+    companyAdmin('Someone Else');
+
+    $this->post(route('contact.store'), [
+        'name' => 'Jane Doe',
+        'email' => 'jane@example.com',
+        'message' => 'We need help scaling a support team.',
+    ]);
+
+    // Unassigned is a state the queue shows and the filter finds, so it is a
+    // safe fallback -- it must not swallow the submission.
+    expect(Consultation::sole()->assigned_to)->toBeNull();
+});
+
+test('a lead cannot be auto-assigned to someone who cannot reach the queue', function () {
+    // Right address, wrong access: assigning to them would hand over work they
+    // can only get a 403 from.
+    User::factory()->create([
+        'name' => 'John Reyes',
+        'email' => config('mail.contacts.general'),
+        'is_admin' => true,
+        'module_access' => [Module::Hr->value],
+    ]);
+
+    $this->post(route('contact.store'), [
+        'name' => 'Jane Doe',
+        'email' => 'jane@example.com',
+        'message' => 'We need help scaling a support team.',
+    ]);
+
+    expect(Consultation::sole()->assigned_to)->toBeNull();
+});
+
+test('the confirmation sent to the client is written to the history', function () {
+    $this->post(route('contact.store'), [
+        'name' => 'Jane Doe',
+        'email' => 'jane@example.com',
+        'message' => 'We need help scaling a support team.',
+    ]);
+
+    $activity = Consultation::sole()->activities()
+        ->where('action', ConsultationEvent::AcknowledgementSent)
+        ->sole();
+
+    expect($activity->description())->toBe('Confirmation emailed to client')
+        ->and($activity->actorName())->toBe('System')
+        ->and($activity->notifiedClient())->toBeTrue()
+        ->and($activity->hasPreviewableEmail())->toBeTrue();
+});
+
+test('an admin can read back the email a lead entry sent', function () {
+    $this->post(route('contact.store'), [
+        'name' => 'Jane Doe',
+        'email' => 'jane@example.com',
+        'message' => 'We need help scaling a support team.',
+    ]);
+
+    $consultation = Consultation::sole();
+    $activity = $consultation->activities()
+        ->where('action', ConsultationEvent::AcknowledgementSent)
+        ->sole();
+
+    // Bare HTML, not an Inertia page: the mail's own layout has to survive.
+    $this->actingAs(companyAdmin())
+        ->get(route('admin.consultations.activities.email', [$consultation, $activity]))
+        ->assertOk()
+        ->assertHeader('Content-Type', 'text/html; charset=UTF-8')
+        ->assertSee('We received your request', false)
+        ->assertSee('We need help scaling a support team.', false);
+});
+
+test('a lead entry that emailed nobody has no email to read back', function () {
+    $admin = companyAdmin();
+    $consultation = Consultation::factory()->create();
+
+    // A lead's status never emails the client, so a status change is the
+    // clearest case of an entry that must not offer a preview.
+    $this->actingAs($admin)
+        ->put(route('admin.consultations.update', $consultation), ['status' => 'lost']);
+
+    $activity = $consultation->activities()->sole();
+
+    expect($activity->hasPreviewableEmail())->toBeFalse();
+
+    $this->actingAs($admin)
+        ->get(route('admin.consultations.activities.email', [$consultation, $activity]))
+        ->assertNotFound();
+});
+
+test('a lead email cannot be read through a consultation it does not belong to', function () {
+    $mine = Consultation::factory()->create();
+    $theirs = Consultation::factory()->create();
+
+    $activity = $theirs->recordActivity(ConsultationEvent::AcknowledgementSent, ['notified' => true]);
+
+    $this->actingAs(companyAdmin())
+        ->get(route('admin.consultations.activities.email', [$mine, $activity]))
+        ->assertNotFound();
+});
+
 test('an admin can move a lead through the pipeline', function () {
     $admin = companyAdmin();
     $consultation = Consultation::factory()->create(['status' => ConsultationStatus::New]);

@@ -5,6 +5,7 @@ import {
     Download,
     ExternalLink,
     FileText,
+    MailOpen,
     Trash2,
     X,
 } from 'lucide-vue-next';
@@ -50,6 +51,8 @@ type Activity = {
     description: string;
     actor: string;
     notified_applicant: boolean;
+    /** Set only on entries that actually sent mail. */
+    email_url: string | null;
     happened_at: string | null;
     happened_at_exact: string | null;
 };
@@ -117,7 +120,7 @@ type Preview = {
     title: string;
     subtitle: string;
     url: string;
-    kind: 'pdf' | 'image';
+    kind: 'pdf' | 'image' | 'email';
 };
 
 const preview = ref<Preview | null>(null);
@@ -165,6 +168,24 @@ const remove = async (): Promise<void> => {
     }
 
     router.delete(destroy(props.application.id).url);
+};
+
+/**
+ * Shows the mail exactly as the applicant got it. The server renders it as a
+ * bare HTML document and the iframe keeps it that way -- the admin theme has
+ * no way into it, so what is on screen is what was sent.
+ */
+const previewEmail = (activity: Activity): void => {
+    if (activity.email_url === null) {
+        return;
+    }
+
+    preview.value = {
+        title: activity.description,
+        subtitle: `Sent to ${props.application.email} · ${activity.happened_at_exact ?? ''}`,
+        url: activity.email_url,
+        kind: 'email',
+    };
 };
 
 const previewDocument = (document: SupportingDocument): void => {
@@ -686,6 +707,20 @@ defineOptions({
                                     · applicant emailed
                                 </span>
                             </p>
+                            <!-- Only on entries that actually sent something,
+                                 so the button never offers a mail that never
+                                 left. -->
+                            <Button
+                                v-if="activity.email_url"
+                                type="button"
+                                variant="outline"
+                                size="sm"
+                                class="mt-2 h-7"
+                                @click="previewEmail(activity)"
+                            >
+                                <MailOpen class="h-3.5 w-3.5" />
+                                View email
+                            </Button>
                         </li>
                     </ol>
                 </div>
@@ -719,6 +754,14 @@ defineOptions({
                         v-if="preview.kind === 'pdf'"
                         :src="fitToWidth(preview.url)"
                         class="min-h-0 w-full flex-1 rounded-lg border border-sidebar-border/70"
+                        :title="preview.title"
+                    ></iframe>
+                    <!-- The mail brings its own background, so the frame gets
+                         no styling of its own beyond a border. -->
+                    <iframe
+                        v-else-if="preview.kind === 'email'"
+                        :src="preview.url"
+                        class="min-h-0 w-full flex-1 rounded-lg border border-sidebar-border/70 bg-white"
                         :title="preview.title"
                     ></iframe>
                     <div

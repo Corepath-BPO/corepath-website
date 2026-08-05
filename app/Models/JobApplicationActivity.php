@@ -88,6 +88,46 @@ class JobApplicationActivity extends Model
         return (bool) ($this->context['notified'] ?? false);
     }
 
+    /**
+     * Whether the mail this entry sent can be shown back to a reviewer.
+     *
+     * Both conditions matter: the event has to be one that has a mailable, and
+     * it has to have actually sent it -- a status change to Hired emails
+     * nobody, and offering to preview a mail that never left would be a lie.
+     */
+    public function hasPreviewableEmail(): bool
+    {
+        return $this->notifiedApplicant() && $this->action->previewableMail() !== null;
+    }
+
+    /**
+     * Rebuilds the mail this entry sent, as it was sent.
+     *
+     * A status email renders from the application's status, which has usually
+     * moved on since. The snapshot is unsaved and exists only for rendering,
+     * so a reviewer previewing an old rejection sees the rejection rather than
+     * whatever the candidate's status says today.
+     */
+    public function renderSentEmail(): string
+    {
+        $mailable = $this->action->previewableMail();
+
+        abort_if($mailable === null, 404);
+
+        $application = $this->jobApplication;
+
+        if ($this->action === ApplicationActivity::StatusChanged) {
+            $status = ApplicationStatus::tryFrom($this->context['to'] ?? '');
+
+            abort_if($status === null, 404);
+
+            $application = clone $application;
+            $application->status = $status;
+        }
+
+        return (new $mailable($application))->render();
+    }
+
     private function screeningDetail(): string
     {
         $score = $this->context['fit_score'] ?? null;

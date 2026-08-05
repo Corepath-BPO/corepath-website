@@ -14,6 +14,7 @@ use App\Models\User;
 use Carbon\CarbonInterface;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response as HttpResponse;
 use Illuminate\Support\Collection;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -79,6 +80,12 @@ class ConsultationController extends Controller
                     'id' => $activity->id,
                     'description' => $activity->description(),
                     'actor' => $activity->actorName(),
+                    'notified_client' => $activity->notifiedClient(),
+                    // Null unless this entry actually sent mail, which is what
+                    // decides whether a preview is offered.
+                    'email_url' => $activity->hasPreviewableEmail()
+                        ? route('admin.consultations.activities.email', [$consultation, $activity])
+                        : null,
                     // Both forms: the relative one is what the team scans, the
                     // exact one is what settles an argument about timing.
                     'happened_at' => $activity->created_at?->diffForHumans(),
@@ -154,6 +161,22 @@ class ConsultationController extends Controller
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Consultation updated.')]);
 
         return back();
+    }
+
+    /**
+     * The email this history entry sent, rendered as the client received it.
+     *
+     * Returned as a bare HTML document rather than an Inertia page: the point
+     * is to see the mail's own layout untouched, and the client shows it in an
+     * iframe so the admin theme cannot bleed into it.
+     */
+    public function activityEmail(Consultation $consultation, ConsultationActivity $activity): HttpResponse
+    {
+        abort_unless($activity->consultation_id === $consultation->id, 404);
+        abort_unless($activity->hasPreviewableEmail(), 404);
+
+        return response($activity->renderSentEmail())
+            ->header('Content-Type', 'text/html; charset=UTF-8');
     }
 
     public function storeNote(StoreConsultationNoteRequest $request, Consultation $consultation): RedirectResponse
