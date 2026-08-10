@@ -32,7 +32,7 @@ enum Module: string
         return match ($this) {
             self::Hr => ['hr', 'staff', 'change-requests', 'leave-requests', 'leave-monetizations', 'attendance', 'announcements', 'departments', 'positions'],
             self::Recruitment => ['recruitment', 'careers', 'applications'],
-            self::Company => ['company', 'consultations', 'testimonials', 'partner-logos', 'users', 'posts', 'post-categories', 'post-images'],
+            self::Company => ['company', 'consultations', 'testimonials', 'partner-logos', 'users', 'posts', 'post-categories', 'post-images', 'gallery'],
             self::Inventory => ['inventory', 'assets', 'accounts', 'issuances', 'requests'],
         };
     }

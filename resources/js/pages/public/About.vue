@@ -17,6 +17,7 @@ import DecorShape from '@/components/marketing/DecorShape.vue';
 import TypewriterText from '@/components/marketing/TypewriterText.vue';
 import MarketingLayout from '@/layouts/MarketingLayout.vue';
 import { contact, home } from '@/routes';
+import * as life from '@/routes/life';
 
 const rotatingAudiences = [
     'U.S. companies',
@@ -413,6 +414,41 @@ onUnmounted(() => {
                             </p>
                         </article>
                     </div>
+                </div>
+            </section>
+
+            <!-- LIFE AT COREPATH -->
+            <section
+                class="border-t border-[#eceee6] bg-[#f8faf6] py-16 lg:py-20"
+            >
+                <div
+                    class="mx-auto flex max-w-7xl flex-col items-start gap-6 px-5 lg:flex-row lg:items-center lg:justify-between lg:px-8"
+                >
+                    <div class="max-w-xl">
+                        <p
+                            class="text-xs font-bold tracking-wider text-[#7bc043] uppercase"
+                        >
+                            Life at CorePath
+                        </p>
+                        <h2
+                            class="mt-3 text-2xl leading-tight font-black tracking-tight text-[#0b2545] md:text-3xl"
+                        >
+                            The part an org chart doesn't show
+                        </h2>
+                        <p class="mt-3 text-base leading-7 text-[#4b6074]">
+                            Team events, celebrations, and everyday moments on
+                            the floor — a look at who we actually are.
+                        </p>
+                    </div>
+                    <Link
+                        :href="life.index.url()"
+                        class="group inline-flex shrink-0 items-center justify-center gap-2 rounded-md border border-[#0b2545] px-6 py-3.5 text-sm font-bold whitespace-nowrap text-[#0b2545] transition hover:bg-[#0b2545] hover:text-white"
+                    >
+                        Browse the gallery
+                        <ArrowRight
+                            class="h-4 w-4 transition group-hover:translate-x-0.5"
+                        />
+                    </Link>
                 </div>
             </section>
 

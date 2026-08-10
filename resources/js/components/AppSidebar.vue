@@ -15,6 +15,7 @@ import {
     FolderTree,
     IdCard,
     Image,
+    Images,
     Inbox,
     KeyRound,
     Laptop,
@@ -63,6 +64,7 @@ import * as adminCareers from '@/routes/admin/careers';
 import * as adminChangeRequests from '@/routes/admin/change-requests';
 import * as adminConsultations from '@/routes/admin/consultations';
 import * as adminDepartments from '@/routes/admin/departments';
+import * as adminGallery from '@/routes/admin/gallery';
 import * as adminHr from '@/routes/admin/hr';
 import * as adminIssuances from '@/routes/admin/issuances';
 import * as adminLeaveCredits from '@/routes/admin/leave-credits';
@@ -245,6 +247,11 @@ const inventoryNavItems = computed<NavItem[]>(() => [
 
 const websiteNavItems: NavItem[] = [
     { title: 'Blog', href: adminPosts.index(), icon: Newspaper },
+    {
+        title: 'Life at CorePath',
+        href: adminGallery.index(),
+        icon: Images,
+    },
     {
         title: 'Blog Categories',
         href: adminPostCategories.index(),

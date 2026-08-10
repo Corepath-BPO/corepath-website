@@ -21,6 +21,7 @@ import {
 } from '@/routes';
 import * as blog from '@/routes/blog';
 import * as careers from '@/routes/careers';
+import * as life from '@/routes/life';
 
 const props = withDefaults(
     defineProps<{
@@ -310,6 +311,9 @@ onUnmounted(() => {
                             <Link :href="about.url()">About</Link>
                             <Link :href="services.url()">Services</Link>
                             <Link :href="careers.index.url()">Careers</Link>
+                            <Link :href="life.index.url()"
+                                >Life at CorePath</Link
+                            >
                             <Link :href="howItWorks.url()">How It Works</Link>
                             <Link :href="faq.url()">FAQ</Link>
                         </div>

@@ -11,6 +11,8 @@ use App\Http\Controllers\Admin\ConsultationController;
 use App\Http\Controllers\Admin\DepartmentController;
 use App\Http\Controllers\Admin\EmployeeChangeRequestController as AdminEmployeeChangeRequestController;
 use App\Http\Controllers\Admin\EmployeeSalaryController;
+use App\Http\Controllers\Admin\GalleryAlbumController;
+use App\Http\Controllers\Admin\GalleryImageController;
 use App\Http\Controllers\Admin\HrCalendarController;
 use App\Http\Controllers\Admin\HrDashboardController;
 use App\Http\Controllers\Admin\InventoryDashboardController;
@@ -50,6 +52,7 @@ use App\Http\Controllers\LeaveFormController;
 use App\Http\Controllers\LeaveMonetizationController;
 use App\Http\Controllers\LeaveMonetizationFormController;
 use App\Http\Controllers\LeaveRequestController;
+use App\Http\Controllers\LifeController;
 use App\Http\Controllers\MyAssetsController;
 use App\Http\Controllers\MyAttendanceReportController;
 use App\Http\Controllers\MyTimeController;
@@ -75,6 +78,8 @@ Route::middleware('track.pageview')->group(function () {
     Route::inertia('/how-it-works', 'public/HowItWorks')->name('how-it-works');
     Route::inertia('/faq', 'public/Faq')->name('faq');
     Route::inertia('/contact', 'public/Contact')->name('contact');
+    Route::get('/life-at-corepath', [LifeController::class, 'index'])->name('life.index');
+    Route::get('/life-at-corepath/{album:slug}', [LifeController::class, 'show'])->name('life.show');
     Route::get('/blog', [BlogController::class, 'index'])->name('blog.index');
     Route::get('/blog/{post:slug}', [BlogController::class, 'show'])->name('blog.show');
     Route::get('/careers', [PublicCareerController::class, 'index'])->name('careers.index');
@@ -192,6 +197,18 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::put('posts/{post:id}', [PostController::class, 'update'])->name('posts.update');
             Route::post('posts/{post:id}/toggle', [PostController::class, 'toggle'])->name('posts.toggle');
             Route::delete('posts/{post:id}', [PostController::class, 'destroy'])->name('posts.destroy');
+
+            // Life at CorePath. The album is the page you work in, so photos
+            // are managed there rather than through a list of their own.
+            Route::get('gallery', [GalleryAlbumController::class, 'index'])->name('gallery.index');
+            Route::post('gallery', [GalleryAlbumController::class, 'store'])->name('gallery.store');
+            Route::get('gallery/{album:id}', [GalleryAlbumController::class, 'edit'])->name('gallery.edit');
+            Route::put('gallery/{album:id}', [GalleryAlbumController::class, 'update'])->name('gallery.update');
+            Route::delete('gallery/{album:id}', [GalleryAlbumController::class, 'destroy'])->name('gallery.destroy');
+            Route::post('gallery/{album:id}/photos', [GalleryImageController::class, 'store'])->name('gallery.photos.store');
+            Route::post('gallery/{album:id}/photos/reorder', [GalleryImageController::class, 'reorder'])->name('gallery.photos.reorder');
+            Route::put('gallery/{album:id}/photos/{image:id}', [GalleryImageController::class, 'update'])->name('gallery.photos.update');
+            Route::delete('gallery/{album:id}/photos/{image:id}', [GalleryImageController::class, 'destroy'])->name('gallery.photos.destroy');
 
             Route::get('post-categories', [PostCategoryController::class, 'index'])->name('post-categories.index');
             Route::post('post-categories', [PostCategoryController::class, 'store'])->name('post-categories.store');

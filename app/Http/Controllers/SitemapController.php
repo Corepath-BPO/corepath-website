@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\GalleryAlbum;
 use App\Models\Post;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Route;
@@ -39,7 +40,7 @@ class SitemapController extends Controller
             ];
         }
 
-        $urls = [...$urls, ...$this->postUrls($siteUrl)];
+        $urls = [...$urls, ...$this->postUrls($siteUrl), ...$this->albumUrls($siteUrl)];
 
         $xml = view('sitemap', ['urls' => $urls])->render();
 
@@ -70,6 +71,33 @@ class SitemapController extends Controller
                 'lastmod' => $post->updated_at?->toDateString() ?? now()->toDateString(),
                 'changefreq' => 'monthly',
                 'priority' => '0.7',
+            ])
+            ->all();
+    }
+
+    /**
+     * One entry per published album with photos in it.
+     *
+     * Same reasoning as the articles: the set changes whenever an album is
+     * published, so it cannot live in config/seo.php with the static pages.
+     *
+     * @return list<array{loc: string, lastmod: string, changefreq: string, priority: string}>
+     */
+    private function albumUrls(string $siteUrl): array
+    {
+        if (! Route::has('life.show') || ! Schema::hasTable('gallery_albums')) {
+            return [];
+        }
+
+        return GalleryAlbum::query()
+            ->live()
+            ->latest('id')
+            ->get(['slug', 'updated_at'])
+            ->map(fn (GalleryAlbum $album): array => [
+                'loc' => $siteUrl.'/life-at-corepath/'.$album->slug,
+                'lastmod' => $album->updated_at?->toDateString() ?? now()->toDateString(),
+                'changefreq' => 'yearly',
+                'priority' => '0.5',
             ])
             ->all();
     }

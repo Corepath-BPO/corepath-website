@@ -29,6 +29,13 @@ class ImageStorage
         // tall screenshot inside an article is legitimate, so both dimensions
         // get the same generous bound.
         'post-images' => [1600, 1600],
+        // Gallery photos are kept at two sizes. The full one is only ever
+        // fetched when somebody opens the lightbox.
+        'gallery' => [1920, 1920],
+        // The thumbnail the grid loads. Large enough to stay sharp on a
+        // retina card, small enough that an album of sixty photos arrives in
+        // a few hundred KB rather than tens of megabytes.
+        'gallery-thumbs' => [640, 640],
     ];
 
     /**
@@ -72,6 +79,63 @@ class ImageStorage
         }
 
         return '/storage/'.$path;
+    }
+
+    /**
+     * Store an upload twice: full size, and a thumbnail for grids.
+     *
+     * A photo grid that loads full-size images is the difference between a
+     * page that opens and one that does not, so the two derivatives are made
+     * together and the caller never has the option of forgetting the small
+     * one. The thumbnail's dimensions come back with them, because a grid that
+     * knows the shape of each cell can reserve it before the image lands
+     * instead of reflowing under the reader.
+     *
+     * @return array{path: string, thumb_path: string, width: int, height: int}
+     */
+    public static function storeWithThumbnail(UploadedFile $file, string $directory, string $thumbnailDirectory): array
+    {
+        [$maxWidth, $maxHeight] = self::boundsFor($directory);
+        [$thumbWidth, $thumbHeight] = self::boundsFor($thumbnailDirectory);
+        $format = self::outputFormat();
+
+        $full = Image::fromUpload($file)
+            ->orient()
+            ->scale($maxWidth, $maxHeight)
+            ->optimize(format: $format, quality: self::QUALITY);
+
+        $path = $full->storePublicly($directory, 'public');
+
+        if ($path === false) {
+            throw new RuntimeException("Unable to store the optimized image in [{$directory}].");
+        }
+
+        $thumbnail = Image::fromUpload($file)
+            ->orient()
+            ->scale($thumbWidth, $thumbHeight)
+            ->optimize(format: $format, quality: self::QUALITY);
+
+        // Measured before storing: dimensions() renders the image to read its
+        // header, and asking after the write would encode the whole thing a
+        // second time for a number already in hand.
+        [$width, $height] = $thumbnail->dimensions();
+
+        $thumbnailPath = $thumbnail->storePublicly($thumbnailDirectory, 'public');
+
+        if ($thumbnailPath === false) {
+            // The full image is already on disk. Leaving it there would be an
+            // orphan nothing points at, so it goes with the failure.
+            Storage::disk('public')->delete($path);
+
+            throw new RuntimeException("Unable to store the thumbnail in [{$thumbnailDirectory}].");
+        }
+
+        return [
+            'path' => '/storage/'.$path,
+            'thumb_path' => '/storage/'.$thumbnailPath,
+            'width' => $width,
+            'height' => $height,
+        ];
     }
 
     /**

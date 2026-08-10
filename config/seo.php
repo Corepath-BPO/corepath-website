@@ -137,6 +137,12 @@ return [
             'sitemap' => ['priority' => 0.7, 'changefreq' => 'monthly'],
         ],
 
+        'life.index' => [
+            'title' => 'Life at CorePath | CorePathBPO',
+            'description' => 'Inside CorePathBPO — our people, our office, and the moments that make up a working year. Team events, celebrations, and everyday life on the floor.',
+            'sitemap' => ['priority' => 0.7, 'changefreq' => 'monthly'],
+        ],
+
         'blog.index' => [
             'title' => 'Blog | CorePathBPO',
             'description' => 'Insights on offshore staffing, outsourcing, and building dedicated teams — written by the CorePathBPO team.',
