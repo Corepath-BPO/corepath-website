@@ -286,15 +286,12 @@ const workFields = [
         type: 'checkbox',
         span: true,
     },
-    { key: 'monthly_salary', label: 'Monthly Salary', type: 'number' },
-    { key: 'salary_grade_step', label: 'Salary Grade / Step' },
     {
         key: 'appointment_status',
         label: 'Status of Appointment',
         type: 'select',
         options: props.options.appointmentStatuses,
     },
-    { key: 'is_government_service', label: "Gov't service", type: 'checkbox' },
 ] as const;
 
 const trainingFields = [

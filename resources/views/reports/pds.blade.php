@@ -187,12 +187,12 @@
 
     <div class="section-bar">VIII. Work Experience</div>
     <table class="grid">
-        <thead><tr><th>Position</th><th>Company / Agency</th><th>From</th><th>To</th><th>Salary</th><th>SG/Step</th><th>Status</th><th>Gov't</th></tr></thead>
+        <thead><tr><th>Position</th><th>Company / Agency</th><th>From</th><th>To</th><th>Status</th></tr></thead>
         <tbody>
         @forelse ($employee->workExperiences as $w)
-            <tr><td>{{ $dash($w->position_title) }}</td><td>{{ $dash($w->organization) }}</td><td>{{ $my($w->date_from) }}</td><td>{{ $w->is_current ? 'Present' : $my($w->date_to) }}</td><td>{{ $dash($w->monthly_salary) }}</td><td>{{ $dash($w->salary_grade_step) }}</td><td>{{ $w->appointment_status?->label() ?? '—' }}</td><td>{{ $w->is_government_service ? 'Yes' : 'No' }}</td></tr>
+            <tr><td>{{ $dash($w->position_title) }}</td><td>{{ $dash($w->organization) }}</td><td>{{ $my($w->date_from) }}</td><td>{{ $w->is_current ? 'Present' : $my($w->date_to) }}</td><td>{{ $w->appointment_status?->label() ?? '—' }}</td></tr>
         @empty
-            <tr><td colspan="8" class="empty">No records.</td></tr>
+            <tr><td colspan="5" class="empty">No records.</td></tr>
         @endforelse
         </tbody>
     </table>

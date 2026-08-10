@@ -35,10 +35,7 @@ class StoreEmployeeWorkExperienceRequest extends FormRequest
             'is_current' => ['boolean'],
             'position_title' => ['required', 'string', 'max:255'],
             'organization' => ['required', 'string', 'max:255'],
-            'monthly_salary' => ['nullable', 'numeric', 'min:0'],
-            'salary_grade_step' => ['nullable', 'string', 'max:255'],
             'appointment_status' => ['nullable', new Enum(AppointmentStatus::class)],
-            'is_government_service' => ['boolean'],
         ];
     }
 }

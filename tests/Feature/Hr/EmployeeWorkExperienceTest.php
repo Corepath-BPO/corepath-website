@@ -142,3 +142,23 @@ it('accepts a role that started and ended in the same month', function (): void 
 
     expect($employee->workExperiences()->count())->toBe(1);
 });
+
+it('ignores the retired salary and government service fields', function (): void {
+    $employee = Employee::factory()->newHire()->create();
+
+    $this->actingAs($employee->user)
+        ->post(route('my.work-experiences.store'), workExperiencePayload([
+            'monthly_salary' => 50000,
+            'salary_grade_step' => '15-1',
+            'is_government_service' => true,
+        ]))
+        ->assertRedirect();
+
+    $experience = $employee->workExperiences()->first();
+
+    // The columns survive for the sake of answers already given, but nothing
+    // may write to them through the form any more.
+    expect($experience->monthly_salary)->toBeNull();
+    expect($experience->salary_grade_step)->toBeNull();
+    expect($experience->is_government_service)->toBeFalse();
+});

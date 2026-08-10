@@ -11,7 +11,11 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 
-#[Fillable(['employee_id', 'date_from', 'date_to', 'is_current', 'position_title', 'organization', 'monthly_salary', 'salary_grade_step', 'appointment_status', 'is_government_service'])]
+// Salary grade and government service are dropped: they are Philippine
+// government PDS fields with nothing to say about private-sector work. The
+// columns are left in place so existing answers are not destroyed, but
+// nothing writes or shows them any more.
+#[Fillable(['employee_id', 'date_from', 'date_to', 'is_current', 'position_title', 'organization', 'appointment_status'])]
 class EmployeeWorkExperience extends Model
 {
     /** @use HasFactory<EmployeeWorkExperienceFactory> */
