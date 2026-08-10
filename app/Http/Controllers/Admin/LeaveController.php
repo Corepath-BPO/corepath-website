@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Enums\LeaveCreditType;
 use App\Enums\LeavePayStatus;
 use App\Enums\LeaveStatus;
 use App\Enums\LeaveType;
@@ -12,6 +13,7 @@ use App\Models\LeaveRequest;
 use App\Models\User;
 use App\Notifications\LeaveRequestSubmitted;
 use App\Notifications\LeaveReviewed;
+use App\Support\LeaveLedger;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -98,28 +100,47 @@ class LeaveController extends Controller
 
     public function approve(ApproveLeaveRequest $request, LeaveRequest $leaveRequest): RedirectResponse
     {
+        // Only a pending request can be decided. The buttons are hidden once
+        // it has been, but a double-submit or a stale tab still reaches this
+        // route, and approving twice draws the balance down twice for one
+        // leave -- with two ledger rows both blaming the same application.
+        abort_unless($leaveRequest->status === LeaveStatus::Pending, 403);
+
         $payStatus = LeavePayStatus::from($request->validated('pay_status'));
         $employee = $leaveRequest->user->employee;
 
         // Paid leave draws down the employee's leave balance; unpaid leave does not.
         $deducts = $payStatus === LeavePayStatus::WithPay && $employee !== null;
         $balanceBefore = $employee?->leave_balance;
-        $balanceAfter = $deducts
-            ? max(0, round($balanceBefore - $leaveRequest->days, 1))
-            : $balanceBefore;
 
         $leaveRequest->update([
             'status' => LeaveStatus::Approved,
             'pay_status' => $payStatus,
             'review_note' => $request->validated('review_note'),
             'leave_balance_before' => $balanceBefore,
-            'leave_balance_after' => $balanceAfter,
+            'leave_balance_after' => $balanceBefore,
             'reviewed_by' => $request->user()->id,
             'reviewed_at' => now(),
         ]);
 
         if ($deducts) {
-            $employee->update(['leave_balance' => $balanceAfter]);
+            // Posted through the ledger so the deduction is traceable back to
+            // this application rather than appearing as an unexplained drop.
+            LeaveLedger::post(
+                $employee,
+                LeaveCreditType::LeaveTaken,
+                -$leaveRequest->days,
+                note: __(':type, :start to :end', [
+                    'type' => $leaveRequest->leave_type->label(),
+                    'start' => $leaveRequest->start_date->toFormattedDateString(),
+                    'end' => $leaveRequest->end_date->toFormattedDateString(),
+                ]),
+                source: $leaveRequest,
+                recordedBy: $request->user()->id,
+                effectiveDate: $leaveRequest->start_date->toDateString(),
+            );
+
+            $leaveRequest->update(['leave_balance_after' => $employee->refresh()->leave_balance]);
         }
 
         $leaveRequest->user->notify(new LeaveReviewed($leaveRequest));
@@ -134,6 +155,10 @@ class LeaveController extends Controller
 
     public function reject(Request $request, LeaveRequest $leaveRequest): RedirectResponse
     {
+        // Same guard as approval. Rejecting an already-approved leave would
+        // flip its status without giving back the credits it took.
+        abort_unless($leaveRequest->status === LeaveStatus::Pending, 403);
+
         $validated = $request->validate([
             'review_note' => ['nullable', 'string', 'max:2000'],
         ]);

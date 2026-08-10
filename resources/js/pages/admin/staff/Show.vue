@@ -11,8 +11,9 @@ import { computed, ref } from 'vue';
 import { pds201Pdf } from '@/actions/App/Http/Controllers/Admin/StaffController';
 import Employee201Form from '@/components/employee-201/Employee201Form.vue';
 import FileHistory from '@/components/employee-201/FileHistory.vue';
-import InputError from '@/components/InputError.vue';
 import JobDescriptionEditor from '@/components/JobDescriptionEditor.vue';
+import AdjustCreditsDialog from '@/components/leaves/AdjustCreditsDialog.vue';
+import LeaveCreditHistory from '@/components/leaves/LeaveCreditHistory.vue';
 import SalaryHistory from '@/components/staff/SalaryHistory.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -35,12 +36,14 @@ import {
     TooltipTrigger,
 } from '@/components/ui/tooltip';
 import { useConfirm } from '@/composables/useConfirm';
+import { formatCredits } from '@/lib/leave-credits';
 import { dashboard } from '@/routes';
 import * as adminStaff from '@/routes/admin/staff';
 // Imported directly: the staff index re-exports nested groups through
 // Object.assign, which drops their types.
 import * as staffPhoto from '@/routes/admin/staff/photo';
 import * as adminStaffSalaries from '@/routes/admin/staff/salaries';
+import type { LeaveCredit, LeavePolicy } from '@/types/leave-credits';
 // photo has no leaf route of its own, so Wayfinder emits it as a submodule
 // rather than a named export on the staff index.
 
@@ -162,10 +165,15 @@ const props = defineProps<{
         hire_date: string | null;
         employment_status: string;
         leave_balance: number;
+        leave_accrued_ytd: number;
+        leave_accrual_year: number | null;
         onboarded: boolean;
         job_description: { title: string; body: string }[];
         position_has_job_description: boolean;
     };
+    leaveCredits: LeaveCredit[];
+    leaveCreditTypes: { value: string; label: string }[];
+    leavePolicy: LeavePolicy & { target_ytd: number };
     recentAttendance: {
         work_date: string;
         clock_in_at: string | null;
@@ -238,23 +246,21 @@ const attendancePdfUrl = computed(
         }).url,
 );
 
-// --- Leave credits set/edit dialog ---
-const creditsDialogOpen = ref(false);
-const creditsForm = useForm({ leave_balance: props.staff.leave_balance });
+// --- Leave credits adjustment dialog ---
+// Null closes it; the dialog posts to the shared leave-credit ledger so an
+// adjustment made here reads identically to one made on the HR credits page.
+const adjustingCredits = ref<{
+    id: number;
+    name: string;
+    leave_balance: number;
+} | null>(null);
 
 const openCreditsDialog = () => {
-    creditsForm.leave_balance = props.staff.leave_balance;
-    creditsForm.clearErrors();
-    creditsDialogOpen.value = true;
-};
-
-const submitCredits = () => {
-    creditsForm.post(adminStaff.leaveCredits(props.staff.id).url, {
-        preserveScroll: true,
-        onSuccess: () => {
-            creditsDialogOpen.value = false;
-        },
-    });
+    adjustingCredits.value = {
+        id: props.staff.id,
+        name: props.staff.name,
+        leave_balance: props.staff.leave_balance,
+    };
 };
 
 // --- Job description: copy the position's template into this staff record ---
@@ -417,54 +423,11 @@ const employmentTone = (status: string) => {
             </DialogContent>
         </Dialog>
 
-        <Dialog v-model:open="creditsDialogOpen">
-            <DialogContent class="sm:max-w-md">
-                <DialogHeader>
-                    <DialogTitle>Set Leave Credits</DialogTitle>
-                    <DialogDescription>
-                        Set {{ staff.name }}'s available leave balance. Approved
-                        paid leaves deduct from this automatically.
-                    </DialogDescription>
-                </DialogHeader>
-
-                <form class="space-y-4" @submit.prevent="submitCredits">
-                    <div>
-                        <label class="text-sm font-medium" for="leave_balance">
-                            Leave credits (days)
-                        </label>
-                        <Input
-                            id="leave_balance"
-                            v-model="creditsForm.leave_balance"
-                            type="number"
-                            step="0.1"
-                            min="0"
-                            max="999"
-                            class="mt-2"
-                        />
-                        <InputError
-                            class="mt-2"
-                            :message="creditsForm.errors.leave_balance"
-                        />
-                    </div>
-
-                    <DialogFooter>
-                        <Button
-                            type="button"
-                            variant="outline"
-                            @click="creditsDialogOpen = false"
-                        >
-                            Cancel
-                        </Button>
-                        <Button
-                            type="submit"
-                            :disabled="creditsForm.processing"
-                        >
-                            Save Credits
-                        </Button>
-                    </DialogFooter>
-                </form>
-            </DialogContent>
-        </Dialog>
+        <AdjustCreditsDialog
+            :employee="adjustingCredits"
+            :types="leaveCreditTypes"
+            @close="adjustingCredits = null"
+        />
 
         <!-- HEADER -->
         <Card
@@ -866,11 +829,18 @@ const employmentTone = (status: string) => {
                         <div>
                             <p class="text-sm font-medium">Leave Credits</p>
                             <p class="text-2xl font-bold tracking-tight">
-                                {{ staff.leave_balance
+                                {{ formatCredits(staff.leave_balance)
                                 }}<span
                                     class="ml-1 text-sm font-normal text-muted-foreground"
                                     >days available</span
                                 >
+                            </p>
+                            <p class="text-xs text-muted-foreground">
+                                {{ formatCredits(staff.leave_accrued_ytd) }} of
+                                {{ formatCredits(leavePolicy.target_ytd) }}
+                                accrued so far this year ·
+                                {{ formatCredits(leavePolicy.monthly_rate) }}
+                                days per month
                             </p>
                         </div>
                     </div>
@@ -879,8 +849,20 @@ const employmentTone = (status: string) => {
                         variant="secondary"
                         @click="openCreditsDialog"
                     >
-                        Set Credits
+                        Adjust Credits
                     </Button>
+                </Card>
+
+                <Card class="gap-0 p-5">
+                    <h2
+                        class="mb-4 text-xs font-bold tracking-wider text-muted-foreground uppercase"
+                    >
+                        Credit History
+                    </h2>
+                    <LeaveCreditHistory
+                        :credits="leaveCredits"
+                        empty-label="No credit movements yet. Accruals, approved leaves, cash-outs, and manual adjustments all appear here."
+                    />
                 </Card>
 
                 <Card class="gap-0 p-5">

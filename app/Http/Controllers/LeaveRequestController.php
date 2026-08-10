@@ -9,6 +9,8 @@ use App\Models\LeaveMonetization;
 use App\Models\LeaveRequest;
 use App\Models\User;
 use App\Notifications\LeaveRequestSubmitted;
+use App\Support\LeaveAccrual;
+use App\Support\LeaveCreditPayload;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -44,7 +46,13 @@ class LeaveRequestController extends Controller
                     'filed_at' => $leave->created_at?->toDateString(),
                 ]),
             'leaveTypes' => $this->leaveTypeOptions(),
-            'leaveBalance' => $request->user()->employee?->leave_balance,
+            'leaveBalance' => (float) ($request->user()->employee?->leave_balance ?? 0),
+            'leaveCredits' => LeaveCreditPayload::forEmployee($request->user()->employee),
+            'leavePolicy' => [
+                'annual_entitlement' => (float) config('leave.annual_entitlement', 10),
+                'monthly_rate' => LeaveAccrual::monthlyRate(),
+                'accrued_ytd' => (float) ($request->user()->employee?->leave_accrued_ytd ?? 0),
+            ],
             'monetizations' => $request->user()->leaveMonetizations()
                 ->with('reviewer:id,name')
                 ->orderByDesc('created_at')

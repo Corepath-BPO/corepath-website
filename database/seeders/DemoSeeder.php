@@ -87,6 +87,9 @@ class DemoSeeder extends Seeder
 
         $this->seedTodaysAttendance($staff);
         $this->seedLeaves($staff, $admin);
+        // After the leave requests, so seeded deductions can point at a real
+        // approved application rather than dangling.
+        $this->call(LeaveCreditSeeder::class);
         $this->seedAnnouncements($admin);
     }
 

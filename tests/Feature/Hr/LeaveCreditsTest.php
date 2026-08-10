@@ -1,50 +1,142 @@
 <?php
 
+use App\Enums\LeaveCreditType;
+use App\Enums\LeaveStatus;
 use App\Models\Employee;
+use App\Models\LeaveCredit;
 use App\Models\LeaveRequest;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);
 
-test('an admin can set a staff member leave credits', function () {
+test('an admin can grant leave credits by hand', function () {
     $admin = User::factory()->admin()->create();
     $employee = Employee::factory()->create(['leave_balance' => 5]);
 
     $this->actingAs($admin)
-        ->post(route('admin.staff.leave-credits', $employee), [
-            'leave_balance' => 12.5,
+        ->post(route('admin.leave-credits.store', $employee), [
+            'type' => 'grant',
+            'days' => 2.5,
+            'note' => 'Perfect attendance incentive',
         ])
-        ->assertRedirect(route('admin.staff.show', $employee));
+        ->assertRedirect();
 
-    expect($employee->fresh()->leave_balance)->toBe(12.5);
+    expect($employee->fresh()->leave_balance)->toBe(7.5);
+
+    $credit = LeaveCredit::query()->latest('id')->first();
+    expect($credit->type)->toBe(LeaveCreditType::Grant);
+    expect((float) $credit->days)->toBe(2.5);
+    expect((float) $credit->balance_before)->toBe(5.0);
+    expect((float) $credit->balance_after)->toBe(7.5);
+    expect($credit->note)->toBe('Perfect attendance incentive');
+    expect($credit->recorded_by)->toBe($admin->id);
 });
 
-test('staff cannot set leave credits', function () {
+test('an admin can deduct leave credits by hand', function () {
+    $admin = User::factory()->admin()->create();
+    $employee = Employee::factory()->create(['leave_balance' => 5]);
+
+    $this->actingAs($admin)
+        ->post(route('admin.leave-credits.store', $employee), [
+            'type' => 'deduction',
+            'days' => 1.83,
+        ]);
+
+    expect($employee->fresh()->leave_balance)->toBe(3.17);
+
+    $credit = LeaveCredit::query()->latest('id')->first();
+    expect($credit->type)->toBe(LeaveCreditType::Deduction);
+    expect((float) $credit->days)->toBe(-1.83);
+});
+
+test('a manual deduction never drives the balance below zero', function () {
+    $admin = User::factory()->admin()->create();
+    $employee = Employee::factory()->create(['leave_balance' => 2]);
+
+    $this->actingAs($admin)
+        ->post(route('admin.leave-credits.store', $employee), [
+            'type' => 'deduction',
+            'days' => 5,
+        ]);
+
+    expect($employee->fresh()->leave_balance)->toBe(0.0);
+    // The row records what was actually applied, not what was asked for.
+    expect((float) LeaveCredit::query()->latest('id')->first()->days)->toBe(-2.0);
+});
+
+test('an admin can correct a balance to an exact figure', function () {
+    $admin = User::factory()->admin()->create();
+    $employee = Employee::factory()->create(['leave_balance' => 5]);
+
+    $this->actingAs($admin)
+        ->post(route('admin.leave-credits.store', $employee), [
+            'type' => 'correction',
+            'days' => 9.17,
+            'note' => 'Payroll reconciliation',
+        ]);
+
+    expect($employee->fresh()->leave_balance)->toBe(9.17);
+
+    $credit = LeaveCredit::query()->latest('id')->first();
+    expect($credit->type)->toBe(LeaveCreditType::Correction);
+    expect((float) $credit->days)->toBe(4.17);
+});
+
+test('staff cannot adjust leave credits', function () {
     $staff = User::factory()->staff()->create();
     $employee = Employee::factory()->create(['leave_balance' => 5]);
 
     $this->actingAs($staff)
-        ->post(route('admin.staff.leave-credits', $employee), [
-            'leave_balance' => 99,
+        ->post(route('admin.leave-credits.store', $employee), [
+            'type' => 'grant',
+            'days' => 99,
         ])
         ->assertForbidden();
 
     expect($employee->fresh()->leave_balance)->toBe(5.0);
+    expect(LeaveCredit::query()->count())->toBe(0);
 });
 
-test('leave credits cannot be negative', function () {
+test('a grant of zero days is rejected', function () {
     $admin = User::factory()->admin()->create();
     $employee = Employee::factory()->create(['leave_balance' => 5]);
 
     $this->actingAs($admin)
-        ->post(route('admin.staff.leave-credits', $employee), [
-            'leave_balance' => -3,
+        ->post(route('admin.leave-credits.store', $employee), [
+            'type' => 'grant',
+            'days' => 0,
         ])
-        ->assertSessionHasErrors('leave_balance');
+        ->assertSessionHasErrors('days');
 });
 
-test('approving a paid leave deducts from the employee balance', function () {
+test('negative days are rejected — direction comes from the movement type', function () {
+    $admin = User::factory()->admin()->create();
+    $employee = Employee::factory()->create(['leave_balance' => 5]);
+
+    $this->actingAs($admin)
+        ->post(route('admin.leave-credits.store', $employee), [
+            'type' => 'deduction',
+            'days' => -3,
+        ])
+        ->assertSessionHasErrors('days');
+
+    expect($employee->fresh()->leave_balance)->toBe(5.0);
+});
+
+test('the system movement types cannot be posted by hand', function () {
+    $admin = User::factory()->admin()->create();
+    $employee = Employee::factory()->create(['leave_balance' => 5]);
+
+    $this->actingAs($admin)
+        ->post(route('admin.leave-credits.store', $employee), [
+            'type' => 'accrual',
+            'days' => 3,
+        ])
+        ->assertSessionHasErrors('type');
+});
+
+test('approving a paid leave deducts from the employee balance and logs it', function () {
     $admin = User::factory()->admin()->create();
     $employee = Employee::factory()->create(['leave_balance' => 10]);
     $leave = LeaveRequest::factory()->create([
@@ -61,6 +153,12 @@ test('approving a paid leave deducts from the employee balance', function () {
     $leave->refresh();
     expect((float) $leave->leave_balance_before)->toBe(10.0);
     expect((float) $leave->leave_balance_after)->toBe(7.0);
+
+    $credit = LeaveCredit::query()->latest('id')->first();
+    expect($credit->type)->toBe(LeaveCreditType::LeaveTaken);
+    expect((float) $credit->days)->toBe(-3.0);
+    expect($credit->source_id)->toBe($leave->id);
+    expect($credit->source_type)->toBe(LeaveRequest::class);
 });
 
 test('approving an unpaid leave does not change the employee balance', function () {
@@ -76,6 +174,7 @@ test('approving an unpaid leave does not change the employee balance', function 
     ]);
 
     expect($employee->fresh()->leave_balance)->toBe(10.0);
+    expect(LeaveCredit::query()->count())->toBe(0);
 });
 
 test('a paid leave never drives the balance below zero', function () {
@@ -91,4 +190,83 @@ test('a paid leave never drives the balance below zero', function () {
     ]);
 
     expect($employee->fresh()->leave_balance)->toBe(0.0);
+    expect((float) $leave->fresh()->leave_balance_after)->toBe(0.0);
+});
+
+test('the credits page lists every balance and the recent movements', function () {
+    $admin = User::factory()->admin()->create();
+    $employee = Employee::factory()->create(['leave_balance' => 4.17]);
+    LeaveCredit::factory()->create(['employee_id' => $employee->id]);
+
+    $this->actingAs($admin)
+        ->get(route('admin.leave-credits.index'))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->component('admin/leaves/Credits')
+            ->where('staff.0.leave_balance', 4.17)
+            ->has('recentActivity', 1)
+            ->has('adjustmentTypes', 3)
+            ->where('policy.monthly_rate', 0.83)
+        );
+});
+
+test('an employee sees their own credit history', function () {
+    $employee = Employee::factory()->create(['leave_balance' => 4.17]);
+    LeaveCredit::factory()->create([
+        'employee_id' => $employee->id,
+        'note' => 'Monthly accrual for June 2026',
+    ]);
+
+    $this->actingAs($employee->user)
+        ->get(route('leaves.index'))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->has('leaveCredits', 1)
+            ->where('leaveCredits.0.note', 'Monthly accrual for June 2026')
+            ->where('leaveBalance', 4.17)
+        );
+});
+
+test('approving an already-approved leave does not deduct a second time', function () {
+    $admin = User::factory()->admin()->create();
+    $employee = Employee::factory()->create(['leave_balance' => 10]);
+    $leave = LeaveRequest::factory()->create([
+        'user_id' => $employee->user_id,
+        'days' => 3,
+    ]);
+
+    $this->actingAs($admin)->post(route('admin.leave-requests.approve', $leave), [
+        'pay_status' => 'with_pay',
+    ]);
+
+    expect($employee->fresh()->leave_balance)->toBe(7.0);
+
+    // A double-submit, a stale tab, or a replayed request must not draw the
+    // balance down twice for one leave.
+    $this->actingAs($admin)->post(route('admin.leave-requests.approve', $leave), [
+        'pay_status' => 'with_pay',
+    ])->assertForbidden();
+
+    expect($employee->fresh()->leave_balance)->toBe(7.0);
+    expect(LeaveCredit::query()->where('type', LeaveCreditType::LeaveTaken)->count())->toBe(1);
+});
+
+test('an approved leave cannot be flipped to rejected, which would strand its deduction', function () {
+    $admin = User::factory()->admin()->create();
+    $employee = Employee::factory()->create(['leave_balance' => 10]);
+    $leave = LeaveRequest::factory()->create([
+        'user_id' => $employee->user_id,
+        'days' => 3,
+    ]);
+
+    $this->actingAs($admin)->post(route('admin.leave-requests.approve', $leave), [
+        'pay_status' => 'with_pay',
+    ]);
+
+    $this->actingAs($admin)
+        ->post(route('admin.leave-requests.reject', $leave))
+        ->assertForbidden();
+
+    expect($leave->fresh()->status)->toBe(LeaveStatus::Approved);
+    expect($employee->fresh()->leave_balance)->toBe(7.0);
 });

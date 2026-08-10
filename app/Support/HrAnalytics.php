@@ -262,11 +262,14 @@ class HrAnalytics
      */
     private static function leaveBalance(Collection $employees): array
     {
+        // Bounds sit one hundredth either side of the break because balances
+        // are stored to two decimal places. At one hundredth, a 4.95 balance
+        // fell through the gap between bands and was counted nowhere.
         $bands = [
             'None left' => [0.0, 0.0],
-            'Under 5 days' => [0.1, 4.9],
+            'Under 5 days' => [0.01, 4.99],
             '5–10 days' => [5.0, 10.0],
-            'Over 10 days' => [10.1, PHP_INT_MAX],
+            'Over 10 days' => [10.01, PHP_INT_MAX],
         ];
 
         $balances = $employees->map(fn (Employee $e): float => (float) $e->leave_balance);
@@ -281,9 +284,9 @@ class HrAnalytics
 
         return [
             'rows' => $rows,
-            'totalBalance' => round((float) $balances->sum(), 1),
-            'averageBalance' => $balances->isEmpty() ? 0.0 : round((float) $balances->avg(), 1),
-            'accruedThisYear' => round((float) $employees->sum(fn (Employee $e): float => (float) $e->leave_accrued_ytd), 1),
+            'totalBalance' => round((float) $balances->sum(), 2),
+            'averageBalance' => $balances->isEmpty() ? 0.0 : round((float) $balances->avg(), 2),
+            'accruedThisYear' => round((float) $employees->sum(fn (Employee $e): float => (float) $e->leave_accrued_ytd), 2),
         ];
     }
 

@@ -2,10 +2,12 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Enums\LeaveCreditType;
 use App\Enums\LeaveStatus;
 use App\Http\Controllers\Controller;
 use App\Models\LeaveMonetization;
 use App\Notifications\LeaveMonetizationReviewed;
+use App\Support\LeaveLedger;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -35,21 +37,27 @@ class LeaveMonetizationController extends Controller
 
         $employee = $leaveMonetization->user->employee;
         $before = $employee?->leave_balance;
-        $after = $before !== null
-            ? max(0, round($before - (float) $leaveMonetization->days, 1))
-            : null;
 
         $leaveMonetization->update([
             'status' => LeaveStatus::Approved,
             'review_note' => $validated['review_note'] ?? null,
             'leave_balance_before' => $before,
-            'leave_balance_after' => $after,
+            'leave_balance_after' => $before,
             'reviewed_by' => $request->user()->id,
             'reviewed_at' => now(),
         ]);
 
-        if ($employee !== null && $after !== null) {
-            $employee->update(['leave_balance' => $after]);
+        if ($employee !== null) {
+            LeaveLedger::post(
+                $employee,
+                LeaveCreditType::Monetization,
+                -(float) $leaveMonetization->days,
+                note: __('Cash-out of :days days', ['days' => (float) $leaveMonetization->days]),
+                source: $leaveMonetization,
+                recordedBy: $request->user()->id,
+            );
+
+            $leaveMonetization->update(['leave_balance_after' => $employee->refresh()->leave_balance]);
         }
 
         $leaveMonetization->user->notify(new LeaveMonetizationReviewed($leaveMonetization));

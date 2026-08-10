@@ -48,8 +48,8 @@ class LeaveRequest extends Model
             'status' => LeaveStatus::class,
             'pay_status' => LeavePayStatus::class,
             'reviewed_at' => 'datetime',
-            'leave_balance_before' => 'decimal:1',
-            'leave_balance_after' => 'decimal:1',
+            'leave_balance_before' => 'decimal:2',
+            'leave_balance_after' => 'decimal:2',
         ];
     }
 

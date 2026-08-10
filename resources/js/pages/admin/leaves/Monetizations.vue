@@ -19,6 +19,7 @@ import {
     DialogHeader,
     DialogTitle,
 } from '@/components/ui/dialog';
+import { formatCredits } from '@/lib/leave-credits';
 import { dashboard } from '@/routes';
 import * as adminLeaveMonetizations from '@/routes/admin/leave-monetizations';
 import * as leaveMonetizations from '@/routes/leave-monetizations';
@@ -175,13 +176,19 @@ defineOptions({
                         <span class="text-muted-foreground"
                             >Days to cash out:</span
                         >
-                        <span class="font-semibold">{{ item.days }}</span>
+                        <span class="font-semibold">{{
+                            formatCredits(item.days)
+                        }}</span>
                     </p>
                     <p v-if="item.status === 'pending'">
                         <span class="text-muted-foreground"
                             >Current balance:</span
                         >
-                        {{ item.employee_leave_balance ?? '—' }}
+                        {{
+                            item.employee_leave_balance === null
+                                ? '—'
+                                : formatCredits(item.employee_leave_balance)
+                        }}
                     </p>
                     <p
                         v-else-if="
@@ -253,14 +260,16 @@ defineOptions({
                         class="rounded-md border border-sidebar-border/70 bg-muted/40 px-3 py-2 text-sm dark:border-sidebar-border"
                     >
                         Approving deducts
-                        <span class="font-semibold">{{ current?.days }}</span>
+                        <span class="font-semibold">{{
+                            formatCredits(current?.days ?? 0)
+                        }}</span>
                         days — balance
                         <span class="font-semibold">{{
-                            balancePreview.before
+                            formatCredits(balancePreview.before)
                         }}</span>
                         →
                         <span class="font-semibold text-primary">{{
-                            balancePreview.after
+                            formatCredits(balancePreview.after)
                         }}</span>
                         days.
                     </div>

@@ -1,7 +1,9 @@
 <?php
 
+use App\Enums\LeaveCreditType;
 use App\Enums\LeaveStatus;
 use App\Models\Employee;
+use App\Models\LeaveCredit;
 use App\Models\LeaveMonetization;
 use App\Models\User;
 use App\Notifications\LeaveMonetizationReviewed;
@@ -63,6 +65,13 @@ test('approving a cash-out request deducts the credits and notifies the staff me
     $request->refresh();
     expect($request->status)->toBe(LeaveStatus::Approved);
     expect((float) $request->leave_balance_after)->toBe(6.0);
+
+    // The deduction traces back to the request that caused it.
+    $credit = LeaveCredit::query()->latest('id')->first();
+    expect($credit->type)->toBe(LeaveCreditType::Monetization);
+    expect((float) $credit->days)->toBe(-4.0);
+    expect($credit->source_id)->toBe($request->id);
+    expect($credit->source_type)->toBe(LeaveMonetization::class);
 
     Notification::assertSentTo($employee->user, LeaveMonetizationReviewed::class);
 });

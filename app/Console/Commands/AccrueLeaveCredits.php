@@ -27,8 +27,7 @@ class AccrueLeaveCredits extends Command
             ->where('employment_status', EmploymentStatus::Active)
             ->chunkById(200, function ($employees) use ($year, $month, &$count): void {
                 foreach ($employees as $employee) {
-                    if (LeaveAccrual::accrue($employee, $year, $month)) {
-                        $employee->save();
+                    if (LeaveAccrual::accrue($employee, $year, $month) !== null) {
                         $count++;
                     }
                 }

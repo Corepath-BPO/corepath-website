@@ -241,6 +241,19 @@ class Employee extends Model
     }
 
     /**
+     * The leave credit ledger, newest first.
+     *
+     * Ordered by effective date rather than by id: a late-entered accrual for
+     * February belongs in February, not at the top of the list.
+     *
+     * @return HasMany<LeaveCredit, $this>
+     */
+    public function leaveCredits(): HasMany
+    {
+        return $this->hasMany(LeaveCredit::class)->orderByDesc('effective_date')->orderByDesc('id');
+    }
+
+    /**
      * @return HasMany<EmployeeReference, $this>
      */
     public function references(): HasMany

@@ -35,6 +35,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
+import { formatCredits } from '@/lib/leave-credits';
 import { dashboard } from '@/routes';
 import * as adminLeaveMonetizations from '@/routes/admin/leave-monetizations';
 import * as adminLeaveRequests from '@/routes/admin/leave-requests';
@@ -456,18 +457,18 @@ defineOptions({
                                 >
                                 — balance
                                 <span class="font-semibold">{{
-                                    creditPreview.before
+                                    formatCredits(creditPreview.before)
                                 }}</span>
                                 →
                                 <span class="font-semibold text-primary">{{
-                                    creditPreview.after
+                                    formatCredits(creditPreview.after)
                                 }}</span>
                                 days.
                             </template>
                             <template v-else>
                                 Unpaid leave — credit balance
                                 <span class="font-semibold">{{
-                                    creditPreview.before
+                                    formatCredits(creditPreview.before)
                                 }}</span>
                                 days is unaffected.
                             </template>

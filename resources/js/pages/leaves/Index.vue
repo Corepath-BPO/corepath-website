@@ -4,8 +4,10 @@ import {
     Banknote,
     CalendarDays,
     FileDown,
+    History,
     Plus,
     Trash2,
+    Wallet,
 } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 import {
@@ -17,8 +19,10 @@ import {
     store,
 } from '@/actions/App/Http/Controllers/LeaveRequestController';
 import InputError from '@/components/InputError.vue';
+import LeaveCreditHistory from '@/components/leaves/LeaveCreditHistory.vue';
 import PageHeader from '@/components/PageHeader.vue';
 import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
 import {
     Dialog,
     DialogContent,
@@ -36,9 +40,11 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 import { useConfirm } from '@/composables/useConfirm';
+import { formatCredits } from '@/lib/leave-credits';
 import { dashboard } from '@/routes';
 import * as leaveMonetizations from '@/routes/leave-monetizations';
 import * as leaves from '@/routes/leaves';
+import type { LeaveCredit, LeavePolicy } from '@/types/leave-credits';
 
 const { confirm } = useConfirm();
 
@@ -79,7 +85,11 @@ const props = defineProps<{
     leaveTypes: { value: string; label: string }[];
     leaveBalance: number | null;
     monetizations: Monetization[];
+    leaveCredits: LeaveCredit[];
+    leavePolicy: LeavePolicy & { accrued_ytd: number };
 }>();
+
+const historyOpen = ref(false);
 
 const dialogOpen = ref(false);
 
@@ -236,6 +246,53 @@ defineOptions({
                 </Button>
             </template>
         </PageHeader>
+
+        <Card class="gap-0 p-5">
+            <div class="flex flex-wrap items-center justify-between gap-4">
+                <div class="flex items-center gap-3">
+                    <div
+                        class="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-primary/10 text-primary"
+                    >
+                        <Wallet class="h-5 w-5" />
+                    </div>
+                    <div>
+                        <p class="text-sm font-medium">Your Leave Credits</p>
+                        <p class="text-2xl font-bold tracking-tight">
+                            {{ formatCredits(availableCredits)
+                            }}<span
+                                class="ml-1 text-sm font-normal text-muted-foreground"
+                                >days available</span
+                            >
+                        </p>
+                        <p class="text-xs text-muted-foreground">
+                            You earn
+                            {{ formatCredits(leavePolicy.monthly_rate) }} days a
+                            month ·
+                            {{ formatCredits(leavePolicy.accrued_ytd) }} accrued
+                            so far this year
+                        </p>
+                    </div>
+                </div>
+                <Button
+                    type="button"
+                    variant="outline"
+                    @click="historyOpen = !historyOpen"
+                >
+                    <History class="h-4 w-4" />
+                    {{ historyOpen ? 'Hide' : 'View' }} credit history
+                </Button>
+            </div>
+
+            <div
+                v-if="historyOpen"
+                class="mt-5 border-t border-sidebar-border/60 pt-5"
+            >
+                <LeaveCreditHistory
+                    :credits="leaveCredits"
+                    empty-label="No credit movements yet. Your monthly accrual and any approved leave will show up here."
+                />
+            </div>
+        </Card>
 
         <div
             v-if="leaveRequests.length === 0"
@@ -428,7 +485,7 @@ defineOptions({
                             >Available credits</span
                         >
                         <span class="font-semibold"
-                            >{{ availableCredits }} days</span
+                            >{{ formatCredits(availableCredits) }} days</span
                         >
                     </div>
 
@@ -587,7 +644,10 @@ defineOptions({
                                 >Leave credits available</span
                             >
                             <span class="font-semibold"
-                                >{{ availableCredits }} days</span
+                                >{{
+                                    formatCredits(availableCredits)
+                                }}
+                                days</span
                             >
                         </div>
                         <div
@@ -606,9 +666,9 @@ defineOptions({
                             v-if="totalDays > 0 && creditShortfall > 0"
                             class="mt-2 rounded bg-amber-500/10 px-2 py-1.5 text-xs font-medium text-amber-700 dark:text-amber-400"
                         >
-                            ⚠️ You only have {{ availableCredits }} credit{{
-                                availableCredits === 1 ? '' : 's'
-                            }}. {{ creditShortfall }} of these
+                            ⚠️ You only have
+                            {{ formatCredits(availableCredits) }} credits.
+                            {{ formatCredits(creditShortfall) }} of these
                             {{ totalDays }} days may be approved as unpaid
                             leave.
                         </p>

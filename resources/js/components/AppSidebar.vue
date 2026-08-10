@@ -28,6 +28,7 @@ import {
     UserPlus,
     UserRound,
     Users,
+    Wallet,
     FileClock,
 } from 'lucide-vue-next';
 import { computed, onMounted, watch } from 'vue';
@@ -64,6 +65,7 @@ import * as adminConsultations from '@/routes/admin/consultations';
 import * as adminDepartments from '@/routes/admin/departments';
 import * as adminHr from '@/routes/admin/hr';
 import * as adminIssuances from '@/routes/admin/issuances';
+import * as adminLeaveCredits from '@/routes/admin/leave-credits';
 import * as adminLeaveMonetizations from '@/routes/admin/leave-monetizations';
 import * as adminLeaveRequests from '@/routes/admin/leave-requests';
 import * as adminPartnerLogos from '@/routes/admin/partner-logos';
@@ -207,6 +209,11 @@ const hrNavItems: NavItem[] = [
         title: 'Cash-Out Requests',
         href: adminLeaveMonetizations.index(),
         icon: Banknote,
+    },
+    {
+        title: 'Leave Credits',
+        href: adminLeaveCredits.index(),
+        icon: Wallet,
     },
     { title: 'Calendar', href: adminHr.calendar(), icon: CalendarDays },
     { title: 'Attendance', href: adminAttendance.index(), icon: Clock },

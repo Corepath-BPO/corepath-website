@@ -331,8 +331,24 @@ it('bands remaining leave credits and totals them', function (): void {
         'Over 10 days' => 1,
     ])
         ->and($balance['totalBalance'])->toBe(22.5)
-        ->and($balance['averageBalance'])->toBe(5.6)
+        ->and($balance['averageBalance'])->toBe(5.63)
         ->and($balance['accruedThisYear'])->toBe(25.0);
+});
+
+it('bands a two-decimal balance that used to fall between the bands', function (): void {
+    // 4.95 and 10.05 sat in the gaps left by one-decimal band bounds and were
+    // counted in no band at all.
+    Employee::factory()->create(['leave_balance' => 4.95]);
+    Employee::factory()->create(['leave_balance' => 10.05]);
+
+    $balance = HrAnalytics::for()['leaveBalance'];
+
+    expect(collect($balance['rows'])->pluck('value', 'label')->all())->toBe([
+        'None left' => 0,
+        'Under 5 days' => 1,
+        '5–10 days' => 0,
+        'Over 10 days' => 1,
+    ])->and($balance['totalBalance'])->toBe(15.0);
 });
 
 it('counts leave requests this year by outcome', function (): void {

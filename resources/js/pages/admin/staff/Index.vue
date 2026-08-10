@@ -29,6 +29,7 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 import { useConfirm } from '@/composables/useConfirm';
+import { formatCredits } from '@/lib/leave-credits';
 import { dashboard } from '@/routes';
 import * as adminStaff from '@/routes/admin/staff';
 
@@ -293,7 +294,7 @@ defineOptions({
                         </td>
                         <td class="px-5 py-3">
                             <span class="font-medium">{{
-                                member.leave_balance
+                                formatCredits(member.leave_balance)
                             }}</span>
                             <span class="text-xs text-muted-foreground">
                                 days</span
@@ -502,7 +503,7 @@ defineOptions({
                             id="leave_balance"
                             v-model="form.leave_balance"
                             type="number"
-                            step="0.1"
+                            step="0.01"
                             min="0"
                             max="999"
                             placeholder="0"

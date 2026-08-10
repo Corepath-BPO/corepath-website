@@ -17,6 +17,7 @@ use App\Http\Controllers\Admin\InventoryDashboardController;
 use App\Http\Controllers\Admin\IssuanceController;
 use App\Http\Controllers\Admin\JobApplicationController;
 use App\Http\Controllers\Admin\LeaveController;
+use App\Http\Controllers\Admin\LeaveCreditController;
 use App\Http\Controllers\Admin\LeaveMonetizationController as AdminLeaveMonetizationController;
 use App\Http\Controllers\Admin\PartnerLogoController;
 use App\Http\Controllers\Admin\PositionController;
@@ -242,7 +243,6 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::get('staff/{employee}/attendance-pdf', [StaffController::class, 'attendancePdf'])->name('staff.attendance-pdf');
             Route::post('staff', [StaffController::class, 'store'])->name('staff.store');
             Route::put('staff/{employee}', [StaffController::class, 'update'])->name('staff.update');
-            Route::post('staff/{employee}/leave-credits', [StaffController::class, 'adjustLeaveCredits'])->name('staff.leave-credits');
             Route::put('staff/{employee}/job-description', [StaffController::class, 'updateJobDescription'])->name('staff.job-description');
             Route::post('staff/{employee}/job-description/copy', [StaffController::class, 'copyJobDescriptionFromPosition'])->name('staff.job-description.copy');
 
@@ -292,6 +292,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::get('leave-monetizations', [AdminLeaveMonetizationController::class, 'index'])->name('leave-monetizations.index');
             Route::post('leave-monetizations/{leaveMonetization}/approve', [AdminLeaveMonetizationController::class, 'approve'])->name('leave-monetizations.approve');
             Route::post('leave-monetizations/{leaveMonetization}/reject', [AdminLeaveMonetizationController::class, 'reject'])->name('leave-monetizations.reject');
+            Route::get('leave-credits', [LeaveCreditController::class, 'index'])->name('leave-credits.index');
+            Route::post('leave-credits/{employee}', [LeaveCreditController::class, 'store'])->name('leave-credits.store');
 
             Route::get('attendance', [AttendanceController::class, 'index'])->name('attendance.index');
             Route::get('attendance/report', [AttendanceController::class, 'report'])->name('attendance.report');

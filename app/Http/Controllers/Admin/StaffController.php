@@ -3,10 +3,10 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Enums\EmploymentStatus;
+use App\Enums\LeaveCreditType;
 use App\Enums\SalaryChangeType;
 use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
-use App\Http\Requests\AdjustLeaveCreditsRequest;
 use App\Http\Requests\StoreStaffRequest;
 use App\Http\Requests\UpdateJobDescriptionRequest;
 use App\Http\Requests\UpdateStaffRequest;
@@ -25,6 +25,8 @@ use App\Support\Employee201Pdf;
 use App\Support\EmployeeFilePayload;
 use App\Support\ImageStorage;
 use App\Support\LeaveAccrual;
+use App\Support\LeaveCreditPayload;
+use App\Support\LeaveLedger;
 use App\Support\Timesheet;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\RedirectResponse;
@@ -86,7 +88,9 @@ class StaffController extends Controller
                 'phone' => $employee->phone,
                 'hire_date' => $employee->hire_date?->toFormattedDateString(),
                 'employment_status' => $employee->employment_status->value,
-                'leave_balance' => $employee->leave_balance,
+                'leave_balance' => (float) $employee->leave_balance,
+                'leave_accrued_ytd' => (float) $employee->leave_accrued_ytd,
+                'leave_accrual_year' => $employee->leave_accrual_year,
                 'onboarded' => $user->onboarded_at !== null,
                 'birthdate' => $employee->birthdate?->toFormattedDateString(),
                 'gender' => $employee->gender,
@@ -125,6 +129,16 @@ class StaffController extends Controller
                     'status' => $l->status->value,
                     'status_label' => $l->status->label(),
                 ]),
+            'leaveCredits' => LeaveCreditPayload::forEmployee($employee),
+            'leaveCreditTypes' => array_values(array_map(
+                fn (LeaveCreditType $type): array => ['value' => $type->value, 'label' => $type->label()],
+                array_filter(LeaveCreditType::cases(), fn (LeaveCreditType $type): bool => $type->isManual()),
+            )),
+            'leavePolicy' => [
+                'annual_entitlement' => (float) config('leave.annual_entitlement', 10),
+                'monthly_rate' => LeaveAccrual::monthlyRate(),
+                'target_ytd' => LeaveAccrual::targetForMonth((int) now()->month),
+            ],
             'accounts' => $employee->accounts()
                 ->orderByDesc('date_granted')
                 ->get()
@@ -168,22 +182,6 @@ class StaffController extends Controller
                 ->all(),
             'file201' => EmployeeFilePayload::for($employee, true, 'admin'),
         ]);
-    }
-
-    public function adjustLeaveCredits(AdjustLeaveCreditsRequest $request, Employee $employee): RedirectResponse
-    {
-        $newBalance = round((float) $request->validated('leave_balance'), 1);
-
-        $employee->update(['leave_balance' => $newBalance]);
-
-        Inertia::flash('toast', [
-            'type' => 'success',
-            'message' => __('Leave credits updated. New balance: :balance days.', [
-                'balance' => rtrim(rtrim(number_format($newBalance, 1), '0'), '.'),
-            ]),
-        ]);
-
-        return to_route('admin.staff.show', $employee);
     }
 
     public function updateJobDescription(UpdateJobDescriptionRequest $request, Employee $employee): RedirectResponse
@@ -261,7 +259,9 @@ class StaffController extends Controller
     {
         $temporaryPassword = Str::password(12);
 
-        $user = DB::transaction(function () use ($request, $temporaryPassword): User {
+        $openingBalance = round((float) ($request->validated('leave_balance') ?? 0), 2);
+
+        $user = DB::transaction(function () use ($request, $temporaryPassword, $openingBalance): User {
             $user = User::create([
                 'name' => $request->validated('name'),
                 'email' => $request->validated('email'),
@@ -273,7 +273,7 @@ class StaffController extends Controller
                 'email_verified_at' => now(),
             ]);
 
-            $user->employee()->create([
+            $employee = $user->employee()->create([
                 'employee_number' => $request->validated('employee_number'),
                 'department_id' => $request->validated('department_id'),
                 'position_id' => $request->validated('position_id'),
@@ -288,12 +288,25 @@ class StaffController extends Controller
                 // A new hire certifies as part of joining, so they stay on the
                 // 201 File until they do. Existing staff are only prompted.
                 'declaration_blocks_app' => true,
-                'leave_balance' => $request->validated('leave_balance') ?? 0,
+                // Opened at zero and credited through the ledger below, so the
+                // starting figure is a movement someone can point at rather
+                // than a number that was simply there.
+                'leave_balance' => 0,
                 // Start the accrual clock at the current prorated target so the
                 // new hire only earns credits going forward, not retroactively.
                 'leave_accrual_year' => now()->year,
                 'leave_accrued_ytd' => LeaveAccrual::targetForMonth(now()->month),
             ]);
+
+            if ($openingBalance > 0) {
+                LeaveLedger::post(
+                    $employee,
+                    LeaveCreditType::Opening,
+                    $openingBalance,
+                    note: __('Starting credits set at onboarding'),
+                    recordedBy: $request->user()->id,
+                );
+            }
 
             return $user;
         });
