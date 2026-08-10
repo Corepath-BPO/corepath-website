@@ -41,6 +41,7 @@ class JobApplicationFactory extends Factory
             'certified_documents_authentic' => true,
             'consented_to_communications' => true,
             'consented_to_data_privacy' => true,
+            'consented_to_drug_testing' => true,
             'signature_name' => fn (array $attributes): string => $attributes['full_name'],
             'signed_at' => now(),
         ];
@@ -61,6 +62,7 @@ class JobApplicationFactory extends Factory
             'certified_documents_authentic' => false,
             'consented_to_communications' => false,
             'consented_to_data_privacy' => false,
+            'consented_to_drug_testing' => false,
             'signature_name' => null,
             'signed_at' => null,
         ]);

@@ -228,6 +228,7 @@ class JobApplicationController extends Controller
                     ['label' => 'Documents authentic', 'accepted' => $jobApplication->certified_documents_authentic],
                     ['label' => 'Recruitment communications', 'accepted' => $jobApplication->consented_to_communications],
                     ['label' => 'Data privacy', 'accepted' => $jobApplication->consented_to_data_privacy],
+                    ['label' => 'Drug testing', 'accepted' => $jobApplication->consented_to_drug_testing],
                 ],
                 'documents' => $jobApplication->documents->map(fn ($d): array => [
                     'id' => $d->id,

@@ -57,6 +57,7 @@ function applicationPayload(array $overrides = []): array
         'certified_documents_authentic' => true,
         'consented_to_communications' => true,
         'consented_to_data_privacy' => true,
+        'consented_to_drug_testing' => true,
         'signature_name' => 'Jane Doe',
         ...$overrides,
     ];
@@ -255,6 +256,7 @@ test('the declarations are recorded with a signature and a timestamp', function 
         ->and($application->certified_documents_authentic)->toBeTrue()
         ->and($application->consented_to_communications)->toBeTrue()
         ->and($application->consented_to_data_privacy)->toBeTrue()
+        ->and($application->consented_to_drug_testing)->toBeTrue()
         ->and($application->signature_name)->toBe('Jane Doe')
         ->and($application->signed_at)->not->toBeNull();
 });
@@ -272,6 +274,7 @@ test('an application cannot be submitted with a declaration left unaccepted', fu
     'certified_documents_authentic',
     'consented_to_communications',
     'consented_to_data_privacy',
+    'consented_to_drug_testing',
 ]);
 
 test('an application requires an electronic signature', function () {

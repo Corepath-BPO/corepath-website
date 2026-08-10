@@ -78,6 +78,7 @@ const form = useForm<{
     certified_documents_authentic: boolean;
     consented_to_communications: boolean;
     consented_to_data_privacy: boolean;
+    consented_to_drug_testing: boolean;
     signature_name: string;
     website: string;
 }>({
@@ -102,6 +103,7 @@ const form = useForm<{
     certified_documents_authentic: false,
     consented_to_communications: false,
     consented_to_data_privacy: false,
+    consented_to_drug_testing: false,
     signature_name: '',
     website: '',
 });
@@ -143,6 +145,11 @@ const declarations = [
         title: 'Data privacy consent',
         body: 'I consent to the collection, processing, storage, use, and retention of my personal information for recruitment, employment evaluation, and related legitimate business purposes, in accordance with applicable data privacy laws and Company policies.',
     },
+    {
+        key: 'consented_to_drug_testing' as const,
+        title: 'Drug testing consent',
+        body: 'I acknowledge and agree that, as part of the Company’s commitment to maintaining a safe and drug-free workplace and in accordance with applicable laws and regulations, I am required to undergo a drug test as a pre-employment requirement and annually thereafter, in accordance with Company policy.\n\nI authorize the Company and its authorized/accredited testing facility to conduct the required drug testing and process the results for legitimate employment and workplace safety purposes. I understand that testing shall be conducted confidentially and in accordance with applicable laws and prescribed procedures.',
+    },
 ];
 
 /**
@@ -170,6 +177,7 @@ const STEP_OF_FIELD: Record<string, number> = {
     certified_documents_authentic: 4,
     consented_to_communications: 4,
     consented_to_data_privacy: 4,
+    consented_to_drug_testing: 4,
     signature_name: 4,
 };
 
@@ -385,6 +393,7 @@ const SKIPPED_IN_DRAFT = [
     'certified_documents_authentic',
     'consented_to_communications',
     'consented_to_data_privacy',
+    'consented_to_drug_testing',
     'signature_name',
 ];
 
@@ -1431,10 +1440,17 @@ const labelClass =
                                     >
                                         {{ declaration.title }}
                                     </span>
+                                    <!-- Split on blank lines so a declaration
+                                         written as several paragraphs reads as
+                                         several paragraphs. -->
                                     <span
+                                        v-for="(
+                                            paragraph, index
+                                        ) in declaration.body.split('\n\n')"
+                                        :key="index"
                                         class="mt-2 block text-sm leading-6 text-[#4b6074]"
                                     >
-                                        {{ declaration.body }}
+                                        {{ paragraph }}
                                     </span>
                                 </span>
                             </label>

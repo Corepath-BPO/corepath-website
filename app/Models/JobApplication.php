@@ -40,6 +40,7 @@ use Illuminate\Support\Facades\Storage;
     'certified_documents_authentic',
     'consented_to_communications',
     'consented_to_data_privacy',
+    'consented_to_drug_testing',
     'signature_name',
     'signed_at',
 ])]
@@ -64,6 +65,7 @@ class JobApplication extends Model
             'certified_documents_authentic' => 'boolean',
             'consented_to_communications' => 'boolean',
             'consented_to_data_privacy' => 'boolean',
+            'consented_to_drug_testing' => 'boolean',
             'signed_at' => 'datetime',
         ];
     }

@@ -123,6 +123,7 @@ class StoreJobApplicationRequest extends FormRequest
             'certified_documents_authentic' => ['accepted'],
             'consented_to_communications' => ['accepted'],
             'consented_to_data_privacy' => ['accepted'],
+            'consented_to_drug_testing' => ['accepted'],
             'signature_name' => ['required', 'string', 'max:255'],
         ];
     }
@@ -144,6 +145,7 @@ class StoreJobApplicationRequest extends FormRequest
             'certified_documents_authentic' => 'certification of original documents',
             'consented_to_communications' => 'consent to recruitment communications',
             'consented_to_data_privacy' => 'data privacy consent',
+            'consented_to_drug_testing' => 'drug testing consent',
         ];
     }
 

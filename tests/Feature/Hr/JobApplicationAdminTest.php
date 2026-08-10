@@ -398,7 +398,7 @@ test('the application detail exposes the full employment application', function 
             ->where('application.preferred_contact', 'SMS')
             ->where('application.current_address', '12 Rizal St, Oroquieta City')
             ->where('application.signature_name', 'Maria Santos')
-            ->has('application.declarations', 5)
+            ->has('application.declarations', 6)
             ->has('application.documents', 1)
             ->where('application.documents.0.original_name', 'cover-letter.pdf')
             ->has('application.references', 2)
