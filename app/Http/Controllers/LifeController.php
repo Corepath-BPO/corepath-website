@@ -30,6 +30,15 @@ class LifeController extends Controller
         return Inertia::render('public/Life/Index', [
             'albums' => $albums->map(fn (GalleryAlbum $album): array => $this->card($album))->all(),
             'totalPhotos' => (int) $albums->sum('images_count'),
+            // The hero behind the title. The full-size file rather than the
+            // card thumbnail, which is bound to 640px and would show it. The
+            // newest album with a photo in it, so the page leads with itself
+            // instead of a stock office shot; null when there is nothing to
+            // show yet and the page falls back.
+            'heroPhoto' => $albums
+                ->map(fn (GalleryAlbum $album): ?string => $album->cover()?->path)
+                ->filter()
+                ->first(),
         ]);
     }
 

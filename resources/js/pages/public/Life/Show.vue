@@ -38,6 +38,12 @@ const props = defineProps<{
 const openIndex = ref<number | null>(null);
 const fullLoaded = ref(false);
 
+/**
+ * The album's own first photo stands behind its title. A draft with nothing in
+ * it yet still has to render, so it falls back to the shared hero.
+ */
+const heroPhoto = computed(() => props.album.photos[0]?.full ?? '/hero-bg.jpg');
+
 const current = computed<Photo | null>(() =>
     openIndex.value === null
         ? null
@@ -161,12 +167,23 @@ const isAboveTheFold = (index: number): boolean => index < 6;
 </script>
 
 <template>
-    <MarketingLayout :title="album.title">
+    <MarketingLayout :title="album.title" transparent-header>
         <div>
             <!-- HERO -->
-            <section class="relative overflow-hidden bg-[#0b2545]">
+            <section
+                class="relative flex min-h-[45vh] items-end overflow-hidden bg-[#0b2545] bg-cover bg-no-repeat"
+                :style="{
+                    backgroundImage: `url(${heroPhoto})`,
+                    backgroundPosition: '100% 45%',
+                }"
+            >
                 <div
-                    class="absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,rgba(123,192,67,0.18),transparent_55%)]"
+                    class="absolute inset-0 bg-gradient-to-r from-[#0b2545] via-[#0b2545]/85 via-55% to-[#0b2545]/40"
+                    aria-hidden="true"
+                ></div>
+                <div
+                    class="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#7bc043]/40 to-transparent"
+                    aria-hidden="true"
                 ></div>
 
                 <div

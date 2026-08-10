@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
 import { Camera, ChevronRight, Images } from 'lucide-vue-next';
+import { computed } from 'vue';
 import DecorShape from '@/components/marketing/DecorShape.vue';
 import MarketingLayout from '@/layouts/MarketingLayout.vue';
 import { home } from '@/routes';
@@ -16,10 +17,18 @@ type Album = {
     cover_ratio: number | null;
 };
 
-defineProps<{
+const props = defineProps<{
     albums: Album[];
     totalPhotos: number;
+    heroPhoto: string | null;
 }>();
+
+/**
+ * The page leads with a photo from the gallery itself. Before any album has
+ * one there is nothing of its own to show, so it borrows the shared hero the
+ * careers pages use rather than opening on flat navy.
+ */
+const heroPhoto = computed(() => props.heroPhoto ?? '/hero-bg.jpg');
 
 /**
  * The first two cards are what a visitor sees before scrolling, so they are
@@ -30,12 +39,23 @@ const isAboveTheFold = (index: number): boolean => index < 2;
 </script>
 
 <template>
-    <MarketingLayout title="Life at CorePath">
+    <MarketingLayout title="Life at CorePath" transparent-header>
         <div>
             <!-- HERO -->
-            <section class="relative overflow-hidden bg-[#0b2545]">
+            <section
+                class="relative flex min-h-[50vh] items-end overflow-hidden bg-[#0b2545] bg-cover bg-no-repeat"
+                :style="{
+                    backgroundImage: `url(${heroPhoto})`,
+                    backgroundPosition: '100% 45%',
+                }"
+            >
                 <div
-                    class="absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,rgba(123,192,67,0.18),transparent_55%)]"
+                    class="absolute inset-0 bg-gradient-to-r from-[#0b2545] via-[#0b2545]/85 via-55% to-[#0b2545]/40"
+                    aria-hidden="true"
+                ></div>
+                <div
+                    class="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#7bc043]/40 to-transparent"
+                    aria-hidden="true"
                 ></div>
                 <DecorShape
                     variant="dots"

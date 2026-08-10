@@ -62,6 +62,25 @@ test('a published album with no photos is hidden, because it opens onto nothing'
         ->assertInertia(fn ($page) => $page->has('albums', 0));
 });
 
+test('the hero photo is the newest album cover at full size, not the card thumbnail', function () {
+    albumWithPhotos(2, ['title' => 'Older', 'event_date' => '2025-01-01']);
+    $newest = albumWithPhotos(2, ['title' => 'Newer', 'event_date' => '2026-06-01']);
+
+    $this->get(route('life.index'))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->where('heroPhoto', $newest->images()->first()->path)
+            // A 640px thumbnail behind a full-bleed hero would show it.
+            ->where('heroPhoto', fn (string $src): bool => ! str_contains($src, 'gallery-thumbs'))
+        );
+});
+
+test('the hero photo is null when there is no album to lead with', function () {
+    $this->get(route('life.index'))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page->where('heroPhoto', null));
+});
+
 test('an album page serves thumbnails for the grid and full images for the lightbox', function () {
     $album = albumWithPhotos(3);
 
