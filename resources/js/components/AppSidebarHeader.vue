@@ -1,8 +1,11 @@
 <script setup lang="ts">
+import { Globe } from 'lucide-vue-next';
 import Breadcrumbs from '@/components/Breadcrumbs.vue';
 import NotificationsMenu from '@/components/NotificationsMenu.vue';
 import TimeClockToggle from '@/components/TimeClockToggle.vue';
+import { Button } from '@/components/ui/button';
 import { SidebarTrigger } from '@/components/ui/sidebar';
+import { home } from '@/routes';
 import type { BreadcrumbItem } from '@/types';
 
 withDefaults(
@@ -30,6 +33,19 @@ withDefaults(
 
         <div class="ml-auto flex items-center gap-2">
             <TimeClockToggle />
+
+            <!--
+                A plain anchor opening a new tab rather than an Inertia link:
+                the public site is somewhere you glance at, and following it in
+                place would throw away whichever admin screen was open.
+            -->
+            <Button as-child variant="ghost" size="icon" title="View website">
+                <a :href="home.url()" target="_blank" rel="noopener">
+                    <Globe class="h-4 w-4" />
+                    <span class="sr-only">View website</span>
+                </a>
+            </Button>
+
             <NotificationsMenu />
         </div>
     </header>
