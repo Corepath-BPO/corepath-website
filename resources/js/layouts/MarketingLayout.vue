@@ -10,6 +10,14 @@ import {
 } from 'lucide-vue-next';
 import { computed, onMounted, onUnmounted, ref } from 'vue';
 import {
+    NavigationMenu,
+    NavigationMenuContent,
+    NavigationMenuItem,
+    NavigationMenuLink,
+    NavigationMenuList,
+    NavigationMenuTrigger,
+} from '@/components/ui/navigation-menu';
+import {
     about,
     contact,
     dashboard,
@@ -64,9 +72,31 @@ const seoImageUrl = computed(() => {
     return `${siteUrl}${props.seoImage.startsWith('/') ? props.seoImage : `/${props.seoImage}`}`;
 });
 
-const navItems = computed(() => [
+type NavLink = { label: string; href: string; description?: string };
+
+/** A top-level nav entry, optionally opening a dropdown of its own pages. */
+type NavEntry = NavLink & { children?: NavLink[] };
+
+const navItems = computed<NavEntry[]>(() => [
     { label: 'Home', href: home.url() },
-    { label: 'About', href: about.url() },
+    {
+        label: 'About',
+        href: about.url(),
+        children: [
+            {
+                label: 'About Us',
+                href: about.url(),
+                description:
+                    'Who we are, and how the office-extension model works.',
+            },
+            {
+                label: 'Life at CorePath',
+                href: life.index.url(),
+                description:
+                    'The people, the office, and the moments in between.',
+            },
+        ],
+    },
     { label: 'Services', href: services.url() },
     { label: 'Careers', href: careers.index.url() },
     { label: 'Blog', href: blog.index.url() },
@@ -75,8 +105,40 @@ const navItems = computed(() => [
     { label: 'Contact', href: contact.url() },
 ]);
 
-const isActive = (href: string) => {
-    return currentPath.value === href;
+/**
+ * Prefix rather than equality, so a nav item stays lit on its own detail pages
+ * -- a blog post, a job posting, a photo album. Home is matched exactly, since
+ * every path starts with its slash.
+ */
+const isActive = (href: string): boolean => {
+    return href === '/'
+        ? currentPath.value === '/'
+        : currentPath.value.startsWith(href);
+};
+
+const isEntryActive = (item: NavEntry): boolean => {
+    return item.children
+        ? item.children.some((child) => isActive(child.href))
+        : isActive(item.href);
+};
+
+/** True while the header is floating over a hero photo rather than over white. */
+const isHeaderTransparent = computed(
+    () => props.transparentHeader && isAtTop.value && !menuOpen.value,
+);
+
+/**
+ * The header sits over a photo hero on some pages and over white on others, so
+ * every nav control has to resolve its own colour rather than inherit one.
+ */
+const navLinkClass = (item: NavEntry): string => {
+    if (isEntryActive(item)) {
+        return 'text-[#7bc043]';
+    }
+
+    return isHeaderTransparent.value
+        ? 'text-white hover:text-[#7bc043]'
+        : 'text-[#2b415b] hover:text-[#7bc043]';
 };
 
 const updateScrollTopVisibility = () => {
@@ -171,7 +233,7 @@ onUnmounted(() => {
         <header
             :class="[
                 'fixed top-0 right-0 left-0 z-40 transition-colors duration-300',
-                transparentHeader && isAtTop && !menuOpen
+                isHeaderTransparent
                     ? 'border-b border-transparent bg-transparent'
                     : 'border-b border-[#dbe8d2] bg-white/95 shadow-sm shadow-[#0b2545]/5 backdrop-blur',
             ]"
@@ -185,33 +247,79 @@ onUnmounted(() => {
                         alt="CorePathBPO.com"
                         :class="[
                             'h-14 w-auto transition-[filter] duration-300',
-                            transparentHeader && isAtTop && !menuOpen
-                                ? 'brightness-0 invert'
-                                : '',
+                            isHeaderTransparent ? 'brightness-0 invert' : '',
                         ]"
                     />
                 </Link>
 
-                <nav
-                    class="hidden items-center gap-7 text-sm font-bold lg:flex"
-                >
-                    <Link
-                        v-for="item in navItems"
-                        :key="item.href"
-                        :href="item.href"
-                        prefetch
-                        :class="[
-                            'transition',
-                            isActive(item.href)
-                                ? 'text-[#7bc043]'
-                                : transparentHeader && isAtTop && !menuOpen
-                                  ? 'text-white hover:text-[#7bc043]'
-                                  : 'text-[#2b415b] hover:text-[#7bc043]',
-                        ]"
-                    >
-                        {{ item.label }}
-                    </Link>
-                </nav>
+                <NavigationMenu :viewport="false" class="hidden lg:flex">
+                    <NavigationMenuList class="gap-7">
+                        <NavigationMenuItem
+                            v-for="item in navItems"
+                            :key="item.label"
+                        >
+                            <template v-if="item.children">
+                                <NavigationMenuTrigger
+                                    :class="[
+                                        'h-auto rounded-none bg-transparent p-0 text-sm font-bold transition hover:bg-transparent focus:bg-transparent data-[state=open]:bg-transparent data-[state=open]:text-[#7bc043] data-[state=open]:hover:bg-transparent data-[state=open]:focus:bg-transparent',
+                                        navLinkClass(item),
+                                    ]"
+                                >
+                                    {{ item.label }}
+                                </NavigationMenuTrigger>
+                                <NavigationMenuContent
+                                    class="border-[#dbe8d2] shadow-lg shadow-[#0b2545]/5"
+                                >
+                                    <ul class="w-72">
+                                        <li
+                                            v-for="child in item.children"
+                                            :key="child.href"
+                                        >
+                                            <NavigationMenuLink
+                                                as-child
+                                                class="gap-0.5 rounded-md p-3 hover:bg-[#edf7e8] focus:bg-[#edf7e8]"
+                                            >
+                                                <Link
+                                                    :href="child.href"
+                                                    prefetch
+                                                >
+                                                    <span
+                                                        :class="[
+                                                            'text-sm font-black',
+                                                            isActive(child.href)
+                                                                ? 'text-[#7bc043]'
+                                                                : 'text-[#0b2545]',
+                                                        ]"
+                                                    >
+                                                        {{ child.label }}
+                                                    </span>
+                                                    <span
+                                                        class="text-xs leading-5 font-medium text-[#4b6074]"
+                                                    >
+                                                        {{ child.description }}
+                                                    </span>
+                                                </Link>
+                                            </NavigationMenuLink>
+                                        </li>
+                                    </ul>
+                                </NavigationMenuContent>
+                            </template>
+
+                            <NavigationMenuLink
+                                v-else
+                                as-child
+                                :class="[
+                                    'flex-row rounded-none bg-transparent p-0 text-sm font-bold transition hover:bg-transparent focus:bg-transparent',
+                                    navLinkClass(item),
+                                ]"
+                            >
+                                <Link :href="item.href" prefetch>
+                                    {{ item.label }}
+                                </Link>
+                            </NavigationMenuLink>
+                        </NavigationMenuItem>
+                    </NavigationMenuList>
+                </NavigationMenu>
 
                 <div class="hidden items-center gap-3 md:flex">
                     <Link
@@ -227,7 +335,7 @@ onUnmounted(() => {
                     type="button"
                     :class="[
                         'grid h-11 w-11 place-items-center rounded-full border transition lg:hidden',
-                        transparentHeader && isAtTop && !menuOpen
+                        isHeaderTransparent
                             ? 'border-white/40 text-white'
                             : 'border-[#dbe8d2] text-[#123b70]',
                     ]"
@@ -244,15 +352,34 @@ onUnmounted(() => {
                 class="border-t border-[#dbe8d2] bg-white px-5 py-5 lg:hidden"
             >
                 <nav class="flex flex-col gap-2">
-                    <Link
-                        v-for="item in navItems"
-                        :key="item.href"
-                        :href="item.href"
-                        class="rounded-md px-3 py-3 font-black text-[#123b70] hover:bg-[#edf7e8]"
-                        @click="menuOpen = false"
-                    >
-                        {{ item.label }}
-                    </Link>
+                    <template v-for="item in navItems" :key="item.label">
+                        <!--
+                            A dropdown has no room to open inside a stacked
+                            mobile menu, so the group's pages are simply listed
+                            underneath it rather than hidden behind a tap.
+                        -->
+                        <p
+                            v-if="item.children"
+                            class="px-3 pt-2 text-xs font-black tracking-wider text-[#8aa0b4] uppercase"
+                        >
+                            {{ item.label }}
+                        </p>
+                        <Link
+                            v-for="link in item.children ?? [item]"
+                            :key="link.href"
+                            :href="link.href"
+                            :class="[
+                                'rounded-md py-3 font-black hover:bg-[#edf7e8]',
+                                item.children ? 'px-6' : 'px-3',
+                                isActive(link.href)
+                                    ? 'text-[#7bc043]'
+                                    : 'text-[#123b70]',
+                            ]"
+                            @click="menuOpen = false"
+                        >
+                            {{ link.label }}
+                        </Link>
+                    </template>
                     <Link
                         :href="contact.url()"
                         class="mt-2 rounded-full bg-[#7bc043] px-5 py-3 text-center font-black text-white"
