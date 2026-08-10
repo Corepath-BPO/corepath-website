@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\LdType;
 use App\Models\Concerns\LogsFileHistory;
+use App\Models\Concerns\RecordsAMonthLongPeriod;
 use Database\Factories\EmployeeTrainingFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -17,6 +18,7 @@ class EmployeeTraining extends Model
     use HasFactory;
 
     use LogsFileHistory;
+    use RecordsAMonthLongPeriod;
 
     protected $table = 'employee_trainings';
 
@@ -26,8 +28,12 @@ class EmployeeTraining extends Model
     protected function casts(): array
     {
         return [
-            'date_from' => 'date:Y-m-d',
-            'date_to' => 'date:Y-m-d',
+            // Month and year -- see RecordsAMonthLongPeriod. Serialised as Y-m
+            // rather than as a plain date, because a plain date cast goes out
+            // as UTC and 1 March in a +08:00 app is 28 February there, which
+            // would show the form the month before the one that was entered.
+            'date_from' => 'date:Y-m',
+            'date_to' => 'date:Y-m',
             'ld_type' => LdType::class,
         ];
     }

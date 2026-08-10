@@ -296,8 +296,8 @@ const workFields = [
 
 const trainingFields = [
     { key: 'title', label: 'Title of Training', span: true },
-    { key: 'date_from', label: 'From', type: 'date' },
-    { key: 'date_to', label: 'To', type: 'date' },
+    { key: 'date_from', label: 'From (month & year)', type: 'month' },
+    { key: 'date_to', label: 'To (month & year)', type: 'month' },
     { key: 'hours', label: 'Number of Hours', type: 'number' },
     {
         key: 'ld_type',
@@ -323,8 +323,8 @@ const voluntaryFields = [
         label: 'Organization (Name & Address)',
         span: true,
     },
-    { key: 'date_from', label: 'From', type: 'date' },
-    { key: 'date_to', label: 'To', type: 'date' },
+    { key: 'date_from', label: 'From (month & year)', type: 'month' },
+    { key: 'date_to', label: 'To (month & year)', type: 'month' },
     { key: 'hours', label: 'Number of Hours', type: 'number' },
     { key: 'position_nature', label: 'Position / Nature of Work', span: true },
 ] as const;

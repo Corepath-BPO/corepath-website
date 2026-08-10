@@ -63,7 +63,8 @@
 @php
     $dash = fn ($v) => ($v === null || $v === '') ? '—' : $v;
     $d = fn ($date) => $date ? $date->format('M d, Y') : '—';
-    // Work experience is recorded to the month; printing a day would invent one.
+    // Work experience, trainings and voluntary work are recorded to the month;
+    // printing a day would invent one.
     $my = fn ($date) => $date ? $date->format('M Y') : '—';
 @endphp
 <div class="page">
@@ -202,7 +203,7 @@
         <thead><tr><th>Organization (Name &amp; Address)</th><th>From</th><th>To</th><th>Hours</th><th>Position / Nature</th></tr></thead>
         <tbody>
         @forelse ($employee->voluntaryWorks as $v)
-            <tr><td>{{ $dash($v->organization_name_address) }}</td><td>{{ $d($v->date_from) }}</td><td>{{ $d($v->date_to) }}</td><td>{{ $dash($v->hours) }}</td><td>{{ $dash($v->position_nature) }}</td></tr>
+            <tr><td>{{ $dash($v->organization_name_address) }}</td><td>{{ $my($v->date_from) }}</td><td>{{ $my($v->date_to) }}</td><td>{{ $dash($v->hours) }}</td><td>{{ $dash($v->position_nature) }}</td></tr>
         @empty
             <tr><td colspan="5" class="empty">No records.</td></tr>
         @endforelse
@@ -214,7 +215,7 @@
         <thead><tr><th>Title</th><th>From</th><th>To</th><th>Hours</th><th>Type</th><th>Conducted / Sponsored By</th></tr></thead>
         <tbody>
         @forelse ($employee->trainings as $t)
-            <tr><td>{{ $dash($t->title) }}</td><td>{{ $d($t->date_from) }}</td><td>{{ $d($t->date_to) }}</td><td>{{ $dash($t->hours) }}</td><td>{{ $t->ld_type?->label() ?? '—' }}</td><td>{{ $dash($t->conducted_by) }}</td></tr>
+            <tr><td>{{ $dash($t->title) }}</td><td>{{ $my($t->date_from) }}</td><td>{{ $my($t->date_to) }}</td><td>{{ $dash($t->hours) }}</td><td>{{ $t->ld_type?->label() ?? '—' }}</td><td>{{ $dash($t->conducted_by) }}</td></tr>
         @empty
             <tr><td colspan="6" class="empty">No records.</td></tr>
         @endforelse

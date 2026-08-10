@@ -26,8 +26,11 @@ class UpdateEmployeeVoluntaryWorkRequest extends FormRequest
     {
         return [
             'organization_name_address' => ['required', 'string', 'max:255'],
-            'date_from' => ['nullable', 'date'],
-            'date_to' => ['nullable', 'date', 'after_or_equal:date_from'],
+            // Month and year, the precision the native month input produces.
+            // A full date is rejected rather than quietly truncated, so a
+            // stale client cannot smuggle a day back in.
+            'date_from' => ['nullable', 'date_format:Y-m'],
+            'date_to' => ['nullable', 'date_format:Y-m', 'after_or_equal:date_from'],
             'hours' => ['nullable', 'integer', 'min:0'],
             'position_nature' => ['nullable', 'string', 'max:255'],
         ];
