@@ -8,6 +8,7 @@ use App\Models\User;
 use App\Support\LeaveAccrual;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
+use Inertia\Testing\AssertableInertia;
 
 uses(RefreshDatabase::class);
 
@@ -116,6 +117,119 @@ test('inactive staff do not accrue credits', function () {
     $this->artisan('leave:accrue-credits')->assertSuccessful();
 
     expect($employee->fresh()->leave_balance)->toBe(1.0);
+
+    Carbon::setTestNow();
+});
+
+test('the accrual reported for the year is what the ledger granted, not where the clock sits', function () {
+    Carbon::setTestNow('2026-08-11 09:00:00');
+
+    // A new hire: the clock starts at August's target so they do not earn
+    // retroactively, but nothing has been credited to them yet.
+    $employee = Employee::factory()->create([
+        'employment_status' => EmploymentStatus::Active,
+        'leave_balance' => 0,
+        'leave_accrued_ytd' => 6.67,
+        'leave_accrual_year' => 2026,
+    ]);
+
+    expect(LeaveAccrual::accruedThisYear($employee))->toBe(0.0);
+    expect(LeaveAccrual::pendingFor($employee))->toBe(0.0);
+
+    Carbon::setTestNow('2026-09-01 00:30:00');
+    $this->artisan('leave:accrue-credits')->assertSuccessful();
+
+    expect(LeaveAccrual::accruedThisYear($employee->fresh()))->toBe(0.83);
+
+    Carbon::setTestNow();
+});
+
+test('accrual granted in a previous year is not counted as this year', function () {
+    Carbon::setTestNow('2026-01-15 09:00:00');
+
+    $employee = Employee::factory()->create(['leave_balance' => 0]);
+    LeaveCredit::factory()->create([
+        'employee_id' => $employee->id,
+        'type' => LeaveCreditType::Accrual,
+        'days' => 10,
+        'effective_date' => '2025-12-31',
+    ]);
+
+    expect(LeaveAccrual::accruedThisYear($employee))->toBe(0.0);
+
+    Carbon::setTestNow();
+});
+
+test('an employee still on last year clock is reported as owed the whole prorated target', function () {
+    Carbon::setTestNow('2026-08-11 09:00:00');
+
+    $employee = Employee::factory()->create([
+        'employment_status' => EmploymentStatus::Active,
+        'leave_balance' => 0,
+        'leave_accrued_ytd' => 10,
+        'leave_accrual_year' => 2025,
+    ]);
+
+    // The accrual run resets the figure before granting, so the whole of
+    // August's target is still owed even though the stale clock reads 10.
+    expect(LeaveAccrual::pendingFor($employee))->toBe(6.67);
+
+    $this->artisan('leave:accrue-credits')->assertSuccessful();
+
+    expect($employee->fresh()->leave_balance)->toBe(6.67);
+    expect(LeaveAccrual::pendingFor($employee->fresh()))->toBe(0.0);
+
+    Carbon::setTestNow();
+});
+
+test('the staff record reports accrual from the ledger beside the balance', function () {
+    Carbon::setTestNow('2026-08-11 09:00:00');
+
+    $admin = User::factory()->admin()->create();
+    $employee = Employee::factory()->create([
+        'leave_balance' => 0,
+        'leave_accrued_ytd' => 6.67,
+        'leave_accrual_year' => 2026,
+    ]);
+
+    $this->actingAs($admin)
+        ->get(route('admin.staff.show', $employee))
+        ->assertOk()
+        ->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('staff.leave_balance', 0)
+            // Not 6.67: the balance is zero because nothing was ever credited.
+            ->where('leavePolicy.accrued_ytd', 0)
+            ->where('leavePolicy.pending_accrual', 0)
+            ->where('leavePolicy.next_accrual_on', 'Sep 1, 2026'),
+        );
+
+    Carbon::setTestNow();
+});
+
+test('an employee sees their own accrual read off the ledger', function () {
+    Carbon::setTestNow('2026-08-11 09:00:00');
+
+    $staff = User::factory()->staff()->create();
+    $employee = $staff->employee()->create([
+        'leave_balance' => 2,
+        'leave_accrued_ytd' => 6.67,
+        'leave_accrual_year' => 2026,
+    ]);
+
+    LeaveCredit::factory()->create([
+        'employee_id' => $employee->id,
+        'type' => LeaveCreditType::Accrual,
+        'days' => 0.83,
+        'effective_date' => '2026-07-31',
+    ]);
+
+    $this->actingAs($staff)
+        ->get(route('leaves.index'))
+        ->assertOk()
+        ->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('leavePolicy.accrued_ytd', 0.83)
+            ->where('leavePolicy.next_accrual_on', 'Sep 1, 2026'),
+        );
 
     Carbon::setTestNow();
 });

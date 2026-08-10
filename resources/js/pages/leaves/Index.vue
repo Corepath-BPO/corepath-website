@@ -86,7 +86,10 @@ const props = defineProps<{
     leaveBalance: number | null;
     monetizations: Monetization[];
     leaveCredits: LeaveCredit[];
-    leavePolicy: LeavePolicy & { accrued_ytd: number };
+    leavePolicy: LeavePolicy & {
+        accrued_ytd: number;
+        next_accrual_on: string;
+    };
 }>();
 
 const historyOpen = ref(false);
@@ -269,7 +272,8 @@ defineOptions({
                             {{ formatCredits(leavePolicy.monthly_rate) }} days a
                             month ·
                             {{ formatCredits(leavePolicy.accrued_ytd) }} accrued
-                            so far this year
+                            this year, next on
+                            {{ leavePolicy.next_accrual_on }}
                         </p>
                     </div>
                 </div>

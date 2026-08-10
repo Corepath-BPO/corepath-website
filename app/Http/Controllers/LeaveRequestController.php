@@ -51,7 +51,8 @@ class LeaveRequestController extends Controller
             'leavePolicy' => [
                 'annual_entitlement' => (float) config('leave.annual_entitlement', 10),
                 'monthly_rate' => LeaveAccrual::monthlyRate(),
-                'accrued_ytd' => (float) ($request->user()->employee?->leave_accrued_ytd ?? 0),
+                'accrued_ytd' => LeaveAccrual::accruedThisYear($request->user()->employee),
+                'next_accrual_on' => LeaveAccrual::nextAccrualDate()->toFormattedDateString(),
             ],
             'monetizations' => $request->user()->leaveMonetizations()
                 ->with('reviewer:id,name')

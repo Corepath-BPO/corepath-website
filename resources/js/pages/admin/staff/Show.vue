@@ -165,15 +165,17 @@ const props = defineProps<{
         hire_date: string | null;
         employment_status: string;
         leave_balance: number;
-        leave_accrued_ytd: number;
-        leave_accrual_year: number | null;
         onboarded: boolean;
         job_description: { title: string; body: string }[];
         position_has_job_description: boolean;
     };
     leaveCredits: LeaveCredit[];
     leaveCreditTypes: { value: string; label: string }[];
-    leavePolicy: LeavePolicy & { target_ytd: number };
+    leavePolicy: LeavePolicy & {
+        accrued_ytd: number;
+        pending_accrual: number;
+        next_accrual_on: string;
+    };
     recentAttendance: {
         work_date: string;
         clock_in_at: string | null;
@@ -836,11 +838,19 @@ const employmentTone = (status: string) => {
                                 >
                             </p>
                             <p class="text-xs text-muted-foreground">
-                                {{ formatCredits(staff.leave_accrued_ytd) }} of
-                                {{ formatCredits(leavePolicy.target_ytd) }}
-                                accrued so far this year ·
-                                {{ formatCredits(leavePolicy.monthly_rate) }}
-                                days per month
+                                {{ formatCredits(leavePolicy.accrued_ytd) }}
+                                days accrued this year ·
+                                {{ formatCredits(leavePolicy.monthly_rate) }} a
+                                month, next on
+                                {{ leavePolicy.next_accrual_on }}
+                            </p>
+                            <p
+                                v-if="leavePolicy.pending_accrual > 0"
+                                class="text-xs text-amber-600 dark:text-amber-500"
+                            >
+                                Behind the accrual schedule — the next run adds
+                                {{ formatCredits(leavePolicy.pending_accrual) }}
+                                days.
                             </p>
                         </div>
                     </div>

@@ -5,6 +5,7 @@ namespace App\Support;
 use App\Enums\LeaveCreditType;
 use App\Models\Employee;
 use App\Models\LeaveCredit;
+use Carbon\CarbonInterface;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
@@ -36,6 +37,55 @@ class LeaveAccrual
             (float) config('leave.annual_entitlement', 10) / max(1, (int) config('leave.accrual_months', 12)),
             2,
         );
+    }
+
+    /**
+     * The credits actually granted by accrual this calendar year.
+     *
+     * Read off the ledger rather than from employees.leave_accrued_ytd, which
+     * is the position of the accrual clock and not a record of anything
+     * received. A new hire starts the clock at the current prorated target so
+     * they do not earn retroactively, which left their record reading "6.67
+     * accrued" beside a balance of zero. This figure is what they were paid.
+     */
+    public static function accruedThisYear(?Employee $employee): float
+    {
+        if ($employee === null) {
+            return 0.0;
+        }
+
+        return round((float) $employee->leaveCredits()
+            ->where('type', LeaveCreditType::Accrual)
+            ->whereYear('effective_date', now()->year)
+            ->sum('days'), 2);
+    }
+
+    /**
+     * What the next accrual run will grant this employee.
+     *
+     * Zero when they are on schedule. Anyone still on a previous year's clock
+     * is owed the whole prorated target, because their next accrual resets the
+     * figure to zero before granting it.
+     */
+    public static function pendingFor(?Employee $employee): float
+    {
+        if ($employee === null) {
+            return 0.0;
+        }
+
+        $accrued = $employee->leave_accrual_year === (int) now()->year
+            ? (float) $employee->leave_accrued_ytd
+            : 0.0;
+
+        return max(0.0, round(self::targetForMonth((int) now()->month) - $accrued, 2));
+    }
+
+    /**
+     * When credits next land, matching the schedule in routes/console.php.
+     */
+    public static function nextAccrualDate(): CarbonInterface
+    {
+        return now()->startOfMonth()->addMonth();
     }
 
     /**

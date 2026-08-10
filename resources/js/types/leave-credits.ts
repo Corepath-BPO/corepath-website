@@ -21,5 +21,9 @@ export type LeavePolicy = {
     monthly_rate: number;
     accrual_months?: number;
     target_ytd?: number;
+    /** Granted by accrual this year, read off the ledger — not the clock position. */
     accrued_ytd?: number;
+    /** What the next accrual run will grant. Zero when on schedule. */
+    pending_accrual?: number;
+    next_accrual_on?: string;
 };

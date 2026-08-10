@@ -89,8 +89,6 @@ class StaffController extends Controller
                 'hire_date' => $employee->hire_date?->toFormattedDateString(),
                 'employment_status' => $employee->employment_status->value,
                 'leave_balance' => (float) $employee->leave_balance,
-                'leave_accrued_ytd' => (float) $employee->leave_accrued_ytd,
-                'leave_accrual_year' => $employee->leave_accrual_year,
                 'onboarded' => $user->onboarded_at !== null,
                 'birthdate' => $employee->birthdate?->toFormattedDateString(),
                 'gender' => $employee->gender,
@@ -137,7 +135,9 @@ class StaffController extends Controller
             'leavePolicy' => [
                 'annual_entitlement' => (float) config('leave.annual_entitlement', 10),
                 'monthly_rate' => LeaveAccrual::monthlyRate(),
-                'target_ytd' => LeaveAccrual::targetForMonth((int) now()->month),
+                'accrued_ytd' => LeaveAccrual::accruedThisYear($employee),
+                'pending_accrual' => LeaveAccrual::pendingFor($employee),
+                'next_accrual_on' => LeaveAccrual::nextAccrualDate()->toFormattedDateString(),
             ],
             'accounts' => $employee->accounts()
                 ->orderByDesc('date_granted')
