@@ -47,17 +47,31 @@ const tickFormat = (value: number): string =>
     props.rows[Math.round(value)]?.label ?? '';
 
 /**
+ * What a stacked bar element carries as its d3 datum: Unovis wraps the row
+ * rather than binding it directly. Its `events` config unwraps this before
+ * calling a handler, but tooltip triggers read the bound datum raw, so the
+ * wrapper arrives here as-is and the row has to be taken off it. Reading
+ * `label` off the wrapper is what renders the tooltip as "undefined".
+ */
+type BarDatum = Row | { datum: Row };
+
+const rowOf = (datum: BarDatum | undefined): Row | undefined =>
+    datum && 'datum' in datum ? datum.datum : datum;
+
+/**
  * Written directly rather than through ChartTooltipContent: a bar arrives as
  * its own datum, not the keyed XY payload that component reads. Markup mirrors
  * the shadcn tooltip so both read the same.
  *
- * The datum is the row itself, so the label is read straight off it. Looking
- * the row up by value instead would return the first row holding that value,
- * which mislabels every repeated count -- two quarters that both hired 3
- * people would both name the earlier quarter.
+ * The label is read off the row itself. Looking the row up by value instead
+ * would return the first row holding that value, which mislabels every
+ * repeated count -- two quarters that both hired 3 people would both name the
+ * earlier quarter.
  */
-const barTooltip = (datum: Row | undefined): string => {
-    if (!datum) {
+const barTooltip = (datum: BarDatum | undefined): string => {
+    const row = rowOf(datum);
+
+    if (!row) {
         return '';
     }
 
@@ -65,9 +79,9 @@ const barTooltip = (datum: Row | undefined): string => {
         <div class="border-border/50 bg-background grid min-w-32 items-start gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs shadow-xl">
             <div class="flex items-center gap-1.5">
                 <div class="h-2.5 w-2.5 shrink-0 rounded-[2px]" style="background:var(--chart-1)"></div>
-                <span class="text-muted-foreground">${datum.label}</span>
+                <span class="text-muted-foreground">${row.label}</span>
                 <span class="text-foreground ml-auto font-mono font-medium tabular-nums">
-                    ${datum.value}
+                    ${row.value}
                 </span>
             </div>
         </div>`;
