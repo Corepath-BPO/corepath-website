@@ -63,6 +63,8 @@
 @php
     $dash = fn ($v) => ($v === null || $v === '') ? '—' : $v;
     $d = fn ($date) => $date ? $date->format('M d, Y') : '—';
+    // Work experience is recorded to the month; printing a day would invent one.
+    $my = fn ($date) => $date ? $date->format('M Y') : '—';
 @endphp
 <div class="page">
     <table class="header">
@@ -188,7 +190,7 @@
         <thead><tr><th>Position</th><th>Company / Agency</th><th>From</th><th>To</th><th>Salary</th><th>SG/Step</th><th>Status</th><th>Gov't</th></tr></thead>
         <tbody>
         @forelse ($employee->workExperiences as $w)
-            <tr><td>{{ $dash($w->position_title) }}</td><td>{{ $dash($w->organization) }}</td><td>{{ $d($w->date_from) }}</td><td>{{ $w->is_current ? 'Present' : $d($w->date_to) }}</td><td>{{ $dash($w->monthly_salary) }}</td><td>{{ $dash($w->salary_grade_step) }}</td><td>{{ $w->appointment_status?->label() ?? '—' }}</td><td>{{ $w->is_government_service ? 'Yes' : 'No' }}</td></tr>
+            <tr><td>{{ $dash($w->position_title) }}</td><td>{{ $dash($w->organization) }}</td><td>{{ $my($w->date_from) }}</td><td>{{ $w->is_current ? 'Present' : $my($w->date_to) }}</td><td>{{ $dash($w->monthly_salary) }}</td><td>{{ $dash($w->salary_grade_step) }}</td><td>{{ $w->appointment_status?->label() ?? '—' }}</td><td>{{ $w->is_government_service ? 'Yes' : 'No' }}</td></tr>
         @empty
             <tr><td colspan="8" class="empty">No records.</td></tr>
         @endforelse

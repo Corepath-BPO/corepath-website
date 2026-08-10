@@ -27,8 +27,11 @@ class UpdateEmployeeWorkExperienceRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'date_from' => ['required', 'date'],
-            'date_to' => ['nullable', 'date', 'after_or_equal:date_from'],
+            // Month and year, the precision the native month input produces.
+            // A full date is rejected rather than quietly truncated, so a
+            // stale client cannot smuggle a day back in.
+            'date_from' => ['required', 'date_format:Y-m'],
+            'date_to' => ['nullable', 'date_format:Y-m', 'after_or_equal:date_from'],
             'is_current' => ['boolean'],
             'position_title' => ['required', 'string', 'max:255'],
             'organization' => ['required', 'string', 'max:255'],

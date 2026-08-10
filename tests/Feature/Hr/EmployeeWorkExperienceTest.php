@@ -7,7 +7,7 @@ use App\Models\User;
 function workExperiencePayload(array $overrides = []): array
 {
     return array_merge([
-        'date_from' => '2018-01-01',
+        'date_from' => '2018-03',
         'position_title' => 'Software Engineer',
         'organization' => 'Acme Corp',
         'appointment_status' => AppointmentStatus::Permanent->value,
@@ -52,4 +52,93 @@ it('validates required work experience fields', function (): void {
     $this->actingAs($employee->user)
         ->post(route('my.work-experiences.store'), workExperiencePayload(['position_title' => '', 'date_from' => '']))
         ->assertSessionHasErrors(['position_title', 'date_from']);
+});
+
+it('stores the period to the month, pinned to the first', function (): void {
+    $employee = Employee::factory()->newHire()->create();
+
+    $this->actingAs($employee->user)
+        ->post(route('my.work-experiences.store'), workExperiencePayload([
+            'date_from' => '2018-03',
+            'date_to' => '2021-11',
+        ]))
+        ->assertRedirect();
+
+    $experience = $employee->workExperiences()->first();
+
+    // The day is not part of the record, so it is always the first.
+    expect($experience->date_from->toDateString())->toBe('2018-03-01');
+    expect($experience->date_to->toDateString())->toBe('2021-11-01');
+});
+
+it('serialises the period as month and year, never a day', function (): void {
+    $employee = Employee::factory()->newHire()->create();
+
+    $this->actingAs($employee->user)
+        ->post(route('my.work-experiences.store'), workExperiencePayload(['date_from' => '2018-03']));
+
+    // What the month input on the 201 File receives. A plain date cast would
+    // send 2018-02-28T16:00Z here, and the form would show February.
+    expect($employee->workExperiences()->first()->toArray()['date_from'])->toBe('2018-03');
+});
+
+it('pins a full date handed in by a seeder or import to the first of its month', function (): void {
+    $employee = Employee::factory()->newHire()->create();
+
+    $experience = $employee->workExperiences()->create([
+        'date_from' => '2019-07-22',
+        'position_title' => 'Analyst',
+        'organization' => 'Acme',
+    ]);
+
+    expect($experience->fresh()->toArray()['date_from'])->toBe('2019-07');
+});
+
+it('rejects a full date where a month is expected', function (): void {
+    $employee = Employee::factory()->newHire()->create();
+
+    $this->actingAs($employee->user)
+        ->post(route('my.work-experiences.store'), workExperiencePayload(['date_from' => '2018-03-15']))
+        ->assertSessionHasErrors('date_from');
+});
+
+it('rejects a bare year where a month is expected', function (): void {
+    $employee = Employee::factory()->newHire()->create();
+
+    $this->actingAs($employee->user)
+        ->post(route('my.work-experiences.store'), workExperiencePayload(['date_from' => '2018']))
+        ->assertSessionHasErrors('date_from');
+});
+
+it('rejects a month typo', function (): void {
+    $employee = Employee::factory()->newHire()->create();
+
+    $this->actingAs($employee->user)
+        ->post(route('my.work-experiences.store'), workExperiencePayload(['date_from' => '2018-13']))
+        ->assertSessionHasErrors('date_from');
+});
+
+it('rejects an end month before the start month', function (): void {
+    $employee = Employee::factory()->newHire()->create();
+
+    $this->actingAs($employee->user)
+        ->post(route('my.work-experiences.store'), workExperiencePayload([
+            'date_from' => '2020-06',
+            'date_to' => '2020-03',
+        ]))
+        ->assertSessionHasErrors('date_to');
+});
+
+it('accepts a role that started and ended in the same month', function (): void {
+    $employee = Employee::factory()->newHire()->create();
+
+    $this->actingAs($employee->user)
+        ->post(route('my.work-experiences.store'), workExperiencePayload([
+            'date_from' => '2020-06',
+            'date_to' => '2020-06',
+        ]))
+        ->assertRedirect()
+        ->assertSessionHasNoErrors();
+
+    expect($employee->workExperiences()->count())->toBe(1);
 });

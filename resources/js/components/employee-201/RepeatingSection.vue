@@ -30,7 +30,14 @@ type Option = { value: string; label: string };
 type Field = {
     key: string;
     label: string;
-    type?: 'text' | 'number' | 'date' | 'birthdate' | 'select' | 'checkbox';
+    type?:
+        | 'text'
+        | 'number'
+        | 'date'
+        | 'month'
+        | 'birthdate'
+        | 'select'
+        | 'checkbox';
     options?: Option[];
     span?: boolean;
 };
@@ -72,9 +79,11 @@ function openEdit(row: Row): void {
             f.key,
             f.type === 'checkbox'
                 ? Boolean(row[f.key])
-                : f.type === 'date' || f.type === 'birthdate'
-                  ? toDateInput(row[f.key])
-                  : (row[f.key] ?? ''),
+                : f.type === 'month'
+                  ? toMonthInput(row[f.key])
+                  : f.type === 'date' || f.type === 'birthdate'
+                    ? toDateInput(row[f.key])
+                    : (row[f.key] ?? ''),
         ]),
     );
     form.defaults(data);
@@ -105,35 +114,75 @@ async function remove(row: Row): Promise<void> {
         message: 'This cannot be undone.',
         confirmLabel: 'Delete',
     });
+
     if (!ok) {
         return;
     }
+
     router.delete(`${props.baseUrl}/${row.id}`, { preserveScroll: true });
 }
 
 function displayValue(row: Row, field: Field): string {
     const value = row[field.key];
+
     if (field.type === 'checkbox') {
         return value ? 'Yes' : 'No';
     }
+
     if (field.type === 'select') {
         return field.options?.find((o) => o.value === value)?.label ?? '—';
     }
+
     if (value === null || value === undefined || value === '') {
         return '—';
     }
+
+    if (field.type === 'month') {
+        return formatMonth(value);
+    }
+
     if (field.type === 'date' || field.type === 'birthdate') {
         return formatDate(value);
     }
+
     return String(value);
+}
+
+/**
+ * "March 2018" from a YYYY-MM value.
+ *
+ * Read off the string rather than parsed as a Date: "2018-03" parses as UTC
+ * midnight, which is still February for anyone west of Greenwich.
+ */
+function formatMonth(value: unknown): string {
+    const parts = String(value).match(/^(\d{4})-(\d{2})/);
+
+    if (!parts) {
+        return String(value);
+    }
+
+    return new Date(
+        Number(parts[1]),
+        Number(parts[2]) - 1,
+        1,
+    ).toLocaleDateString('en-US', { year: 'numeric', month: 'long' });
+}
+
+/** YYYY-MM for a native month input. */
+function toMonthInput(value: unknown): string {
+    const parts = String(value ?? '').match(/^(\d{4})-(\d{2})/);
+
+    return parts ? `${parts[1]}-${parts[2]}` : '';
 }
 
 /** "January 24, 2021" from any date/ISO value. */
 function formatDate(value: unknown): string {
     const date = new Date(String(value));
+
     if (Number.isNaN(date.getTime())) {
         return String(value);
     }
+
     return date.toLocaleDateString('en-US', {
         year: 'numeric',
         month: 'long',
@@ -146,11 +195,15 @@ function toDateInput(value: unknown): string {
     if (!value) {
         return '';
     }
+
     const date = new Date(String(value));
+
     if (Number.isNaN(date.getTime())) {
         return String(value);
     }
+
     const pad = (n: number) => String(n).padStart(2, '0');
+
     return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 }
 </script>
@@ -281,7 +334,9 @@ function toDateInput(value: unknown): string {
                                         ? 'number'
                                         : field.type === 'date'
                                           ? 'date'
-                                          : 'text'
+                                          : field.type === 'month'
+                                            ? 'month'
+                                            : 'text'
                                 "
                                 :step="
                                     field.type === 'number' ? 'any' : undefined

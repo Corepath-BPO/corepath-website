@@ -278,8 +278,8 @@ const educationFields = [
 const workFields = [
     { key: 'position_title', label: 'Position Title', span: true },
     { key: 'organization', label: 'Company / Agency', span: true },
-    { key: 'date_from', label: 'From', type: 'date' },
-    { key: 'date_to', label: 'To', type: 'date' },
+    { key: 'date_from', label: 'From (month & year)', type: 'month' },
+    { key: 'date_to', label: 'To (month & year)', type: 'month' },
     {
         key: 'is_current',
         label: 'Currently employed here',
