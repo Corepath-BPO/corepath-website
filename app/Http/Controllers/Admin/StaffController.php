@@ -62,6 +62,7 @@ class StaffController extends Controller
                     'position_title' => $employee->position?->title,
                     'phone' => $employee->phone,
                     'hire_date' => $employee->hire_date?->toDateString(),
+                    'birthdate' => $employee->birthdate?->toDateString(),
                     'employment_status' => $employee->employment_status->value,
                     'leave_balance' => $employee->leave_balance,
                     'onboarded' => $employee->user->onboarded_at !== null,
@@ -278,6 +279,7 @@ class StaffController extends Controller
                 'department_id' => $request->validated('department_id'),
                 'position_id' => $request->validated('position_id'),
                 'hire_date' => $request->validated('hire_date'),
+                'birthdate' => $request->validated('birthdate'),
                 'phone' => $request->validated('phone'),
                 'employment_status' => EmploymentStatus::Active->value,
                 // This is the one path that creates a genuine new hire, so it
@@ -336,6 +338,7 @@ class StaffController extends Controller
                 'department_id' => $request->validated('department_id'),
                 'position_id' => $request->validated('position_id'),
                 'hire_date' => $request->validated('hire_date'),
+                'birthdate' => $request->validated('birthdate'),
                 'phone' => $request->validated('phone'),
                 'employment_status' => $status,
                 'separated_on' => $this->separationDate($employee, $status),

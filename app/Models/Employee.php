@@ -64,6 +64,30 @@ class Employee extends Model
         'declaration_blocks_app' => false,
     ];
 
+    protected static function booted(): void
+    {
+        // The birthdate lives in two places: here, where HR set it, and on the
+        // 201 File, which is seeded from here once and then edited on its own.
+        // Left alone the two drift, and whichever page you are not looking at
+        // shows the old date. Writing one writes the other.
+        static::saved(function (Employee $employee): void {
+            if (! $employee->wasChanged('birthdate')) {
+                return;
+            }
+
+            $pds = $employee->pds;
+            $incoming = $employee->birthdate?->toDateString();
+
+            // Only an existing file is touched. Creating one as a side effect
+            // of saving an employee would hand people a 201 File they never
+            // started. Compared as strings so a null on either side is just a
+            // value, and so the write stops after one hop.
+            if ($pds !== null && $pds->date_of_birth?->toDateString() !== $incoming) {
+                $pds->update(['date_of_birth' => $incoming]);
+            }
+        });
+    }
+
     /**
      * Get the attributes that should be cast.
      *

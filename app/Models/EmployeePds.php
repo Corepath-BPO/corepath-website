@@ -42,6 +42,28 @@ class EmployeePds extends Model
 
     protected $table = 'employee_pds';
 
+    protected static function booted(): void
+    {
+        // The other half of the birthdate sync -- see Employee::booted(). A date
+        // corrected on the 201 File is the same fact as the one on the employee
+        // record, so it lands on both and the birthday calendar and the age
+        // report follow.
+        static::saved(function (EmployeePds $pds): void {
+            if (! $pds->wasChanged('date_of_birth')) {
+                return;
+            }
+
+            $employee = $pds->employee;
+            $incoming = $pds->date_of_birth?->toDateString();
+
+            // Compared as strings so a null on either side is just a value,
+            // and so the write stops after one hop rather than bouncing back.
+            if ($employee !== null && $employee->birthdate?->toDateString() !== $incoming) {
+                $employee->update(['birthdate' => $incoming]);
+            }
+        });
+    }
+
     /**
      * @return array<string, string>
      */

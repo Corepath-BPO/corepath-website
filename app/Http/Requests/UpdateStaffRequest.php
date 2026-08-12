@@ -29,6 +29,7 @@ class UpdateStaffRequest extends FormRequest
             'department_id' => ['nullable', 'integer', 'exists:departments,id'],
             'position_id' => ['nullable', 'integer', 'exists:positions,id'],
             'hire_date' => ['nullable', 'date'],
+            'birthdate' => ['nullable', 'date', 'before:today'],
             'phone' => ['nullable', 'string', 'max:50'],
             'employment_status' => ['required', new Enum(EmploymentStatus::class)],
         ];

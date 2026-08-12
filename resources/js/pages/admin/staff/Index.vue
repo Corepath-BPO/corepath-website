@@ -7,6 +7,7 @@ import {
     store,
     update,
 } from '@/actions/App/Http/Controllers/Admin/StaffController';
+import BirthdateInput from '@/components/BirthdateInput.vue';
 import InputError from '@/components/InputError.vue';
 import PageHeader from '@/components/PageHeader.vue';
 import { Badge } from '@/components/ui/badge';
@@ -47,6 +48,7 @@ type Staff = {
     position_title: string | null;
     phone: string | null;
     hire_date: string | null;
+    birthdate: string | null;
     employment_status: string;
     leave_balance: number;
     onboarded: boolean;
@@ -68,6 +70,7 @@ const form = useForm({
     department_id: '' as number | '' | null,
     position_id: '' as number | '' | null,
     hire_date: '',
+    birthdate: '',
     phone: '',
     employment_status: 'active',
     leave_balance: '' as number | '',
@@ -107,6 +110,7 @@ const openEdit = (member: Staff) => {
     form.department_id = member.department_id ?? '';
     form.position_id = member.position_id ?? '';
     form.hire_date = member.hire_date ?? '';
+    form.birthdate = member.birthdate ?? '';
     form.phone = member.phone ?? '';
     form.employment_status = member.employment_status;
     dialogOpen.value = true;
@@ -493,6 +497,25 @@ defineOptions({
                                 class="mt-2"
                             />
                         </div>
+                    </div>
+
+                    <div>
+                        <label class="text-sm font-medium" for="birthdate">
+                            Birthdate
+                        </label>
+                        <BirthdateInput
+                            id="birthdate"
+                            v-model="form.birthdate"
+                            class="mt-2"
+                        />
+                        <p class="mt-1 text-xs text-muted-foreground">
+                            Drives the birthday calendar. Saved to the 201 File
+                            too, so the two never disagree.
+                        </p>
+                        <InputError
+                            class="mt-2"
+                            :message="form.errors.birthdate"
+                        />
                     </div>
 
                     <div v-if="editingId === null">

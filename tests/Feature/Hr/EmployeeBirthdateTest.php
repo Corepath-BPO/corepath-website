@@ -2,6 +2,7 @@
 
 use App\Models\Employee;
 use App\Models\EmployeeChild;
+use App\Models\User;
 use App\Support\EmployeeFilePayload;
 
 /**
@@ -55,4 +56,86 @@ it('serializes repeating-section dates as Y-m-d too', function (): void {
     $encoded = json_decode(json_encode($payload), true);
 
     expect($encoded['children'][0]['date_of_birth'])->toBe('2015-01-01');
+});
+
+/**
+ * The birthdate is stored twice -- employees.birthdate, which HR set and which
+ * the birthday calendar and the age report read, and employee_pds.date_of_birth
+ * on the 201 File. The PDS is seeded from the employee record once and then
+ * edited on its own, so without a sync the two drift and whichever page you are
+ * not looking at shows the old date.
+ */
+it('lets an admin set a birthdate from the staff form', function (): void {
+    $admin = User::factory()->admin()->create();
+    $employee = Employee::factory()->create(['birthdate' => null]);
+
+    $this
+        ->actingAs($admin)
+        ->put(route('admin.staff.update', $employee), [
+            'name' => $employee->user->name,
+            'email' => $employee->user->email,
+            'employment_status' => $employee->employment_status->value,
+            'birthdate' => '1990-05-12',
+        ])
+        ->assertRedirect();
+
+    expect($employee->refresh()->birthdate?->toDateString())->toBe('1990-05-12');
+});
+
+it('writes an admin birthdate through to the 201 file', function (): void {
+    $admin = User::factory()->admin()->create();
+    $employee = Employee::factory()->create(['birthdate' => null]);
+    $employee->pdsRecord();
+
+    $this
+        ->actingAs($admin)
+        ->put(route('admin.staff.update', $employee), [
+            'name' => $employee->user->name,
+            'email' => $employee->user->email,
+            'employment_status' => $employee->employment_status->value,
+            'birthdate' => '1990-05-12',
+        ]);
+
+    expect($employee->pds()->sole()->date_of_birth?->toDateString())->toBe('1990-05-12');
+});
+
+it('writes a 201 file birthdate back to the employee record', function (): void {
+    $employee = Employee::factory()->create(['birthdate' => '1980-01-01']);
+
+    $employee->pdsRecord()->update(['date_of_birth' => '1990-05-12']);
+
+    expect($employee->refresh()->birthdate?->toDateString())->toBe('1990-05-12');
+});
+
+it('clears both sides when a birthdate is removed', function (): void {
+    $employee = Employee::factory()->create(['birthdate' => '1990-05-12']);
+    $employee->pdsRecord();
+
+    $employee->update(['birthdate' => null]);
+
+    expect($employee->refresh()->birthdate)->toBeNull()
+        ->and($employee->pds()->sole()->date_of_birth)->toBeNull();
+});
+
+it('does not start a 201 file just because a birthdate was saved', function (): void {
+    $employee = Employee::factory()->create(['birthdate' => null]);
+
+    $employee->update(['birthdate' => '1990-05-12']);
+
+    expect($employee->pds()->exists())->toBeFalse();
+});
+
+it('rejects a birthdate in the future', function (): void {
+    $admin = User::factory()->admin()->create();
+    $employee = Employee::factory()->create();
+
+    $this
+        ->actingAs($admin)
+        ->put(route('admin.staff.update', $employee), [
+            'name' => $employee->user->name,
+            'email' => $employee->user->email,
+            'employment_status' => $employee->employment_status->value,
+            'birthdate' => now()->addDay()->toDateString(),
+        ])
+        ->assertSessionHasErrors('birthdate');
 });
