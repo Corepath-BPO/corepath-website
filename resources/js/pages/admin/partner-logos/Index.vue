@@ -339,8 +339,9 @@ defineOptions({
                         <label class="text-sm font-medium" for="logo">
                             Logo File
                         </label>
+                    </div>
 
-                        <div
+                    <div
                             class="mt-2 flex flex-col gap-3 sm:flex-row sm:items-center"
                         >
                             <div
@@ -377,9 +378,7 @@ defineOptions({
                             </label>
                         </div>
 
-                        <a
-
-                    <label class="flex items-center gap-3 text-sm">
+                        <label class="flex items-center gap-3 text-sm">
                         <input
                             v-model="form.is_active"
                             type="checkbox"
