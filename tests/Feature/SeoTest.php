@@ -30,7 +30,7 @@ test('every public page renders Organization and WebSite JSON-LD', function (str
     expect($body)
         ->toContain('"@type":"Organization"')
         ->toContain('"@type":"WebSite"')
-        ->toContain('"name":"CorePathBPO"')
+        ->toContain('"name":"CorePathBPO.com"')
         ->toContain('"telephone":"+1-281-545-7685"');
 })->with(['home', 'about', 'services', 'how-it-works', 'faq', 'contact']);
 

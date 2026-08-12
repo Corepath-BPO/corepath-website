@@ -97,7 +97,7 @@ test('an unattributed article credits the organization in its schema', function 
     $body = $this->get(route('blog.show', $post))->assertOk()->getContent();
 
     expect($body)
-        ->toContain('"author":{"@type":"Organization","name":"CorePathBPO"}');
+        ->toContain('"author":{"@type":"Organization","name":"CorePathBPO.com"}');
 });
 
 test('a guest author appears as a Person in the article schema', function () {
@@ -302,7 +302,7 @@ test('an article renders its own SEO metadata server-side', function () {
     $body = $this->get(route('blog.show', $post))->assertOk()->getContent();
 
     expect($body)
-        ->toContain('<title data-inertia>Structured data matters | CorePathBPO</title>')
+        ->toContain('<title data-inertia>Structured data matters | CorePathBPO.com</title>')
         ->toContain('Why schema markup earns richer search results.')
         ->toContain('property="og:type" content="article"')
         ->toContain('href="https://corepathbpo.com/blog/structured-data-matters"')
