@@ -237,9 +237,6 @@ defineOptions({
                                 {{ logo.is_active ? 'Active' : 'Hidden' }}
                             </span>
                         </div>
-                        <p class="mt-1 truncate text-xs text-muted-foreground">
-                            {{ logo.logo_path }}
-                        </p>
                         <a
                             v-if="logo.website_url"
                             :href="logo.website_url"
@@ -380,18 +377,7 @@ defineOptions({
                             </label>
                         </div>
 
-                        <p class="mt-2 text-xs text-muted-foreground">
-                            <template v-if="form.logo">
-                                Selected: {{ form.logo.name }}
-                            </template>
-                            <template v-else-if="editingId !== null">
-                                Current logo will be kept unless you choose a
-                                new file.
-                            </template>
-                        </p>
-
-                        <InputError class="mt-2" :message="form.errors.logo" />
-                    </div>
+                        <a
 
                     <label class="flex items-center gap-3 text-sm">
                         <input
