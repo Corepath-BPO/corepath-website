@@ -22,6 +22,11 @@ class ImageStorage
      */
     public const BOUNDS = [
         'staff-photos' => [512, 512],
+        // Wall of Fame portraits. Taller than it is wide, and far larger than
+        // a staff photo: these are shown as full-card portraits on a public
+        // page, so a square 512px avatar would arrive visibly soft on a
+        // retina screen.
+        'awards' => [900, 1200],
         'partner-logos' => [480, 240],
         'job-banners' => [1600, 900],
         'post-covers' => [1600, 900],

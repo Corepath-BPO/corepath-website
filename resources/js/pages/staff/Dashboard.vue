@@ -1,14 +1,28 @@
 <script setup lang="ts">
 import { Head, Link, usePage } from '@inertiajs/vue3';
-import { CalendarClock, CalendarDays, Megaphone, Pin } from 'lucide-vue-next';
-import { computed } from 'vue';
+import {
+    CalendarClock,
+    CalendarDays,
+    Megaphone,
+    Pin,
+    Trophy,
+} from 'lucide-vue-next';
+import { computed, ref } from 'vue';
+import StaffAvatar from '@/components/StaffAvatar.vue';
 import TimeClockCard from '@/components/TimeClockCard.vue';
 import { Badge } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
-import { dashboard } from '@/routes';
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogHeader,
+    DialogTitle,
+} from '@/components/ui/dialog';
+import { dashboard, wallOfFame } from '@/routes';
 import * as leaves from '@/routes/leaves';
 
-defineProps<{
+const props = defineProps<{
     today: {
         status: 'not_started' | 'working' | 'on_break' | 'completed';
         clock_in_at: string | null;
@@ -41,6 +55,15 @@ defineProps<{
         author_name: string | null;
         created_at: string;
     }[];
+    honoree: {
+        name: string;
+        role: string | null;
+        title: string;
+        period: string;
+        citation: string | null;
+        photo: string | null;
+        is_public: boolean;
+    } | null;
     upcomingHolidays: { date: string; name: string; country: string }[];
 }>();
 
@@ -49,6 +72,18 @@ defineOptions({
         breadcrumbs: [{ title: 'Dashboard', href: dashboard() }],
     },
 });
+
+const honoreeOpen = ref(false);
+
+/** Initials for an honoree with no photo on file. */
+const honoreeInitials = computed(() =>
+    (props.honoree?.name ?? '')
+        .split(' ')
+        .filter(Boolean)
+        .slice(0, 2)
+        .map((part) => part[0]?.toUpperCase() ?? '')
+        .join(''),
+);
 
 const page = usePage();
 const firstName = computed(
@@ -247,6 +282,123 @@ const statusBadgeTone = (status: string) => {
                         </div>
                     </div>
                 </Card>
+
+                <!-- CURRENT HONOREE -->
+                <Card
+                    v-if="honoree"
+                    class="gap-0 border-primary/30 bg-primary/5 p-5"
+                >
+                    <!--
+                        The card carries every field already; the dialog exists
+                        for the citation, which is clamped here, and for a photo
+                        big enough to recognise a colleague by.
+                    -->
+                    <button
+                        type="button"
+                        class="w-full text-left"
+                        :aria-label="`Read about ${honoree.name}, ${honoree.title}`"
+                        @click="honoreeOpen = true"
+                    >
+                        <div class="flex items-center gap-2">
+                            <Trophy class="h-5 w-5 text-primary" />
+                            <p
+                                class="text-xs font-bold tracking-wider text-muted-foreground uppercase"
+                            >
+                                {{ honoree.title }}
+                            </p>
+                        </div>
+                        <div class="mt-3 flex items-center gap-3">
+                            <StaffAvatar
+                                :name="honoree.name"
+                                :photo="honoree.photo"
+                                size="size-12"
+                            />
+                            <div class="min-w-0">
+                                <p class="font-semibold">{{ honoree.name }}</p>
+                                <p class="text-xs text-muted-foreground">
+                                    {{ honoree.period
+                                    }}<template v-if="honoree.role">
+                                        · {{ honoree.role }}</template
+                                    >
+                                </p>
+                            </div>
+                        </div>
+                        <p
+                            v-if="honoree.citation"
+                            class="mt-3 line-clamp-3 text-sm text-muted-foreground"
+                        >
+                            {{ honoree.citation }}
+                        </p>
+                    </button>
+
+                    <a
+                        v-if="honoree.is_public"
+                        :href="wallOfFame.url()"
+                        class="mt-3 w-fit text-xs font-semibold text-primary hover:underline"
+                    >
+                        See the Wall of Fame →
+                    </a>
+                </Card>
+
+                <Dialog v-if="honoree" v-model:open="honoreeOpen">
+                    <DialogContent class="sm:max-w-md">
+                        <DialogHeader>
+                            <DialogTitle class="flex items-center gap-2">
+                                <Trophy class="h-5 w-5 text-primary" />
+                                {{ honoree.title }}
+                            </DialogTitle>
+                            <DialogDescription>
+                                {{ honoree.period }}
+                            </DialogDescription>
+                        </DialogHeader>
+
+                        <div class="space-y-4 text-center">
+                            <div
+                                class="mx-auto aspect-[4/5] w-40 overflow-hidden rounded-2xl bg-primary/10"
+                            >
+                                <img
+                                    v-if="honoree.photo"
+                                    :src="honoree.photo"
+                                    :alt="honoree.name"
+                                    class="h-full w-full object-cover"
+                                />
+                                <div
+                                    v-else
+                                    class="flex h-full w-full items-center justify-center text-4xl font-bold text-primary/60"
+                                >
+                                    {{ honoreeInitials }}
+                                </div>
+                            </div>
+
+                            <div>
+                                <p class="text-xl font-bold">
+                                    {{ honoree.name }}
+                                </p>
+                                <p
+                                    v-if="honoree.role"
+                                    class="text-sm text-muted-foreground"
+                                >
+                                    {{ honoree.role }}
+                                </p>
+                            </div>
+
+                            <p
+                                v-if="honoree.citation"
+                                class="text-left text-sm whitespace-pre-line text-muted-foreground"
+                            >
+                                {{ honoree.citation }}
+                            </p>
+
+                            <p
+                                v-if="!honoree.is_public"
+                                class="text-xs text-muted-foreground"
+                            >
+                                Recognised inside the company — not shown on the
+                                public website.
+                            </p>
+                        </div>
+                    </DialogContent>
+                </Dialog>
 
                 <!-- ANNOUNCEMENTS (compact) -->
                 <Card v-if="announcements.length > 0" class="gap-0 p-5">

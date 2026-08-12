@@ -357,17 +357,23 @@ const isAboveTheFold = (index: number): boolean => index < 6;
                 >
                     <button
                         type="button"
-                        class="absolute top-5 right-5 rounded-full bg-white/10 p-2.5 text-white transition hover:bg-white/20"
+                        class="absolute top-5 right-5 z-10 rounded-full bg-black/50 p-2.5 text-white ring-1 ring-white/25 transition hover:bg-black/70"
                         aria-label="Close"
                         @click="close"
                     >
                         <X class="h-5 w-5" />
                     </button>
 
+                    <!--
+                        Side arrows are for the pointer. On a phone the photo
+                        fills the width, so an arrow floating over it is both
+                        hard to see and awkward to reach -- the controls move
+                        under the caption there instead.
+                    -->
                     <template v-if="album.photos.length > 1">
                         <button
                             type="button"
-                            class="absolute left-3 rounded-full bg-white/10 p-2.5 text-white transition hover:bg-white/20 md:left-6"
+                            class="absolute top-1/2 left-3 z-10 hidden -translate-y-1/2 rounded-full bg-black/50 p-2.5 text-white ring-1 ring-white/25 transition hover:bg-black/70 md:left-6 md:block"
                             aria-label="Previous photo"
                             @click.stop="step(-1)"
                         >
@@ -375,7 +381,7 @@ const isAboveTheFold = (index: number): boolean => index < 6;
                         </button>
                         <button
                             type="button"
-                            class="absolute right-3 rounded-full bg-white/10 p-2.5 text-white transition hover:bg-white/20 md:right-6"
+                            class="absolute top-1/2 right-3 z-10 hidden -translate-y-1/2 rounded-full bg-black/50 p-2.5 text-white ring-1 ring-white/25 transition hover:bg-black/70 md:right-6 md:block"
                             aria-label="Next photo"
                             @click.stop="step(1)"
                         >
@@ -416,20 +422,55 @@ const isAboveTheFold = (index: number): boolean => index < 6;
                                 :key="current.id"
                                 :src="current.full"
                                 :alt="current.caption ?? album.title"
-                                class="relative max-h-[78vh] w-auto rounded-lg object-contain"
+                                class="relative max-h-[62vh] w-auto rounded-lg object-contain md:max-h-[78vh]"
                                 decoding="async"
                                 @load="fullLoaded = true"
                             />
                         </div>
 
                         <figcaption
-                            class="mt-4 text-center text-sm text-white/70"
+                            class="mt-4 w-full text-center text-sm text-white/70"
                         >
                             <span v-if="current.caption" class="block">
                                 {{ current.caption }}
                             </span>
+
+                            <!-- Phone controls: always visible, thumb-height. -->
                             <span
-                                class="mt-1 block text-xs font-bold tracking-wider text-white/40 uppercase"
+                                v-if="album.photos.length > 1"
+                                class="mt-3 flex items-center justify-between gap-4 md:hidden"
+                            >
+                                <button
+                                    type="button"
+                                    class="rounded-full bg-white/10 p-3 text-white ring-1 ring-white/25 transition active:bg-white/25"
+                                    aria-label="Previous photo"
+                                    @click.stop="step(-1)"
+                                >
+                                    <ChevronLeft class="h-5 w-5" />
+                                </button>
+                                <span
+                                    class="text-xs font-bold tracking-wider text-white/50 uppercase"
+                                >
+                                    {{ (openIndex ?? 0) + 1 }} /
+                                    {{ album.photos.length }}
+                                </span>
+                                <button
+                                    type="button"
+                                    class="rounded-full bg-white/10 p-3 text-white ring-1 ring-white/25 transition active:bg-white/25"
+                                    aria-label="Next photo"
+                                    @click.stop="step(1)"
+                                >
+                                    <ChevronRight class="h-5 w-5" />
+                                </button>
+                            </span>
+
+                            <span
+                                :class="[
+                                    'mt-1 text-xs font-bold tracking-wider text-white/40 uppercase',
+                                    album.photos.length > 1
+                                        ? 'hidden md:block'
+                                        : 'block',
+                                ]"
                             >
                                 {{ (openIndex ?? 0) + 1 }} /
                                 {{ album.photos.length }}

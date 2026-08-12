@@ -25,7 +25,9 @@ import {
     MessageSquareQuote,
     Newspaper,
     Package,
+    ScrollText,
     Settings2,
+    Trophy,
     UserPlus,
     UserRound,
     Users,
@@ -60,8 +62,10 @@ import * as adminAnnouncements from '@/routes/admin/announcements';
 import * as adminApplications from '@/routes/admin/applications';
 import * as adminAssets from '@/routes/admin/assets';
 import * as adminAttendance from '@/routes/admin/attendance';
+import * as adminAwards from '@/routes/admin/awards';
 import * as adminCareers from '@/routes/admin/careers';
 import * as adminChangeRequests from '@/routes/admin/change-requests';
+import * as adminCompanyPolicies from '@/routes/admin/company-policies';
 import * as adminConsultations from '@/routes/admin/consultations';
 import * as adminDepartments from '@/routes/admin/departments';
 import * as adminGallery from '@/routes/admin/gallery';
@@ -78,6 +82,8 @@ import * as adminRequests from '@/routes/admin/requests';
 import * as adminStaff from '@/routes/admin/staff';
 import * as adminTestimonials from '@/routes/admin/testimonials';
 import * as adminUsers from '@/routes/admin/users';
+import * as adminWallOfFame from '@/routes/admin/wall-of-fame';
+import * as companyPolicies from '@/routes/company-policies';
 import * as leaves from '@/routes/leaves';
 import type { NavItem } from '@/types';
 
@@ -182,6 +188,11 @@ const personalNavItems = computed<NavItem[]>(() => {
             badge: pendingAgreements.value || undefined,
         },
         { title: 'Information Sheet', href: my201File(), icon: IdCard },
+        {
+            title: 'Company Policies',
+            href: companyPolicies.index(),
+            icon: ScrollText,
+        },
     ];
 
     if (!isAdmin.value) {
@@ -226,6 +237,11 @@ const hrNavItems: NavItem[] = [
         href: adminAnnouncements.index(),
         icon: Megaphone,
     },
+    {
+        title: 'Awards & Recognition',
+        href: adminAwards.index(),
+        icon: Trophy,
+    },
 ];
 
 const careersNavItems: NavItem[] = [
@@ -246,6 +262,16 @@ const inventoryNavItems = computed<NavItem[]>(() => [
 ]);
 
 const websiteNavItems: NavItem[] = [
+    {
+        title: 'Company Policies',
+        href: adminCompanyPolicies.index(),
+        icon: ScrollText,
+    },
+    {
+        title: 'Wall of Fame',
+        href: adminWallOfFame.index(),
+        icon: Trophy,
+    },
     { title: 'Blog', href: adminPosts.index(), icon: Newspaper },
     {
         title: 'Life at CorePath',

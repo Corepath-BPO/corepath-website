@@ -25,6 +25,8 @@ class DatabaseSeeder extends Seeder
         $this->call(DemoSeeder::class);
         $this->call(ConsultationSeeder::class);
         $this->call(GallerySeeder::class);
+        $this->call(CompanyPolicySeeder::class);
+        $this->call(WallOfFameSeeder::class);
 
         collect([
             [

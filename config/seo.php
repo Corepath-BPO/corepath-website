@@ -14,9 +14,9 @@ return [
     */
 
     'defaults' => [
-        'site_name' => 'CorePathBPO',
+        'site_name' => 'CorePathBPO.com',
         'site_url' => env('APP_URL', 'https://corepathbpo.com'),
-        'title' => 'CorePathBPO',
+        'title' => 'CorePathBPO.com',
         'description' => 'Build a dedicated offshore team for your U.S. business with office space, equipment, IT infrastructure, and administrative support included.',
         'image' => '/logo.png',
     ],
@@ -135,6 +135,12 @@ return [
             'title' => 'FAQ | CorePathBPO',
             'description' => 'Common questions about working with CorePathBPO — pricing, team management, working hours, reliability, and more.',
             'sitemap' => ['priority' => 0.7, 'changefreq' => 'monthly'],
+        ],
+
+        'wall-of-fame' => [
+            'title' => 'Wall of Fame | CorePathBPO',
+            'description' => 'The people behind CorePathBPO — our Employees of the Month, Stars of the Month, and the colleagues we recognise for outstanding work.',
+            'sitemap' => ['priority' => 0.6, 'changefreq' => 'monthly'],
         ],
 
         'life.index' => [

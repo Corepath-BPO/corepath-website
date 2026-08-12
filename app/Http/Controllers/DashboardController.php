@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Enums\LeaveStatus;
+use App\Models\Award;
 use App\Models\LeaveRequest;
 use App\Models\TimeEntry;
 use App\Support\AnnouncementFeed;
@@ -71,7 +72,38 @@ class DashboardController extends Controller
                     'worked_minutes' => $entry->worked_minutes,
                 ]),
             'announcements' => AnnouncementFeed::latest(),
+            // The current honoree. Recognition belongs where staff already
+            // look, not only on a page a visitor might find.
+            'honoree' => $this->honoree(),
             'upcomingHolidays' => HolidayService::upcoming(5),
         ]);
+    }
+
+    /**
+     * The most recent award, or null before there is one.
+     *
+     * Not filtered by is_published: that switch decides what visitors see, not
+     * what colleagues do. An award kept off the public site is still the
+     * company recognising someone, and this is where staff read it.
+     *
+     * @return array{name: string, role: ?string, title: string, period: string, citation: ?string, photo: ?string, is_public: bool}|null
+     */
+    private function honoree(): ?array
+    {
+        $award = Award::query()
+            ->with('employee.user:id,name,photo_path')
+            ->inWallOrder()
+            ->first();
+
+        return $award === null ? null : [
+            'name' => $award->recipient_name,
+            'role' => $award->recipient_title,
+            'title' => $award->title(),
+            'period' => $award->periodLabel(),
+            'citation' => $award->citation,
+            'photo' => $award->photo(),
+            // Lets the card offer the public page only when there is one.
+            'is_public' => $award->is_published,
+        ];
     }
 }

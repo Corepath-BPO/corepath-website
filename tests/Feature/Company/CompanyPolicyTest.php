@@ -1,0 +1,347 @@
+<?php
+
+use App\Enums\PolicyCategory;
+use App\Models\CompanyPolicy;
+use App\Models\CompanyPolicyAttachment;
+use App\Models\CompanyProfile;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
+use Inertia\Testing\AssertableInertia as Assert;
+
+uses(RefreshDatabase::class);
+
+test('staff see published policies grouped by category', function () {
+    $staff = User::factory()->staff()->create();
+
+    CompanyPolicy::factory()->category(PolicyCategory::Conduct)->create([
+        'title' => 'Code of Conduct',
+        'slug' => 'code-of-conduct',
+    ]);
+    CompanyPolicy::factory()->draft()->create([
+        'title' => 'Unfinished Policy',
+        'slug' => 'unfinished-policy',
+    ]);
+
+    $this
+        ->actingAs($staff)
+        ->get(route('company-policies.index'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('company-policies/Index')
+            ->has('groups', 1)
+            ->where('groups.0.label', 'Code of Conduct')
+            ->has('groups.0.policies', 1)
+            ->where('groups.0.policies.0.title', 'Code of Conduct')
+        );
+});
+
+test('the mission and vision reach staff only once written', function () {
+    $staff = User::factory()->staff()->create();
+
+    $this
+        ->actingAs($staff)
+        ->get(route('company-policies.index'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page->where('profile', null));
+
+    CompanyProfile::current()->update(['mission' => '<p>To serve.</p>']);
+
+    $this
+        ->actingAs($staff)
+        ->get(route('company-policies.index'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('profile.mission', '<p>To serve.</p>')
+        );
+});
+
+test('staff can read a published policy but not a draft', function () {
+    $staff = User::factory()->staff()->create();
+
+    $published = CompanyPolicy::factory()->create(['slug' => 'attendance']);
+    $draft = CompanyPolicy::factory()->draft()->create(['slug' => 'secret-plan']);
+
+    $this
+        ->actingAs($staff)
+        ->get(route('company-policies.show', $published))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('company-policies/Show')
+            ->where('policy.slug', 'attendance')
+        );
+
+    $this
+        ->actingAs($staff)
+        ->get(route('company-policies.show', $draft))
+        ->assertNotFound();
+});
+
+test('guests cannot read the handbook', function () {
+    $policy = CompanyPolicy::factory()->create();
+
+    $this->get(route('company-policies.index'))->assertRedirect(route('login'));
+    $this->get(route('company-policies.show', $policy))->assertRedirect(route('login'));
+});
+
+test('staff can download an attachment of a published policy', function () {
+    Storage::fake('local');
+    $staff = User::factory()->staff()->create();
+
+    $policy = CompanyPolicy::factory()->create();
+    Storage::disk('local')->put('company-policies/handbook.pdf', 'the handbook');
+
+    $attachment = CompanyPolicyAttachment::factory()->for($policy, 'policy')->create([
+        'file_path' => 'company-policies/handbook.pdf',
+        'original_name' => 'handbook.pdf',
+    ]);
+
+    $this
+        ->actingAs($staff)
+        ->get(route('company-policies.attachments.show', [$policy, $attachment]))
+        ->assertOk()
+        ->assertDownload('handbook.pdf');
+});
+
+test('an attachment cannot be reached through another policy', function () {
+    Storage::fake('local');
+    $staff = User::factory()->staff()->create();
+
+    $policy = CompanyPolicy::factory()->create();
+    $other = CompanyPolicy::factory()->create();
+    $attachment = CompanyPolicyAttachment::factory()->for($other, 'policy')->create();
+
+    $this
+        ->actingAs($staff)
+        ->get(route('company-policies.attachments.show', [$policy, $attachment]))
+        ->assertNotFound();
+});
+
+test('admins with the company module manage the handbook', function () {
+    $admin = User::factory()->admin()->create();
+
+    CompanyPolicy::factory()->create(['title' => 'Attendance Policy']);
+
+    $this
+        ->actingAs($admin)
+        ->get(route('admin.company-policies.index'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('admin/company-policies/Index')
+            ->has('policies', 1)
+            ->where('policies.0.title', 'Attendance Policy')
+            ->has('categories')
+            ->has('profile')
+        );
+});
+
+test('an admin without the company module cannot manage the handbook', function () {
+    $admin = User::factory()->withModules(['hr'])->create();
+
+    $this
+        ->actingAs($admin)
+        ->get(route('admin.company-policies.index'))
+        ->assertForbidden();
+});
+
+test('staff cannot reach the admin handbook', function () {
+    $staff = User::factory()->staff()->create();
+
+    $this
+        ->actingAs($staff)
+        ->get(route('admin.company-policies.index'))
+        ->assertForbidden();
+});
+
+test('an admin can write a policy', function () {
+    $admin = User::factory()->admin()->create();
+
+    $this
+        ->actingAs($admin)
+        ->post(route('admin.company-policies.store'), [
+            'title' => 'Remote Work Policy',
+            'category' => PolicyCategory::Attendance->value,
+            'summary' => 'When and how staff may work off site.',
+            'body' => '<p>Work from anywhere.</p><script>alert(1)</script>',
+            'effective_date' => '2026-01-01',
+            'is_published' => true,
+        ])
+        ->assertRedirect(route('admin.company-policies.edit', 'remote-work-policy'));
+
+    $policy = CompanyPolicy::firstWhere('slug', 'remote-work-policy');
+
+    expect($policy->title)->toBe('Remote Work Policy')
+        ->and($policy->category)->toBe(PolicyCategory::Attendance)
+        ->and($policy->is_published)->toBeTrue()
+        ->and($policy->user_id)->toBe($admin->id)
+        ->and($policy->effective_date->toDateString())->toBe('2026-01-01')
+        // The editor's markup survives; injected scripts do not.
+        ->and($policy->body)->toContain('Work from anywhere.')
+        ->and($policy->body)->not->toContain('<script>');
+});
+
+test('a new policy joins the end of its category', function () {
+    $admin = User::factory()->admin()->create();
+
+    CompanyPolicy::factory()->category(PolicyCategory::Conduct)->create(['sort_order' => 4]);
+
+    $this
+        ->actingAs($admin)
+        ->post(route('admin.company-policies.store'), [
+            'title' => 'Dress Code',
+            'category' => PolicyCategory::Conduct->value,
+            'body' => '<p>Smart casual.</p>',
+            'is_published' => true,
+        ]);
+
+    expect(CompanyPolicy::firstWhere('slug', 'dress-code')->sort_order)->toBe(5);
+});
+
+test('an admin can edit a policy', function () {
+    $admin = User::factory()->admin()->create();
+    $policy = CompanyPolicy::factory()->create(['title' => 'Old Title']);
+
+    $this
+        ->actingAs($admin)
+        ->put(route('admin.company-policies.update', $policy), [
+            'title' => 'New Title',
+            'category' => $policy->category->value,
+            'summary' => 'Rewritten.',
+            'body' => '<p>Rewritten body.</p>',
+            'is_published' => true,
+        ])
+        ->assertRedirect(route('admin.company-policies.edit', $policy));
+
+    expect($policy->refresh()->title)->toBe('New Title')
+        ->and($policy->summary)->toBe('Rewritten.')
+        // The URL staff already have keeps working.
+        ->and($policy->slug)->toBe($policy->getOriginal('slug'));
+});
+
+test('publishing can be flipped from the list', function () {
+    $admin = User::factory()->admin()->create();
+    $policy = CompanyPolicy::factory()->draft()->create();
+
+    $this
+        ->actingAs($admin)
+        ->post(route('admin.company-policies.toggle', $policy));
+
+    expect($policy->refresh()->is_published)->toBeTrue();
+
+    $this
+        ->actingAs($admin)
+        ->post(route('admin.company-policies.toggle', $policy));
+
+    expect($policy->refresh()->is_published)->toBeFalse();
+});
+
+test('reordering saves the new positions', function () {
+    $admin = User::factory()->admin()->create();
+
+    $first = CompanyPolicy::factory()->category(PolicyCategory::Conduct)->create(['sort_order' => 1]);
+    $second = CompanyPolicy::factory()->category(PolicyCategory::Conduct)->create(['sort_order' => 2]);
+
+    $this
+        ->actingAs($admin)
+        ->post(route('admin.company-policies.reorder'), ['ids' => [$second->id, $first->id]]);
+
+    expect($second->refresh()->sort_order)->toBe(1)
+        ->and($first->refresh()->sort_order)->toBe(2);
+});
+
+test('an admin can attach and remove a file', function () {
+    Storage::fake('local');
+    $admin = User::factory()->admin()->create();
+    $policy = CompanyPolicy::factory()->create();
+
+    $this
+        ->actingAs($admin)
+        ->post(route('admin.company-policies.attachments.store', $policy), [
+            'title' => 'Signed handbook',
+            'file' => UploadedFile::fake()->create('handbook.pdf', 120, 'application/pdf'),
+        ]);
+
+    $attachment = $policy->attachments()->sole();
+
+    expect($attachment->title)->toBe('Signed handbook')
+        ->and($attachment->original_name)->toBe('handbook.pdf');
+    Storage::disk('local')->assertExists($attachment->file_path);
+
+    $this
+        ->actingAs($admin)
+        ->delete(route('admin.company-policies.attachments.destroy', [$policy, $attachment]));
+
+    expect($policy->attachments()->count())->toBe(0);
+    Storage::disk('local')->assertMissing($attachment->file_path);
+});
+
+test('deleting a policy takes its files with it', function () {
+    Storage::fake('local');
+    $admin = User::factory()->admin()->create();
+    $policy = CompanyPolicy::factory()->create();
+
+    Storage::disk('local')->put('company-policies/doomed.pdf', 'bytes');
+    $attachment = CompanyPolicyAttachment::factory()->for($policy, 'policy')->create([
+        'file_path' => 'company-policies/doomed.pdf',
+    ]);
+
+    $this
+        ->actingAs($admin)
+        ->delete(route('admin.company-policies.destroy', $policy))
+        ->assertRedirect(route('admin.company-policies.index'));
+
+    expect(CompanyPolicy::count())->toBe(0)
+        ->and(CompanyPolicyAttachment::whereKey($attachment->id)->exists())->toBeFalse();
+    Storage::disk('local')->assertMissing('company-policies/doomed.pdf');
+});
+
+test('an admin can write the mission, vision, and values', function () {
+    $admin = User::factory()->admin()->create();
+
+    $this
+        ->actingAs($admin)
+        ->put(route('admin.company-policies.profile.update'), [
+            'mission' => '<p>To serve our clients well.</p>',
+            'vision' => '<p>The partner of choice.</p>',
+            'core_values' => '<ul><li>Integrity</li></ul>',
+        ]);
+
+    $profile = CompanyProfile::current();
+
+    expect($profile->mission)->toBe('<p>To serve our clients well.</p>')
+        ->and($profile->core_values)->toContain('Integrity')
+        ->and($profile->updated_by)->toBe($admin->id);
+});
+
+test('an emptied statement is stored as nothing at all', function () {
+    $admin = User::factory()->admin()->create();
+    CompanyProfile::current()->update(['mission' => '<p>Old mission.</p>']);
+
+    $this
+        ->actingAs($admin)
+        ->put(route('admin.company-policies.profile.update'), [
+            // What the rich text editor sends when it is cleared.
+            'mission' => '<p></p>',
+            'vision' => '',
+            'core_values' => '',
+        ]);
+
+    expect(CompanyProfile::current()->mission)->toBeNull()
+        ->and(CompanyProfile::current()->hasContent())->toBeFalse();
+});
+
+test('an admin without the company module cannot write policies', function () {
+    $admin = User::factory()->withModules(['hr'])->create();
+
+    $this
+        ->actingAs($admin)
+        ->post(route('admin.company-policies.store'), [
+            'title' => 'Sneaky Policy',
+            'category' => PolicyCategory::General->value,
+            'body' => '<p>Nope.</p>',
+        ])
+        ->assertForbidden();
+
+    expect(CompanyPolicy::count())->toBe(0);
+});

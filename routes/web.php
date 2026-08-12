@@ -5,8 +5,12 @@ use App\Http\Controllers\Admin\AnnouncementController;
 use App\Http\Controllers\Admin\AssetController;
 use App\Http\Controllers\Admin\AssetRequestController as AdminAssetRequestController;
 use App\Http\Controllers\Admin\AttendanceController;
+use App\Http\Controllers\Admin\AwardController;
 use App\Http\Controllers\Admin\CareerController;
 use App\Http\Controllers\Admin\CompanyDashboardController;
+use App\Http\Controllers\Admin\CompanyPolicyAttachmentController;
+use App\Http\Controllers\Admin\CompanyPolicyController as AdminCompanyPolicyController;
+use App\Http\Controllers\Admin\CompanyProfileController;
 use App\Http\Controllers\Admin\ConsultationController;
 use App\Http\Controllers\Admin\DepartmentController;
 use App\Http\Controllers\Admin\EmployeeChangeRequestController as AdminEmployeeChangeRequestController;
@@ -30,9 +34,11 @@ use App\Http\Controllers\Admin\RecruitmentDashboardController;
 use App\Http\Controllers\Admin\StaffController;
 use App\Http\Controllers\Admin\TestimonialController;
 use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\Admin\WallOfFameController as AdminWallOfFameController;
 use App\Http\Controllers\AssetRequestController;
 use App\Http\Controllers\BlogController;
 use App\Http\Controllers\CareerController as PublicCareerController;
+use App\Http\Controllers\CompanyPolicyController;
 use App\Http\Controllers\ConsultationController as PublicConsultationController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Employee\EmployeeChangeRequestController;
@@ -59,6 +65,7 @@ use App\Http\Controllers\MyTimeController;
 use App\Http\Controllers\OnboardingController;
 use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\TimeClockController;
+use App\Http\Controllers\WallOfFameController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');
@@ -78,6 +85,7 @@ Route::middleware('track.pageview')->group(function () {
     Route::inertia('/how-it-works', 'public/HowItWorks')->name('how-it-works');
     Route::inertia('/faq', 'public/Faq')->name('faq');
     Route::inertia('/contact', 'public/Contact')->name('contact');
+    Route::get('/wall-of-fame', WallOfFameController::class)->name('wall-of-fame');
     Route::get('/life-at-corepath', [LifeController::class, 'index'])->name('life.index');
     Route::get('/life-at-corepath/{album:slug}', [LifeController::class, 'show'])->name('life.show');
     Route::get('/blog', [BlogController::class, 'index'])->name('blog.index');
@@ -131,6 +139,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::post('asset-requests', [AssetRequestController::class, 'store'])->name('asset-requests.store');
         Route::post('asset-requests/{assetRequest}/cancel', [AssetRequestController::class, 'cancel'])->name('asset-requests.cancel');
 
+        // The company handbook. Read-only for everyone signed in, admins
+        // included -- it is the same handbook they publish.
+        Route::get('my/company-policies', [CompanyPolicyController::class, 'index'])->name('company-policies.index');
+        Route::get('my/company-policies/{companyPolicy}', [CompanyPolicyController::class, 'show'])->name('company-policies.show');
+        Route::get('my/company-policies/{companyPolicy}/attachments/{attachment}', [CompanyPolicyController::class, 'attachment'])->name('company-policies.attachments.show');
+
         // 201 file — self-service.
         Route::get('my/201-file', [My201FileController::class, 'show'])->name('my.pds.show');
         Route::get('my/201-file/pdf', [My201FileController::class, 'pdf'])->name('my.pds.pdf');
@@ -178,6 +192,26 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::get('recruitment', RecruitmentDashboardController::class)->name('recruitment.dashboard');
             Route::get('inventory', InventoryDashboardController::class)->name('inventory.dashboard');
             Route::get('company', CompanyDashboardController::class)->name('company.dashboard');
+
+            // The company handbook. Writing is a full page rather than a
+            // dialog -- a policy is written over several sittings.
+            Route::get('company-policies', [AdminCompanyPolicyController::class, 'index'])->name('company-policies.index');
+            Route::put('company-policies/profile', [CompanyProfileController::class, 'update'])->name('company-policies.profile.update');
+            Route::post('company-policies/reorder', [AdminCompanyPolicyController::class, 'reorder'])->name('company-policies.reorder');
+            Route::get('company-policies/create', [AdminCompanyPolicyController::class, 'create'])->name('company-policies.create');
+            Route::post('company-policies', [AdminCompanyPolicyController::class, 'store'])->name('company-policies.store');
+            Route::get('company-policies/{companyPolicy}/edit', [AdminCompanyPolicyController::class, 'edit'])->name('company-policies.edit');
+            Route::put('company-policies/{companyPolicy}', [AdminCompanyPolicyController::class, 'update'])->name('company-policies.update');
+            Route::post('company-policies/{companyPolicy}/toggle', [AdminCompanyPolicyController::class, 'toggle'])->name('company-policies.toggle');
+            Route::delete('company-policies/{companyPolicy}', [AdminCompanyPolicyController::class, 'destroy'])->name('company-policies.destroy');
+            Route::post('company-policies/{companyPolicy}/attachments', [CompanyPolicyAttachmentController::class, 'store'])->name('company-policies.attachments.store');
+            Route::delete('company-policies/{companyPolicy}/attachments/{attachment}', [CompanyPolicyAttachmentController::class, 'destroy'])->name('company-policies.attachments.destroy');
+
+            // The publishing gate for HR's awards: what reaches the public
+            // Wall of Fame, and nothing about what an award says.
+            Route::get('wall-of-fame', [AdminWallOfFameController::class, 'index'])->name('wall-of-fame.index');
+            Route::post('wall-of-fame/{award}/publish', [AdminWallOfFameController::class, 'publish'])->name('wall-of-fame.publish');
+            Route::post('wall-of-fame/{award}/unpublish', [AdminWallOfFameController::class, 'unpublish'])->name('wall-of-fame.unpublish');
 
             Route::get('testimonials', [TestimonialController::class, 'index'])->name('testimonials.index');
             Route::post('testimonials', [TestimonialController::class, 'store'])->name('testimonials.store');
@@ -317,6 +351,13 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::get('attendance/report/pdf', [AttendanceController::class, 'reportPdf'])->name('attendance.report.pdf');
             Route::put('attendance/{timeEntry}', [AttendanceController::class, 'update'])->name('attendance.update');
             Route::delete('attendance/{timeEntry}', [AttendanceController::class, 'destroy'])->name('attendance.destroy');
+
+            // Wall of Fame. HR writes an award and says whether it is public;
+            // the site managers can take one down under wall-of-fame below.
+            Route::get('awards', [AwardController::class, 'index'])->name('awards.index');
+            Route::post('awards', [AwardController::class, 'store'])->name('awards.store');
+            Route::put('awards/{award}', [AwardController::class, 'update'])->name('awards.update');
+            Route::delete('awards/{award}', [AwardController::class, 'destroy'])->name('awards.destroy');
 
             Route::get('announcements', [AnnouncementController::class, 'index'])->name('announcements.index');
             Route::post('announcements', [AnnouncementController::class, 'store'])->name('announcements.store');

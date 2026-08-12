@@ -69,6 +69,22 @@ return [
             'AutoFormat.RemoveEmpty' => false,
         ],
 
+        /*
+         * Company policies and the mission/vision statements. Written in the
+         * same editor as a blog post, minus images: a policy carries its files
+         * as attachments, so nothing is uploaded into the body.
+         */
+        'policy' => [
+            'Core.Encoding' => 'utf-8',
+            'HTML.Doctype' => 'HTML 4.01 Transitional',
+            'HTML.Allowed' => 'h1,h2,h3,h4,h5,h6,p[style],br,hr,b,strong,i,em,u,s,del,code,pre,blockquote,a[href|title|target|rel],ul,ol,li,span,table,thead,tbody,tr,th,td',
+            'HTML.ForbiddenElements' => '',
+            'Attr.AllowedFrameTargets' => '_blank',
+            'CSS.AllowedProperties' => 'font-weight,font-style,text-decoration,text-align',
+            'AutoFormat.AutoParagraph' => false,
+            'AutoFormat.RemoveEmpty' => false,
+        ],
+
     ],
 
     /*

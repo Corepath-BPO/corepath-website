@@ -26,6 +26,7 @@ import {
     howItWorks,
     login,
     services,
+    wallOfFame,
 } from '@/routes';
 import * as blog from '@/routes/blog';
 import * as careers from '@/routes/careers';
@@ -94,6 +95,11 @@ const navItems = computed<NavEntry[]>(() => [
                 href: life.index.url(),
                 description:
                     'The people, the office, and the moments in between.',
+            },
+            {
+                label: 'Wall of Fame',
+                href: wallOfFame.url(),
+                description: 'The colleagues we recognise, month after month.',
             },
         ],
     },
@@ -441,6 +447,7 @@ onUnmounted(() => {
                             <Link :href="life.index.url()"
                                 >Life at CorePath</Link
                             >
+                            <Link :href="wallOfFame.url()">Wall of Fame</Link>
                             <Link :href="howItWorks.url()">How It Works</Link>
                             <Link :href="faq.url()">FAQ</Link>
                         </div>

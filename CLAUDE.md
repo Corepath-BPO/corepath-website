@@ -38,7 +38,6 @@ This project has domain-specific skills available in `**/skills/**`. You MUST ac
 - You must follow all existing code conventions used in this application. When creating or editing a file, check sibling files for the correct structure, approach, and naming.
 - Use descriptive names for variables and methods. For example, `isRegisteredForDiscounts`, not `discount()`.
 - Check for existing components to reuse before writing a new one.
-- All UI/UX components MUST come from shadcn-vue. Reuse the primitives in `resources/js/components/ui/`, and install missing ones with `npx shadcn-vue@latest add <name>` — never hand-roll raw HTML + Tailwind controls (buttons, inputs, selects, dialogs, tabs, etc.) when a shadcn-vue component exists. Activate the `shadcn-vue-development` skill for UI work.
 
 ## Verification Scripts
 

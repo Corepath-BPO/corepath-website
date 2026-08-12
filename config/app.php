@@ -13,7 +13,7 @@ return [
     |
     */
 
-    'name' => env('APP_NAME', 'CorePathBPO'),
+    'name' => env('APP_NAME', 'CorePathBPO.com'),
 
     /*
     |--------------------------------------------------------------------------
