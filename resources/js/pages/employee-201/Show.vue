@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Head } from '@inertiajs/vue3';
+import { Head, Link } from '@inertiajs/vue3';
 import { CheckCircle2 } from 'lucide-vue-next';
 import { show as my201File } from '@/actions/App/Http/Controllers/Employee/My201FileController';
 import ChangeRequestCard from '@/components/employee-201/ChangeRequestCard.vue';
@@ -7,11 +7,18 @@ import DeclarationCard from '@/components/employee-201/DeclarationCard.vue';
 import Employee201Form from '@/components/employee-201/Employee201Form.vue';
 import FileHistory from '@/components/employee-201/FileHistory.vue';
 import JobDescriptionEditor from '@/components/JobDescriptionEditor.vue';
+import type { KpiRow } from '@/components/kpis/KpiList.vue';
+import KpiReviewHistory from '@/components/kpis/KpiReviewHistory.vue';
+import type { KpiReviewRow } from '@/components/kpis/KpiReviewHistory.vue';
 import PageHeader from '@/components/PageHeader.vue';
 import SalaryHistory from '@/components/staff/SalaryHistory.vue';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { dashboard } from '@/routes';
+// Aliased: the prop of the same name holds the rows, this holds the routes.
+import * as myKpiReviews from '@/routes/kpi-reviews';
 
 type Option = { value: string; label: string };
 type Row = Record<string, unknown> & { id: number };
@@ -59,6 +66,10 @@ const props = defineProps<{
     documents: DocumentRow[];
     employment: { label: string; value: string | null }[];
     jobDescription: { title: string; body: string }[];
+    /** What they are measured on, read from their position. */
+    kpis: KpiRow[];
+    /** Their own monthly results. A draft's HR ratings are absent. */
+    kpiReviews: KpiReviewRow[];
     salaries: {
         id: number;
         effective_date: string;
@@ -142,6 +153,9 @@ defineOptions({
                 <TabsTrigger value="employment" class="cursor-pointer">
                     Employment
                 </TabsTrigger>
+                <TabsTrigger value="kpi-reviews" class="cursor-pointer">
+                    KPI Reviews
+                </TabsTrigger>
             </TabsList>
 
             <TabsContent value="201" class="flex flex-col gap-6">
@@ -212,6 +226,7 @@ defineOptions({
                     :model-value="jobDescription"
                     :can-edit="false"
                     endpoint=""
+                    :kpis="kpis"
                     :leading-sections="[
                         {
                             id: 'employment-details',
@@ -256,6 +271,31 @@ defineOptions({
                         </section>
                     </template>
                 </JobDescriptionEditor>
+            </TabsContent>
+
+            <TabsContent value="kpi-reviews">
+                <Card class="gap-0 p-5">
+                    <div
+                        class="mb-4 flex flex-wrap items-center justify-between gap-2"
+                    >
+                        <h2
+                            class="text-xs font-bold tracking-wider text-muted-foreground uppercase"
+                        >
+                            Monthly KPI Reviews
+                        </h2>
+                        <Button as-child variant="outline" size="sm">
+                            <Link :href="myKpiReviews.index.url()">
+                                Open my reviews
+                            </Link>
+                        </Button>
+                    </div>
+                    <!-- History only. Rating yourself and acknowledging a
+                         released review both happen on the reviews page. -->
+                    <KpiReviewHistory
+                        :reviews="kpiReviews"
+                        empty-label="No reviews yet. They appear here once HR opens them."
+                    />
+                </Card>
             </TabsContent>
         </Tabs>
     </div>

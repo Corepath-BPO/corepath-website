@@ -2,14 +2,17 @@
 import { Head, Link } from '@inertiajs/vue3';
 import { ArrowLeft } from 'lucide-vue-next';
 import JobDescriptionEditor from '@/components/JobDescriptionEditor.vue';
+import type { KpiRow } from '@/components/kpis/KpiList.vue';
 import PageHeader from '@/components/PageHeader.vue';
 import { dashboard } from '@/routes';
 import * as adminPositions from '@/routes/admin/positions';
 import * as positionJobDescription from '@/routes/admin/positions/job-description';
+import * as positionKpis from '@/routes/admin/positions/kpis';
 
-const props = defineProps<{
+defineProps<{
     position: { id: number; title: string; department_name: string | null };
     jobDescription: { title: string; body: string }[];
+    kpis: KpiRow[];
 }>();
 
 defineOptions({
@@ -47,6 +50,8 @@ defineOptions({
             :model-value="jobDescription"
             :can-edit="true"
             :endpoint="positionJobDescription.update(position.id).url"
+            :kpis="kpis"
+            :kpis-manage-url="positionKpis.index(position.id).url"
         />
     </div>
 </template>

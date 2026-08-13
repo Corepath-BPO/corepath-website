@@ -10,6 +10,7 @@ use App\Enums\OffenseLevel;
 use App\Enums\RequestItemKind;
 use App\Enums\SalaryChangeType;
 use App\Enums\UserRole;
+use App\Http\Controllers\Admin\KpiReviewController as AdminKpiReviewController;
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\DisciplinaryRecordController;
 use App\Http\Requests\StoreStaffRequest;
@@ -25,6 +26,7 @@ use App\Models\Employee;
 use App\Models\EmployeeSalary;
 use App\Models\Issuance;
 use App\Models\IssuanceItem;
+use App\Models\KpiReview;
 use App\Models\LeaveMonetization;
 use App\Models\LeaveRequest;
 use App\Models\Position;
@@ -34,6 +36,7 @@ use App\Notifications\StaffWelcomeNotification;
 use App\Support\Employee201Pdf;
 use App\Support\EmployeeFilePayload;
 use App\Support\ImageStorage;
+use App\Support\KpiPayload;
 use App\Support\LeaveAccrual;
 use App\Support\LeaveCreditPayload;
 use App\Support\LeaveLedger;
@@ -111,6 +114,9 @@ class StaffController extends Controller
                 'employee_number' => $employee->employee_number,
                 'department_name' => $employee->department?->name,
                 'position_title' => $employee->position?->title,
+                // Where the KPI section links to. Null for someone between
+                // roles, and the link is then not offered.
+                'position_id' => $employee->position_id,
                 'phone' => $employee->phone,
                 'hire_date' => $employee->hire_date?->toFormattedDateString(),
                 'employment_status' => $employee->employment_status->value,
@@ -130,6 +136,9 @@ class StaffController extends Controller
                 'job_description' => $employee->job_description ?? [],
                 'position_has_job_description' => filled($employee->position?->job_description),
             ],
+            // Read from the position, not the person: everyone in a role is
+            // measured the same way. Empty for someone between roles.
+            'kpis' => KpiPayload::forPosition($employee->position),
             'recentAttendance' => $user->timeEntries()
                 ->orderByDesc('work_date')
                 ->orderByDesc('id')
@@ -275,6 +284,12 @@ class StaffController extends Controller
             // screen -- see App\Policies\DisciplinaryRecordPolicy.
             'discipline' => $request->user()->can('create', DisciplinaryRecord::class)
                 ? DisciplinaryRecordController::forEmployee($employee)
+                : null,
+            // Read by HR and the employee, and by nobody else -- withheld from
+            // an admin with no HR access rather than merely hidden on screen.
+            // See App\Policies\KpiReviewPolicy.
+            'kpiReviews' => $request->user()->can('create', KpiReview::class)
+                ? AdminKpiReviewController::forEmployee($employee)
                 : null,
             'disciplineOptions' => [
                 'offenses' => $this->enumOptions(DisciplinaryOffense::cases()),

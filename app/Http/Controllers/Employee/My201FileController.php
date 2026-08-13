@@ -8,6 +8,8 @@ use App\Models\EmployeeSalary;
 use App\Support\Declaration;
 use App\Support\Employee201Pdf;
 use App\Support\EmployeeFilePayload;
+use App\Support\KpiPayload;
+use App\Support\KpiReviewPayload;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response as HttpResponse;
@@ -44,6 +46,13 @@ class My201FileController extends Controller
                 ['label' => 'Phone', 'value' => $employee->phone],
             ],
             'jobDescription' => $employee->job_description ?? [],
+            // What they are measured on, read from their position. Written by
+            // HR and read here -- the whole reason for writing them down is
+            // that the person being measured can see them.
+            'kpis' => KpiPayload::forPosition($employee->position),
+            // Their own reviews. A draft's HR ratings are absent from this
+            // payload -- see App\Support\KpiReviewPayload.
+            'kpiReviews' => KpiReviewPayload::forEmployee($employee, false),
             // Their own pay only -- scoped to this employee, never anyone else.
             'salaries' => $employee->salaries()->get()
                 ->map(fn (EmployeeSalary $salary): array => [

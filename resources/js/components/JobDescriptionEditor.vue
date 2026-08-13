@@ -1,7 +1,9 @@
 <script setup lang="ts">
-import { useForm } from '@inertiajs/vue3';
+import { Link, useForm } from '@inertiajs/vue3';
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import SectionEditToggle from '@/components/employee-201/SectionEditToggle.vue';
+import KpiList from '@/components/kpis/KpiList.vue';
+import type { KpiRow } from '@/components/kpis/KpiList.vue';
 import RichTextEditor from '@/components/RichTextEditor.vue';
 
 type Section = { title: string; body: string };
@@ -15,6 +17,18 @@ const SECTION_TITLES = [
     'Minimum Qualifications',
 ] as const;
 
+/**
+ * The one section that is not rich text.
+ *
+ * KPIs are records now, defined against the position and pointed at by the
+ * monthly scores. The section keeps its place in the document -- a job
+ * description that skips what someone is measured on is not a job description
+ * -- but it renders those records rather than a paragraph anyone can retype.
+ * Whatever HTML is still stored under this title rides along untouched in the
+ * form payload; it simply stops being shown.
+ */
+const KPI_SECTION_TITLE = 'Key Performance Indicators';
+
 const props = withDefaults(
     defineProps<{
         modelValue: Section[];
@@ -27,8 +41,12 @@ const props = withDefaults(
          * same name.
          */
         leadingSections?: { id: string; title: string }[];
+        /** The position's KPIs, rendered in place of that section's body. */
+        kpis?: KpiRow[];
+        /** Where to define them. Empty for a reader who may not. */
+        kpisManageUrl?: string;
     }>(),
-    { leadingSections: () => [] },
+    { leadingSections: () => [], kpis: () => [], kpisManageUrl: '' },
 );
 
 /** Merge stored bodies onto the fixed section list (case-insensitive match). */
@@ -56,6 +74,7 @@ const editingIndex = ref<number | null>(null);
 const activeId = ref('');
 
 const sectionDomId = (i: number) => `jd-section-${i}`;
+const isKpiSection = (section: Section) => section.title === KPI_SECTION_TITLE;
 const isEditing = (i: number) => editingIndex.value === i;
 
 function startEditing(i: number): void {
@@ -192,7 +211,17 @@ onBeforeUnmount(() => observer?.disconnect());
                     <h3 class="min-w-0 flex-1 truncate font-semibold">
                         {{ section.title }}
                     </h3>
+                    <!-- The KPI section has no rich-text body to edit; it is
+                         maintained on its own page. -->
+                    <Link
+                        v-if="isKpiSection(section) && kpisManageUrl"
+                        :href="kpisManageUrl"
+                        class="shrink-0 text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+                    >
+                        Manage KPIs
+                    </Link>
                     <SectionEditToggle
+                        v-else-if="!isKpiSection(section)"
                         :active="isEditing(i)"
                         :can-edit="canEdit"
                         :processing="form.processing"
@@ -202,7 +231,11 @@ onBeforeUnmount(() => observer?.disconnect());
                     />
                 </div>
 
-                <RichTextEditor v-if="isEditing(i)" v-model="section.body" />
+                <KpiList v-if="isKpiSection(section)" :kpis="kpis" />
+                <RichTextEditor
+                    v-else-if="isEditing(i)"
+                    v-model="section.body"
+                />
                 <div
                     v-else-if="section.body"
                     class="rich-text max-w-none text-sm"

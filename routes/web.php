@@ -24,6 +24,8 @@ use App\Http\Controllers\Admin\HrDashboardController;
 use App\Http\Controllers\Admin\InventoryDashboardController;
 use App\Http\Controllers\Admin\IssuanceController;
 use App\Http\Controllers\Admin\JobApplicationController;
+use App\Http\Controllers\Admin\KpiController;
+use App\Http\Controllers\Admin\KpiReviewController as AdminKpiReviewController;
 use App\Http\Controllers\Admin\LeaveController;
 use App\Http\Controllers\Admin\LeaveCreditController;
 use App\Http\Controllers\Admin\LeaveMonetizationController as AdminLeaveMonetizationController;
@@ -58,6 +60,7 @@ use App\Http\Controllers\Employee\EmployeeVoluntaryWorkController;
 use App\Http\Controllers\Employee\EmployeeWorkExperienceController;
 use App\Http\Controllers\Employee\My201FileController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\KpiReviewController;
 use App\Http\Controllers\LeaveFormController;
 use App\Http\Controllers\LeaveMonetizationController;
 use App\Http\Controllers\LeaveMonetizationFormController;
@@ -156,6 +159,13 @@ Route::middleware(['auth', 'verified'])->group(function () {
         // The one door for these files, used by HR's screen as well as the
         // employee's, so there is a single idea of who may read them.
         Route::get('disciplinary-records/{record}/attachments/{attachment}', [DisciplinaryRecordController::class, 'attachment'])->name('disciplinary-records.attachments.show');
+
+        // A staff member's own KPI reviews. They reach a draft because that is
+        // where they rate themselves; HR's ratings are withheld from the
+        // payload until release -- see App\Support\KpiReviewPayload.
+        Route::get('my/kpi-reviews', [KpiReviewController::class, 'index'])->name('kpi-reviews.index');
+        Route::put('my/kpi-reviews/{review}/self-assessment', [KpiReviewController::class, 'selfAssess'])->name('kpi-reviews.self-assessment');
+        Route::post('my/kpi-reviews/{review}/acknowledge', [KpiReviewController::class, 'acknowledge'])->name('kpi-reviews.acknowledge');
 
         // The company handbook. Read-only for everyone signed in, admins
         // included -- it is the same handbook they publish.
@@ -301,9 +311,26 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::get('positions', [PositionController::class, 'index'])->name('positions.index');
             Route::get('positions/{position}/job-description', [PositionController::class, 'editJobDescription'])->name('positions.job-description.edit');
             Route::put('positions/{position}/job-description', [PositionController::class, 'updateJobDescription'])->name('positions.job-description.update');
+            // KPIs, defined against the position. Named under "positions" so
+            // module access routes them to HR automatically -- an unmapped
+            // admin route group fails open, and this one is already claimed.
+            Route::get('positions/{position}/kpis', [KpiController::class, 'index'])->name('positions.kpis.index');
+            Route::post('positions/{position}/kpis', [KpiController::class, 'store'])->name('positions.kpis.store');
+            Route::put('positions/{position}/kpis/{kpi}', [KpiController::class, 'update'])->name('positions.kpis.update');
+            Route::delete('positions/{position}/kpis/{kpi}', [KpiController::class, 'destroy'])->name('positions.kpis.destroy');
             Route::post('positions', [PositionController::class, 'store'])->name('positions.store');
             Route::put('positions/{position}', [PositionController::class, 'update'])->name('positions.update');
             Route::delete('positions/{position}', [PositionController::class, 'destroy'])->name('positions.destroy');
+
+            // Monthly KPI reviews. "kpi-reviews" is registered in
+            // Module::Hr->routeGroups(); without that an unmapped admin group
+            // fails open and every admin reads everyone's performance.
+            Route::get('kpi-reviews', [AdminKpiReviewController::class, 'index'])->name('kpi-reviews.index');
+            Route::post('kpi-reviews/open', [AdminKpiReviewController::class, 'open'])->name('kpi-reviews.open');
+            Route::get('kpi-reviews/{review}', [AdminKpiReviewController::class, 'show'])->name('kpi-reviews.show');
+            Route::put('kpi-reviews/{review}', [AdminKpiReviewController::class, 'update'])->name('kpi-reviews.update');
+            Route::post('kpi-reviews/{review}/release', [AdminKpiReviewController::class, 'release'])->name('kpi-reviews.release');
+            Route::delete('kpi-reviews/{review}', [AdminKpiReviewController::class, 'destroy'])->name('kpi-reviews.destroy');
 
             Route::get('staff', [StaffController::class, 'index'])->name('staff.index');
             Route::get('staff/{employee}', [StaffController::class, 'show'])->name('staff.show');

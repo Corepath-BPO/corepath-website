@@ -4,6 +4,7 @@ namespace App\Http\Middleware;
 
 use App\Enums\ApplicationStatus;
 use App\Enums\IssuanceStatus;
+use App\Enums\KpiReviewStatus;
 use App\Enums\LeaveStatus;
 use App\Enums\Module;
 use App\Models\AssetRequest;
@@ -62,6 +63,7 @@ class HandleInertiaRequests extends Middleware
             'announcementFeed' => fn () => $this->announcementFeed($request),
             'unreadAnnouncements' => fn () => $this->unreadAnnouncements($request),
             'unacknowledgedDiscipline' => fn () => $this->unacknowledgedDiscipline($request),
+            'kpiReviewsAwaitingMe' => fn () => $this->kpiReviewsAwaitingMe($request),
             'awardFeed' => fn () => $this->awardFeed($request),
             'hrApprovals' => fn () => $this->hrApprovals($request),
             'pendingAgreements' => fn () => $this->pendingAgreements($request),
@@ -190,6 +192,36 @@ class HandleInertiaRequests extends Middleware
 
         return $employee === null ? 0 : $employee->disciplinaryRecords()
             ->whereNull('acknowledged_at')
+            ->count();
+    }
+
+    /**
+     * KPI reviews waiting on the current user: a self-assessment they have not
+     * submitted, or a released review they have not confirmed reading.
+     *
+     * Counted for the sidebar badge only, and kept out of the header bell for
+     * the same reason as discipline: the bell is read over someone's shoulder
+     * in an open office, and a count beside the word "review" tells the room
+     * that somebody's performance is being discussed.
+     */
+    private function kpiReviewsAwaitingMe(Request $request): int
+    {
+        $employee = $request->user()?->employee;
+
+        if ($employee === null) {
+            return 0;
+        }
+
+        return $employee->kpiReviews()
+            ->where(function ($query): void {
+                $query
+                    ->where(fn ($draft) => $draft
+                        ->where('status', KpiReviewStatus::Draft)
+                        ->whereNull('self_assessed_at'))
+                    ->orWhere(fn ($released) => $released
+                        ->where('status', KpiReviewStatus::Released)
+                        ->whereNull('acknowledged_at'));
+            })
             ->count();
     }
 

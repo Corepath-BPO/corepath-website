@@ -265,6 +265,19 @@ class Employee extends Model
     }
 
     /**
+     * Monthly KPI reviews, newest month first.
+     *
+     * Read by HR and the employee, and by nobody else -- see
+     * App\Policies\KpiReviewPolicy before exposing these anywhere new.
+     *
+     * @return HasMany<KpiReview, $this>
+     */
+    public function kpiReviews(): HasMany
+    {
+        return $this->hasMany(KpiReview::class)->inReviewOrder();
+    }
+
+    /**
      * Recognitions given to this employee, newest first.
      *
      * Includes the internal-only ones. Publication decides what the public

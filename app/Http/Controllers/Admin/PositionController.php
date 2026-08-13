@@ -8,6 +8,7 @@ use App\Http\Requests\UpdateJobDescriptionRequest;
 use App\Http\Requests\UpdatePositionRequest;
 use App\Models\Department;
 use App\Models\Position;
+use App\Support\KpiPayload;
 use Illuminate\Http\RedirectResponse;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -72,6 +73,10 @@ class PositionController extends Controller
                 'department_name' => $position->department?->name,
             ],
             'jobDescription' => $position->job_description ?? [],
+            // The KPI section of the document reads these rather than its own
+            // rich text, so the description shows the same targets the KPI
+            // page defines.
+            'kpis' => KpiPayload::forPosition($position),
         ]);
     }
 

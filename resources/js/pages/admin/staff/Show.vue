@@ -12,6 +12,9 @@ import { pds201Pdf } from '@/actions/App/Http/Controllers/Admin/StaffController'
 import Employee201Form from '@/components/employee-201/Employee201Form.vue';
 import FileHistory from '@/components/employee-201/FileHistory.vue';
 import JobDescriptionEditor from '@/components/JobDescriptionEditor.vue';
+import type { KpiRow } from '@/components/kpis/KpiList.vue';
+import KpiReviewHistory from '@/components/kpis/KpiReviewHistory.vue';
+import type { KpiReviewRow } from '@/components/kpis/KpiReviewHistory.vue';
 import AdjustCreditsDialog from '@/components/leaves/AdjustCreditsDialog.vue';
 import LeaveCreditHistory from '@/components/leaves/LeaveCreditHistory.vue';
 import DisciplinaryRecords from '@/components/staff/DisciplinaryRecords.vue';
@@ -40,6 +43,10 @@ import {
 import { useConfirm } from '@/composables/useConfirm';
 import { formatCredits } from '@/lib/leave-credits';
 import { dashboard } from '@/routes';
+// KPIs are defined against the position, so the "manage" link leaves the staff
+// record for the role.
+import * as adminKpiReviews from '@/routes/admin/kpi-reviews';
+import * as positionKpis from '@/routes/admin/positions/kpis';
 import * as adminStaff from '@/routes/admin/staff';
 // Imported directly: the staff index re-exports nested groups through
 // Object.assign, which drops their types.
@@ -165,6 +172,7 @@ const props = defineProps<{
         employee_number: string | null;
         department_name: string | null;
         position_title: string | null;
+        position_id: number | null;
         phone: string | null;
         hire_date: string | null;
         employment_status: string;
@@ -175,6 +183,8 @@ const props = defineProps<{
     };
     /** Null for an admin without HR access: they are not sent these at all. */
     discipline: DisciplinaryRecordRow[] | null;
+    /** Same rule as discipline — withheld, not merely hidden. */
+    kpiReviews: KpiReviewRow[] | null;
     disciplineOptions: {
         offenses: { value: string; label: string }[];
         levels: { value: string; label: string }[];
@@ -218,6 +228,8 @@ const props = defineProps<{
         review_note: string | null;
         leave_balance_after: number | null;
     }[];
+    /** Read from the employee's position; empty when they hold none. */
+    kpis: KpiRow[];
     awards: {
         id: number;
         title: string;
@@ -275,6 +287,9 @@ const tabs = computed(() => [
     { key: 'leaves', label: 'Leave History' },
     // Only for HR. An admin without HR access is not shown the tab, and is not
     // sent the records either -- see StaffController::show().
+    ...(props.kpiReviews === null
+        ? []
+        : [{ key: 'kpi-reviews', label: 'KPI Reviews' }]),
     ...(props.discipline === null
         ? []
         : [{ key: 'discipline', label: 'Discipline' }]),
@@ -611,6 +626,12 @@ const employmentTone = (status: string) => {
                     :model-value="staff.job_description"
                     :can-edit="true"
                     :endpoint="adminStaff.jobDescription(staff.id).url"
+                    :kpis="kpis"
+                    :kpis-manage-url="
+                        staff.position_id
+                            ? positionKpis.index(staff.position_id).url
+                            : ''
+                    "
                     :leading-sections="[
                         {
                             id: 'employment-details',
@@ -1233,6 +1254,31 @@ const employmentTone = (status: string) => {
                             </Badge>
                         </li>
                     </ul>
+                </Card>
+            </TabsContent>
+
+            <!-- KPI REVIEWS -->
+            <TabsContent v-if="kpiReviews" value="kpi-reviews">
+                <Card class="gap-0 p-5">
+                    <div
+                        class="mb-4 flex flex-wrap items-center justify-between gap-2"
+                    >
+                        <h2
+                            class="text-xs font-bold tracking-wider text-muted-foreground uppercase"
+                        >
+                            Monthly KPI Reviews
+                        </h2>
+                        <Button as-child variant="outline" size="sm">
+                            <Link :href="adminKpiReviews.index.url()">
+                                Open the review queue
+                            </Link>
+                        </Button>
+                    </div>
+                    <KpiReviewHistory
+                        :reviews="kpiReviews"
+                        :review-url="(id) => adminKpiReviews.show.url(id)"
+                        empty-label="No reviews opened for this employee yet."
+                    />
                 </Card>
             </TabsContent>
 

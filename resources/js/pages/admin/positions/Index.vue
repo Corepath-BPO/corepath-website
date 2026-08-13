@@ -1,6 +1,13 @@
 <script setup lang="ts">
 import { Head, Link, router, useForm } from '@inertiajs/vue3';
-import { Briefcase, FileText, Pencil, Plus, Trash2 } from 'lucide-vue-next';
+import {
+    Briefcase,
+    FileText,
+    Pencil,
+    Plus,
+    Target,
+    Trash2,
+} from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 import {
     destroy,
@@ -32,6 +39,7 @@ import { useConfirm } from '@/composables/useConfirm';
 import { dashboard } from '@/routes';
 import * as adminPositions from '@/routes/admin/positions';
 import * as positionJobDescription from '@/routes/admin/positions/job-description';
+import * as positionKpis from '@/routes/admin/positions/kpis';
 
 const { confirm } = useConfirm();
 
@@ -230,6 +238,20 @@ defineOptions({
                                         "
                                     >
                                         <FileText class="h-4 w-4" />
+                                    </Link>
+                                </Button>
+                                <Button
+                                    as-child
+                                    variant="outline"
+                                    size="sm"
+                                    title="KPIs"
+                                >
+                                    <Link
+                                        :href="
+                                            positionKpis.index(position.id).url
+                                        "
+                                    >
+                                        <Target class="h-4 w-4" />
                                     </Link>
                                 </Button>
                                 <Button

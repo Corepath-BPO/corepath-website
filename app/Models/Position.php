@@ -49,4 +49,19 @@ class Position extends Model
     {
         return $this->hasMany(Employee::class);
     }
+
+    /**
+     * The KPIs everyone in this position is measured on, in the order they
+     * were defined.
+     *
+     * Creation order rather than a sort column: they are added one at a time,
+     * and reading them back in the order somebody typed them is what a
+     * scorecard wants.
+     *
+     * @return HasMany<Kpi, $this>
+     */
+    public function kpis(): HasMany
+    {
+        return $this->hasMany(Kpi::class)->orderBy('id');
+    }
 }

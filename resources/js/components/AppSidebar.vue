@@ -28,6 +28,7 @@ import {
     ScrollText,
     Settings2,
     ShieldAlert,
+    Target,
     Trophy,
     UserPlus,
     UserRound,
@@ -72,6 +73,7 @@ import * as adminDepartments from '@/routes/admin/departments';
 import * as adminGallery from '@/routes/admin/gallery';
 import * as adminHr from '@/routes/admin/hr';
 import * as adminIssuances from '@/routes/admin/issuances';
+import * as adminKpiReviews from '@/routes/admin/kpi-reviews';
 import * as adminLeaveCredits from '@/routes/admin/leave-credits';
 import * as adminLeaveMonetizations from '@/routes/admin/leave-monetizations';
 import * as adminLeaveRequests from '@/routes/admin/leave-requests';
@@ -87,6 +89,7 @@ import * as adminWallOfFame from '@/routes/admin/wall-of-fame';
 import * as announcementRoutes from '@/routes/announcements';
 import * as companyPolicies from '@/routes/company-policies';
 import * as disciplinaryRecords from '@/routes/disciplinary-records';
+import * as kpiReviews from '@/routes/kpi-reviews';
 import * as leaves from '@/routes/leaves';
 import type { NavItem } from '@/types';
 
@@ -111,6 +114,10 @@ const unreadAnnouncements = computed<number>(
 
 const unacknowledgedDiscipline = computed<number>(
     () => (page.props.unacknowledgedDiscipline as number | undefined) ?? 0,
+);
+
+const kpiReviewsAwaitingMe = computed<number>(
+    () => (page.props.kpiReviewsAwaitingMe as number | undefined) ?? 0,
 );
 
 const canAccess = (value: Workspace): boolean =>
@@ -211,6 +218,12 @@ const personalNavItems = computed<NavItem[]>(() => {
             icon: ScrollText,
         },
         {
+            title: 'My KPI Reviews',
+            href: kpiReviews.index(),
+            icon: Target,
+            badge: kpiReviewsAwaitingMe.value || undefined,
+        },
+        {
             title: 'Disciplinary Records',
             href: disciplinaryRecords.index(),
             icon: ShieldAlert,
@@ -265,6 +278,7 @@ const hrNavItems: NavItem[] = [
         href: adminAwards.index(),
         icon: Trophy,
     },
+    { title: 'KPI Reviews', href: adminKpiReviews.index(), icon: Target },
 ];
 
 const careersNavItems: NavItem[] = [
