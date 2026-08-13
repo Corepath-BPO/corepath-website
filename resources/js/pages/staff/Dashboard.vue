@@ -298,7 +298,7 @@ const statusBadgeTone = (status: string) => {
                     -->
                     <button
                         type="button"
-                        class="w-full text-left"
+                        class="w-full cursor-pointer text-left"
                         :aria-label="`Read about ${honoree.name}, ${honoree.title}`"
                         @click="honoreeOpen = true"
                     >
