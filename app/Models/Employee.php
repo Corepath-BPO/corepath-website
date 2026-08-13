@@ -265,6 +265,20 @@ class Employee extends Model
     }
 
     /**
+     * Recognitions given to this employee, newest first.
+     *
+     * Includes the internal-only ones. Publication decides what the public
+     * Wall of Fame shows, not whether the award happened -- HR still needs to
+     * see an unpublished recognition when they look someone up.
+     *
+     * @return HasMany<Award, $this>
+     */
+    public function awards(): HasMany
+    {
+        return $this->hasMany(Award::class)->inWallOrder();
+    }
+
+    /**
      * The salary in force today: the latest row not dated in the future.
      *
      * A future-dated raise is recorded ahead of time but must not be reported

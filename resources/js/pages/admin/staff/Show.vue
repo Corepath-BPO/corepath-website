@@ -44,6 +44,7 @@ import * as adminStaff from '@/routes/admin/staff';
 // Imported directly: the staff index re-exports nested groups through
 // Object.assign, which drops their types.
 import * as adminStaffDisciplinaryRecords from '@/routes/admin/staff/disciplinary-records';
+import * as adminStaffJobDescription from '@/routes/admin/staff/job-description';
 import * as staffPhoto from '@/routes/admin/staff/photo';
 import * as adminStaffSalaries from '@/routes/admin/staff/salaries';
 import type { LeaveCredit, LeavePolicy } from '@/types/leave-credits';
@@ -187,11 +188,14 @@ const props = defineProps<{
         next_accrual_on: string;
     };
     recentAttendance: {
+        id: number;
         work_date: string;
         clock_in_at: string | null;
         clock_out_at: string | null;
         worked_minutes: number | null;
     }[];
+    /** Every entry on record, not just the window sent above. */
+    attendanceTotal: number;
     leaveRequests: {
         id: number;
         leave_type_label: string;
@@ -200,6 +204,38 @@ const props = defineProps<{
         days: number;
         status: string;
         status_label: string;
+    }[];
+    leaveRequestsTotal: number;
+    leaveMonetizations: {
+        id: number;
+        days: number;
+        reason: string | null;
+        status: string;
+        status_label: string;
+        requested_on: string;
+        reviewed_at: string | null;
+        reviewed_by: string | null;
+        review_note: string | null;
+        leave_balance_after: number | null;
+    }[];
+    awards: {
+        id: number;
+        title: string;
+        period: string;
+        citation: string | null;
+        status_label: string;
+        is_published: boolean;
+    }[];
+    assetRequests: {
+        id: number;
+        summary: string;
+        note: string | null;
+        status: string;
+        status_label: string;
+        submitted_at: string;
+        reviewed_at: string | null;
+        reviewed_by: string | null;
+        decision_reason: string | null;
     }[];
     accounts: {
         id: number;
@@ -263,6 +299,38 @@ const attendancePdfUrl = computed(
         }).url,
 );
 
+// --- Growing the attendance and leave windows in place ---
+// Both lists open short and fetch a longer window through a partial reload,
+// so a long-tenured employee's thousands of punches never arrive at once and
+// the rest of the page (201 file, credits, discipline) is not re-sent either.
+const HISTORY_STEP = 20;
+
+const loadingMore = ref<'attendance' | 'leaves' | null>(null);
+
+const showMore = (
+    key: 'attendance' | 'leaves',
+    prop: 'recentAttendance' | 'leaveRequests',
+    shown: number,
+) => {
+    loadingMore.value = key;
+
+    router.reload({
+        only: [prop],
+        // Both windows travel on every request. `data` replaces the query
+        // string rather than merging into it, so sending only the list being
+        // grown would drop the other one's widened window from the URL and
+        // reset it on the next refresh.
+        data: {
+            attendance: props.recentAttendance.length,
+            leaves: props.leaveRequests.length,
+            [key]: shown + HISTORY_STEP,
+        },
+        onFinish: () => {
+            loadingMore.value = null;
+        },
+    });
+};
+
 // --- Leave credits adjustment dialog ---
 // Null closes it; the dialog posts to the shared leave-credit ledger so an
 // adjustment made here reads identically to one made on the HR credits page.
@@ -298,7 +366,7 @@ const copyFromPosition = async () => {
 
     copyingJobDesc.value = true;
     router.post(
-        adminStaff.jobDescription.copy(props.staff.id).url,
+        adminStaffJobDescription.copy(props.staff.id).url,
         {},
         {
             preserveScroll: true,
@@ -353,6 +421,24 @@ const statusTone = (status: string) => {
 
     if (status === 'rejected') {
         return 'bg-destructive/10 text-destructive';
+    }
+
+    return 'bg-amber-500/10 text-amber-600';
+};
+
+// Asset requests carry two states leave requests do not: fulfilled, which is
+// the happy ending, and cancelled, which is neither a refusal nor pending.
+const requestTone = (status: string) => {
+    if (status === 'approved' || status === 'fulfilled') {
+        return 'bg-emerald-500/10 text-emerald-600';
+    }
+
+    if (status === 'rejected') {
+        return 'bg-destructive/10 text-destructive';
+    }
+
+    if (status === 'cancelled') {
+        return 'bg-muted text-muted-foreground';
     }
 
     return 'bg-amber-500/10 text-amber-600';
@@ -531,6 +617,7 @@ const employmentTone = (status: string) => {
                             title: 'Employment Details',
                         },
                         { id: 'salary-history', title: 'Salary History' },
+                        { id: 'recognition', title: 'Recognition' },
                     ]"
                 >
                     <template #action>
@@ -598,6 +685,56 @@ const employmentTone = (status: string) => {
                                     adminStaffSalaries.store(staff.id).url
                                 "
                             />
+                        </section>
+
+                        <section
+                            id="recognition"
+                            class="scroll-mt-4 rounded-xl border bg-card p-5"
+                        >
+                            <h3 class="mb-3 font-semibold">Recognition</h3>
+                            <p
+                                v-if="awards.length === 0"
+                                class="py-4 text-center text-sm text-muted-foreground"
+                            >
+                                No awards recorded.
+                            </p>
+                            <ul
+                                v-else
+                                class="divide-y divide-sidebar-border/60"
+                            >
+                                <li
+                                    v-for="award in awards"
+                                    :key="award.id"
+                                    class="flex flex-wrap items-start justify-between gap-3 py-3 first:pt-0"
+                                >
+                                    <div class="min-w-0">
+                                        <p class="text-sm font-medium">
+                                            {{ award.title }}
+                                        </p>
+                                        <p
+                                            class="text-xs text-muted-foreground"
+                                        >
+                                            {{ award.period }}
+                                        </p>
+                                        <p
+                                            v-if="award.citation"
+                                            class="mt-1 text-xs text-muted-foreground"
+                                        >
+                                            {{ award.citation }}
+                                        </p>
+                                    </div>
+                                    <Badge
+                                        variant="secondary"
+                                        :class="
+                                            award.is_published
+                                                ? 'bg-emerald-500/10 text-emerald-600'
+                                                : 'bg-muted text-muted-foreground'
+                                        "
+                                    >
+                                        {{ award.status_label }}
+                                    </Badge>
+                                </li>
+                            </ul>
                         </section>
                     </template>
                 </JobDescriptionEditor>
@@ -717,6 +854,63 @@ const employmentTone = (status: string) => {
                         </tbody>
                     </table>
                 </Card>
+
+                <Card class="gap-0 p-5">
+                    <h2
+                        class="text-xs font-bold tracking-wider text-muted-foreground uppercase"
+                    >
+                        Equipment &amp; Access Requests
+                    </h2>
+                    <div
+                        v-if="assetRequests.length === 0"
+                        class="mt-4 py-6 text-center text-sm text-muted-foreground"
+                    >
+                        No requests filed.
+                    </div>
+                    <ul v-else class="mt-4 divide-y divide-sidebar-border/60">
+                        <li
+                            v-for="assetRequest in assetRequests"
+                            :key="assetRequest.id"
+                            class="flex flex-wrap items-start justify-between gap-3 py-3"
+                        >
+                            <div class="min-w-0">
+                                <p class="text-sm font-medium">
+                                    {{ assetRequest.summary || 'No items' }}
+                                </p>
+                                <p class="text-xs text-muted-foreground">
+                                    Filed {{ assetRequest.submitted_at }}
+                                    <template v-if="assetRequest.reviewed_at">
+                                        · reviewed
+                                        {{ assetRequest.reviewed_at }}
+                                        <template
+                                            v-if="assetRequest.reviewed_by"
+                                        >
+                                            by {{ assetRequest.reviewed_by }}
+                                        </template>
+                                    </template>
+                                </p>
+                                <p
+                                    v-if="assetRequest.note"
+                                    class="mt-1 text-xs text-muted-foreground"
+                                >
+                                    {{ assetRequest.note }}
+                                </p>
+                                <p
+                                    v-if="assetRequest.decision_reason"
+                                    class="mt-1 text-xs text-muted-foreground italic"
+                                >
+                                    “{{ assetRequest.decision_reason }}”
+                                </p>
+                            </div>
+                            <Badge
+                                variant="secondary"
+                                :class="requestTone(assetRequest.status)"
+                            >
+                                {{ assetRequest.status_label }}
+                            </Badge>
+                        </li>
+                    </ul>
+                </Card>
             </TabsContent>
 
             <!-- 201 FILE -->
@@ -810,10 +1004,7 @@ const employmentTone = (status: string) => {
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-sidebar-border/60">
-                            <tr
-                                v-for="e in recentAttendance"
-                                :key="e.work_date"
-                            >
+                            <tr v-for="e in recentAttendance" :key="e.id">
                                 <td class="py-2">
                                     {{ formatDate(e.work_date) }}
                                 </td>
@@ -829,6 +1020,36 @@ const employmentTone = (status: string) => {
                             </tr>
                         </tbody>
                     </table>
+
+                    <div
+                        v-if="attendanceTotal > 0"
+                        class="mt-4 flex flex-wrap items-center justify-between gap-2 border-t pt-4"
+                    >
+                        <p class="text-xs text-muted-foreground">
+                            Showing {{ recentAttendance.length }} of
+                            {{ attendanceTotal }}
+                        </p>
+                        <Button
+                            v-if="recentAttendance.length < attendanceTotal"
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            :disabled="loadingMore === 'attendance'"
+                            @click="
+                                showMore(
+                                    'attendance',
+                                    'recentAttendance',
+                                    recentAttendance.length,
+                                )
+                            "
+                        >
+                            {{
+                                loadingMore === 'attendance'
+                                    ? 'Loading…'
+                                    : 'Show more'
+                            }}
+                        </Button>
+                    </div>
                 </Card>
             </TabsContent>
 
@@ -923,6 +1144,92 @@ const employmentTone = (status: string) => {
                                 :class="statusTone(leave.status)"
                             >
                                 {{ leave.status_label }}
+                            </Badge>
+                        </li>
+                    </ul>
+
+                    <div
+                        v-if="leaveRequestsTotal > 0"
+                        class="mt-4 flex flex-wrap items-center justify-between gap-2 border-t pt-4"
+                    >
+                        <p class="text-xs text-muted-foreground">
+                            Showing {{ leaveRequests.length }} of
+                            {{ leaveRequestsTotal }}
+                        </p>
+                        <Button
+                            v-if="leaveRequests.length < leaveRequestsTotal"
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            :disabled="loadingMore === 'leaves'"
+                            @click="
+                                showMore(
+                                    'leaves',
+                                    'leaveRequests',
+                                    leaveRequests.length,
+                                )
+                            "
+                        >
+                            {{
+                                loadingMore === 'leaves'
+                                    ? 'Loading…'
+                                    : 'Show more'
+                            }}
+                        </Button>
+                    </div>
+                </Card>
+
+                <Card class="gap-0 p-5">
+                    <h2
+                        class="text-xs font-bold tracking-wider text-muted-foreground uppercase"
+                    >
+                        Leave Monetization
+                    </h2>
+                    <div
+                        v-if="leaveMonetizations.length === 0"
+                        class="mt-4 py-6 text-center text-sm text-muted-foreground"
+                    >
+                        No cash-out requests.
+                    </div>
+                    <ul v-else class="mt-4 divide-y divide-sidebar-border/60">
+                        <li
+                            v-for="cashOut in leaveMonetizations"
+                            :key="cashOut.id"
+                            class="flex flex-wrap items-start justify-between gap-3 py-3"
+                        >
+                            <div class="min-w-0">
+                                <p class="text-sm font-medium">
+                                    {{ formatCredits(cashOut.days) }}
+                                    {{ cashOut.days === 1 ? 'day' : 'days' }}
+                                </p>
+                                <p class="text-xs text-muted-foreground">
+                                    Requested {{ cashOut.requested_on }}
+                                    <template v-if="cashOut.reviewed_at">
+                                        · reviewed
+                                        {{ cashOut.reviewed_at }}
+                                        <template v-if="cashOut.reviewed_by">
+                                            by {{ cashOut.reviewed_by }}
+                                        </template>
+                                    </template>
+                                </p>
+                                <p
+                                    v-if="cashOut.reason"
+                                    class="mt-1 text-xs text-muted-foreground"
+                                >
+                                    {{ cashOut.reason }}
+                                </p>
+                                <p
+                                    v-if="cashOut.review_note"
+                                    class="mt-1 text-xs text-muted-foreground italic"
+                                >
+                                    “{{ cashOut.review_note }}”
+                                </p>
+                            </div>
+                            <Badge
+                                variant="secondary"
+                                :class="statusTone(cashOut.status)"
+                            >
+                                {{ cashOut.status_label }}
                             </Badge>
                         </li>
                     </ul>

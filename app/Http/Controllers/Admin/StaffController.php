@@ -7,6 +7,7 @@ use App\Enums\DisciplinaryOffense;
 use App\Enums\EmploymentStatus;
 use App\Enums\LeaveCreditType;
 use App\Enums\OffenseLevel;
+use App\Enums\RequestItemKind;
 use App\Enums\SalaryChangeType;
 use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
@@ -15,12 +16,16 @@ use App\Http\Requests\StoreStaffRequest;
 use App\Http\Requests\UpdateJobDescriptionRequest;
 use App\Http\Requests\UpdateStaffRequest;
 use App\Models\Account;
+use App\Models\AssetRequest;
+use App\Models\AssetRequestItem;
+use App\Models\Award;
 use App\Models\Department;
 use App\Models\DisciplinaryRecord;
 use App\Models\Employee;
 use App\Models\EmployeeSalary;
 use App\Models\Issuance;
 use App\Models\IssuanceItem;
+use App\Models\LeaveMonetization;
 use App\Models\LeaveRequest;
 use App\Models\Position;
 use App\Models\TimeEntry;
@@ -47,6 +52,18 @@ use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 
 class StaffController extends Controller
 {
+    /**
+     * How many attendance and leave rows the detail page opens with.
+     */
+    private const HISTORY_WINDOW = 10;
+
+    /**
+     * The most either list will grow to. Someone with ten years of punches
+     * has thousands of rows, and "show more" must not become a way to ask
+     * for all of them in one response.
+     */
+    private const HISTORY_WINDOW_MAX = 500;
+
     public function index(): Response
     {
         return Inertia::render('admin/staff/Index', [
@@ -82,6 +99,9 @@ class StaffController extends Controller
         $employee->load(['user:id,name,email,photo_path,onboarded_at,created_at', 'department:id,name', 'position:id,title,job_description']);
         $user = $employee->user;
 
+        $attendanceWindow = $this->historyWindow($request, 'attendance');
+        $leaveWindow = $this->historyWindow($request, 'leaves');
+
         return Inertia::render('admin/staff/Show', [
             'staff' => [
                 'id' => $employee->id,
@@ -112,17 +132,23 @@ class StaffController extends Controller
             ],
             'recentAttendance' => $user->timeEntries()
                 ->orderByDesc('work_date')
-                ->limit(10)
+                ->orderByDesc('id')
+                ->limit($attendanceWindow)
                 ->get()
                 ->map(fn (TimeEntry $e): array => [
+                    // Keyed on in the list. A second shift on the same day is
+                    // its own row, so the date alone is not unique.
+                    'id' => $e->id,
                     'work_date' => $e->work_date->toDateString(),
                     'clock_in_at' => $e->clock_in_at?->format('g:i A'),
                     'clock_out_at' => $e->clock_out_at?->format('g:i A'),
                     'worked_minutes' => $e->worked_minutes,
                 ]),
+            'attendanceTotal' => $user->timeEntries()->count(),
             'leaveRequests' => $user->leaveRequests()
                 ->orderByDesc('created_at')
-                ->limit(10)
+                ->orderByDesc('id')
+                ->limit($leaveWindow)
                 ->get()
                 ->map(fn (LeaveRequest $l): array => [
                     'id' => $l->id,
@@ -132,6 +158,28 @@ class StaffController extends Controller
                     'days' => $l->days,
                     'status' => $l->status->value,
                     'status_label' => $l->status->label(),
+                ]),
+            'leaveRequestsTotal' => $user->leaveRequests()->count(),
+            // Cash-outs move the same balance the credit ledger reports, so
+            // they belong beside it rather than only on the HR queue page.
+            'leaveMonetizations' => $user->leaveMonetizations()
+                ->with('reviewer:id,name')
+                ->orderByDesc('created_at')
+                ->orderByDesc('id')
+                ->get()
+                ->map(fn (LeaveMonetization $m): array => [
+                    'id' => $m->id,
+                    'days' => (float) $m->days,
+                    'reason' => $m->reason,
+                    'status' => $m->status->value,
+                    'status_label' => $m->status->label(),
+                    'requested_on' => $m->created_at->toFormattedDateString(),
+                    'reviewed_at' => $m->reviewed_at?->toFormattedDateString(),
+                    'reviewed_by' => $m->reviewer?->name,
+                    'review_note' => $m->review_note,
+                    'leave_balance_after' => $m->leave_balance_after === null
+                        ? null
+                        : (float) $m->leave_balance_after,
                 ]),
             'leaveCredits' => LeaveCreditPayload::forEmployee($employee),
             'leaveCreditTypes' => array_values(array_map(
@@ -170,6 +218,41 @@ class StaffController extends Controller
                     'returned_at' => $item->returned_at?->toFormattedDateString(),
                 ]))
                 ->values(),
+            // What they asked for, next to what they were actually given. A
+            // rejected or still-pending request leaves no issuance behind, so
+            // the equipment table alone cannot answer "did they ask for one".
+            'assetRequests' => $employee->assetRequests()
+                ->with(['items', 'reviewedBy:id,name'])
+                ->latest('id')
+                ->get()
+                ->map(fn (AssetRequest $assetRequest): array => [
+                    'id' => $assetRequest->id,
+                    'summary' => $assetRequest->items
+                        ->map(fn (AssetRequestItem $item): string => $item->kind === RequestItemKind::Asset
+                            ? ($item->asset_type?->label() ?? '')
+                            : ($item->account_system?->label() ?? ''))
+                        ->filter()
+                        ->implode(', '),
+                    'note' => $assetRequest->note,
+                    'status' => $assetRequest->status->value,
+                    'status_label' => $assetRequest->status->label(),
+                    'submitted_at' => $assetRequest->created_at->toFormattedDateString(),
+                    'reviewed_at' => $assetRequest->reviewed_at?->toFormattedDateString(),
+                    'reviewed_by' => $assetRequest->reviewedBy?->name,
+                    'decision_reason' => $assetRequest->decision_reason,
+                ]),
+            // Internal-only recognitions included: HR is looking at the person,
+            // not at the public wall.
+            'awards' => $employee->awards()
+                ->get()
+                ->map(fn (Award $award): array => [
+                    'id' => $award->id,
+                    'title' => $award->title(),
+                    'period' => $award->periodLabel(),
+                    'citation' => $award->citation,
+                    'status_label' => $award->statusLabel(),
+                    'is_published' => $award->is_published,
+                ]),
             'salaries' => $employee->salaries()->with('recordedBy:id,name')->get()
                 ->map(fn (EmployeeSalary $salary): array => [
                     'id' => $salary->id,
@@ -199,6 +282,21 @@ class StaffController extends Controller
                 'actions' => $this->enumOptions(DisciplinaryAction::cases()),
             ],
         ]);
+    }
+
+    /**
+     * How many rows of a history list to send.
+     *
+     * The page opens on a short window and asks for a longer one in place, so
+     * the request is clamped rather than trusted: the query string is the
+     * only thing deciding how much of a ten-year punch history to load.
+     */
+    private function historyWindow(Request $request, string $key): int
+    {
+        return max(
+            self::HISTORY_WINDOW,
+            min($request->integer($key, self::HISTORY_WINDOW), self::HISTORY_WINDOW_MAX),
+        );
     }
 
     /**
