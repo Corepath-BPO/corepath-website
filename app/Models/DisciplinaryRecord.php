@@ -1,0 +1,116 @@
+<?php
+
+namespace App\Models;
+
+use App\Enums\DisciplinaryAction;
+use App\Enums\DisciplinaryOffense;
+use App\Enums\OffenseLevel;
+use Database\Factories\DisciplinaryRecordFactory;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+#[Fillable([
+    'employee_id',
+    'incident_date',
+    'offense',
+    'offense_level',
+    'action',
+    'suspension_days',
+    'description',
+    'corrective_action',
+    'effective_on',
+    'issued_by',
+])]
+class DisciplinaryRecord extends Model
+{
+    /** @use HasFactory<DisciplinaryRecordFactory> */
+    use HasFactory;
+
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'incident_date' => 'date:Y-m-d',
+            'effective_on' => 'date:Y-m-d',
+            'offense' => DisciplinaryOffense::class,
+            'offense_level' => OffenseLevel::class,
+            'action' => DisciplinaryAction::class,
+            'suspension_days' => 'integer',
+            'acknowledged_at' => 'datetime',
+        ];
+    }
+
+    /**
+     * Newest incident first. Two filed for the same day keep a stable order.
+     *
+     * @param  Builder<DisciplinaryRecord>  $query
+     */
+    public function scopeInFileOrder(Builder $query): void
+    {
+        $query->orderByDesc('incident_date')->orderByDesc('id');
+    }
+
+    /**
+     * Whether the employee has confirmed they have seen it.
+     */
+    public function isAcknowledged(): bool
+    {
+        return $this->acknowledged_at !== null;
+    }
+
+    /**
+     * Records the employee's confirmation. The first one is the one that
+     * counts, so a second visit does not move the date.
+     */
+    public function acknowledge(): void
+    {
+        if ($this->isAcknowledged()) {
+            return;
+        }
+
+        $this->forceFill(['acknowledged_at' => now()])->save();
+    }
+
+    /**
+     * The decision in one line -- "Suspension (3 days)", or just the action.
+     */
+    public function actionLabel(): string
+    {
+        if ($this->action->isServedInDays() && $this->suspension_days !== null) {
+            return "{$this->action->label()} ({$this->suspension_days} ".
+                ($this->suspension_days === 1 ? 'day' : 'days').')';
+        }
+
+        return $this->action->label();
+    }
+
+    /**
+     * @return BelongsTo<Employee, $this>
+     */
+    public function employee(): BelongsTo
+    {
+        return $this->belongsTo(Employee::class);
+    }
+
+    /**
+     * @return BelongsTo<User, $this>
+     */
+    public function issuer(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'issued_by');
+    }
+
+    /**
+     * @return HasMany<DisciplinaryRecordAttachment, $this>
+     */
+    public function attachments(): HasMany
+    {
+        return $this->hasMany(DisciplinaryRecordAttachment::class);
+    }
+}

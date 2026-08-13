@@ -20,6 +20,7 @@ import {
     DialogTitle,
 } from '@/components/ui/dialog';
 import { dashboard, wallOfFame } from '@/routes';
+import * as announcementRoutes from '@/routes/announcements';
 import * as leaves from '@/routes/leaves';
 
 const props = defineProps<{
@@ -52,8 +53,10 @@ const props = defineProps<{
         title: string;
         body: string;
         is_pinned: boolean;
+        is_read: boolean;
         author_name: string | null;
         created_at: string;
+        posted_on: string | null;
     }[];
     honoree: {
         name: string;
@@ -416,25 +419,54 @@ const statusBadgeTone = (status: string) => {
                             :key="announcement.id"
                             class="py-2.5 first:pt-0 last:pb-0"
                         >
-                            <div class="flex items-start gap-1.5">
-                                <Pin
-                                    v-if="announcement.is_pinned"
-                                    class="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary"
-                                />
-                                <p class="text-sm font-semibold">
-                                    {{ announcement.title }}
-                                </p>
-                            </div>
-                            <p
-                                class="mt-0.5 line-clamp-2 text-xs text-muted-foreground"
+                            <!--
+                                Opens the announcement. The body is clamped to
+                                two lines here, so anything longer had nowhere
+                                to be read in full.
+                            -->
+                            <Link
+                                :href="
+                                    announcementRoutes.index({
+                                        query: { open: announcement.id },
+                                    })
+                                "
+                                class="group block"
                             >
-                                {{ announcement.body }}
-                            </p>
-                            <p class="mt-1 text-[11px] text-muted-foreground">
-                                {{ announcement.created_at }}
-                            </p>
+                                <div class="flex items-start gap-1.5">
+                                    <span
+                                        v-if="!announcement.is_read"
+                                        class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-primary"
+                                        aria-label="Unread"
+                                    />
+                                    <Pin
+                                        v-if="announcement.is_pinned"
+                                        class="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary"
+                                    />
+                                    <p
+                                        class="text-sm font-semibold group-hover:underline"
+                                    >
+                                        {{ announcement.title }}
+                                    </p>
+                                </div>
+                                <p
+                                    class="mt-0.5 line-clamp-2 text-xs text-muted-foreground"
+                                >
+                                    {{ announcement.body }}
+                                </p>
+                                <p
+                                    class="mt-1 text-[11px] text-muted-foreground"
+                                >
+                                    {{ announcement.posted_on }}
+                                </p>
+                            </Link>
                         </li>
                     </ul>
+                    <Link
+                        :href="announcementRoutes.index()"
+                        class="mt-3 w-fit text-xs font-semibold text-primary hover:underline"
+                    >
+                        See all announcements →
+                    </Link>
                 </Card>
 
                 <!-- UPCOMING HOLIDAYS -->

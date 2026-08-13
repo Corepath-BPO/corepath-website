@@ -9,6 +9,7 @@ import {
     Inbox,
     Megaphone,
     Pin,
+    Trophy,
     UserPlus,
 } from 'lucide-vue-next';
 import type { FunctionalComponent } from 'vue';
@@ -23,21 +24,24 @@ import {
     DropdownMenuSeparator,
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { myAssets } from '@/routes';
+import { dashboard, myAssets, wallOfFame } from '@/routes';
 import * as adminAnnouncements from '@/routes/admin/announcements';
 import * as adminApplications from '@/routes/admin/applications';
 import * as adminChangeRequests from '@/routes/admin/change-requests';
 import * as adminLeaveMonetizations from '@/routes/admin/leave-monetizations';
 import * as adminLeaveRequests from '@/routes/admin/leave-requests';
 import * as adminRequests from '@/routes/admin/requests';
+import * as announcementRoutes from '@/routes/announcements';
 
 type Announcement = {
     id: number;
     title: string;
     body: string;
     is_pinned: boolean;
+    is_read: boolean;
     author_name: string | null;
     created_at: string | null;
+    posted_on: string | null;
 };
 
 type ApprovalItem = {
@@ -47,10 +51,44 @@ type ApprovalItem = {
     href: string;
 };
 
+type AwardNews = {
+    id: number;
+    title: string;
+    recipient: string;
+    period: string;
+    is_mine: boolean;
+    is_public: boolean;
+};
+
 const page = usePage();
 
 const announcements = computed<Announcement[]>(
     () => (page.props.announcementFeed as Announcement[] | undefined) ?? [],
+);
+
+const award = computed<AwardNews | null>(
+    () => (page.props.awardFeed as AwardNews | null | undefined) ?? null,
+);
+
+/** Congratulations to the recipient, news to everyone else. */
+const awardMessage = computed<string>(() => {
+    if (award.value === null) {
+        return '';
+    }
+
+    const { is_mine, recipient, title, period } = award.value;
+
+    return is_mine
+        ? `You were named ${title} — ${period}.`
+        : `${recipient} was named ${title} — ${period}.`;
+});
+
+/**
+ * The public wall only exists for a published award; an internal one is read
+ * on the dashboard, where the honoree card is.
+ */
+const awardHref = computed<string>(() =>
+    award.value?.is_public ? wallOfFame.url() : dashboard.url(),
 );
 
 const approvals = computed(
@@ -155,8 +193,19 @@ const approvalItems = computed<ApprovalItem[]>(() => {
     return items;
 });
 
+/**
+ * Unread only. Counting every announcement that exists left a badge nobody
+ * could clear -- one posted in June was still on the bell in August.
+ */
+const unreadAnnouncements = computed<number>(
+    () => (page.props.unreadAnnouncements as number | undefined) ?? 0,
+);
+
 const totalCount = computed(
-    () => approvalItems.value.length + announcements.value.length,
+    () =>
+        approvalItems.value.length +
+        unreadAnnouncements.value +
+        (award.value === null ? 0 : 1),
 );
 
 /** Only admins can reach the announcements screen, so only they get the link. */
@@ -211,9 +260,31 @@ const canManageAnnouncements = computed(
                 </Link>
             </DropdownMenuItem>
 
+            <!-- RECOGNITION -->
+            <template v-if="award">
+                <DropdownMenuSeparator v-if="approvalItems.length > 0" />
+                <DropdownMenuLabel
+                    class="flex items-center gap-1.5 text-xs text-muted-foreground"
+                >
+                    <Trophy class="h-3.5 w-3.5" />
+                    Recognition
+                </DropdownMenuLabel>
+                <DropdownMenuItem as-child>
+                    <Link
+                        :href="awardHref"
+                        class="flex w-full items-start gap-2"
+                    >
+                        <Trophy class="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+                        <span class="text-sm">{{ awardMessage }}</span>
+                    </Link>
+                </DropdownMenuItem>
+            </template>
+
             <!-- ANNOUNCEMENTS -->
             <template v-if="announcements.length > 0">
-                <DropdownMenuSeparator v-if="approvalItems.length > 0" />
+                <DropdownMenuSeparator
+                    v-if="approvalItems.length > 0 || award"
+                />
                 <DropdownMenuLabel
                     class="flex items-center gap-1.5 text-xs text-muted-foreground"
                 >
@@ -221,39 +292,71 @@ const canManageAnnouncements = computed(
                     Announcements
                 </DropdownMenuLabel>
 
-                <div
+                <!--
+                    Each one opens the announcement rather than dead-ending in
+                    the menu: the body is clamped to two lines here, and a
+                    notice longer than that used to be unreadable.
+                -->
+                <DropdownMenuItem
                     v-for="announcement in announcements"
                     :key="announcement.id"
-                    class="flex flex-col gap-0.5 px-2 py-2"
+                    as-child
                 >
-                    <div class="flex items-center gap-1.5">
-                        <Pin
-                            v-if="announcement.is_pinned"
-                            class="h-3 w-3 shrink-0 text-primary"
-                        />
-                        <p class="text-sm font-medium">
-                            {{ announcement.title }}
+                    <Link
+                        :href="
+                            announcementRoutes.index({
+                                query: { open: announcement.id },
+                            }).url
+                        "
+                        class="flex w-full flex-col items-start gap-0.5"
+                    >
+                        <div class="flex w-full items-center gap-1.5">
+                            <span
+                                v-if="!announcement.is_read"
+                                class="h-1.5 w-1.5 shrink-0 rounded-full bg-primary"
+                                aria-label="Unread"
+                            />
+                            <Pin
+                                v-if="announcement.is_pinned"
+                                class="h-3 w-3 shrink-0 text-primary"
+                            />
+                            <p
+                                :class="[
+                                    'text-sm',
+                                    announcement.is_read
+                                        ? 'font-medium'
+                                        : 'font-semibold',
+                                ]"
+                            >
+                                {{ announcement.title }}
+                            </p>
+                        </div>
+                        <p class="line-clamp-2 text-xs text-muted-foreground">
+                            {{ announcement.body }}
                         </p>
-                    </div>
-                    <p class="line-clamp-2 text-xs text-muted-foreground">
-                        {{ announcement.body }}
-                    </p>
-                    <p class="text-[10px] text-muted-foreground">
-                        {{ announcement.created_at }}
-                    </p>
-                </div>
+                        <p class="text-[10px] text-muted-foreground">
+                            {{ announcement.posted_on }}
+                        </p>
+                    </Link>
+                </DropdownMenuItem>
 
-                <template v-if="canManageAnnouncements">
-                    <DropdownMenuSeparator />
-                    <DropdownMenuItem as-child>
-                        <Link
-                            :href="adminAnnouncements.index().url"
-                            class="w-full text-sm font-medium text-primary"
-                        >
-                            Manage announcements
-                        </Link>
-                    </DropdownMenuItem>
-                </template>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem as-child>
+                    <Link
+                        :href="announcementRoutes.index().url"
+                        class="w-full text-sm font-medium text-primary"
+                    >
+                        See all announcements
+                    </Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem v-if="canManageAnnouncements" as-child>
+                    <Link
+                        :href="adminAnnouncements.index().url"
+                        class="w-full text-sm font-medium text-primary"
+                    >
+                        Manage announcements
+                    </Link>
+                </DropdownMenuItem>
             </template>
         </DropdownMenuContent>
     </DropdownMenu>

@@ -1,7 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\AccountController;
-use App\Http\Controllers\Admin\AnnouncementController;
+use App\Http\Controllers\Admin\AnnouncementController as AdminAnnouncementController;
 use App\Http\Controllers\Admin\AssetController;
 use App\Http\Controllers\Admin\AssetRequestController as AdminAssetRequestController;
 use App\Http\Controllers\Admin\AttendanceController;
@@ -13,6 +13,8 @@ use App\Http\Controllers\Admin\CompanyPolicyController as AdminCompanyPolicyCont
 use App\Http\Controllers\Admin\CompanyProfileController;
 use App\Http\Controllers\Admin\ConsultationController;
 use App\Http\Controllers\Admin\DepartmentController;
+use App\Http\Controllers\Admin\DisciplinaryRecordAttachmentController;
+use App\Http\Controllers\Admin\DisciplinaryRecordController as AdminDisciplinaryRecordController;
 use App\Http\Controllers\Admin\EmployeeChangeRequestController as AdminEmployeeChangeRequestController;
 use App\Http\Controllers\Admin\EmployeeSalaryController;
 use App\Http\Controllers\Admin\GalleryAlbumController;
@@ -35,12 +37,14 @@ use App\Http\Controllers\Admin\StaffController;
 use App\Http\Controllers\Admin\TestimonialController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\WallOfFameController as AdminWallOfFameController;
+use App\Http\Controllers\AnnouncementController;
 use App\Http\Controllers\AssetRequestController;
 use App\Http\Controllers\BlogController;
 use App\Http\Controllers\CareerController as PublicCareerController;
 use App\Http\Controllers\CompanyPolicyController;
 use App\Http\Controllers\ConsultationController as PublicConsultationController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\DisciplinaryRecordController;
 use App\Http\Controllers\Employee\EmployeeChangeRequestController;
 use App\Http\Controllers\Employee\EmployeeChildController;
 use App\Http\Controllers\Employee\EmployeeDocumentController;
@@ -138,6 +142,20 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::post('my/assets/{issuance}/acknowledge', [MyAssetsController::class, 'acknowledge'])->name('my-assets.acknowledge');
         Route::post('asset-requests', [AssetRequestController::class, 'store'])->name('asset-requests.store');
         Route::post('asset-requests/{assetRequest}/cancel', [AssetRequestController::class, 'cancel'])->name('asset-requests.cancel');
+
+        // Official announcements as staff read them. The whole archive, not
+        // the four the dashboard card has room for.
+        Route::get('my/announcements', [AnnouncementController::class, 'index'])->name('announcements.index');
+        Route::post('my/announcements/read-all', [AnnouncementController::class, 'readAll'])->name('announcements.read-all');
+        Route::post('my/announcements/{announcement}/read', [AnnouncementController::class, 'read'])->name('announcements.read');
+
+        // A staff member's own disciplinary records. Read by them and by HR,
+        // and by nobody else -- see App\Policies\DisciplinaryRecordPolicy.
+        Route::get('my/disciplinary-records', [DisciplinaryRecordController::class, 'index'])->name('disciplinary-records.index');
+        Route::post('my/disciplinary-records/{record}/acknowledge', [DisciplinaryRecordController::class, 'acknowledge'])->name('disciplinary-records.acknowledge');
+        // The one door for these files, used by HR's screen as well as the
+        // employee's, so there is a single idea of who may read them.
+        Route::get('disciplinary-records/{record}/attachments/{attachment}', [DisciplinaryRecordController::class, 'attachment'])->name('disciplinary-records.attachments.show');
 
         // The company handbook. Read-only for everyone signed in, admins
         // included -- it is the same handbook they publish.
@@ -299,6 +317,14 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
             // Salary history. Gated by the hr module like the rest of the staff
             // record, so whoever manages a 201 File also sees pay.
+            // Disciplinary records, filed on the staff record. Named under
+            // "staff" so module access routes them to HR automatically.
+            Route::post('staff/{employee}/disciplinary-records', [AdminDisciplinaryRecordController::class, 'store'])->name('staff.disciplinary-records.store');
+            Route::put('staff/{employee}/disciplinary-records/{record}', [AdminDisciplinaryRecordController::class, 'update'])->name('staff.disciplinary-records.update');
+            Route::delete('staff/{employee}/disciplinary-records/{record}', [AdminDisciplinaryRecordController::class, 'destroy'])->name('staff.disciplinary-records.destroy');
+            Route::post('staff/{employee}/disciplinary-records/{record}/attachments', [DisciplinaryRecordAttachmentController::class, 'store'])->name('staff.disciplinary-records.attachments.store');
+            Route::delete('staff/{employee}/disciplinary-records/{record}/attachments/{attachment}', [DisciplinaryRecordAttachmentController::class, 'destroy'])->name('staff.disciplinary-records.attachments.destroy');
+
             Route::post('staff/{employee}/salaries', [EmployeeSalaryController::class, 'store'])->name('staff.salaries.store');
             Route::put('staff/{employee}/salaries/{salary}', [EmployeeSalaryController::class, 'update'])->name('staff.salaries.update');
             Route::delete('staff/{employee}/salaries/{salary}', [EmployeeSalaryController::class, 'destroy'])->name('staff.salaries.destroy');
@@ -359,10 +385,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::put('awards/{award}', [AwardController::class, 'update'])->name('awards.update');
             Route::delete('awards/{award}', [AwardController::class, 'destroy'])->name('awards.destroy');
 
-            Route::get('announcements', [AnnouncementController::class, 'index'])->name('announcements.index');
-            Route::post('announcements', [AnnouncementController::class, 'store'])->name('announcements.store');
-            Route::put('announcements/{announcement}', [AnnouncementController::class, 'update'])->name('announcements.update');
-            Route::delete('announcements/{announcement}', [AnnouncementController::class, 'destroy'])->name('announcements.destroy');
+            Route::get('announcements', [AdminAnnouncementController::class, 'index'])->name('announcements.index');
+            Route::post('announcements', [AdminAnnouncementController::class, 'store'])->name('announcements.store');
+            Route::put('announcements/{announcement}', [AdminAnnouncementController::class, 'update'])->name('announcements.update');
+            Route::delete('announcements/{announcement}', [AdminAnnouncementController::class, 'destroy'])->name('announcements.destroy');
 
             // Inventory management.
             Route::get('assets', [AssetController::class, 'index'])->name('assets.index');

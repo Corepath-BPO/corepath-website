@@ -14,6 +14,8 @@ import FileHistory from '@/components/employee-201/FileHistory.vue';
 import JobDescriptionEditor from '@/components/JobDescriptionEditor.vue';
 import AdjustCreditsDialog from '@/components/leaves/AdjustCreditsDialog.vue';
 import LeaveCreditHistory from '@/components/leaves/LeaveCreditHistory.vue';
+import DisciplinaryRecords from '@/components/staff/DisciplinaryRecords.vue';
+import type { DisciplinaryRecordRow } from '@/components/staff/DisciplinaryRecords.vue';
 import SalaryHistory from '@/components/staff/SalaryHistory.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -41,6 +43,7 @@ import { dashboard } from '@/routes';
 import * as adminStaff from '@/routes/admin/staff';
 // Imported directly: the staff index re-exports nested groups through
 // Object.assign, which drops their types.
+import * as adminStaffDisciplinaryRecords from '@/routes/admin/staff/disciplinary-records';
 import * as staffPhoto from '@/routes/admin/staff/photo';
 import * as adminStaffSalaries from '@/routes/admin/staff/salaries';
 import type { LeaveCredit, LeavePolicy } from '@/types/leave-credits';
@@ -169,6 +172,13 @@ const props = defineProps<{
         job_description: { title: string; body: string }[];
         position_has_job_description: boolean;
     };
+    /** Null for an admin without HR access: they are not sent these at all. */
+    discipline: DisciplinaryRecordRow[] | null;
+    disciplineOptions: {
+        offenses: { value: string; label: string }[];
+        levels: { value: string; label: string }[];
+        actions: { value: string; label: string }[];
+    };
     leaveCredits: LeaveCredit[];
     leaveCreditTypes: { value: string; label: string }[];
     leavePolicy: LeavePolicy & {
@@ -219,7 +229,7 @@ defineOptions({
     },
 });
 
-const tabs = [
+const tabs = computed(() => [
     { key: '201', label: 'Information Sheet' },
     { key: 'employment', label: 'Employment' },
     // Accounts and equipment are one question -- what has this person been
@@ -227,7 +237,12 @@ const tabs = [
     { key: 'resources', label: 'Accounts & Assets' },
     { key: 'attendance', label: 'Attendance' },
     { key: 'leaves', label: 'Leave History' },
-] as const;
+    // Only for HR. An admin without HR access is not shown the tab, and is not
+    // sent the records either -- see StaffController::show().
+    ...(props.discipline === null
+        ? []
+        : [{ key: 'discipline', label: 'Discipline' }]),
+]);
 
 const activeTab = ref<string>('201');
 
@@ -911,6 +926,19 @@ const employmentTone = (status: string) => {
                             </Badge>
                         </li>
                     </ul>
+                </Card>
+            </TabsContent>
+
+            <!-- DISCIPLINE -->
+            <TabsContent v-if="discipline" value="discipline">
+                <Card class="gap-0 p-5">
+                    <DisciplinaryRecords
+                        :records="discipline"
+                        :options="disciplineOptions"
+                        :base-url="
+                            adminStaffDisciplinaryRecords.store.url(staff.id)
+                        "
+                    />
                 </Card>
             </TabsContent>
         </Tabs>

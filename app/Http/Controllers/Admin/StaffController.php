@@ -2,16 +2,21 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Enums\DisciplinaryAction;
+use App\Enums\DisciplinaryOffense;
 use App\Enums\EmploymentStatus;
 use App\Enums\LeaveCreditType;
+use App\Enums\OffenseLevel;
 use App\Enums\SalaryChangeType;
 use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
+use App\Http\Controllers\DisciplinaryRecordController;
 use App\Http\Requests\StoreStaffRequest;
 use App\Http\Requests\UpdateJobDescriptionRequest;
 use App\Http\Requests\UpdateStaffRequest;
 use App\Models\Account;
 use App\Models\Department;
+use App\Models\DisciplinaryRecord;
 use App\Models\Employee;
 use App\Models\EmployeeSalary;
 use App\Models\Issuance;
@@ -72,7 +77,7 @@ class StaffController extends Controller
         ]);
     }
 
-    public function show(Employee $employee): Response
+    public function show(Request $request, Employee $employee): Response
     {
         $employee->load(['user:id,name,email,photo_path,onboarded_at,created_at', 'department:id,name', 'position:id,title,job_description']);
         $user = $employee->user;
@@ -182,7 +187,33 @@ class StaffController extends Controller
                 ])
                 ->all(),
             'file201' => EmployeeFilePayload::for($employee, true, 'admin'),
+            // Read by HR and the employee, and by nobody else. Withheld from
+            // an admin who has no HR access rather than merely hidden on
+            // screen -- see App\Policies\DisciplinaryRecordPolicy.
+            'discipline' => $request->user()->can('create', DisciplinaryRecord::class)
+                ? DisciplinaryRecordController::forEmployee($employee)
+                : null,
+            'disciplineOptions' => [
+                'offenses' => $this->enumOptions(DisciplinaryOffense::cases()),
+                'levels' => $this->enumOptions(OffenseLevel::cases()),
+                'actions' => $this->enumOptions(DisciplinaryAction::cases()),
+            ],
         ]);
+    }
+
+    /**
+     * @param  list<DisciplinaryOffense|OffenseLevel|DisciplinaryAction>  $cases
+     * @return list<array{value: string, label: string}>
+     */
+    private function enumOptions(array $cases): array
+    {
+        return array_map(
+            fn (DisciplinaryOffense|OffenseLevel|DisciplinaryAction $case): array => [
+                'value' => $case->value,
+                'label' => $case->label(),
+            ],
+            $cases,
+        );
     }
 
     public function updateJobDescription(UpdateJobDescriptionRequest $request, Employee $employee): RedirectResponse

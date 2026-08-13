@@ -252,6 +252,19 @@ class Employee extends Model
     }
 
     /**
+     * Disciplinary records, newest incident first.
+     *
+     * Read by the employee and by HR, and by nobody else -- see
+     * App\Policies\DisciplinaryRecordPolicy before exposing these anywhere new.
+     *
+     * @return HasMany<DisciplinaryRecord, $this>
+     */
+    public function disciplinaryRecords(): HasMany
+    {
+        return $this->hasMany(DisciplinaryRecord::class)->inFileOrder();
+    }
+
+    /**
      * The salary in force today: the latest row not dated in the future.
      *
      * A future-dated raise is recorded ahead of time but must not be reported

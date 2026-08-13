@@ -27,6 +27,7 @@ import {
     Package,
     ScrollText,
     Settings2,
+    ShieldAlert,
     Trophy,
     UserPlus,
     UserRound,
@@ -83,7 +84,9 @@ import * as adminStaff from '@/routes/admin/staff';
 import * as adminTestimonials from '@/routes/admin/testimonials';
 import * as adminUsers from '@/routes/admin/users';
 import * as adminWallOfFame from '@/routes/admin/wall-of-fame';
+import * as announcementRoutes from '@/routes/announcements';
 import * as companyPolicies from '@/routes/company-policies';
+import * as disciplinaryRecords from '@/routes/disciplinary-records';
 import * as leaves from '@/routes/leaves';
 import type { NavItem } from '@/types';
 
@@ -100,6 +103,14 @@ const pendingAgreements = computed<number>(
 
 const pendingAssetRequests = computed<number>(
     () => (page.props.pendingAssetRequests as number | undefined) ?? 0,
+);
+
+const unreadAnnouncements = computed<number>(
+    () => (page.props.unreadAnnouncements as number | undefined) ?? 0,
+);
+
+const unacknowledgedDiscipline = computed<number>(
+    () => (page.props.unacknowledgedDiscipline as number | undefined) ?? 0,
 );
 
 const canAccess = (value: Workspace): boolean =>
@@ -189,9 +200,21 @@ const personalNavItems = computed<NavItem[]>(() => {
         },
         { title: 'Information Sheet', href: my201File(), icon: IdCard },
         {
+            title: 'Announcements',
+            href: announcementRoutes.index(),
+            icon: Megaphone,
+            badge: unreadAnnouncements.value || undefined,
+        },
+        {
             title: 'Company Policies',
             href: companyPolicies.index(),
             icon: ScrollText,
+        },
+        {
+            title: 'Disciplinary Records',
+            href: disciplinaryRecords.index(),
+            icon: ShieldAlert,
+            badge: unacknowledgedDiscipline.value || undefined,
         },
     ];
 

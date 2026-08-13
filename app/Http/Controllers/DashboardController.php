@@ -71,7 +71,7 @@ class DashboardController extends Controller
                     'clock_out_at' => $entry->clock_out_at?->format('g:i A'),
                     'worked_minutes' => $entry->worked_minutes,
                 ]),
-            'announcements' => AnnouncementFeed::latest(),
+            'announcements' => AnnouncementFeed::latest($user),
             // The current honoree. Recognition belongs where staff already
             // look, not only on a page a visitor might find.
             'honoree' => $this->honoree(),

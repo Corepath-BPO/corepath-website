@@ -1,10 +1,14 @@
 <?php
 
+use App\Enums\DisciplinaryAction;
 use App\Models\Award;
 use App\Models\CompanyPolicy;
 use App\Models\CompanyProfile;
+use App\Models\DisciplinaryRecord;
+use App\Models\Employee;
 use App\Models\User;
 use Database\Seeders\CompanyPolicySeeder;
+use Database\Seeders\DisciplinaryRecordSeeder;
 use Database\Seeders\WallOfFameSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
@@ -35,4 +39,35 @@ test('the wall of fame seeder leaves one award internal', function () {
     expect(Award::count())->toBe(6)
         ->and(Award::published()->count())->toBe(5)
         ->and(Award::whereNull('published_at')->count())->toBe(1);
+});
+
+test('the discipline seeder covers both acknowledged and not', function () {
+    // Both states have to be present: the employee's prompt and the sidebar
+    // badge only appear when something is unacknowledged, and a seeder that
+    // acknowledged everything would leave them untestable by hand.
+    User::factory()->withModules(['hr'])->create();
+    Employee::factory()->count(2)->create();
+
+    $this->seed(DisciplinaryRecordSeeder::class);
+
+    expect(DisciplinaryRecord::count())->toBe(5)
+        ->and(DisciplinaryRecord::whereNull('acknowledged_at')->count())->toBe(2)
+        ->and(DisciplinaryRecord::whereNotNull('acknowledged_at')->count())->toBe(3)
+        // The severity colours and the day count only show on a suspension.
+        ->and(DisciplinaryRecord::where('action', DisciplinaryAction::Suspension)->value('suspension_days'))->toBe(3);
+});
+
+test('the discipline seeder leaves records that already exist alone', function () {
+    Employee::factory()->create();
+    DisciplinaryRecord::factory()->create();
+
+    $this->seed(DisciplinaryRecordSeeder::class);
+
+    expect(DisciplinaryRecord::count())->toBe(1);
+});
+
+test('the discipline seeder skips quietly when there is nobody to file against', function () {
+    $this->seed(DisciplinaryRecordSeeder::class);
+
+    expect(DisciplinaryRecord::count())->toBe(0);
 });

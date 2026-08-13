@@ -13,6 +13,7 @@ use App\Models\LeaveMonetization;
 use App\Models\LeaveRequest;
 use App\Models\TimeEntry;
 use App\Support\AnnouncementFeed;
+use App\Support\AwardFeed;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -59,6 +60,9 @@ class HandleInertiaRequests extends Middleware
             'activeWorkspace' => $this->activeWorkspace($request),
             'timeClock' => fn () => $this->timeClock($request),
             'announcementFeed' => fn () => $this->announcementFeed($request),
+            'unreadAnnouncements' => fn () => $this->unreadAnnouncements($request),
+            'unacknowledgedDiscipline' => fn () => $this->unacknowledgedDiscipline($request),
+            'awardFeed' => fn () => $this->awardFeed($request),
             'hrApprovals' => fn () => $this->hrApprovals($request),
             'pendingAgreements' => fn () => $this->pendingAgreements($request),
             'pendingAssetRequests' => fn () => $this->pendingAssetRequests($request),
@@ -143,11 +147,50 @@ class HandleInertiaRequests extends Middleware
      */
     private function announcementFeed(Request $request): array
     {
-        if ($request->user() === null) {
-            return [];
-        }
+        $user = $request->user();
 
-        return AnnouncementFeed::latest();
+        return $user === null ? [] : AnnouncementFeed::latest($user);
+    }
+
+    /**
+     * Published announcements the current user has never opened, for the bell
+     * badge. Counting what exists rather than what is unread left a number
+     * nobody could clear.
+     */
+    private function unreadAnnouncements(Request $request): int
+    {
+        $user = $request->user();
+
+        return $user === null ? 0 : AnnouncementFeed::unreadCount($user);
+    }
+
+    /**
+     * The newest award for the header bell, so recognition reaches people who
+     * never open the dashboard the honoree card sits on.
+     *
+     * @return array{id: int, title: string, recipient: string, period: string, is_mine: bool, is_public: bool}|null
+     */
+    private function awardFeed(Request $request): ?array
+    {
+        $user = $request->user();
+
+        return $user === null ? null : AwardFeed::latest($user);
+    }
+
+    /**
+     * Disciplinary records the current user has not yet confirmed reading.
+     *
+     * Counted for the sidebar badge only. Never surfaced in the header bell:
+     * the bell is read over someone's shoulder in an open office, and a red
+     * count beside the word "discipline" tells the room something private.
+     */
+    private function unacknowledgedDiscipline(Request $request): int
+    {
+        $employee = $request->user()?->employee;
+
+        return $employee === null ? 0 : $employee->disciplinaryRecords()
+            ->whereNull('acknowledged_at')
+            ->count();
     }
 
     /**
