@@ -345,3 +345,51 @@ test('an admin without the company module cannot write policies', function () {
 
     expect(CompanyPolicy::count())->toBe(0);
 });
+
+/**
+ * The list opens a policy in a dialog rather than navigating to it, so the body
+ * arrives on request instead of riding along with every policy in the handbook.
+ */
+test('the list carries no policy bodies until one is asked for', function () {
+    $staff = User::factory()->staff()->create();
+    CompanyPolicy::factory()->published()->create(['title' => 'Dress Code']);
+
+    $this
+        ->actingAs($staff)
+        ->get(route('company-policies.index'))
+        ->assertInertia(fn (Assert $page) => $page->where('policy', null));
+});
+
+test('asking for a policy returns its body and its neighbours', function () {
+    $staff = User::factory()->staff()->create();
+    CompanyPolicy::factory()->published()->create([
+        'title' => 'Dress Code',
+        'slug' => 'dress-code',
+        'body' => '<p>Wear something.</p>',
+        'sort_order' => 1,
+    ]);
+    CompanyPolicy::factory()->published()->create([
+        'title' => 'Conduct',
+        'slug' => 'conduct',
+        'sort_order' => 2,
+    ]);
+
+    $this
+        ->actingAs($staff)
+        ->get(route('company-policies.index', ['policy' => 'dress-code']))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('policy.policy.title', 'Dress Code')
+            ->where('policy.policy.body', '<p>Wear something.</p>')
+            ->has('policy.siblings'),
+        );
+});
+
+test('an unpublished policy cannot be opened from the list', function () {
+    $staff = User::factory()->staff()->create();
+    CompanyPolicy::factory()->create(['slug' => 'draft-policy', 'is_published' => false]);
+
+    $this
+        ->actingAs($staff)
+        ->get(route('company-policies.index', ['policy' => 'draft-policy']))
+        ->assertInertia(fn (Assert $page) => $page->where('policy', null));
+});

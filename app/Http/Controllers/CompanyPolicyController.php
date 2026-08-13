@@ -6,6 +6,7 @@ use App\Enums\PolicyCategory;
 use App\Models\CompanyPolicy;
 use App\Models\CompanyPolicyAttachment;
 use App\Models\CompanyProfile;
+use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
@@ -20,7 +21,7 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  */
 class CompanyPolicyController extends Controller
 {
-    public function index(): Response
+    public function index(Request $request): Response
     {
         $profile = CompanyProfile::current();
 
@@ -31,37 +32,75 @@ class CompanyPolicyController extends Controller
                 'core_values' => $profile->core_values,
             ] : null,
             'groups' => $this->groupedPolicies(),
+            // The policy named by ?policy=, for the dialog the list opens in.
+            // Fetched as a partial reload rather than shipped with every
+            // policy in the handbook -- the bodies are the whole handbook.
+            'policy' => $this->requestedPolicy($request),
         ]);
+    }
+
+    /**
+     * The policy named by ?policy=<slug>, ready for the reading dialog.
+     *
+     * @return array{policy: array<string, mixed>, siblings: array<string, mixed>}|null
+     */
+    private function requestedPolicy(Request $request): ?array
+    {
+        $slug = $request->string('policy')->toString();
+
+        if ($slug === '') {
+            return null;
+        }
+
+        $policy = CompanyPolicy::query()
+            ->published()
+            ->where('slug', $slug)
+            ->first();
+
+        return $policy === null ? null : [
+            'policy' => $this->reading($policy),
+            'siblings' => $this->siblings($policy),
+        ];
     }
 
     public function show(CompanyPolicy $companyPolicy): Response
     {
         abort_unless($companyPolicy->is_published, 404);
 
-        $companyPolicy->load(['attachments', 'author:id,name']);
-
         return Inertia::render('company-policies/Show', [
-            'policy' => [
-                'title' => $companyPolicy->title,
-                'slug' => $companyPolicy->slug,
-                'category_label' => $companyPolicy->category->label(),
-                'summary' => $companyPolicy->summary,
-                'body' => $companyPolicy->body,
-                'effective_date' => $companyPolicy->effective_date?->toDateString(),
-                'updated_at' => $companyPolicy->updated_at?->toFormattedDateString(),
-                'attachments' => $companyPolicy->attachments
-                    ->map(fn (CompanyPolicyAttachment $attachment): array => [
-                        'id' => $attachment->id,
-                        'name' => $attachment->displayName(),
-                        'original_name' => $attachment->original_name,
-                        'size' => $attachment->size,
-                    ])
-                    ->all(),
-            ],
+            'policy' => $this->reading($companyPolicy),
             // Lets the reader move to the next policy without going back to
             // the index, the way a handbook's pages follow each other.
             'siblings' => $this->siblings($companyPolicy),
         ]);
+    }
+
+    /**
+     * One policy as it is read -- the whole body, its files, and its dates.
+     *
+     * @return array<string, mixed>
+     */
+    private function reading(CompanyPolicy $policy): array
+    {
+        $policy->load(['attachments', 'author:id,name']);
+
+        return [
+            'title' => $policy->title,
+            'slug' => $policy->slug,
+            'category_label' => $policy->category->label(),
+            'summary' => $policy->summary,
+            'body' => $policy->body,
+            'effective_date' => $policy->effective_date?->toDateString(),
+            'updated_at' => $policy->updated_at?->toFormattedDateString(),
+            'attachments' => $policy->attachments
+                ->map(fn (CompanyPolicyAttachment $attachment): array => [
+                    'id' => $attachment->id,
+                    'name' => $attachment->displayName(),
+                    'original_name' => $attachment->original_name,
+                    'size' => $attachment->size,
+                ])
+                ->all(),
+        ];
     }
 
     public function attachment(CompanyPolicy $companyPolicy, CompanyPolicyAttachment $attachment): StreamedResponse
