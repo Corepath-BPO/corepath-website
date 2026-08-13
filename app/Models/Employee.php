@@ -278,6 +278,19 @@ class Employee extends Model
     }
 
     /**
+     * Semi-annual performance appraisals, newest half first.
+     *
+     * Read by HR and the employee, and by nobody else -- see
+     * App\Policies\PerformanceEvaluationPolicy before exposing these anywhere new.
+     *
+     * @return HasMany<PerformanceEvaluation, $this>
+     */
+    public function performanceEvaluations(): HasMany
+    {
+        return $this->hasMany(PerformanceEvaluation::class)->inAppraisalOrder();
+    }
+
+    /**
      * Recognitions given to this employee, newest first.
      *
      * Includes the internal-only ones. Publication decides what the public

@@ -11,6 +11,7 @@ use App\Enums\RequestItemKind;
 use App\Enums\SalaryChangeType;
 use App\Enums\UserRole;
 use App\Http\Controllers\Admin\KpiReviewController as AdminKpiReviewController;
+use App\Http\Controllers\Admin\PerformanceEvaluationController as AdminPerformanceEvaluationController;
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\DisciplinaryRecordController;
 use App\Http\Requests\StoreStaffRequest;
@@ -29,6 +30,7 @@ use App\Models\IssuanceItem;
 use App\Models\KpiReview;
 use App\Models\LeaveMonetization;
 use App\Models\LeaveRequest;
+use App\Models\PerformanceEvaluation;
 use App\Models\Position;
 use App\Models\TimeEntry;
 use App\Models\User;
@@ -290,6 +292,11 @@ class StaffController extends Controller
             // See App\Policies\KpiReviewPolicy.
             'kpiReviews' => $request->user()->can('create', KpiReview::class)
                 ? AdminKpiReviewController::forEmployee($employee)
+                : null,
+            // Same rule as the KPI reviews and discipline: withheld from an
+            // admin with no HR access, not merely hidden on screen.
+            'evaluations' => $request->user()->can('create', PerformanceEvaluation::class)
+                ? AdminPerformanceEvaluationController::forEmployee($employee)
                 : null,
             'disciplineOptions' => [
                 'offenses' => $this->enumOptions(DisciplinaryOffense::cases()),

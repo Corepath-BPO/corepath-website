@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Enums\ApplicationStatus;
+use App\Enums\EvaluationStatus;
 use App\Enums\IssuanceStatus;
 use App\Enums\KpiReviewStatus;
 use App\Enums\LeaveStatus;
@@ -64,6 +65,7 @@ class HandleInertiaRequests extends Middleware
             'unreadAnnouncements' => fn () => $this->unreadAnnouncements($request),
             'unacknowledgedDiscipline' => fn () => $this->unacknowledgedDiscipline($request),
             'kpiReviewsAwaitingMe' => fn () => $this->kpiReviewsAwaitingMe($request),
+            'evaluationsAwaitingMe' => fn () => $this->evaluationsAwaitingMe($request),
             'awardFeed' => fn () => $this->awardFeed($request),
             'hrApprovals' => fn () => $this->hrApprovals($request),
             'pendingAgreements' => fn () => $this->pendingAgreements($request),
@@ -220,6 +222,37 @@ class HandleInertiaRequests extends Middleware
                         ->whereNull('self_assessed_at'))
                     ->orWhere(fn ($released) => $released
                         ->where('status', KpiReviewStatus::Released)
+                        ->whereNull('acknowledged_at'));
+            })
+            ->count();
+    }
+
+    /**
+     * Semi-annual appraisals waiting on the current user: a self-assessment
+     * they have not submitted, or a released one they have not confirmed
+     * reading.
+     *
+     * Counted for the sidebar badge only, and kept out of the header bell for
+     * the same reason as discipline and the KPI reviews: the bell is read over
+     * someone's shoulder, and a count beside the word "appraisal" tells the
+     * room that somebody's job is being discussed.
+     */
+    private function evaluationsAwaitingMe(Request $request): int
+    {
+        $employee = $request->user()?->employee;
+
+        if ($employee === null) {
+            return 0;
+        }
+
+        return $employee->performanceEvaluations()
+            ->where(function ($query): void {
+                $query
+                    ->where(fn ($draft) => $draft
+                        ->where('status', EvaluationStatus::Draft)
+                        ->whereNull('self_assessed_at'))
+                    ->orWhere(fn ($released) => $released
+                        ->where('status', EvaluationStatus::Released)
                         ->whereNull('acknowledged_at'));
             })
             ->count();

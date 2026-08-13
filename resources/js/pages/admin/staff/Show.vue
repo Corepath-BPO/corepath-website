@@ -11,6 +11,8 @@ import { computed, ref } from 'vue';
 import { pds201Pdf } from '@/actions/App/Http/Controllers/Admin/StaffController';
 import Employee201Form from '@/components/employee-201/Employee201Form.vue';
 import FileHistory from '@/components/employee-201/FileHistory.vue';
+import EvaluationHistory from '@/components/evaluations/EvaluationHistory.vue';
+import type { EvaluationRow } from '@/components/evaluations/EvaluationHistory.vue';
 import JobDescriptionEditor from '@/components/JobDescriptionEditor.vue';
 import type { KpiRow } from '@/components/kpis/KpiList.vue';
 import KpiReviewHistory from '@/components/kpis/KpiReviewHistory.vue';
@@ -46,6 +48,7 @@ import { dashboard } from '@/routes';
 // KPIs are defined against the position, so the "manage" link leaves the staff
 // record for the role.
 import * as adminKpiReviews from '@/routes/admin/kpi-reviews';
+import * as adminPerformanceEvaluations from '@/routes/admin/performance-evaluations';
 import * as positionKpis from '@/routes/admin/positions/kpis';
 import * as adminStaff from '@/routes/admin/staff';
 // Imported directly: the staff index re-exports nested groups through
@@ -185,6 +188,8 @@ const props = defineProps<{
     discipline: DisciplinaryRecordRow[] | null;
     /** Same rule as discipline — withheld, not merely hidden. */
     kpiReviews: KpiReviewRow[] | null;
+    /** Semi-annual appraisals. Same rule again. */
+    evaluations: EvaluationRow[] | null;
     disciplineOptions: {
         offenses: { value: string; label: string }[];
         levels: { value: string; label: string }[];
@@ -290,6 +295,9 @@ const tabs = computed(() => [
     ...(props.kpiReviews === null
         ? []
         : [{ key: 'kpi-reviews', label: 'KPI Reviews' }]),
+    ...(props.evaluations === null
+        ? []
+        : [{ key: 'evaluations', label: 'Performance' }]),
     ...(props.discipline === null
         ? []
         : [{ key: 'discipline', label: 'Discipline' }]),
@@ -1278,6 +1286,35 @@ const employmentTone = (status: string) => {
                         :reviews="kpiReviews"
                         :review-url="(id) => adminKpiReviews.show.url(id)"
                         empty-label="No reviews opened for this employee yet."
+                    />
+                </Card>
+            </TabsContent>
+
+            <!-- PERFORMANCE EVALUATIONS -->
+            <TabsContent v-if="evaluations" value="evaluations">
+                <Card class="gap-0 p-5">
+                    <div
+                        class="mb-4 flex flex-wrap items-center justify-between gap-2"
+                    >
+                        <h2
+                            class="text-xs font-bold tracking-wider text-muted-foreground uppercase"
+                        >
+                            Semi-Annual Evaluations
+                        </h2>
+                        <Button as-child variant="outline" size="sm">
+                            <Link
+                                :href="adminPerformanceEvaluations.index.url()"
+                            >
+                                Open the appraisal queue
+                            </Link>
+                        </Button>
+                    </div>
+                    <EvaluationHistory
+                        :evaluations="evaluations"
+                        :evaluation-url="
+                            (id) => adminPerformanceEvaluations.show.url(id)
+                        "
+                        empty-label="No appraisals opened for this employee yet."
                     />
                 </Card>
             </TabsContent>

@@ -27,6 +27,7 @@ import {
     Package,
     ScrollText,
     Settings2,
+    Scale,
     ShieldAlert,
     Target,
     Trophy,
@@ -68,6 +69,7 @@ import * as adminAwards from '@/routes/admin/awards';
 import * as adminCareers from '@/routes/admin/careers';
 import * as adminChangeRequests from '@/routes/admin/change-requests';
 import * as adminCompanyPolicies from '@/routes/admin/company-policies';
+import * as adminCompetencies from '@/routes/admin/competencies';
 import * as adminConsultations from '@/routes/admin/consultations';
 import * as adminDepartments from '@/routes/admin/departments';
 import * as adminGallery from '@/routes/admin/gallery';
@@ -78,6 +80,7 @@ import * as adminLeaveCredits from '@/routes/admin/leave-credits';
 import * as adminLeaveMonetizations from '@/routes/admin/leave-monetizations';
 import * as adminLeaveRequests from '@/routes/admin/leave-requests';
 import * as adminPartnerLogos from '@/routes/admin/partner-logos';
+import * as adminPerformanceEvaluations from '@/routes/admin/performance-evaluations';
 import * as adminPositions from '@/routes/admin/positions';
 import * as adminPostCategories from '@/routes/admin/post-categories';
 import * as adminPosts from '@/routes/admin/posts';
@@ -91,6 +94,7 @@ import * as companyPolicies from '@/routes/company-policies';
 import * as disciplinaryRecords from '@/routes/disciplinary-records';
 import * as kpiReviews from '@/routes/kpi-reviews';
 import * as leaves from '@/routes/leaves';
+import * as performanceEvaluations from '@/routes/performance-evaluations';
 import type { NavItem } from '@/types';
 
 const page = usePage();
@@ -118,6 +122,10 @@ const unacknowledgedDiscipline = computed<number>(
 
 const kpiReviewsAwaitingMe = computed<number>(
     () => (page.props.kpiReviewsAwaitingMe as number | undefined) ?? 0,
+);
+
+const evaluationsAwaitingMe = computed<number>(
+    () => (page.props.evaluationsAwaitingMe as number | undefined) ?? 0,
 );
 
 const canAccess = (value: Workspace): boolean =>
@@ -224,6 +232,12 @@ const personalNavItems = computed<NavItem[]>(() => {
             badge: kpiReviewsAwaitingMe.value || undefined,
         },
         {
+            title: 'My Evaluations',
+            href: performanceEvaluations.index(),
+            icon: ClipboardList,
+            badge: evaluationsAwaitingMe.value || undefined,
+        },
+        {
             title: 'Disciplinary Records',
             href: disciplinaryRecords.index(),
             icon: ShieldAlert,
@@ -279,6 +293,12 @@ const hrNavItems: NavItem[] = [
         icon: Trophy,
     },
     { title: 'KPI Reviews', href: adminKpiReviews.index(), icon: Target },
+    { title: 'Competencies', href: adminCompetencies.index(), icon: Scale },
+    {
+        title: 'Performance Evaluations',
+        href: adminPerformanceEvaluations.index(),
+        icon: ClipboardList,
+    },
 ];
 
 const careersNavItems: NavItem[] = [

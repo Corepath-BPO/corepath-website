@@ -32,6 +32,10 @@ class DatabaseSeeder extends Seeder
         // reviews snapshot those definitions and follow DemoSeeder's staff.
         $this->call(KpiSeeder::class);
         $this->call(KpiReviewSeeder::class);
+        // Appraisals average the monthly KPI results, so those have to exist
+        // before these run.
+        $this->call(CompetencySeeder::class);
+        $this->call(PerformanceEvaluationSeeder::class);
 
         collect([
             [

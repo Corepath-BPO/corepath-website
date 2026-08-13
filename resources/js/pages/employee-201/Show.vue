@@ -6,6 +6,8 @@ import ChangeRequestCard from '@/components/employee-201/ChangeRequestCard.vue';
 import DeclarationCard from '@/components/employee-201/DeclarationCard.vue';
 import Employee201Form from '@/components/employee-201/Employee201Form.vue';
 import FileHistory from '@/components/employee-201/FileHistory.vue';
+import EvaluationHistory from '@/components/evaluations/EvaluationHistory.vue';
+import type { EvaluationRow } from '@/components/evaluations/EvaluationHistory.vue';
 import JobDescriptionEditor from '@/components/JobDescriptionEditor.vue';
 import type { KpiRow } from '@/components/kpis/KpiList.vue';
 import KpiReviewHistory from '@/components/kpis/KpiReviewHistory.vue';
@@ -19,6 +21,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { dashboard } from '@/routes';
 // Aliased: the prop of the same name holds the rows, this holds the routes.
 import * as myKpiReviews from '@/routes/kpi-reviews';
+import * as myEvaluations from '@/routes/performance-evaluations';
 
 type Option = { value: string; label: string };
 type Row = Record<string, unknown> & { id: number };
@@ -70,6 +73,8 @@ const props = defineProps<{
     kpis: KpiRow[];
     /** Their own monthly results. A draft's HR ratings are absent. */
     kpiReviews: KpiReviewRow[];
+    /** Their own half-yearly appraisals. Same rule. */
+    evaluations: EvaluationRow[];
     salaries: {
         id: number;
         effective_date: string;
@@ -155,6 +160,9 @@ defineOptions({
                 </TabsTrigger>
                 <TabsTrigger value="kpi-reviews" class="cursor-pointer">
                     KPI Reviews
+                </TabsTrigger>
+                <TabsTrigger value="evaluations" class="cursor-pointer">
+                    Performance
                 </TabsTrigger>
             </TabsList>
 
@@ -294,6 +302,31 @@ defineOptions({
                     <KpiReviewHistory
                         :reviews="kpiReviews"
                         empty-label="No reviews yet. They appear here once HR opens them."
+                    />
+                </Card>
+            </TabsContent>
+
+            <TabsContent value="evaluations">
+                <Card class="gap-0 p-5">
+                    <div
+                        class="mb-4 flex flex-wrap items-center justify-between gap-2"
+                    >
+                        <h2
+                            class="text-xs font-bold tracking-wider text-muted-foreground uppercase"
+                        >
+                            Semi-Annual Evaluations
+                        </h2>
+                        <Button as-child variant="outline" size="sm">
+                            <Link :href="myEvaluations.index.url()">
+                                Open my evaluations
+                            </Link>
+                        </Button>
+                    </div>
+                    <!-- History only. Rating yourself and acknowledging a
+                         released appraisal both happen on the evaluations page. -->
+                    <EvaluationHistory
+                        :evaluations="evaluations"
+                        empty-label="No appraisals yet. They appear here once HR opens them."
                     />
                 </Card>
             </TabsContent>

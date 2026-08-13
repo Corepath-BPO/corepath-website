@@ -11,6 +11,7 @@ use App\Http\Controllers\Admin\CompanyDashboardController;
 use App\Http\Controllers\Admin\CompanyPolicyAttachmentController;
 use App\Http\Controllers\Admin\CompanyPolicyController as AdminCompanyPolicyController;
 use App\Http\Controllers\Admin\CompanyProfileController;
+use App\Http\Controllers\Admin\CompetencyController;
 use App\Http\Controllers\Admin\ConsultationController;
 use App\Http\Controllers\Admin\DepartmentController;
 use App\Http\Controllers\Admin\DisciplinaryRecordAttachmentController;
@@ -30,6 +31,7 @@ use App\Http\Controllers\Admin\LeaveController;
 use App\Http\Controllers\Admin\LeaveCreditController;
 use App\Http\Controllers\Admin\LeaveMonetizationController as AdminLeaveMonetizationController;
 use App\Http\Controllers\Admin\PartnerLogoController;
+use App\Http\Controllers\Admin\PerformanceEvaluationController as AdminPerformanceEvaluationController;
 use App\Http\Controllers\Admin\PositionController;
 use App\Http\Controllers\Admin\PostCategoryController;
 use App\Http\Controllers\Admin\PostController;
@@ -70,6 +72,7 @@ use App\Http\Controllers\MyAssetsController;
 use App\Http\Controllers\MyAttendanceReportController;
 use App\Http\Controllers\MyTimeController;
 use App\Http\Controllers\OnboardingController;
+use App\Http\Controllers\PerformanceEvaluationController;
 use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\TimeClockController;
 use App\Http\Controllers\WallOfFameController;
@@ -166,6 +169,13 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('my/kpi-reviews', [KpiReviewController::class, 'index'])->name('kpi-reviews.index');
         Route::put('my/kpi-reviews/{review}/self-assessment', [KpiReviewController::class, 'selfAssess'])->name('kpi-reviews.self-assessment');
         Route::post('my/kpi-reviews/{review}/acknowledge', [KpiReviewController::class, 'acknowledge'])->name('kpi-reviews.acknowledge');
+
+        // A staff member's own semi-annual appraisals. Same rule as the
+        // monthly reviews: a draft is reachable so they can self-assess, but
+        // HR's half is withheld -- see App\Support\EvaluationPayload.
+        Route::get('my/performance-evaluations', [PerformanceEvaluationController::class, 'index'])->name('performance-evaluations.index');
+        Route::put('my/performance-evaluations/{evaluation}/self-assessment', [PerformanceEvaluationController::class, 'selfAssess'])->name('performance-evaluations.self-assessment');
+        Route::post('my/performance-evaluations/{evaluation}/acknowledge', [PerformanceEvaluationController::class, 'acknowledge'])->name('performance-evaluations.acknowledge');
 
         // The company handbook. Read-only for everyone signed in, admins
         // included -- it is the same handbook they publish.
@@ -331,6 +341,22 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::put('kpi-reviews/{review}', [AdminKpiReviewController::class, 'update'])->name('kpi-reviews.update');
             Route::post('kpi-reviews/{review}/release', [AdminKpiReviewController::class, 'release'])->name('kpi-reviews.release');
             Route::delete('kpi-reviews/{review}', [AdminKpiReviewController::class, 'destroy'])->name('kpi-reviews.destroy');
+
+            // The company-wide list everyone is appraised on.
+            Route::get('competencies', [CompetencyController::class, 'index'])->name('competencies.index');
+            Route::post('competencies', [CompetencyController::class, 'store'])->name('competencies.store');
+            Route::put('competencies/{competency}', [CompetencyController::class, 'update'])->name('competencies.update');
+            Route::delete('competencies/{competency}', [CompetencyController::class, 'destroy'])->name('competencies.destroy');
+
+            // Semi-annual appraisals. Like the KPI routes, "competencies" and
+            // "performance-evaluations" are both registered in
+            // Module::Hr->routeGroups(); an unmapped admin group fails open.
+            Route::get('performance-evaluations', [AdminPerformanceEvaluationController::class, 'index'])->name('performance-evaluations.index');
+            Route::post('performance-evaluations/open', [AdminPerformanceEvaluationController::class, 'open'])->name('performance-evaluations.open');
+            Route::get('performance-evaluations/{evaluation}', [AdminPerformanceEvaluationController::class, 'show'])->name('performance-evaluations.show');
+            Route::put('performance-evaluations/{evaluation}', [AdminPerformanceEvaluationController::class, 'update'])->name('performance-evaluations.update');
+            Route::post('performance-evaluations/{evaluation}/release', [AdminPerformanceEvaluationController::class, 'release'])->name('performance-evaluations.release');
+            Route::delete('performance-evaluations/{evaluation}', [AdminPerformanceEvaluationController::class, 'destroy'])->name('performance-evaluations.destroy');
 
             Route::get('staff', [StaffController::class, 'index'])->name('staff.index');
             Route::get('staff/{employee}', [StaffController::class, 'show'])->name('staff.show');

@@ -8,6 +8,7 @@ use App\Models\EmployeeSalary;
 use App\Support\Declaration;
 use App\Support\Employee201Pdf;
 use App\Support\EmployeeFilePayload;
+use App\Support\EvaluationPayload;
 use App\Support\KpiPayload;
 use App\Support\KpiReviewPayload;
 use Illuminate\Http\RedirectResponse;
@@ -53,6 +54,9 @@ class My201FileController extends Controller
             // Their own reviews. A draft's HR ratings are absent from this
             // payload -- see App\Support\KpiReviewPayload.
             'kpiReviews' => KpiReviewPayload::forEmployee($employee, false),
+            // Their own appraisals. A draft's HR ratings, scores and
+            // recommendation are absent -- see App\Support\EvaluationPayload.
+            'evaluations' => EvaluationPayload::forEmployee($employee, false),
             // Their own pay only -- scoped to this employee, never anyone else.
             'salaries' => $employee->salaries()->get()
                 ->map(fn (EmployeeSalary $salary): array => [
