@@ -123,19 +123,22 @@ const dur = (seconds: number | null) => {
         >
             No punches recorded.
         </div>
-        <table v-else class="mt-2 w-full text-sm">
-            <tbody class="divide-y divide-sidebar-border/60">
-                <tr v-for="(punch, i) in day.punches" :key="i">
-                    <td class="py-2 text-muted-foreground">
-                        {{ formatDay(punch.date) }}
-                    </td>
-                    <td class="py-2 font-medium tabular-nums">
-                        {{ punch.at }}
-                    </td>
-                    <td class="py-2">{{ punch.label }}</td>
-                </tr>
-            </tbody>
-        </table>
+        <!-- Scrolls rather than squeezing on a phone. -->
+        <div v-else class="mt-2 overflow-x-auto">
+            <table class="w-full text-sm">
+                <tbody class="divide-y divide-sidebar-border/60">
+                    <tr v-for="(punch, i) in day.punches" :key="i">
+                        <td class="py-2 text-muted-foreground">
+                            {{ formatDay(punch.date) }}
+                        </td>
+                        <td class="py-2 font-medium tabular-nums">
+                            {{ punch.at }}
+                        </td>
+                        <td class="py-2">{{ punch.label }}</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
 
         <!-- Footer totals -->
         <div

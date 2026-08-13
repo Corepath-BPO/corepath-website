@@ -211,7 +211,9 @@ const reportUrl = computed(
                     </DialogDescription>
                 </DialogHeader>
 
-                <div class="grid grid-cols-2 gap-4">
+                <!-- Stacked on a phone: two date inputs side by side leave
+                     neither wide enough to read at 390px. -->
+                <div class="grid gap-4 sm:grid-cols-2">
                     <div>
                         <label class="text-sm font-medium" for="report_from">
                             From

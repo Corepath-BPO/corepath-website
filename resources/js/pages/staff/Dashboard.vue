@@ -159,45 +159,50 @@ const statusBadgeTone = (status: string) => {
                         >
                             No attendance records yet.
                         </div>
-                        <table v-else class="mt-4 w-full text-sm">
-                            <thead>
-                                <tr class="text-xs text-muted-foreground">
-                                    <th class="pb-2 text-left font-medium">
-                                        Date
-                                    </th>
-                                    <th class="pb-2 text-left font-medium">
-                                        In
-                                    </th>
-                                    <th class="pb-2 text-left font-medium">
-                                        Out
-                                    </th>
-                                    <th class="pb-2 text-right font-medium">
-                                        Hours
-                                    </th>
-                                </tr>
-                            </thead>
-                            <tbody class="divide-y divide-sidebar-border/60">
-                                <tr
-                                    v-for="e in recentAttendance"
-                                    :key="e.work_date"
+                        <!-- Scrolls rather than squeezing: four columns do not fit a phone. -->
+                        <div v-else class="mt-4 overflow-x-auto">
+                            <table class="w-full text-sm">
+                                <thead>
+                                    <tr class="text-xs text-muted-foreground">
+                                        <th class="pb-2 text-left font-medium">
+                                            Date
+                                        </th>
+                                        <th class="pb-2 text-left font-medium">
+                                            In
+                                        </th>
+                                        <th class="pb-2 text-left font-medium">
+                                            Out
+                                        </th>
+                                        <th class="pb-2 text-right font-medium">
+                                            Hours
+                                        </th>
+                                    </tr>
+                                </thead>
+                                <tbody
+                                    class="divide-y divide-sidebar-border/60"
                                 >
-                                    <td class="py-2">
-                                        {{ formatDate(e.work_date) }}
-                                    </td>
-                                    <td class="py-2">
-                                        {{ e.clock_in_at ?? '—' }}
-                                    </td>
-                                    <td class="py-2">
-                                        {{ e.clock_out_at ?? '—' }}
-                                    </td>
-                                    <td
-                                        class="py-2 text-right font-medium tabular-nums"
+                                    <tr
+                                        v-for="e in recentAttendance"
+                                        :key="e.work_date"
                                     >
-                                        {{ formatHours(e.worked_minutes) }}
-                                    </td>
-                                </tr>
-                            </tbody>
-                        </table>
+                                        <td class="py-2">
+                                            {{ formatDate(e.work_date) }}
+                                        </td>
+                                        <td class="py-2">
+                                            {{ e.clock_in_at ?? '—' }}
+                                        </td>
+                                        <td class="py-2">
+                                            {{ e.clock_out_at ?? '—' }}
+                                        </td>
+                                        <td
+                                            class="py-2 text-right font-medium tabular-nums"
+                                        >
+                                            {{ formatHours(e.worked_minutes) }}
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
                     </Card>
 
                     <Card class="gap-0 p-5">
