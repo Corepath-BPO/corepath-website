@@ -5,6 +5,7 @@ import { onBeforeUnmount, onMounted, ref } from 'vue';
 import BirthdateInput from '@/components/BirthdateInput.vue';
 import InputError from '@/components/InputError.vue';
 import DocumentsSection from '@/components/employee-201/DocumentsSection.vue';
+import FieldValue from '@/components/employee-201/FieldValue.vue';
 import RepeatingSection from '@/components/employee-201/RepeatingSection.vue';
 import SectionEditToggle from '@/components/employee-201/SectionEditToggle.vue';
 import { Button } from '@/components/ui/button';
@@ -503,16 +504,20 @@ onBeforeUnmount(() => {
                                 <Label :for="field.key">{{
                                     field.label
                                 }}</Label>
+                                <FieldValue
+                                    v-if="editingSection !== 'personal'"
+                                    :value="form[field.key]"
+                                    :type="field.type"
+                                    :options="field.options"
+                                />
                                 <BirthdateInput
-                                    v-if="field.type === 'birthdate'"
+                                    v-else-if="field.type === 'birthdate'"
                                     :id="field.key"
                                     v-model="form[field.key]"
-                                    :disabled="editingSection !== 'personal'"
                                 />
                                 <Select
                                     v-else-if="field.type === 'select'"
                                     v-model="form[field.key]"
-                                    :disabled="editingSection !== 'personal'"
                                 >
                                     <SelectTrigger :id="field.key"
                                         ><SelectValue placeholder="Select…"
@@ -536,7 +541,6 @@ onBeforeUnmount(() => {
                                             ? 'any'
                                             : undefined
                                     "
-                                    :disabled="editingSection !== 'personal'"
                                 />
                                 <InputError :message="form.errors[field.key]" />
                             </div>
@@ -569,11 +573,16 @@ onBeforeUnmount(() => {
                                 <Label :for="field.key">{{
                                     field.label
                                 }}</Label>
+                                <FieldValue
+                                    v-if="editingSection !== 'contact'"
+                                    :value="form[field.key]"
+                                    :type="field.type"
+                                />
                                 <Input
+                                    v-else
                                     :id="field.key"
                                     v-model="form[field.key]"
                                     :type="field.type ?? 'text'"
-                                    :disabled="editingSection !== 'contact'"
                                 />
                                 <InputError :message="form.errors[field.key]" />
                             </div>
@@ -609,12 +618,16 @@ onBeforeUnmount(() => {
                                     <Label :for="field.key">{{
                                         field.label
                                     }}</Label>
-                                    <Input
-                                        :id="field.key"
-                                        v-model="form[field.key]"
-                                        :disabled="
+                                    <FieldValue
+                                        v-if="
                                             editingSection !== 'government-ids'
                                         "
+                                        :value="form[field.key]"
+                                    />
+                                    <Input
+                                        v-else
+                                        :id="field.key"
+                                        v-model="form[field.key]"
                                     />
                                     <InputError
                                         :message="form.errors[field.key]"
@@ -649,12 +662,14 @@ onBeforeUnmount(() => {
                                     <Label :for="field.key">{{
                                         field.label
                                     }}</Label>
+                                    <FieldValue
+                                        v-if="editingSection !== 'emergency'"
+                                        :value="form[field.key]"
+                                    />
                                     <Input
+                                        v-else
                                         :id="field.key"
                                         v-model="form[field.key]"
-                                        :disabled="
-                                            editingSection !== 'emergency'
-                                        "
                                     />
                                     <InputError
                                         :message="form.errors[field.key]"
@@ -693,12 +708,14 @@ onBeforeUnmount(() => {
                                     <Label :for="field.key">{{
                                         field.label
                                     }}</Label>
+                                    <FieldValue
+                                        v-if="editingSection !== 'residential'"
+                                        :value="form[field.key]"
+                                    />
                                     <Input
+                                        v-else
                                         :id="field.key"
                                         v-model="form[field.key]"
-                                        :disabled="
-                                            editingSection !== 'residential'
-                                        "
                                     />
                                     <InputError
                                         :message="form.errors[field.key]"
@@ -748,12 +765,14 @@ onBeforeUnmount(() => {
                                     <Label :for="field.key">{{
                                         field.label
                                     }}</Label>
+                                    <FieldValue
+                                        v-if="editingSection !== 'permanent'"
+                                        :value="form[field.key]"
+                                    />
                                     <Input
+                                        v-else
                                         :id="field.key"
                                         v-model="form[field.key]"
-                                        :disabled="
-                                            editingSection !== 'permanent'
-                                        "
                                     />
                                     <InputError
                                         :message="form.errors[field.key]"
@@ -797,10 +816,14 @@ onBeforeUnmount(() => {
                                 <Label :for="field.key">{{
                                     field.label
                                 }}</Label>
+                                <FieldValue
+                                    v-if="editingSection !== 'family'"
+                                    :value="form[field.key]"
+                                />
                                 <Input
+                                    v-else
                                     :id="field.key"
                                     v-model="form[field.key]"
-                                    :disabled="editingSection !== 'family'"
                                 />
                                 <InputError :message="form.errors[field.key]" />
                             </div>
@@ -819,10 +842,14 @@ onBeforeUnmount(() => {
                                 <Label :for="field.key">{{
                                     field.label
                                 }}</Label>
+                                <FieldValue
+                                    v-if="editingSection !== 'family'"
+                                    :value="form[field.key]"
+                                />
                                 <Input
+                                    v-else
                                     :id="field.key"
                                     v-model="form[field.key]"
-                                    :disabled="editingSection !== 'family'"
                                 />
                                 <InputError :message="form.errors[field.key]" />
                             </div>
@@ -841,10 +868,14 @@ onBeforeUnmount(() => {
                                 <Label :for="field.key">{{
                                     field.label
                                 }}</Label>
+                                <FieldValue
+                                    v-if="editingSection !== 'family'"
+                                    :value="form[field.key]"
+                                />
                                 <Input
+                                    v-else
                                     :id="field.key"
                                     v-model="form[field.key]"
-                                    :disabled="editingSection !== 'family'"
                                 />
                                 <InputError :message="form.errors[field.key]" />
                             </div>
@@ -888,14 +919,16 @@ onBeforeUnmount(() => {
                                     <Label :for="item.detail" class="text-xs"
                                         >If yes, give details</Label
                                     >
+                                    <FieldValue
+                                        v-if="editingSection !== 'declarations'"
+                                        :value="form[item.detail]"
+                                    />
                                     <textarea
+                                        v-else
                                         :id="item.detail"
                                         v-model="form[item.detail]"
-                                        :disabled="
-                                            editingSection !== 'declarations'
-                                        "
                                         rows="2"
-                                        class="mt-1 w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-xs outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
+                                        class="mt-1 w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-xs outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                     />
                                     <InputError
                                         :message="form.errors[item.detail]"
