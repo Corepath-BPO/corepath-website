@@ -75,10 +75,17 @@ withDefaults(
                     post.categories.map((category) => category.name).join(' · ')
                 }}
             </p>
+            <!--
+                Clamped so a long headline does not push the rest of the card
+                down past its neighbours in the grid. The featured card is wider
+                and can afford the extra line.
+            -->
             <h3
                 :class="[
-                    'mt-1 font-black tracking-tight text-[#0b2545] group-hover:text-[#7bc043]',
-                    featured ? 'text-2xl md:text-3xl' : 'text-lg',
+                    'mt-1 font-black tracking-tight break-words text-[#0b2545] group-hover:text-[#7bc043]',
+                    featured
+                        ? 'line-clamp-3 text-2xl md:text-3xl'
+                        : 'line-clamp-2 text-lg',
                 ]"
             >
                 {{ post.title }}
@@ -109,8 +116,16 @@ withDefaults(
                 <span v-if="post.author_name">{{ post.author_name }}</span>
             </div>
 
+            <!--
+                Pinned to the foot of the card, so the call to action lines up
+                across a row whose titles ran to different lengths. The featured
+                card centres its column instead and must keep its own spacing.
+            -->
             <div
-                class="mt-5 flex items-center gap-1 text-sm font-bold text-[#0b2545] group-hover:text-[#7bc043]"
+                :class="[
+                    'flex items-center gap-1 text-sm font-bold text-[#0b2545] group-hover:text-[#7bc043]',
+                    featured ? 'mt-5' : 'mt-auto pt-5',
+                ]"
             >
                 Read article
                 <ArrowRight

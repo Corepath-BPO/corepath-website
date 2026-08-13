@@ -300,16 +300,28 @@ defineOptions({
                                                 class="h-4 w-4 text-muted-foreground"
                                             />
                                         </div>
-                                        <div class="min-w-0">
+                                        <!--
+                                            Capped, because the table lays its
+                                            columns out to fit their content: an
+                                            uncapped title stretches this column
+                                            and squeezes every other one down to
+                                            nothing.
+                                        -->
+                                        <div class="max-w-md min-w-0">
                                             <Link
                                                 :href="adminPosts.edit(post.id)"
-                                                class="flex items-center gap-1.5 font-medium hover:underline"
+                                                class="flex items-start gap-1.5 font-medium hover:underline"
+                                                :title="post.title"
                                             >
                                                 <Star
                                                     v-if="post.is_featured"
-                                                    class="h-3.5 w-3.5 shrink-0 fill-current text-amber-500"
+                                                    class="mt-1 h-3.5 w-3.5 shrink-0 fill-current text-amber-500"
                                                 />
-                                                {{ post.title }}
+                                                <span
+                                                    class="line-clamp-2 break-words"
+                                                >
+                                                    {{ post.title }}
+                                                </span>
                                             </Link>
                                             <p
                                                 class="mt-0.5 line-clamp-1 text-xs text-muted-foreground"
