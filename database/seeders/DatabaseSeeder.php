@@ -28,6 +28,10 @@ class DatabaseSeeder extends Seeder
         $this->call(CompanyPolicySeeder::class);
         $this->call(WallOfFameSeeder::class);
         $this->call(DisciplinaryRecordSeeder::class);
+        // KPIs are defined against positions, so they follow HrSeeder; the
+        // reviews snapshot those definitions and follow DemoSeeder's staff.
+        $this->call(KpiSeeder::class);
+        $this->call(KpiReviewSeeder::class);
 
         collect([
             [
