@@ -55,29 +55,59 @@ jobs:
           node-version: "22"
           cache: "npm"
 
-      # Second line of defence behind the token below: a warm cache downloads
-      # nothing at all, so a bad day at codeload cannot fail the build.
       - name: Locate the Composer cache
         id: composer-cache
         run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
 
-      - name: Cache Composer packages
-        uses: actions/cache@v4
+      # Restore and save are split deliberately. The combined action only
+      # saves on a green job, which is backwards here: a run that dies partway
+      # through the downloads is exactly the one whose archives are worth
+      # keeping. Saved on failure too, each attempt leaves less to fetch and
+      # the cache converges on complete instead of restarting from empty.
+      - name: Restore the Composer cache
+        id: composer-restore
+        uses: actions/cache/restore@v4
         with:
           path: ${{ steps.composer-cache.outputs.dir }}
-          key: composer-${{ hashFiles('composer.lock') }}
-          # A lock change should reuse the previous archives and fetch only
-          # what actually moved, rather than starting from empty.
-          restore-keys: composer-
+          restore-keys: |
+            composer-${{ hashFiles('composer.lock') }}-
+            composer-
+          # Unique per run so save is never refused for an existing key; the
+          # restore-keys above are what actually match a previous run.
+          key: composer-${{ hashFiles('composer.lock') }}-${{ github.run_id }}
 
       - name: Install Composer dependencies
         env:
-          # Anonymous codeload downloads are rate limited per source IP, and
-          # hosted runners share theirs -- every dist archive came back 429.
-          # This token is minted for the workflow automatically and needs no
-          # secret; authenticated requests are counted against us alone.
+          # Anonymous codeload downloads are rate limited by source IP and
+          # hosted runners share theirs. The token is minted for the run, so
+          # no secret is stored, and it lifts the ceiling a long way -- but
+          # codeload still throttles archive fetches under it, so the retry
+          # below is what actually makes this reliable.
           COMPOSER_AUTH: '{"github-oauth":{"github.com":"${{ secrets.GITHUB_TOKEN }}"}}'
-        run: composer install --no-interaction --prefer-dist --optimize-autoloader
+        run: |
+          for attempt in 1 2 3 4; do
+            if composer install --no-interaction --prefer-dist --optimize-autoloader; then
+              exit 0
+            fi
+            echo "::warning::Composer attempt $attempt hit codeload throttling; retrying."
+            # Whatever did come down stays in the cache directory, so each
+            # attempt asks for strictly less than the one before it.
+            sleep $((attempt * 20))
+          done
+
+          # Nothing left to try over HTTPS archives. Cloning is slower and
+          # rate limited separately, which is the entire point of falling
+          # back to it rather than failing the build.
+          echo "::warning::Falling back to installing from source."
+          composer install --no-interaction --prefer-source --optimize-autoloader
+
+      - name: Save the Composer cache
+        # Including the failure path: see the restore step above.
+        if: always() && steps.composer-restore.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ steps.composer-cache.outputs.dir }}
+          key: composer-${{ hashFiles('composer.lock') }}-${{ github.run_id }}
 
       - name: Install npm dependencies
         run: npm ci
