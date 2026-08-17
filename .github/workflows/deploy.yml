@@ -55,7 +55,28 @@ jobs:
           node-version: "22"
           cache: "npm"
 
+      # Second line of defence behind the token below: a warm cache downloads
+      # nothing at all, so a bad day at codeload cannot fail the build.
+      - name: Locate the Composer cache
+        id: composer-cache
+        run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
+
+      - name: Cache Composer packages
+        uses: actions/cache@v4
+        with:
+          path: ${{ steps.composer-cache.outputs.dir }}
+          key: composer-${{ hashFiles('composer.lock') }}
+          # A lock change should reuse the previous archives and fetch only
+          # what actually moved, rather than starting from empty.
+          restore-keys: composer-
+
       - name: Install Composer dependencies
+        env:
+          # Anonymous codeload downloads are rate limited per source IP, and
+          # hosted runners share theirs -- every dist archive came back 429.
+          # This token is minted for the workflow automatically and needs no
+          # secret; authenticated requests are counted against us alone.
+          COMPOSER_AUTH: '{"github-oauth":{"github.com":"${{ secrets.GITHUB_TOKEN }}"}}'
         run: composer install --no-interaction --prefer-dist --optimize-autoloader
 
       - name: Install npm dependencies
