@@ -149,6 +149,12 @@ return [
             'sitemap' => ['priority' => 0.7, 'changefreq' => 'monthly'],
         ],
 
+        'community.index' => [
+            'title' => 'Community Services | CorePathBPO',
+            'description' => 'Corporate social responsibility at CorePathBPO — the outreach, donation drives, and community programmes we run in Oroquieta City and Misamis Occidental.',
+            'sitemap' => ['priority' => 0.7, 'changefreq' => 'monthly'],
+        ],
+
         'blog.index' => [
             'title' => 'Blog | CorePathBPO',
             'description' => 'Insights on offshore staffing, outsourcing, and building dedicated teams — written by the CorePathBPO team.',

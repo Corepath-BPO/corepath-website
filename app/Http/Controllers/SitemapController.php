@@ -85,20 +85,24 @@ class SitemapController extends Controller
      */
     private function albumUrls(string $siteUrl): array
     {
-        if (! Route::has('life.show') || ! Schema::hasTable('gallery_albums')) {
+        if (! Schema::hasTable('gallery_albums')) {
             return [];
         }
 
         return GalleryAlbum::query()
             ->live()
             ->latest('id')
-            ->get(['slug', 'updated_at'])
+            ->get(['slug', 'category', 'updated_at'])
+            // An album's path depends on which public page it belongs to, so
+            // it is asked rather than assumed.
+            ->filter(fn (GalleryAlbum $album): bool => Route::has($album->category->showRouteName()))
             ->map(fn (GalleryAlbum $album): array => [
-                'loc' => $siteUrl.'/life-at-corepath/'.$album->slug,
+                'loc' => $siteUrl.parse_url($album->publicUrl(false), PHP_URL_PATH),
                 'lastmod' => $album->updated_at?->toDateString() ?? now()->toDateString(),
                 'changefreq' => 'yearly',
                 'priority' => '0.5',
             ])
+            ->values()
             ->all();
     }
 }

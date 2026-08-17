@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Head, Link, useForm } from '@inertiajs/vue3';
 import { Camera, ExternalLink, Images, Plus } from 'lucide-vue-next';
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 import InputError from '@/components/InputError.vue';
 import PageHeader from '@/components/PageHeader.vue';
 import { Badge } from '@/components/ui/badge';
@@ -20,7 +20,6 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { dashboard } from '@/routes';
 import * as adminGallery from '@/routes/admin/gallery';
-import * as life from '@/routes/life';
 
 type Album = {
     id: number;
@@ -33,21 +32,52 @@ type Album = {
     cover: string | null;
 };
 
-defineProps<{ albums: Album[]; maxPerUpload: number }>();
+type CategoryTab = { value: string; label: string; count: number };
+
+const props = defineProps<{
+    albums: Album[];
+    category: string;
+    categories: CategoryTab[];
+    publicUrl: string;
+    maxPerUpload: number;
+}>();
 
 defineOptions({
     layout: {
         breadcrumbs: [
             { title: 'Dashboard', href: dashboard() },
-            { title: 'Life at CorePath', href: adminGallery.index() },
+            { title: 'Photo Albums', href: adminGallery.index() },
         ],
     },
 });
+
+const activeCategory = computed<CategoryTab | undefined>(() =>
+    props.categories.find((tab) => tab.value === props.category),
+);
+
+/**
+ * Both public pages are photo albums with the same mechanics, so one screen
+ * manages them and the tab decides which page an album lands on.
+ */
+const copy = computed(() =>
+    props.category === 'csr'
+        ? {
+              description:
+                  'Photo albums for the public Community Services page — outreach, donation drives, and CSR activities.',
+              placeholder: 'e.g. Feeding Programme — Barangay Poblacion',
+          }
+        : {
+              description:
+                  'Photo albums for the public culture page — events, celebrations, and everyday life in the office.',
+              placeholder: 'e.g. Christmas Party 2026',
+          },
+);
 
 const dialogOpen = ref(false);
 
 const form = useForm({
     title: '',
+    category: props.category,
     description: '',
     event_date: '',
     is_published: false,
@@ -56,6 +86,9 @@ const form = useForm({
 const openCreate = (): void => {
     form.reset();
     form.clearErrors();
+    // The new album belongs to the tab it was created from, and the tab can
+    // have changed since this form was built.
+    form.category = props.category;
     dialogOpen.value = true;
 };
 
@@ -74,12 +107,12 @@ const formatDate = (iso: string): string =>
 </script>
 
 <template>
-    <Head title="Life at CorePath" />
+    <Head :title="activeCategory?.label ?? 'Photo Albums'" />
 
     <div class="flex flex-1 flex-col gap-6 p-4">
         <PageHeader
-            title="Life at CorePath"
-            description="Photo albums for the public culture page — events, celebrations, and everyday life in the office."
+            :title="activeCategory?.label ?? 'Photo Albums'"
+            :description="copy.description"
         >
             <template #actions>
                 <Button
@@ -87,7 +120,7 @@ const formatDate = (iso: string): string =>
                     variant="outline"
                     class="border-white/30 bg-white/10 text-white hover:bg-white/20 hover:text-white"
                 >
-                    <a :href="life.index.url()" target="_blank" rel="noopener">
+                    <a :href="publicUrl" target="_blank" rel="noopener">
                         <ExternalLink class="h-4 w-4" />
                         View page
                     </a>
@@ -99,6 +132,33 @@ const formatDate = (iso: string): string =>
             </template>
         </PageHeader>
 
+        <!--
+            Two public pages, one screen. The tab is the album's destination,
+            so it is picked before anything is uploaded rather than after.
+        -->
+        <div class="flex flex-wrap gap-2">
+            <Link
+                v-for="tab in categories"
+                :key="tab.value"
+                :href="
+                    adminGallery.index.url({ query: { category: tab.value } })
+                "
+                :class="[
+                    'inline-flex items-center gap-2 rounded-lg border px-3.5 py-2 text-sm font-medium transition',
+                    tab.value === category
+                        ? 'border-primary bg-primary/10 text-primary'
+                        : 'border-transparent bg-muted text-muted-foreground hover:bg-muted/70',
+                ]"
+            >
+                {{ tab.label }}
+                <span
+                    class="grid h-5 min-w-5 place-items-center rounded-full bg-background px-1.5 text-xs font-semibold"
+                >
+                    {{ tab.count }}
+                </span>
+            </Link>
+        </div>
+
         <div
             v-if="albums.length === 0"
             class="flex flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-sidebar-border/70 bg-card py-20 text-center dark:border-sidebar-border"
@@ -108,10 +168,12 @@ const formatDate = (iso: string): string =>
             >
                 <Camera class="h-5 w-5" />
             </div>
-            <p class="text-sm font-medium">No albums yet</p>
+            <p class="text-sm font-medium">
+                No {{ activeCategory?.label ?? '' }} albums yet
+            </p>
             <p class="max-w-sm text-sm text-muted-foreground">
-                Group photos into albums — a Christmas party, a team outing, an
-                office tour — and publish the ones you want the public to see.
+                Group photos into albums and publish the ones you want the
+                public to see.
             </p>
             <Button type="button" class="mt-2" @click="openCreate">
                 <Plus class="h-4 w-4" />
@@ -193,7 +255,9 @@ const formatDate = (iso: string): string =>
         <Dialog v-model:open="dialogOpen">
             <DialogContent class="sm:max-w-lg">
                 <DialogHeader>
-                    <DialogTitle>New album</DialogTitle>
+                    <DialogTitle>
+                        New {{ activeCategory?.label ?? '' }} album
+                    </DialogTitle>
                     <DialogDescription>
                         Name it first — you can add up to
                         {{ maxPerUpload }} photos at a time on the next screen.
@@ -206,9 +270,10 @@ const formatDate = (iso: string): string =>
                         <Input
                             id="album_title"
                             v-model="form.title"
-                            placeholder="e.g. Christmas Party 2026"
+                            :placeholder="copy.placeholder"
                         />
                         <InputError :message="form.errors.title" />
+                        <InputError :message="form.errors.category" />
                     </div>
 
                     <div class="grid gap-1.5">

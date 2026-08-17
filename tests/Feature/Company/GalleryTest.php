@@ -134,6 +134,7 @@ test('a site manager can create an album and lands on it to add photos', functio
     $this->actingAs($admin)
         ->post(route('admin.gallery.store'), [
             'title' => 'Christmas Party 2026',
+            'category' => 'life',
             'description' => 'A good night.',
             'event_date' => '2026-12-20',
         ])
@@ -150,7 +151,7 @@ test('album slugs stay unique', function () {
     GalleryAlbum::factory()->create(['title' => 'Team Outing', 'slug' => 'team-outing']);
 
     $this->actingAs(siteAdmin())
-        ->post(route('admin.gallery.store'), ['title' => 'Team Outing']);
+        ->post(route('admin.gallery.store'), ['title' => 'Team Outing', 'category' => 'life']);
 
     expect(GalleryAlbum::query()->latest('id')->first()->slug)->toBe('team-outing-2');
 });
@@ -357,11 +358,37 @@ test('deleting an album takes its photos and their files with it', function () {
 
     $this->actingAs(siteAdmin())
         ->delete(route('admin.gallery.destroy', $album))
-        ->assertRedirect(route('admin.gallery.index'));
+        ->assertRedirect(route('admin.gallery.index', ['category' => 'life']));
 
     expect(GalleryAlbum::count())->toBe(0);
     expect(GalleryImage::count())->toBe(0);
     Storage::disk('public')->assertMissing($path);
+});
+
+test('the admin screen lists one category at a time and counts both', function () {
+    albumWithPhotos(1, ['title' => 'Christmas Party']);
+    albumWithPhotos(1, ['title' => 'Feeding Programme', 'category' => 'csr']);
+
+    $this->actingAs(siteAdmin())
+        ->get(route('admin.gallery.index', ['category' => 'csr']))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->component('admin/gallery/Index')
+            ->has('albums', 1)
+            ->where('albums.0.title', 'Feeding Programme')
+            // Both tabs show their own total, whichever one is open.
+            ->where('categories.0.count', 1)
+            ->where('categories.1.count', 1)
+        );
+});
+
+test('an unrecognised category falls back rather than breaking the screen', function () {
+    albumWithPhotos(1, ['title' => 'Christmas Party']);
+
+    $this->actingAs(siteAdmin())
+        ->get(route('admin.gallery.index', ['category' => 'nonsense']))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page->where('category', 'life')->has('albums', 1));
 });
 
 test('published albums appear in the sitemap', function () {

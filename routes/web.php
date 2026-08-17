@@ -45,6 +45,7 @@ use App\Http\Controllers\AnnouncementController;
 use App\Http\Controllers\AssetRequestController;
 use App\Http\Controllers\BlogController;
 use App\Http\Controllers\CareerController as PublicCareerController;
+use App\Http\Controllers\CommunityController;
 use App\Http\Controllers\CompanyPolicyController;
 use App\Http\Controllers\ConsultationController as PublicConsultationController;
 use App\Http\Controllers\DashboardController;
@@ -98,6 +99,8 @@ Route::middleware('track.pageview')->group(function () {
     Route::get('/wall-of-fame', WallOfFameController::class)->name('wall-of-fame');
     Route::get('/life-at-corepath', [LifeController::class, 'index'])->name('life.index');
     Route::get('/life-at-corepath/{album:slug}', [LifeController::class, 'show'])->name('life.show');
+    Route::get('/community-services', [CommunityController::class, 'index'])->name('community.index');
+    Route::get('/community-services/{album:slug}', [CommunityController::class, 'show'])->name('community.show');
     Route::get('/blog', [BlogController::class, 'index'])->name('blog.index');
     Route::get('/blog/{post:slug}', [BlogController::class, 'show'])->name('blog.show');
     Route::get('/careers', [PublicCareerController::class, 'index'])->name('careers.index');

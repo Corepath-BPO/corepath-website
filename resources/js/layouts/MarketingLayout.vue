@@ -30,6 +30,7 @@ import {
 } from '@/routes';
 import * as blog from '@/routes/blog';
 import * as careers from '@/routes/careers';
+import * as community from '@/routes/community';
 import * as life from '@/routes/life';
 
 const props = withDefaults(
@@ -100,6 +101,12 @@ const navItems = computed<NavEntry[]>(() => [
                 label: 'Wall of Fame',
                 href: wallOfFame.url(),
                 description: 'The colleagues we recognise, month after month.',
+            },
+            {
+                label: 'Community Services',
+                href: community.index.url(),
+                description:
+                    'Our CSR work — outreach and programmes in the province.',
             },
         ],
     },
@@ -448,6 +455,9 @@ onUnmounted(() => {
                                 >Life at CorePath</Link
                             >
                             <Link :href="wallOfFame.url()">Wall of Fame</Link>
+                            <Link :href="community.index.url()"
+                                >Community Services</Link
+                            >
                             <Link :href="howItWorks.url()">How It Works</Link>
                             <Link :href="faq.url()">FAQ</Link>
                         </div>

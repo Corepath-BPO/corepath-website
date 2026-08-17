@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\GalleryCategory;
 use Database\Factories\GalleryAlbumFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
@@ -14,6 +15,7 @@ use Illuminate\Support\Str;
 #[Fillable([
     'title',
     'slug',
+    'category',
     'description',
     'event_date',
     'is_published',
@@ -30,6 +32,7 @@ class GalleryAlbum extends Model
     protected function casts(): array
     {
         return [
+            'category' => GalleryCategory::class,
             'event_date' => 'date:Y-m-d',
             'is_published' => 'boolean',
         ];
@@ -67,6 +70,28 @@ class GalleryAlbum extends Model
     public function scopeLive(Builder $query): void
     {
         $query->where('is_published', true)->has('images');
+    }
+
+    /**
+     * Albums belonging to one of the public pages.
+     *
+     * Slugs are unique across the whole table rather than per category, so an
+     * outreach album asked for under /life-at-corepath has to miss here rather
+     * than render on the wrong page under the wrong breadcrumbs.
+     *
+     * @param  Builder<GalleryAlbum>  $query
+     */
+    public function scopeOfCategory(Builder $query, GalleryCategory $category): void
+    {
+        $query->where('category', $category);
+    }
+
+    /**
+     * The public URL this album lives at, which depends on its category.
+     */
+    public function publicUrl(bool $absolute = true): string
+    {
+        return route($this->category->showRouteName(), $this, $absolute);
     }
 
     /**

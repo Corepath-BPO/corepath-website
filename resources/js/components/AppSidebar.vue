@@ -331,7 +331,7 @@ const websiteNavItems: NavItem[] = [
     },
     { title: 'Blog', href: adminPosts.index(), icon: Newspaper },
     {
-        title: 'Life at CorePath',
+        title: 'Photo Albums',
         href: adminGallery.index(),
         icon: Images,
     },

@@ -2,9 +2,11 @@
 
 namespace App\Http\Requests;
 
+use App\Enums\GalleryCategory;
 use App\Enums\Module;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class StoreGalleryAlbumRequest extends FormRequest
 {
@@ -20,6 +22,7 @@ class StoreGalleryAlbumRequest extends FormRequest
     {
         return [
             'title' => ['required', 'string', 'max:120'],
+            'category' => ['required', Rule::enum(GalleryCategory::class)],
             'description' => ['nullable', 'string', 'max:2000'],
             'event_date' => ['nullable', 'date'],
             'is_published' => ['boolean'],

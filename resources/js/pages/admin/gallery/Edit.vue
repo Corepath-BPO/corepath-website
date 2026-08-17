@@ -15,13 +15,19 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
 import { useConfirm } from '@/composables/useConfirm';
 import { dashboard } from '@/routes';
 import * as adminGallery from '@/routes/admin/gallery';
 import * as galleryPhotos from '@/routes/admin/gallery/photos';
-import * as life from '@/routes/life';
 
 type Photo = {
     id: number;
@@ -36,11 +42,15 @@ const props = defineProps<{
         id: number;
         title: string;
         slug: string;
+        category: string;
+        category_label: string;
+        public_url: string;
         description: string | null;
         event_date: string | null;
         is_published: boolean;
         photos: Photo[];
     };
+    categories: { value: string; label: string }[];
     maxPerUpload: number;
 }>();
 
@@ -48,16 +58,22 @@ defineOptions({
     layout: {
         breadcrumbs: [
             { title: 'Dashboard', href: dashboard() },
-            { title: 'Life at CorePath', href: adminGallery.index() },
+            { title: 'Photo Albums', href: adminGallery.index() },
         ],
     },
 });
 
 const { confirm } = useConfirm();
 
+/** Back to the tab this album lives on, not whichever one opens by default. */
+const indexUrl = computed(() =>
+    adminGallery.index.url({ query: { category: props.album.category } }),
+);
+
 // --- Album details ---
 const details = useForm({
     title: props.album.title,
+    category: props.album.category,
     description: props.album.description ?? '',
     event_date: props.album.event_date ?? '',
     is_published: props.album.is_published,
@@ -197,7 +213,7 @@ const canPublish = computed(() => props.album.photos.length > 0);
         <div class="flex flex-wrap items-center justify-between gap-3">
             <div class="flex items-center gap-3">
                 <Button as-child variant="ghost" size="icon">
-                    <Link :href="adminGallery.index().url">
+                    <Link :href="indexUrl">
                         <ArrowLeft class="h-4 w-4" />
                     </Link>
                 </Button>
@@ -216,17 +232,16 @@ const canPublish = computed(() => props.album.photos.length > 0);
                         >
                             {{ album.is_published ? 'Published' : 'Draft' }}
                         </Badge>
+                        <Badge variant="outline" class="ml-1">
+                            {{ album.category_label }}
+                        </Badge>
                     </p>
                 </div>
             </div>
 
             <div class="flex flex-wrap gap-2">
                 <Button as-child variant="outline">
-                    <a
-                        :href="life.show(album.slug).url"
-                        target="_blank"
-                        rel="noopener"
-                    >
+                    <a :href="album.public_url" target="_blank" rel="noopener">
                         <ExternalLink class="h-4 w-4" />
                         Preview
                     </a>
@@ -252,6 +267,29 @@ const canPublish = computed(() => props.album.photos.length > 0);
                         <Label for="title">Title</Label>
                         <Input id="title" v-model="details.title" />
                         <InputError :message="details.errors.title" />
+                    </div>
+
+                    <div class="grid gap-1.5">
+                        <Label for="category">Public page</Label>
+                        <Select id="category" v-model="details.category">
+                            <SelectTrigger>
+                                <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                                <SelectItem
+                                    v-for="option in categories"
+                                    :key="option.value"
+                                    :value="option.value"
+                                >
+                                    {{ option.label }}
+                                </SelectItem>
+                            </SelectContent>
+                        </Select>
+                        <p class="text-xs text-muted-foreground">
+                            Which page this album is listed on. Changing it
+                            moves the album's public URL with it.
+                        </p>
+                        <InputError :message="details.errors.category" />
                     </div>
 
                     <div class="grid gap-1.5">
