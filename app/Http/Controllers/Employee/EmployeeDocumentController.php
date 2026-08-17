@@ -7,6 +7,7 @@ use App\Http\Requests\StoreEmployeeDocumentRequest;
 use App\Models\Employee;
 use App\Models\EmployeeDocument;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -41,14 +42,18 @@ class EmployeeDocumentController extends Controller
         return Storage::disk('local')->download($document->file_path, $document->original_name);
     }
 
-    public function destroy(EmployeeDocument $document, ?Employee $employee = null): RedirectResponse
+    public function destroy(Employee $employee, EmployeeDocument $document): RedirectResponse
     {
-        $employee ??= $document->employee;
         $this->authorize('update', $employee);
         abort_unless($document->employee_id === $employee->id, 404);
 
         $document->delete();
 
         return back();
+    }
+
+    public function destroyOwn(Request $request, EmployeeDocument $document): RedirectResponse
+    {
+        return $this->destroy($request->user()->employee, $document);
     }
 }

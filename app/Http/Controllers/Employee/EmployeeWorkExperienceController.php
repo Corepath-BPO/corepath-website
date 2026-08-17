@@ -8,6 +8,7 @@ use App\Http\Requests\UpdateEmployeeWorkExperienceRequest;
 use App\Models\Employee;
 use App\Models\EmployeeWorkExperience;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 
 class EmployeeWorkExperienceController extends Controller
 {
@@ -21,9 +22,15 @@ class EmployeeWorkExperienceController extends Controller
         return back();
     }
 
-    public function update(UpdateEmployeeWorkExperienceRequest $request, EmployeeWorkExperience $workExperience, ?Employee $employee = null): RedirectResponse
+    /**
+     * The admin routes nest the row under {employee}, so both models are
+     * declared in URI order. Implicit binding reads this signature to know
+     * what to bind, and the dispatcher then passes the bound models
+     * positionally -- a trailing optional {employee} would be handed in
+     * first and bound to the wrong argument.
+     */
+    public function update(UpdateEmployeeWorkExperienceRequest $request, Employee $employee, EmployeeWorkExperience $workExperience): RedirectResponse
     {
-        $employee ??= $workExperience->employee;
         $this->authorize('update', $employee);
         abort_unless($workExperience->employee_id === $employee->id, 404);
 
@@ -32,14 +39,26 @@ class EmployeeWorkExperienceController extends Controller
         return back();
     }
 
-    public function destroy(EmployeeWorkExperience $workExperience, ?Employee $employee = null): RedirectResponse
+    /**
+     * The self route carries no {employee}; it is always the caller's own.
+     */
+    public function updateOwn(UpdateEmployeeWorkExperienceRequest $request, EmployeeWorkExperience $workExperience): RedirectResponse
     {
-        $employee ??= $workExperience->employee;
+        return $this->update($request, $request->user()->employee, $workExperience);
+    }
+
+    public function destroy(Employee $employee, EmployeeWorkExperience $workExperience): RedirectResponse
+    {
         $this->authorize('update', $employee);
         abort_unless($workExperience->employee_id === $employee->id, 404);
 
         $workExperience->delete();
 
         return back();
+    }
+
+    public function destroyOwn(Request $request, EmployeeWorkExperience $workExperience): RedirectResponse
+    {
+        return $this->destroy($request->user()->employee, $workExperience);
     }
 }

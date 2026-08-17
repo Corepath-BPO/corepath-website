@@ -8,6 +8,7 @@ use App\Http\Requests\UpdateEmployeeTrainingRequest;
 use App\Models\Employee;
 use App\Models\EmployeeTraining;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 
 class EmployeeTrainingController extends Controller
 {
@@ -21,9 +22,14 @@ class EmployeeTrainingController extends Controller
         return back();
     }
 
-    public function update(UpdateEmployeeTrainingRequest $request, EmployeeTraining $training, ?Employee $employee = null): RedirectResponse
+    /**
+     * Both models are declared in URI order: implicit binding reads this
+     * signature, and the dispatcher then passes the bound models
+     * positionally, so a trailing optional {employee} binds to the wrong
+     * argument on the admin routes.
+     */
+    public function update(UpdateEmployeeTrainingRequest $request, Employee $employee, EmployeeTraining $training): RedirectResponse
     {
-        $employee ??= $training->employee;
         $this->authorize('update', $employee);
         abort_unless($training->employee_id === $employee->id, 404);
 
@@ -32,14 +38,26 @@ class EmployeeTrainingController extends Controller
         return back();
     }
 
-    public function destroy(EmployeeTraining $training, ?Employee $employee = null): RedirectResponse
+    /**
+     * The self route carries no {employee}; it is always the caller's own.
+     */
+    public function updateOwn(UpdateEmployeeTrainingRequest $request, EmployeeTraining $training): RedirectResponse
     {
-        $employee ??= $training->employee;
+        return $this->update($request, $request->user()->employee, $training);
+    }
+
+    public function destroy(Employee $employee, EmployeeTraining $training): RedirectResponse
+    {
         $this->authorize('update', $employee);
         abort_unless($training->employee_id === $employee->id, 404);
 
         $training->delete();
 
         return back();
+    }
+
+    public function destroyOwn(Request $request, EmployeeTraining $training): RedirectResponse
+    {
+        return $this->destroy($request->user()->employee, $training);
     }
 }

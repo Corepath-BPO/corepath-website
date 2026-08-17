@@ -162,3 +162,18 @@ it('ignores the retired salary and government service fields', function (): void
     expect($experience->salary_grade_step)->toBeNull();
     expect($experience->is_government_service)->toBeFalse();
 });
+
+it('lets an admin edit a work experience row for any employee', function (): void {
+    $employee = Employee::factory()->newHire()->create();
+    $admin = User::factory()->create(['is_admin' => true]);
+    $experience = $employee->workExperiences()->create(workExperiencePayload());
+
+    $this->actingAs($admin)
+        ->put(
+            route('admin.staff.work-experiences.update', [$employee, $experience]),
+            workExperiencePayload(['position_title' => 'Principal Engineer']),
+        )
+        ->assertRedirect();
+
+    expect($experience->fresh()->position_title)->toBe('Principal Engineer');
+});

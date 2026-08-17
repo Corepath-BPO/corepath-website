@@ -8,6 +8,7 @@ use App\Http\Requests\UpdateEmployeeSkillRequest;
 use App\Models\Employee;
 use App\Models\EmployeeSkill;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 
 class EmployeeSkillController extends Controller
 {
@@ -21,9 +22,14 @@ class EmployeeSkillController extends Controller
         return back();
     }
 
-    public function update(UpdateEmployeeSkillRequest $request, EmployeeSkill $skill, ?Employee $employee = null): RedirectResponse
+    /**
+     * Both models are declared in URI order: implicit binding reads this
+     * signature, and the dispatcher then passes the bound models
+     * positionally, so a trailing optional {employee} binds to the wrong
+     * argument on the admin routes.
+     */
+    public function update(UpdateEmployeeSkillRequest $request, Employee $employee, EmployeeSkill $skill): RedirectResponse
     {
-        $employee ??= $skill->employee;
         $this->authorize('update', $employee);
         abort_unless($skill->employee_id === $employee->id, 404);
 
@@ -32,14 +38,26 @@ class EmployeeSkillController extends Controller
         return back();
     }
 
-    public function destroy(EmployeeSkill $skill, ?Employee $employee = null): RedirectResponse
+    /**
+     * The self route carries no {employee}; it is always the caller's own.
+     */
+    public function updateOwn(UpdateEmployeeSkillRequest $request, EmployeeSkill $skill): RedirectResponse
     {
-        $employee ??= $skill->employee;
+        return $this->update($request, $request->user()->employee, $skill);
+    }
+
+    public function destroy(Employee $employee, EmployeeSkill $skill): RedirectResponse
+    {
         $this->authorize('update', $employee);
         abort_unless($skill->employee_id === $employee->id, 404);
 
         $skill->delete();
 
         return back();
+    }
+
+    public function destroyOwn(Request $request, EmployeeSkill $skill): RedirectResponse
+    {
+        return $this->destroy($request->user()->employee, $skill);
     }
 }

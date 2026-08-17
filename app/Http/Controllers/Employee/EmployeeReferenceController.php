@@ -8,6 +8,7 @@ use App\Http\Requests\UpdateEmployeeReferenceRequest;
 use App\Models\Employee;
 use App\Models\EmployeeReference;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 
 class EmployeeReferenceController extends Controller
 {
@@ -21,9 +22,14 @@ class EmployeeReferenceController extends Controller
         return back();
     }
 
-    public function update(UpdateEmployeeReferenceRequest $request, EmployeeReference $reference, ?Employee $employee = null): RedirectResponse
+    /**
+     * Both models are declared in URI order: implicit binding reads this
+     * signature, and the dispatcher then passes the bound models
+     * positionally, so a trailing optional {employee} binds to the wrong
+     * argument on the admin routes.
+     */
+    public function update(UpdateEmployeeReferenceRequest $request, Employee $employee, EmployeeReference $reference): RedirectResponse
     {
-        $employee ??= $reference->employee;
         $this->authorize('update', $employee);
         abort_unless($reference->employee_id === $employee->id, 404);
 
@@ -32,14 +38,26 @@ class EmployeeReferenceController extends Controller
         return back();
     }
 
-    public function destroy(EmployeeReference $reference, ?Employee $employee = null): RedirectResponse
+    /**
+     * The self route carries no {employee}; it is always the caller's own.
+     */
+    public function updateOwn(UpdateEmployeeReferenceRequest $request, EmployeeReference $reference): RedirectResponse
     {
-        $employee ??= $reference->employee;
+        return $this->update($request, $request->user()->employee, $reference);
+    }
+
+    public function destroy(Employee $employee, EmployeeReference $reference): RedirectResponse
+    {
         $this->authorize('update', $employee);
         abort_unless($reference->employee_id === $employee->id, 404);
 
         $reference->delete();
 
         return back();
+    }
+
+    public function destroyOwn(Request $request, EmployeeReference $reference): RedirectResponse
+    {
+        return $this->destroy($request->user()->employee, $reference);
     }
 }
