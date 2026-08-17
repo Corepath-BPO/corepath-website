@@ -44,6 +44,8 @@ use App\Support\LeaveCreditPayload;
 use App\Support\LeaveLedger;
 use App\Support\Timesheet;
 use Barryvdh\DomPDF\Facade\Pdf;
+use Carbon\CarbonImmutable;
+use Carbon\CarbonInterface;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response as HttpResponse;
@@ -511,14 +513,18 @@ class StaffController extends Controller
      * reinstated. An existing date is never overwritten -- editing an
      * inactive employee's phone number would otherwise move their departure
      * to today and silently rewrite the turnover chart.
+     *
+     * Typed against CarbonInterface: the app runs on CarbonImmutable, so the
+     * already-separated branch hands back the cast attribute rather than a
+     * mutable Carbon.
      */
-    private function separationDate(Employee $employee, EmploymentStatus $status): ?Carbon
+    private function separationDate(Employee $employee, EmploymentStatus $status): ?CarbonInterface
     {
         if ($status === EmploymentStatus::Active) {
             return null;
         }
 
-        return $employee->separated_on ?? Carbon::today();
+        return $employee->separated_on ?? CarbonImmutable::today();
     }
 
     /**

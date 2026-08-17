@@ -408,13 +408,15 @@ it('stamps a leaving date when a staff member stops being active', function (): 
     Carbon::setTestNow('2026-09-01');
 
     $this->actingAs($admin)
-        ->put(route('admin.staff.update', $employee), $payload('resigned'));
+        ->put(route('admin.staff.update', $employee), $payload('resigned'))
+        ->assertRedirect();
 
     expect($employee->fresh()->separated_on->toDateString())->toBe('2026-07-15');
 
     // Reinstated, so there is no leaving date any more.
     $this->actingAs($admin)
-        ->put(route('admin.staff.update', $employee), $payload('active'));
+        ->put(route('admin.staff.update', $employee), $payload('active'))
+        ->assertRedirect();
 
     expect($employee->fresh()->separated_on)->toBeNull();
 });
