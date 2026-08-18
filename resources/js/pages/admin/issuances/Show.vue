@@ -1,8 +1,11 @@
 <script setup lang="ts">
-import { Head, useForm } from '@inertiajs/vue3';
-import { FileDown, Undo2 } from 'lucide-vue-next';
-import { ref } from 'vue';
-import { returnItem } from '@/actions/App/Http/Controllers/Admin/IssuanceController';
+import { Head, router, useForm } from '@inertiajs/vue3';
+import { FileDown, Trash2, Undo2 } from 'lucide-vue-next';
+import { computed, ref } from 'vue';
+import {
+    destroy,
+    returnItem,
+} from '@/actions/App/Http/Controllers/Admin/IssuanceController';
 import InputError from '@/components/InputError.vue';
 import PageHeader from '@/components/PageHeader.vue';
 import { Button } from '@/components/ui/button';
@@ -22,8 +25,11 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
+import { useConfirm } from '@/composables/useConfirm';
 import { dashboard } from '@/routes';
 import * as adminIssuances from '@/routes/admin/issuances';
+
+const { confirm } = useConfirm();
 
 type Option = { value: string; label: string };
 
@@ -111,6 +117,30 @@ const submitReturn = () => {
     );
 };
 
+// An acknowledged issuance carries the employee's signature, so the warning
+// spells that out rather than blocking the delete.
+const isSigned = computed(
+    () =>
+        props.issuance.status === 'acknowledged' ||
+        props.issuance.status === 'returned',
+);
+
+const remove = async () => {
+    const ok = await confirm({
+        title: 'Delete issuance?',
+        message: isSigned.value
+            ? `This issuance was signed by ${props.issuance.employee_name ?? 'the employee'}. Deleting it destroys the signed agreement and its signatures for good. Its assets return to the available pool and any accounts granted with it are removed.`
+            : `Delete the issuance for ${props.issuance.employee_name ?? 'this employee'}? Its assets return to the available pool and any accounts granted with it are removed.`,
+        confirmLabel: 'Delete',
+    });
+
+    if (!ok) {
+        return;
+    }
+
+    router.delete(destroy.url(props.issuance.id));
+};
+
 defineOptions({
     layout: {
         breadcrumbs: [
@@ -148,6 +178,10 @@ defineOptions({
                         <FileDown class="h-4 w-4" />
                         Agreement PDF
                     </a>
+                </Button>
+                <Button type="button" variant="destructive" @click="remove">
+                    <Trash2 class="h-4 w-4" />
+                    Delete
                 </Button>
             </template>
         </PageHeader>

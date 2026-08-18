@@ -462,6 +462,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::get('issuances/{issuance}', [IssuanceController::class, 'show'])->name('issuances.show');
             Route::get('issuances/{issuance}/agreement', [IssuanceController::class, 'agreement'])->name('issuances.agreement');
             Route::post('issuances/{issuance}/items/{item}/return', [IssuanceController::class, 'returnItem'])->name('issuances.items.return');
+            Route::delete('issuances/{issuance}', [IssuanceController::class, 'destroy'])->name('issuances.destroy');
 
             Route::get('requests', [AdminAssetRequestController::class, 'index'])->name('requests.index');
             Route::post('requests/{assetRequest}/approve', [AdminAssetRequestController::class, 'approve'])->name('requests.approve');

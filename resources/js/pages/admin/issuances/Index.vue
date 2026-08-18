@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { Head, Link } from '@inertiajs/vue3';
-import { ClipboardList, Eye, Plus } from 'lucide-vue-next';
+import { Head, Link, router } from '@inertiajs/vue3';
+import { ClipboardList, Eye, Plus, Trash2 } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
+import { destroy } from '@/actions/App/Http/Controllers/Admin/IssuanceController';
 import PageHeader from '@/components/PageHeader.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -12,8 +13,11 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
+import { useConfirm } from '@/composables/useConfirm';
 import { dashboard } from '@/routes';
 import * as adminIssuances from '@/routes/admin/issuances';
+
+const { confirm } = useConfirm();
 
 type Issuance = {
     id: number;
@@ -61,6 +65,27 @@ const filtered = computed(() => {
         return (issuance.employee_name ?? '').toLowerCase().includes(term);
     });
 });
+
+// An acknowledged issuance carries the employee's signature, so the warning
+// spells that out rather than blocking the delete.
+const isSigned = (issuance: Issuance) =>
+    issuance.status === 'acknowledged' || issuance.status === 'returned';
+
+const remove = async (issuance: Issuance) => {
+    const ok = await confirm({
+        title: 'Delete issuance?',
+        message: isSigned(issuance)
+            ? `This issuance was signed by ${issuance.employee_name ?? 'the employee'}. Deleting it destroys the signed agreement and its signatures for good. Its assets return to the available pool and any accounts granted with it are removed.`
+            : `Delete the issuance for ${issuance.employee_name ?? 'this employee'}? Its assets return to the available pool and any accounts granted with it are removed.`,
+        confirmLabel: 'Delete',
+    });
+
+    if (!ok) {
+        return;
+    }
+
+    router.delete(destroy.url(issuance.id), { preserveScroll: true });
+};
 
 defineOptions({
     layout: {
@@ -184,7 +209,7 @@ defineOptions({
                                 </span>
                             </td>
                             <td class="px-5 py-3">
-                                <div class="flex justify-end">
+                                <div class="flex justify-end gap-2">
                                     <Button
                                         as-child
                                         variant="outline"
@@ -198,6 +223,15 @@ defineOptions({
                                             <Eye class="h-4 w-4" />
                                             View
                                         </Link>
+                                    </Button>
+                                    <Button
+                                        type="button"
+                                        variant="destructive"
+                                        size="sm"
+                                        title="Delete issuance"
+                                        @click="remove(issuance)"
+                                    >
+                                        <Trash2 class="h-4 w-4" />
                                     </Button>
                                 </div>
                             </td>

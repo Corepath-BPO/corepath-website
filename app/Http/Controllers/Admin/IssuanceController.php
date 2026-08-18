@@ -235,6 +235,45 @@ class IssuanceController extends Controller
         return to_route('admin.issuances.show', $issuance);
     }
 
+    /**
+     * Delete an issuance at any status. An acknowledged agreement is a signed
+     * record, so the page confirms that before the request reaches here.
+     */
+    public function destroy(Issuance $issuance): RedirectResponse
+    {
+        DB::transaction(function () use ($issuance): void {
+            $issuance->load('items.asset');
+
+            foreach ($issuance->items as $item) {
+                if ($item->returned_at === null && $item->asset?->status === AssetStatus::Assigned) {
+                    $item->asset->update(['status' => AssetStatus::Available]);
+                }
+            }
+
+            $issuance->accounts()->delete();
+
+            AssetRequest::query()
+                ->where('issuance_id', $issuance->id)
+                ->update([
+                    'status' => RequestStatus::Approved,
+                    'issuance_id' => null,
+                ]);
+
+            $this->deleteSignature($issuance->issuer_signature_path);
+            $this->deleteSignature($issuance->employee_signature_path);
+
+            $issuance->items()->delete();
+            $issuance->delete();
+        });
+
+        Inertia::flash('toast', [
+            'type' => 'success',
+            'message' => __('Issuance deleted.'),
+        ]);
+
+        return to_route('admin.issuances.index');
+    }
+
     public function agreement(Issuance $issuance): HttpResponse
     {
         $issuance->load([
@@ -271,6 +310,13 @@ class IssuanceController extends Controller
         }
 
         return 'data:image/png;base64,'.base64_encode((string) Storage::disk('local')->get($path));
+    }
+
+    private function deleteSignature(?string $path): void
+    {
+        if ($path !== null && Storage::disk('local')->exists($path)) {
+            Storage::disk('local')->delete($path);
+        }
     }
 
     /**
