@@ -4,13 +4,19 @@ namespace App\Mail;
 
 use App\Models\JobApplication;
 use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Str;
 
-class NewJobApplicationMail extends Mailable
+/**
+ * Queued, for the same reason the applicant's acknowledgement is: it is sent
+ * from the public apply form, and a mail outage must not fail a submission the
+ * applicant has already completed and we have already stored.
+ */
+class NewJobApplicationMail extends Mailable implements ShouldQueue
 {
     use Queueable, SerializesModels;
 

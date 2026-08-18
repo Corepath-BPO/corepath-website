@@ -4,6 +4,7 @@ use App\Enums\ApplicationActivity;
 use App\Enums\ApplicationDocumentType;
 use App\Enums\ApplicationSource;
 use App\Enums\PreferredContactMethod;
+use App\Http\Requests\StoreJobApplicationRequest;
 use App\Jobs\ScreenJobApplication;
 use App\Mail\ApplicationReceivedMail;
 use App\Mail\NewJobApplicationMail;
@@ -94,17 +95,17 @@ test('every recruiter is notified, and nobody else', function () {
 
     $this->post(route('careers.apply', $posting), applicationPayload());
 
-    Mail::assertSent(NewJobApplicationMail::class, 2);
+    Mail::assertQueued(NewJobApplicationMail::class, 2);
 
     foreach ([$recruiter, $alsoRecruiter] as $notified) {
-        Mail::assertSent(
+        Mail::assertQueued(
             NewJobApplicationMail::class,
             fn (NewJobApplicationMail $mail) => $mail->hasTo($notified->email),
         );
     }
 
     foreach ([$hrOnly, $staff] as $excluded) {
-        Mail::assertNotSent(
+        Mail::assertNotQueued(
             NewJobApplicationMail::class,
             fn (NewJobApplicationMail $mail) => $mail->hasTo($excluded->email),
         );
@@ -118,7 +119,7 @@ test('recruiters are mailed separately so their addresses are not disclosed', fu
     $this->post(route('careers.apply', $posting), applicationPayload());
 
     // Three separate messages, not one with three names in the To: header.
-    Mail::assertSent(NewJobApplicationMail::class, 3);
+    Mail::assertQueued(NewJobApplicationMail::class, 3);
 });
 
 test('an application is still stored when there is no recruiter to notify', function () {
@@ -130,7 +131,7 @@ test('an application is still stored when there is no recruiter to notify', func
 
     // Nobody holds the Recruitment module, so no recruiter copy goes out --
     // but the applicant is still acknowledged.
-    Mail::assertNotSent(NewJobApplicationMail::class);
+    Mail::assertNotQueued(NewJobApplicationMail::class);
     Mail::assertQueued(ApplicationReceivedMail::class);
 });
 
@@ -401,6 +402,55 @@ test('application requires a pdf resume and core fields', function () {
     ]))->assertSessionHasErrors(['full_name', 'email', 'current_address', 'resume']);
 
     expect(JobApplication::query()->count())->toBe(0);
+});
+
+test('an oversize file is refused in megabytes, the unit the applicant counts in', function () {
+    $posting = JobPosting::factory()->create();
+    $overLimit = StoreJobApplicationRequest::MAX_FILE_KILOBYTES + 1;
+
+    $this->post(route('careers.apply', $posting), applicationPayload([
+        'resume' => UploadedFile::fake()->create('resume.pdf', $overLimit, 'application/pdf'),
+        'documents' => [
+            ['type' => ApplicationDocumentType::Certification->value, 'file' => UploadedFile::fake()->create('prc.jpg', $overLimit, 'image/jpeg')],
+        ],
+    ]))->assertSessionHasErrors([
+        // Not "must not be greater than 5120 kilobytes", which is the file
+        // manager's number in nobody's unit.
+        'resume' => 'Your resume must be '.StoreJobApplicationRequest::maxFileMegabytes().' MB or smaller.',
+        'documents.0.file' => 'Each supporting document must be '.StoreJobApplicationRequest::maxFileMegabytes().' MB or smaller.',
+    ]);
+
+    expect(JobApplication::query()->count())->toBe(0);
+});
+
+test('more supporting documents than the form allows are refused', function () {
+    $posting = JobPosting::factory()->create();
+
+    $documents = array_fill(0, StoreJobApplicationRequest::MAX_DOCUMENTS + 1, [
+        'type' => ApplicationDocumentType::Other->value,
+        'file' => UploadedFile::fake()->create('extra.pdf', 20, 'application/pdf'),
+    ]);
+
+    $this->post(route('careers.apply', $posting), applicationPayload(['documents' => $documents]))
+        ->assertSessionHasErrors([
+            'documents' => 'You may attach up to '.StoreJobApplicationRequest::MAX_DOCUMENTS.' supporting documents.',
+        ]);
+
+    expect(JobApplication::query()->count())->toBe(0);
+});
+
+test('the form is told the limits it has to enforce', function () {
+    $posting = JobPosting::factory()->create();
+
+    // The form states these to the applicant and refuses an oversize file as
+    // it is chosen. Sending them rather than hard-coding them in the page is
+    // what keeps that check in step with the rules that will judge it.
+    $this->get(route('careers.apply.form', $posting))
+        ->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('limits.max_file_megabytes', StoreJobApplicationRequest::maxFileMegabytes())
+            ->where('limits.max_documents', StoreJobApplicationRequest::MAX_DOCUMENTS)
+            ->etc(),
+        );
 });
 
 test('cannot apply to a draft posting', function () {

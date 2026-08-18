@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Enums\ApplicationDocumentType;
 use App\Enums\ApplicationSource;
 use App\Enums\PreferredContactMethod;
+use App\Http\Requests\StoreJobApplicationRequest;
 use App\Models\JobPosting;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -82,6 +83,13 @@ class CareerController extends Controller
                     'value' => $t->value,
                     'label' => $t->label(),
                 ]),
+            // Stated on the form and enforced as each file is chosen, so an
+            // oversize attachment is refused before the upload rather than
+            // after it. Read from the request class so the two cannot drift.
+            'limits' => [
+                'max_file_megabytes' => StoreJobApplicationRequest::maxFileMegabytes(),
+                'max_documents' => StoreJobApplicationRequest::MAX_DOCUMENTS,
+            ],
             // Set for the one render that follows a submission, which is what
             // raises the confirmation dialog.
             'justSubmitted' => (bool) session('application_submitted'),

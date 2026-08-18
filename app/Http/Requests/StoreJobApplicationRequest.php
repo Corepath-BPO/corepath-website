@@ -12,6 +12,19 @@ use Illuminate\Validation\Rule;
 class StoreJobApplicationRequest extends FormRequest
 {
     /**
+     * The ceiling on every file the form accepts, and on how many supporting
+     * documents may come with one application.
+     *
+     * Public because the apply form states both up front and enforces the size
+     * as the file is chosen: the server rejects an oversize attachment either
+     * way, but only one of those two answers arrives before the applicant has
+     * spent their upload on it.
+     */
+    public const MAX_FILE_KILOBYTES = 5120;
+
+    public const MAX_DOCUMENTS = 10;
+
+    /**
      * A posting that is not open accepts nothing, so it is checked here rather
      * than in the controller: validation runs first, and a closed posting would
      * otherwise answer a malformed application with a field-by-field list of
@@ -81,12 +94,12 @@ class StoreJobApplicationRequest extends FormRequest
     private function documentRules(): array
     {
         return [
-            'resume' => ['required', 'file', 'mimes:pdf', 'max:5120'],
-            'documents' => ['nullable', 'array', 'max:10'],
+            'resume' => ['required', 'file', 'mimes:pdf', 'max:'.self::MAX_FILE_KILOBYTES],
+            'documents' => ['nullable', 'array', 'max:'.self::MAX_DOCUMENTS],
             'documents.*.type' => ['required', Rule::enum(ApplicationDocumentType::class)],
             // Supporting documents allow images because certificates and IDs
             // are routinely photographed rather than scanned to PDF.
-            'documents.*.file' => ['required', 'file', 'mimes:pdf,doc,docx,jpg,jpeg,png', 'max:5120'],
+            'documents.*.file' => ['required', 'file', 'mimes:pdf,doc,docx,jpg,jpeg,png', 'max:'.self::MAX_FILE_KILOBYTES],
         ];
     }
 
@@ -129,6 +142,14 @@ class StoreJobApplicationRequest extends FormRequest
     }
 
     /**
+     * The file ceiling as the form states it to the applicant.
+     */
+    public static function maxFileMegabytes(): int
+    {
+        return intdiv(self::MAX_FILE_KILOBYTES, 1024);
+    }
+
+    /**
      * @return array<string, string>
      */
     public function attributes(): array
@@ -159,6 +180,11 @@ class StoreJobApplicationRequest extends FormRequest
             'references.*.email.required_without' => 'Give an email address or a phone number for this reference.',
             'references.*.phone.required_without' => 'Give an email address or a phone number for this reference.',
             'signature_name.required' => 'Type your complete legal name to sign this application.',
+            // Laravel counts in kilobytes; an applicant looking at their own
+            // file manager counts in megabytes.
+            'resume.max' => 'Your resume must be '.self::maxFileMegabytes().' MB or smaller.',
+            'documents.*.file.max' => 'Each supporting document must be '.self::maxFileMegabytes().' MB or smaller.',
+            'documents.max' => 'You may attach up to '.self::MAX_DOCUMENTS.' supporting documents.',
         ];
     }
 }

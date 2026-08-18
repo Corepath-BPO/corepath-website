@@ -35,6 +35,9 @@ const props = withDefaults(
         sources: SourceOption[];
         contactMethods: Option[];
         documentTypes: Option[];
+        // The server's own ceilings, so the form states and enforces exactly
+        // what the request rules will accept.
+        limits: { max_file_megabytes: number; max_documents: number };
         justSubmitted?: boolean;
     }>(),
     { justSubmitted: false },
@@ -49,6 +52,24 @@ type ReferenceInput = {
 };
 
 type DocumentInput = { type: string; file: File | null };
+
+const maxFileBytes = computed(
+    () => props.limits.max_file_megabytes * 1024 * 1024,
+);
+
+/**
+ * Said at the moment the file is chosen rather than after it has been
+ * uploaded. The server refuses an oversize attachment either way, but only one
+ * of those two answers arrives before the applicant has spent their upload --
+ * and on a mobile connection that difference is minutes.
+ */
+const oversizeMessage = computed(
+    () =>
+        `That file is over ${props.limits.max_file_megabytes} MB. Please attach a smaller one.`,
+);
+
+const isOversize = (file: File | null): boolean =>
+    file !== null && file.size > maxFileBytes.value;
 
 const emptyReference = (): ReferenceInput => ({
     name: '',
@@ -243,12 +264,16 @@ const validateStep = (index: number): boolean => {
     if (index === 2) {
         if (!form.resume) {
             errors.resume = 'Attach your resume as a PDF.';
+        } else if (isOversize(form.resume)) {
+            errors.resume = oversizeMessage.value;
         }
 
         form.documents.forEach((document, i) => {
             if (!document.file) {
                 errors[`documents.${i}.file`] =
                     'Choose a file or remove this row.';
+            } else if (isOversize(document.file)) {
+                errors[`documents.${i}.file`] = oversizeMessage.value;
             }
         });
     }
@@ -343,16 +368,37 @@ watch(step, (value) => {
     furthestStep.value = Math.max(furthestStep.value, value);
 });
 
+const flagIfOversize = (field: string, file: File | null): void => {
+    if (isOversize(file)) {
+        clientErrors.value = {
+            ...clientErrors.value,
+            [field]: oversizeMessage.value,
+        };
+    }
+};
+
 const onResume = (event: Event): void => {
     form.resume = (event.target as HTMLInputElement).files?.[0] ?? null;
+
+    flagIfOversize('resume', form.resume);
 };
 
 const onDocument = (event: Event, index: number): void => {
     form.documents[index].file =
         (event.target as HTMLInputElement).files?.[0] ?? null;
+
+    flagIfOversize(`documents.${index}.file`, form.documents[index].file);
 };
 
+const canAddDocument = computed(
+    () => form.documents.length < props.limits.max_documents,
+);
+
 const addDocument = (): void => {
+    if (!canAddDocument.value) {
+        return;
+    }
+
     form.documents.push({ type: props.documentTypes[0].value, file: null });
 };
 
@@ -1071,7 +1117,8 @@ const labelClass =
                                         }}
                                     </span>
                                     <span class="block text-xs text-[#7d8a9a]">
-                                        PDF only, up to 5 MB
+                                        PDF only, up to
+                                        {{ limits.max_file_megabytes }} MB
                                     </span>
                                 </span>
                             </label>
@@ -1097,7 +1144,13 @@ const labelClass =
                                 </p>
                                 <button
                                     type="button"
-                                    class="inline-flex items-center gap-1.5 rounded-md border border-[#eceee6] px-3 py-1.5 text-xs font-bold text-[#0b2545] transition hover:border-[#7bc043] hover:bg-[#edf7e8]"
+                                    class="inline-flex items-center gap-1.5 rounded-md border border-[#eceee6] px-3 py-1.5 text-xs font-bold text-[#0b2545] transition hover:border-[#7bc043] hover:bg-[#edf7e8] disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:border-[#eceee6] disabled:hover:bg-transparent"
+                                    :disabled="!canAddDocument"
+                                    :title="
+                                        canAddDocument
+                                            ? undefined
+                                            : `You may attach up to ${limits.max_documents} supporting documents.`
+                                    "
                                     @click="addDocument"
                                 >
                                     <Plus class="h-3.5 w-3.5" />
@@ -1108,6 +1161,11 @@ const labelClass =
                                 Cover letter, certifications or professional
                                 licenses, transcript of records, portfolio, or
                                 anything else you would like us to see.
+                            </p>
+                            <p class="mt-1 text-xs text-[#7d8a9a]">
+                                PDF, Word, JPG or PNG — up to
+                                {{ limits.max_file_megabytes }} MB each,
+                                {{ limits.max_documents }} documents maximum.
                             </p>
 
                             <p
