@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Str;
 
 #[Fillable([
@@ -97,6 +98,36 @@ class CompanyPolicy extends Model
         }
 
         return Str::limit(trim(preg_replace('/\s+/', ' ', strip_tags($this->body ?? '')) ?? ''), $limit);
+    }
+
+    /**
+     * True when something was actually typed into the editor.
+     *
+     * A policy may instead be a document -- an uploaded handbook chapter that
+     * nobody retyped -- in which case the body is empty and the file carries
+     * the text.
+     */
+    public function hasWrittenBody(): bool
+    {
+        return trim(strip_tags((string) $this->body)) !== '';
+    }
+
+    /**
+     * Store an upload as one of this policy's files.
+     *
+     * Files land on the private disk and are streamed through a route: a
+     * handbook is internal, and a guessable public URL would hand it to
+     * anyone who asked.
+     */
+    public function attachUpload(UploadedFile $file, ?string $title = null): CompanyPolicyAttachment
+    {
+        return $this->attachments()->create([
+            'title' => $title,
+            'file_path' => $file->store('company-policies', 'local'),
+            'original_name' => $file->getClientOriginalName(),
+            'mime_type' => $file->getClientMimeType(),
+            'size' => $file->getSize(),
+        ]);
     }
 
     /**

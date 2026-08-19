@@ -19,15 +19,7 @@ class CompanyPolicyAttachmentController extends Controller
 {
     public function store(StoreCompanyPolicyAttachmentRequest $request, CompanyPolicy $companyPolicy): RedirectResponse
     {
-        $file = $request->file('file');
-
-        $companyPolicy->attachments()->create([
-            'title' => $request->validated('title'),
-            'file_path' => $file->store('company-policies', 'local'),
-            'original_name' => $file->getClientOriginalName(),
-            'mime_type' => $file->getClientMimeType(),
-            'size' => $file->getSize(),
-        ]);
+        $companyPolicy->attachUpload($request->file('file'), $request->validated('title'));
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('File attached.')]);
 

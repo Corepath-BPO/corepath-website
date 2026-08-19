@@ -356,16 +356,29 @@ defineOptions({
                     </DialogHeader>
 
                     <div
+                        v-if="props.policy.policy.body"
                         class="rich-text max-w-none"
                         v-html="props.policy.policy.body"
                     />
 
-                    <!-- ATTACHMENTS -->
+                    <!--
+                        FILES
+
+                        The policy itself when it was uploaded rather than
+                        written, so it is not labelled as an afterthought.
+                    -->
                     <section
                         v-if="props.policy.policy.attachments.length"
-                        class="space-y-2 border-t pt-4"
+                        class="space-y-2"
+                        :class="props.policy.policy.body ? 'border-t pt-4' : ''"
                     >
-                        <h2 class="text-sm font-semibold">Files</h2>
+                        <h2 class="text-sm font-semibold">
+                            {{
+                                props.policy.policy.body
+                                    ? 'Files'
+                                    : 'Read the policy'
+                            }}
+                        </h2>
                         <a
                             v-for="attachment in props.policy.policy
                                 .attachments"

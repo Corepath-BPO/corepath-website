@@ -89,7 +89,7 @@ class CompanyPolicyController extends Controller
             'slug' => $policy->slug,
             'category_label' => $policy->category->label(),
             'summary' => $policy->summary,
-            'body' => $policy->body,
+            'body' => $policy->body ?? '',
             'effective_date' => $policy->effective_date?->toDateString(),
             'updated_at' => $policy->updated_at?->toFormattedDateString(),
             'attachments' => $policy->attachments

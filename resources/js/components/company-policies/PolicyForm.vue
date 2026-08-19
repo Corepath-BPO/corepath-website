@@ -78,6 +78,9 @@ const form = useForm<{
     body: string;
     effective_date: string;
     is_published: boolean;
+    /** The handbook itself, when it is a file rather than something typed. */
+    document: File | null;
+    document_title: string;
 }>({
     title: props.policy?.title ?? '',
     category: props.policy?.category ?? 'general',
@@ -85,7 +88,15 @@ const form = useForm<{
     body: props.policy?.body ?? '',
     effective_date: props.policy?.effective_date ?? '',
     is_published: props.policy?.is_published ?? false,
+    document: null,
+    document_title: '',
 });
+
+/** True once a file stands in for the text, which is what makes the editor
+ * optional: either one is being uploaded now or the policy already has one. */
+const carriedByDocument = computed(
+    () => form.document !== null || (props.policy?.attachments.length ?? 0) > 0,
+);
 
 const attachmentForm = useForm<{ title: string; file: File | null }>({
     title: '',
@@ -107,7 +118,26 @@ function submit(publish?: boolean): void {
         return;
     }
 
-    form.post(store.url());
+    // forceFormData because the policy may carry its document up with it.
+    form.post(store.url(), { forceFormData: true });
+}
+
+const documentInput = ref<HTMLInputElement | null>(null);
+
+function pickDocument(): void {
+    documentInput.value?.click();
+}
+
+function onDocumentPicked(event: Event): void {
+    form.document = (event.target as HTMLInputElement).files?.[0] ?? null;
+}
+
+function clearDocument(): void {
+    form.document = null;
+
+    if (documentInput.value) {
+        documentInput.value.value = '';
+    }
 }
 
 function pickFile(): void {
@@ -225,6 +255,22 @@ function formatSize(bytes: number): string {
 
             <Card>
                 <CardContent class="space-y-2 pt-6">
+                    <div
+                        class="flex flex-wrap items-center justify-between gap-2"
+                    >
+                        <Label
+                            class="text-xs tracking-wide text-muted-foreground uppercase"
+                        >
+                            Policy text
+                        </Label>
+                        <span class="text-xs text-muted-foreground">
+                            {{
+                                carriedByDocument
+                                    ? 'Optional — the document you attached is the policy.'
+                                    : 'Or attach the document instead, under Files.'
+                            }}
+                        </span>
+                    </div>
                     <RichTextEditor
                         v-model="form.body"
                         placeholder="Write the policy. Use headings for sections and lists for rules."
@@ -349,10 +395,71 @@ function formatSize(bytes: number): string {
                     </CardTitle>
                 </CardHeader>
                 <CardContent class="space-y-3">
-                    <p v-if="!policy" class="text-sm text-muted-foreground">
-                        Save the policy first, then attach the handbook PDF,
-                        forms, or anything else staff need to download.
-                    </p>
+                    <div v-if="!policy" class="space-y-2">
+                        <p class="text-sm text-muted-foreground">
+                            Already written in Word or signed as a PDF? Attach
+                            it here and leave the editor empty — the file
+                            becomes the policy.
+                        </p>
+
+                        <div
+                            v-if="form.document"
+                            class="flex items-center gap-2 rounded-md border p-2"
+                        >
+                            <FileText
+                                class="h-4 w-4 shrink-0 text-muted-foreground"
+                            />
+                            <div class="min-w-0 flex-1">
+                                <p class="truncate text-sm font-medium">
+                                    {{ form.document.name }}
+                                </p>
+                                <p class="text-xs text-muted-foreground">
+                                    {{ formatSize(form.document.size) }}
+                                </p>
+                            </div>
+                            <Button
+                                type="button"
+                                variant="ghost"
+                                size="icon"
+                                class="h-8 w-8 text-destructive"
+                                title="Remove"
+                                @click="clearDocument"
+                            >
+                                <Trash2 class="h-4 w-4" />
+                            </Button>
+                        </div>
+
+                        <Input
+                            v-model="form.document_title"
+                            placeholder="Label (optional) — e.g. Signed handbook"
+                        />
+                        <input
+                            ref="documentInput"
+                            type="file"
+                            class="hidden"
+                            accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.jpg,.jpeg,.png"
+                            @change="onDocumentPicked"
+                        />
+                        <Button
+                            type="button"
+                            variant="outline"
+                            class="w-full"
+                            @click="pickDocument"
+                        >
+                            <Upload class="h-4 w-4" />
+                            {{
+                                form.document
+                                    ? 'Choose a different file'
+                                    : 'Attach the document'
+                            }}
+                        </Button>
+                        <InputError :message="form.errors.document" />
+                        <p class="text-xs text-muted-foreground">
+                            PDF, Word, Excel, PowerPoint, or an image. Up to 20
+                            MB. Only signed-in staff can download it. More files
+                            can be added once it is saved.
+                        </p>
+                    </div>
 
                     <template v-else>
                         <ul v-if="policy.attachments.length" class="space-y-2">

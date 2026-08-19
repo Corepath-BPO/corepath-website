@@ -77,6 +77,13 @@ class CompanyPolicyController extends Controller
             'sort_order' => $this->nextPosition($request->string('category')->value()),
         ]);
 
+        // A handbook that already exists as a file is added in one step: the
+        // alternative is saving an empty policy and then remembering to come
+        // back and upload the thing it was created for.
+        if ($request->hasFile('document')) {
+            $policy->attachUpload($request->file('document'), $request->validated('document_title'));
+        }
+
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Policy created.')]);
 
         return to_route('admin.company-policies.edit', $policy);
@@ -94,7 +101,7 @@ class CompanyPolicyController extends Controller
                 'slug' => $companyPolicy->slug,
                 'category' => $companyPolicy->category->value,
                 'summary' => $companyPolicy->summary,
-                'body' => $companyPolicy->body,
+                'body' => $companyPolicy->body ?? '',
                 'effective_date' => $companyPolicy->effective_date?->toDateString(),
                 'is_published' => $companyPolicy->is_published,
                 'updated_at' => $companyPolicy->updated_at?->diffForHumans(),
@@ -190,8 +197,11 @@ class CompanyPolicyController extends Controller
      */
     private function preparedData(StoreCompanyPolicyRequest|UpdateCompanyPolicyRequest $request): array
     {
-        $data = $request->safe()->except(['body', 'category', 'is_published']);
-        $data['body'] = Purify::config('policy')->clean($request->string('body')->value());
+        $data = $request->safe()->except(['body', 'category', 'is_published', 'document', 'document_title']);
+        $body = $request->input('body');
+        // Null rather than empty markup when nothing was written: the policy
+        // is its document, and the reader shows files instead of a blank page.
+        $data['body'] = $body === null ? null : Purify::config('policy')->clean((string) $body);
         $data['category'] = PolicyCategory::from($request->string('category')->value());
         $data['is_published'] = $request->boolean('is_published');
 

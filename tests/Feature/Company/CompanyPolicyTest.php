@@ -393,3 +393,148 @@ test('an unpublished policy cannot be opened from the list', function () {
         ->get(route('company-policies.index', ['policy' => 'draft-policy']))
         ->assertInertia(fn (Assert $page) => $page->where('policy', null));
 });
+
+/*
+|--------------------------------------------------------------------------
+| Policies that arrive as documents
+|--------------------------------------------------------------------------
+|
+| A company usually has its handbook written already, in Word or signed as a
+| PDF. Uploading it is a policy in its own right: the file carries the text
+| and the editor is left empty.
+|
+*/
+
+test('a policy can be the document it was uploaded as', function () {
+    Storage::fake('local');
+    $admin = User::factory()->admin()->create();
+
+    $this
+        ->actingAs($admin)
+        ->post(route('admin.company-policies.store'), [
+            'title' => 'Code of Conduct',
+            'category' => PolicyCategory::Conduct->value,
+            'summary' => 'How we behave at work.',
+            'document' => UploadedFile::fake()->create('conduct.pdf', 120, 'application/pdf'),
+            'document_title' => 'Code of Conduct (signed)',
+            'is_published' => true,
+        ])
+        ->assertRedirect(route('admin.company-policies.edit', 'code-of-conduct'));
+
+    $policy = CompanyPolicy::firstWhere('slug', 'code-of-conduct');
+    $attachment = $policy->attachments()->sole();
+
+    expect($policy->body)->toBeNull()
+        ->and($policy->hasWrittenBody())->toBeFalse()
+        ->and($attachment->title)->toBe('Code of Conduct (signed)')
+        ->and($attachment->original_name)->toBe('conduct.pdf');
+    Storage::disk('local')->assertExists($attachment->file_path);
+});
+
+test('a policy needs either text or a document', function () {
+    $admin = User::factory()->admin()->create();
+
+    $this
+        ->actingAs($admin)
+        ->post(route('admin.company-policies.store'), [
+            'title' => 'Empty Policy',
+            'category' => PolicyCategory::General->value,
+            'is_published' => true,
+        ])
+        ->assertSessionHasErrors('body');
+
+    expect(CompanyPolicy::count())->toBe(0);
+});
+
+/**
+ * An untouched editor posts its own markup rather than nothing, which would
+ * otherwise pass for a written policy.
+ */
+test('an editor left empty does not count as a written policy', function () {
+    $admin = User::factory()->admin()->create();
+
+    $this
+        ->actingAs($admin)
+        ->post(route('admin.company-policies.store'), [
+            'title' => 'Empty Policy',
+            'category' => PolicyCategory::General->value,
+            'body' => '<p></p><p><br></p>',
+            'is_published' => true,
+        ])
+        ->assertSessionHasErrors('body');
+
+    expect(CompanyPolicy::count())->toBe(0);
+});
+
+test('the text may be emptied once a document carries the policy', function () {
+    $admin = User::factory()->admin()->create();
+    $policy = CompanyPolicy::factory()->create(['body' => '<p>Typed out once.</p>']);
+    CompanyPolicyAttachment::factory()->for($policy, 'policy')->create();
+
+    $this
+        ->actingAs($admin)
+        ->put(route('admin.company-policies.update', $policy), [
+            'title' => $policy->title,
+            'category' => $policy->category->value,
+            'body' => '<p></p>',
+            'is_published' => true,
+        ])
+        ->assertSessionHasNoErrors();
+
+    expect($policy->refresh()->body)->toBeNull();
+});
+
+test('the text cannot be emptied when nothing else says what the policy is', function () {
+    $admin = User::factory()->admin()->create();
+    $policy = CompanyPolicy::factory()->create(['body' => '<p>The only copy.</p>']);
+
+    $this
+        ->actingAs($admin)
+        ->put(route('admin.company-policies.update', $policy), [
+            'title' => $policy->title,
+            'category' => $policy->category->value,
+            'body' => '<p></p>',
+            'is_published' => true,
+        ])
+        ->assertSessionHasErrors('body');
+
+    expect($policy->refresh()->body)->toBe('<p>The only copy.</p>');
+});
+
+test('staff read a document policy as its file', function () {
+    $staff = User::factory()->staff()->create();
+    $policy = CompanyPolicy::factory()->create([
+        'title' => 'Leave Policy',
+        'slug' => 'leave-policy',
+        'body' => null,
+    ]);
+    CompanyPolicyAttachment::factory()->for($policy, 'policy')->create([
+        'title' => 'Leave Policy 2026',
+    ]);
+
+    $this
+        ->actingAs($staff)
+        ->get(route('company-policies.show', $policy))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('company-policies/Show')
+            ->where('policy.body', '')
+            ->where('policy.attachments.0.name', 'Leave Policy 2026'));
+});
+
+test('a document policy still reads as a line in the handbook list', function () {
+    $staff = User::factory()->staff()->create();
+    CompanyPolicy::factory()->category(PolicyCategory::Conduct)->create([
+        'title' => 'Code of Conduct',
+        'slug' => 'code-of-conduct',
+        'summary' => 'How we behave at work.',
+        'body' => null,
+    ]);
+
+    $this
+        ->actingAs($staff)
+        ->get(route('company-policies.index'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('groups.0.policies.0.summary', 'How we behave at work.'));
+});

@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use App\Enums\Module;
+use App\Support\PolicyBodyRules;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -20,7 +21,7 @@ class StoreCompanyPolicyAttachmentRequest extends FormRequest
     {
         return [
             'title' => ['nullable', 'string', 'max:255'],
-            'file' => ['required', 'file', 'max:20480', 'mimes:pdf,doc,docx,xls,xlsx,ppt,pptx,jpg,jpeg,png'],
+            'file' => ['required', ...PolicyBodyRules::DOCUMENT],
         ];
     }
 }

@@ -119,14 +119,27 @@ defineOptions({
                     </p>
                 </header>
 
-                <div class="rich-text max-w-none" v-html="props.policy.body" />
+                <div
+                    v-if="props.policy.body"
+                    class="rich-text max-w-none"
+                    v-html="props.policy.body"
+                />
 
-                <!-- ATTACHMENTS -->
+                <!--
+                    FILES
+
+                    A policy written as a document has nothing above this, so
+                    the files are the policy rather than extras hung off it,
+                    and the section says so instead of sitting under a rule.
+                -->
                 <section
                     v-if="props.policy.attachments.length"
-                    class="space-y-2 border-t pt-4"
+                    class="space-y-2"
+                    :class="props.policy.body ? 'border-t pt-4' : ''"
                 >
-                    <h2 class="text-sm font-semibold">Files</h2>
+                    <h2 class="text-sm font-semibold">
+                        {{ props.policy.body ? 'Files' : 'Read the policy' }}
+                    </h2>
                     <a
                         v-for="attachment in props.policy.attachments"
                         :key="attachment.id"
