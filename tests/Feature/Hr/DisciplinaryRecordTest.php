@@ -285,3 +285,10 @@ test('a suspension reads with its length', function () {
 
     expect($oneDay->actionLabel())->toBe('Suspension (1 day)');
 });
+
+test('offense levels read with the American spelling', function () {
+    expect(array_map(
+        fn (OffenseLevel $level): string => $level->label(),
+        OffenseLevel::cases(),
+    ))->toBe(['1st Offense', '2nd Offense', '3rd Offense', 'Final Offense']);
+});

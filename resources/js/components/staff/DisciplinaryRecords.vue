@@ -472,7 +472,7 @@ function formatSize(bytes: number): string {
 
                     <div class="grid gap-4 sm:grid-cols-2">
                         <div class="grid gap-1.5">
-                            <Label for="offense">Offence</Label>
+                            <Label for="offense">Offense</Label>
                             <Select v-model="form.offense">
                                 <SelectTrigger id="offense">
                                     <SelectValue />
@@ -490,7 +490,7 @@ function formatSize(bytes: number): string {
                             <InputError :message="form.errors.offense" />
                         </div>
                         <div class="grid gap-1.5">
-                            <Label for="offense_level">Which offence</Label>
+                            <Label for="offense_level">Which offense</Label>
                             <Select v-model="form.offense_level">
                                 <SelectTrigger id="offense_level">
                                     <SelectValue />

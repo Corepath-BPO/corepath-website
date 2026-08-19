@@ -5,7 +5,7 @@ namespace App\Enums;
 /**
  * What the record is about. Kept broad on purpose: the detail lives in the
  * description and the attached notice, and a list long enough to name every
- * offence is a list nobody picks from correctly.
+ * offense is a list nobody picks from correctly.
  */
 enum DisciplinaryOffense: string
 {

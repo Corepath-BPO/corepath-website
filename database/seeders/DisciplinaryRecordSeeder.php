@@ -91,7 +91,7 @@ class DisciplinaryRecordSeeder extends Seeder
                 'offense_level' => OffenseLevel::Second,
                 'action' => DisciplinaryAction::WrittenWarning,
                 'description' => "Six late arrivals in May, following the verbal warning issued in February for the same thing. Two of the six were more than an hour.\n\nA Notice to Explain was issued on 2 June and answered on 5 June. The explanation was considered and does not account for the pattern.",
-                'corrective_action' => 'Attendance will be reviewed weekly for the next three months. A further offence of this kind moves to a final warning.',
+                'corrective_action' => 'Attendance will be reviewed weekly for the next three months. A further offense of this kind moves to a final warning.',
                 'acknowledged' => true,
             ],
             [
@@ -122,7 +122,7 @@ class DisciplinaryRecordSeeder extends Seeder
                 'action' => DisciplinaryAction::Suspension,
                 'suspension_days' => 3,
                 'description' => "Raised voice and used abusive language toward a colleague on the operations floor on 5 August, witnessed by four members of staff.\n\nA Notice to Explain was issued the same day and answered on 8 August. An administrative hearing was held on 11 August. The account given does not excuse the conduct, though the provocation described is accepted as a mitigating factor and has been reflected in the length of the suspension.",
-                'corrective_action' => 'Disagreements go to your team lead, not across the floor. Return to work on the fourth day; a further incident of this kind will be treated as a final offence.',
+                'corrective_action' => 'Disagreements go to your team lead, not across the floor. Return to work on the fourth day; a further incident of this kind will be treated as a final offense.',
                 'acknowledged' => false,
             ],
         ];

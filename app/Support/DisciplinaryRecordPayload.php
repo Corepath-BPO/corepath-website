@@ -44,7 +44,7 @@ class DisciplinaryRecordPayload
                 ->all(),
             // Only HR's screen asks for this: the values behind the labels, so
             // the edit form is filled from the record rather than by matching
-            // "2nd Offence" back to "second".
+            // "2nd Offense" back to "second".
             ...$withForm ? ['form' => self::editable($record)] : [],
         ];
     }
