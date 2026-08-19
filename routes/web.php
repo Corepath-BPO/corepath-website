@@ -64,6 +64,7 @@ use App\Http\Controllers\Employee\EmployeeWorkExperienceController;
 use App\Http\Controllers\Employee\My201FileController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\KpiReviewController;
+use App\Http\Controllers\LeaveApprovalController;
 use App\Http\Controllers\LeaveFormController;
 use App\Http\Controllers\LeaveMonetizationController;
 use App\Http\Controllers\LeaveMonetizationFormController;
@@ -142,6 +143,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::post('my/leaves', [LeaveRequestController::class, 'store'])->name('leaves.store');
         Route::get('my/leaves/{leaveRequest}/form', LeaveFormController::class)->name('leaves.form');
         Route::delete('my/leaves/{leaveRequest}', [LeaveRequestController::class, 'destroy'])->name('leaves.destroy');
+        // Leave a supervisor has been asked to decide. Their reports may not
+        // share a workspace with them, and a supervisor is often not an admin,
+        // so this sits beside their own leave rather than under /admin.
+        Route::get('my/approvals', [LeaveApprovalController::class, 'index'])->name('leave-approvals.index');
+        Route::post('my/approvals/{leaveRequest}/approve', [LeaveApprovalController::class, 'approve'])->name('leave-approvals.approve');
+        Route::post('my/approvals/{leaveRequest}/reject', [LeaveApprovalController::class, 'reject'])->name('leave-approvals.reject');
         Route::post('my/leave-monetizations', [LeaveMonetizationController::class, 'store'])->name('leave-monetizations.store');
         Route::get('my/leave-monetizations/{leaveMonetization}/form', LeaveMonetizationFormController::class)->name('leave-monetizations.form');
         Route::delete('my/leave-monetizations/{leaveMonetization}', [LeaveMonetizationController::class, 'destroy'])->name('leave-monetizations.destroy');

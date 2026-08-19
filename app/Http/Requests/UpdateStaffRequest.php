@@ -28,6 +28,8 @@ class UpdateStaffRequest extends FormRequest
             'employee_number' => ['nullable', 'string', 'max:255', Rule::unique('employees', 'employee_number')->ignore($employee?->id)],
             'department_id' => ['nullable', 'integer', 'exists:departments,id'],
             'position_id' => ['nullable', 'integer', 'exists:positions,id'],
+            // Nobody approves their own leave.
+            'supervisor_id' => ['nullable', 'integer', 'exists:users,id', Rule::notIn(array_filter([$employee?->user_id]))],
             'hire_date' => ['nullable', 'date'],
             'birthdate' => ['nullable', 'date', 'before:today'],
             'phone' => ['nullable', 'string', 'max:50'],

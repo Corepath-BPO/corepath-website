@@ -16,6 +16,7 @@ use App\Models\LeaveRequest;
 use App\Models\TimeEntry;
 use App\Support\AnnouncementFeed;
 use App\Support\AwardFeed;
+use App\Support\LeaveApproval;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -67,6 +68,10 @@ class HandleInertiaRequests extends Middleware
             'kpiReviewsAwaitingMe' => fn () => $this->kpiReviewsAwaitingMe($request),
             'evaluationsAwaitingMe' => fn () => $this->evaluationsAwaitingMe($request),
             'awardFeed' => fn () => $this->awardFeed($request),
+            // Whether to offer the approvals screen at all, which is not the
+            // same question as whether anything is waiting on it today.
+            'supervisesStaff' => fn (): bool => $request->user()?->supervisesAnyone() ?? false,
+            'leaveApprovalsAwaitingMe' => fn () => $this->leaveApprovalsAwaitingMe($request),
             'hrApprovals' => fn () => $this->hrApprovals($request),
             'pendingAgreements' => fn () => $this->pendingAgreements($request),
             'pendingAssetRequests' => fn () => $this->pendingAssetRequests($request),
@@ -111,6 +116,23 @@ class HandleInertiaRequests extends Middleware
         return $employee->issuances()
             ->where('status', IssuanceStatus::Pending)
             ->count();
+    }
+
+    /**
+     * Leave filed by this account's own reports and still waiting on them.
+     *
+     * Drives the sidebar entry as well as its badge: a zero means nobody
+     * reports to this account, and the link is not offered at all.
+     */
+    private function leaveApprovalsAwaitingMe(Request $request): int
+    {
+        $user = $request->user();
+
+        if ($user === null || ! $user->supervisesAnyone()) {
+            return 0;
+        }
+
+        return LeaveApproval::pendingCountFor($user);
     }
 
     /**

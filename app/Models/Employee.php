@@ -17,6 +17,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
     'employee_number',
     'department_id',
     'position_id',
+    'supervisor_id',
     'job_description',
     'hire_date',
     'phone',
@@ -132,6 +133,19 @@ class Employee extends Model
     public function position(): BelongsTo
     {
         return $this->belongsTo(Position::class);
+    }
+
+    /**
+     * The account that approves this staff member's leave.
+     *
+     * Null for staff placed with a client, who have no supervisor inside
+     * CorePath. Their applications go to the admins instead.
+     *
+     * @return BelongsTo<User, $this>
+     */
+    public function supervisor(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'supervisor_id');
     }
 
     /**

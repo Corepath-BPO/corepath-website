@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Enums\LeaveCreditType;
 use App\Enums\LeavePayStatus;
 use App\Enums\LeaveStatus;
 use App\Enums\LeaveType;
@@ -12,8 +11,8 @@ use App\Http\Requests\ApproveLeaveRequest;
 use App\Models\LeaveRequest;
 use App\Models\User;
 use App\Notifications\LeaveRequestSubmitted;
-use App\Notifications\LeaveReviewed;
-use App\Support\LeaveLedger;
+use App\Support\LeaveApproval;
+use App\Support\LeaveReview;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -27,7 +26,7 @@ class LeaveController extends Controller
     {
         return Inertia::render('admin/leaves/Index', [
             'leaveRequests' => LeaveRequest::query()
-                ->with(['user:id,name,photo_path', 'user.employee:id,user_id,employee_number,leave_balance', 'reviewer:id,name'])
+                ->with(['user:id,name,photo_path', 'user.employee:id,user_id,employee_number,leave_balance,supervisor_id', 'user.employee.supervisor:id,name', 'reviewer:id,name'])
                 ->orderByRaw("CASE WHEN status = 'pending' THEN 0 ELSE 1 END")
                 ->orderByDesc('created_at')
                 ->get()
@@ -85,10 +84,7 @@ class LeaveController extends Controller
             'status' => LeaveStatus::Pending,
         ]);
 
-        Notification::send(
-            User::where('is_admin', true)->get(),
-            new LeaveRequestSubmitted($leave),
-        );
+        Notification::send(LeaveApproval::recipients($leave), new LeaveRequestSubmitted($leave));
 
         Inertia::flash('toast', [
             'type' => 'success',
@@ -106,44 +102,12 @@ class LeaveController extends Controller
         // leave -- with two ledger rows both blaming the same application.
         abort_unless($leaveRequest->status === LeaveStatus::Pending, 403);
 
-        $payStatus = LeavePayStatus::from($request->validated('pay_status'));
-        $employee = $leaveRequest->user->employee;
-
-        // Paid leave draws down the employee's leave balance; unpaid leave does not.
-        $deducts = $payStatus === LeavePayStatus::WithPay && $employee !== null;
-        $balanceBefore = $employee?->leave_balance;
-
-        $leaveRequest->update([
-            'status' => LeaveStatus::Approved,
-            'pay_status' => $payStatus,
-            'review_note' => $request->validated('review_note'),
-            'leave_balance_before' => $balanceBefore,
-            'leave_balance_after' => $balanceBefore,
-            'reviewed_by' => $request->user()->id,
-            'reviewed_at' => now(),
-        ]);
-
-        if ($deducts) {
-            // Posted through the ledger so the deduction is traceable back to
-            // this application rather than appearing as an unexplained drop.
-            LeaveLedger::post(
-                $employee,
-                LeaveCreditType::LeaveTaken,
-                -$leaveRequest->days,
-                note: __(':type, :start to :end', [
-                    'type' => $leaveRequest->leave_type->label(),
-                    'start' => $leaveRequest->start_date->toFormattedDateString(),
-                    'end' => $leaveRequest->end_date->toFormattedDateString(),
-                ]),
-                source: $leaveRequest,
-                recordedBy: $request->user()->id,
-                effectiveDate: $leaveRequest->start_date->toDateString(),
-            );
-
-            $leaveRequest->update(['leave_balance_after' => $employee->refresh()->leave_balance]);
-        }
-
-        $leaveRequest->user->notify(new LeaveReviewed($leaveRequest));
+        LeaveReview::approve(
+            $leaveRequest,
+            $request->user(),
+            LeavePayStatus::from($request->validated('pay_status')),
+            $request->validated('review_note'),
+        );
 
         Inertia::flash('toast', [
             'type' => 'success',
@@ -163,15 +127,7 @@ class LeaveController extends Controller
             'review_note' => ['nullable', 'string', 'max:2000'],
         ]);
 
-        $leaveRequest->update([
-            'status' => LeaveStatus::Rejected,
-            'pay_status' => null,
-            'review_note' => $validated['review_note'] ?? null,
-            'reviewed_by' => $request->user()->id,
-            'reviewed_at' => now(),
-        ]);
-
-        $leaveRequest->user->notify(new LeaveReviewed($leaveRequest));
+        LeaveReview::reject($leaveRequest, $request->user(), $validated['review_note'] ?? null);
 
         Inertia::flash('toast', [
             'type' => 'success',
@@ -192,6 +148,9 @@ class LeaveController extends Controller
             'employee_photo' => $leave->user->photo_path,
             'employee_number' => $leave->user->employee?->employee_number,
             'employee_leave_balance' => $leave->user->employee?->leave_balance,
+            // Who the application was routed to, so HR can see at a glance
+            // whether it is waiting on a supervisor or on them.
+            'approver_name' => $leave->user->employee?->supervisor?->name,
             'leave_type' => $leave->leave_type->value,
             'leave_type_label' => $leave->leave_type->label(),
             'leave_type_other' => $leave->leave_type_other,

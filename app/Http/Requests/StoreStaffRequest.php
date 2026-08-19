@@ -23,6 +23,7 @@ class StoreStaffRequest extends FormRequest
             'employee_number' => ['nullable', 'string', 'max:255', 'unique:employees,employee_number'],
             'department_id' => ['nullable', 'integer', 'exists:departments,id'],
             'position_id' => ['nullable', 'integer', 'exists:positions,id'],
+            'supervisor_id' => ['nullable', 'integer', 'exists:users,id'],
             'hire_date' => ['nullable', 'date'],
             'birthdate' => ['nullable', 'date', 'before:today'],
             'phone' => ['nullable', 'string', 'max:50'],

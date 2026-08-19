@@ -7,9 +7,9 @@ use App\Enums\LeaveType;
 use App\Http\Requests\StoreLeaveRequest;
 use App\Models\LeaveMonetization;
 use App\Models\LeaveRequest;
-use App\Models\User;
 use App\Notifications\LeaveRequestSubmitted;
 use App\Support\LeaveAccrual;
+use App\Support\LeaveApproval;
 use App\Support\LeaveCreditPayload;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -89,7 +89,7 @@ class LeaveRequestController extends Controller
             'status' => LeaveStatus::Pending,
         ]);
 
-        $this->notifyAdmins($leave);
+        $this->notifyApprovers($leave);
 
         Inertia::flash('toast', [
             'type' => 'success',
@@ -114,11 +114,16 @@ class LeaveRequestController extends Controller
         return to_route('leaves.index');
     }
 
-    private function notifyAdmins(LeaveRequest $leave): void
+    /**
+     * Tell whoever decides this application, and copy HR.
+     *
+     * Which is the supervisor named on the employee record, or the admins when
+     * there is none -- staff placed with a client have no supervisor inside
+     * CorePath.
+     */
+    private function notifyApprovers(LeaveRequest $leave): void
     {
-        $admins = User::where('is_admin', true)->get();
-
-        Notification::send($admins, new LeaveRequestSubmitted($leave));
+        Notification::send(LeaveApproval::recipients($leave), new LeaveRequestSubmitted($leave));
     }
 
     /**

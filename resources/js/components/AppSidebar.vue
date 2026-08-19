@@ -93,6 +93,7 @@ import * as announcementRoutes from '@/routes/announcements';
 import * as companyPolicies from '@/routes/company-policies';
 import * as disciplinaryRecords from '@/routes/disciplinary-records';
 import * as kpiReviews from '@/routes/kpi-reviews';
+import * as leaveApprovals from '@/routes/leave-approvals';
 import * as leaves from '@/routes/leaves';
 import * as performanceEvaluations from '@/routes/performance-evaluations';
 import type { NavItem } from '@/types';
@@ -122,6 +123,16 @@ const unacknowledgedDiscipline = computed<number>(
 
 const kpiReviewsAwaitingMe = computed<number>(
     () => (page.props.kpiReviewsAwaitingMe as number | undefined) ?? 0,
+);
+
+/** Whether anyone reports to this account, which is what earns the approvals
+ * screen — separate from the badge, so the link is still there on a quiet day. */
+const supervisesStaff = computed<boolean>(
+    () => (page.props.supervisesStaff as boolean | undefined) ?? false,
+);
+
+const leaveApprovalsAwaitingMe = computed<number>(
+    () => (page.props.leaveApprovalsAwaitingMe as number | undefined) ?? 0,
 );
 
 const evaluationsAwaitingMe = computed<number>(
@@ -250,6 +261,17 @@ const personalNavItems = computed<NavItem[]>(() => {
             title: 'Leaves',
             href: leaves.index(),
             icon: CalendarDays,
+        });
+    }
+
+    // A supervisor is usually not an admin, so their approvals queue lives
+    // here beside their own leave rather than in the HR workspace.
+    if (supervisesStaff.value) {
+        items.splice(isAdmin.value ? 2 : 3, 0, {
+            title: 'Leave Approvals',
+            href: leaveApprovals.index(),
+            icon: ClipboardCheck,
+            badge: leaveApprovalsAwaitingMe.value || undefined,
         });
     }
 

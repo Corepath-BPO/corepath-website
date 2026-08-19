@@ -148,6 +148,37 @@ class User extends Authenticatable
     }
 
     /**
+     * The staff members whose leave this account approves.
+     *
+     * @return HasMany<Employee, $this>
+     */
+    public function subordinates(): HasMany
+    {
+        return $this->hasMany(Employee::class, 'supervisor_id');
+    }
+
+    /**
+     * Whether anyone reports to this account, which is what earns the leave
+     * approvals screen. Checked rather than a stored flag so promoting someone
+     * is nothing more than pointing an employee at them.
+     */
+    public function supervisesAnyone(): bool
+    {
+        return $this->subordinates()->exists();
+    }
+
+    /**
+     * The user ids of this account's direct reports, for scoping their
+     * requests. Employees are stored, but leave hangs off the user.
+     *
+     * @return list<int>
+     */
+    public function subordinateUserIds(): array
+    {
+        return $this->subordinates()->pluck('user_id')->all();
+    }
+
+    /**
      * @return HasMany<TimeEntry, $this>
      */
     public function timeEntries(): HasMany

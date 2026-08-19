@@ -75,7 +75,7 @@ class StaffController extends Controller
     {
         return Inertia::render('admin/staff/Index', [
             'staff' => Employee::query()
-                ->with(['user:id,name,email,photo_path,onboarded_at', 'department:id,name', 'position:id,title'])
+                ->with(['user:id,name,email,photo_path,onboarded_at', 'department:id,name', 'position:id,title', 'supervisor:id,name'])
                 ->get()
                 ->sortBy(fn (Employee $employee) => $employee->user->name)
                 ->values()
@@ -89,6 +89,8 @@ class StaffController extends Controller
                     'department_name' => $employee->department?->name,
                     'position_id' => $employee->position_id,
                     'position_title' => $employee->position?->title,
+                    'supervisor_id' => $employee->supervisor_id,
+                    'supervisor_name' => $employee->supervisor?->name,
                     'phone' => $employee->phone,
                     'hire_date' => $employee->hire_date?->toDateString(),
                     'birthdate' => $employee->birthdate?->toDateString(),
@@ -98,7 +100,30 @@ class StaffController extends Controller
                 ]),
             'departments' => Department::query()->orderBy('name')->get(['id', 'name']),
             'positions' => Position::query()->orderBy('title')->get(['id', 'title', 'department_id']),
+            'supervisors' => $this->supervisorOptions(),
         ]);
+    }
+
+    /**
+     * Accounts that can be named as someone's supervisor.
+     *
+     * Anyone with a login, admins included: a team lead who approves leave is
+     * often staff, and the owner who signs off for staff placed with a client
+     * is an admin. Separated staff are left out -- naming someone who has left
+     * as an approver sends applications nowhere.
+     *
+     * @return list<array{id: int, name: string}>
+     */
+    private function supervisorOptions(): array
+    {
+        return User::query()
+            ->whereDoesntHave('employee', function ($query): void {
+                $query->where('employment_status', '!=', EmploymentStatus::Active);
+            })
+            ->orderBy('name')
+            ->get(['id', 'name'])
+            ->map(fn (User $user): array => ['id' => $user->id, 'name' => $user->name])
+            ->all();
     }
 
     public function show(Request $request, Employee $employee): Response
@@ -431,6 +456,7 @@ class StaffController extends Controller
                 'employee_number' => $request->validated('employee_number'),
                 'department_id' => $request->validated('department_id'),
                 'position_id' => $request->validated('position_id'),
+                'supervisor_id' => $request->validated('supervisor_id'),
                 'hire_date' => $request->validated('hire_date'),
                 'birthdate' => $request->validated('birthdate'),
                 'phone' => $request->validated('phone'),
@@ -490,6 +516,7 @@ class StaffController extends Controller
                 'employee_number' => $request->validated('employee_number'),
                 'department_id' => $request->validated('department_id'),
                 'position_id' => $request->validated('position_id'),
+                'supervisor_id' => $request->validated('supervisor_id'),
                 'hire_date' => $request->validated('hire_date'),
                 'birthdate' => $request->validated('birthdate'),
                 'phone' => $request->validated('phone'),

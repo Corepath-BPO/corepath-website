@@ -46,6 +46,8 @@ type Staff = {
     department_name: string | null;
     position_id: number | null;
     position_title: string | null;
+    supervisor_id: number | null;
+    supervisor_name: string | null;
     phone: string | null;
     hire_date: string | null;
     birthdate: string | null;
@@ -58,6 +60,7 @@ defineProps<{
     staff: Staff[];
     departments: { id: number; name: string }[];
     positions: { id: number; title: string; department_id: number | null }[];
+    supervisors: { id: number; name: string }[];
 }>();
 
 const dialogOpen = ref(false);
@@ -69,6 +72,7 @@ const form = useForm({
     employee_number: '',
     department_id: '' as number | '' | null,
     position_id: '' as number | '' | null,
+    supervisor_id: '' as number | '' | null,
     hire_date: '',
     birthdate: '',
     phone: '',
@@ -96,6 +100,16 @@ const positionValue = computed({
     },
 });
 
+const supervisorValue = computed({
+    get: () =>
+        form.supervisor_id === '' || form.supervisor_id === null
+            ? 'none'
+            : String(form.supervisor_id),
+    set: (value: string) => {
+        form.supervisor_id = value === 'none' ? '' : Number(value);
+    },
+});
+
 const openCreate = () => {
     editingId.value = null;
     form.reset();
@@ -109,6 +123,7 @@ const openEdit = (member: Staff) => {
     form.employee_number = member.employee_number ?? '';
     form.department_id = member.department_id ?? '';
     form.position_id = member.position_id ?? '';
+    form.supervisor_id = member.supervisor_id ?? '';
     form.hire_date = member.hire_date ?? '';
     form.birthdate = member.birthdate ?? '';
     form.phone = member.phone ?? '';
@@ -473,6 +488,36 @@ defineOptions({
                                 </SelectContent>
                             </Select>
                         </div>
+                    </div>
+
+                    <div>
+                        <label class="text-sm font-medium" for="supervisor">
+                            Supervisor
+                        </label>
+                        <Select v-model="supervisorValue">
+                            <SelectTrigger id="supervisor" class="mt-2 w-full">
+                                <SelectValue placeholder="— None —" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                <SelectItem value="none">— None —</SelectItem>
+                                <SelectItem
+                                    v-for="s in supervisors"
+                                    :key="s.id"
+                                    :value="String(s.id)"
+                                >
+                                    {{ s.name }}
+                                </SelectItem>
+                            </SelectContent>
+                        </Select>
+                        <p class="mt-2 text-xs text-muted-foreground">
+                            Who approves this person's leave. Leave it on — None
+                            — for staff placed with a client: their applications
+                            go to the administrators instead.
+                        </p>
+                        <InputError
+                            class="mt-2"
+                            :message="form.errors.supervisor_id"
+                        />
                     </div>
 
                     <div class="grid gap-4 sm:grid-cols-2">
