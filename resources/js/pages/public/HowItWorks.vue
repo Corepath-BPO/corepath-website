@@ -2,103 +2,149 @@
 import { Link } from '@inertiajs/vue3';
 import {
     ArrowRight,
+    BarChart3,
+    Briefcase,
+    Building2,
     Check,
     ChevronRight,
     ClipboardList,
-    Headphones,
-    Phone,
+    Minus,
+    Plus,
     ShieldCheck,
-    Users,
-    Workflow,
-    X,
+    UserCheck,
+    Zap,
 } from 'lucide-vue-next';
-import { onMounted, onUnmounted } from 'vue';
+import { ref } from 'vue';
 import DecorShape from '@/components/marketing/DecorShape.vue';
+import HeroHeadline from '@/components/marketing/HeroHeadline.vue';
+import RoleStaffingForm from '@/components/marketing/RoleStaffingForm.vue';
 import MarketingLayout from '@/layouts/MarketingLayout.vue';
-import { processSteps } from '@/lib/marketing';
-import { contact, home, security } from '@/routes';
+import type { Choice } from '@/lib/forms';
+import { contact, home, readinessAssessment, security } from '@/routes';
+
+type List = { title: string; intro?: string; items: string[] };
+type Note = { title: string; text: string };
+
+type Step = {
+    number: string;
+    stage: string;
+    heading: string;
+    paragraphs: string[];
+    lists: List[];
+    notes: Note[];
+    cta: { label: string; route: string } | null;
+};
+
+defineProps<{
+    content: {
+        hero: {
+            eyebrow: string;
+            headline: string;
+            highlight: string | null;
+            paragraphs: string[];
+            primary_cta: string;
+            secondary_cta: string;
+            trust_line: string;
+        };
+        timeline: {
+            eyebrow: string;
+            heading: string;
+            paragraphs: string[];
+            columns: string[];
+            rows: { step: string; stage: string; timing: string }[];
+            disclaimer: string;
+        };
+        steps: Step[];
+        employment: {
+            eyebrow: string;
+            heading: string;
+            paragraphs: string[];
+            control: {
+                heading: string;
+                intro: string;
+                items: string[];
+                note: string;
+            };
+        };
+        performance: {
+            heading: string;
+            paragraphs: string[];
+            lists: List[];
+            note: string;
+        };
+        departure: {
+            heading: string;
+            paragraphs: string[];
+            lists: List[];
+            note: string;
+            absence: { heading: string; paragraphs: string[] };
+        };
+        replacement: {
+            heading: string;
+            paragraphs: string[];
+            lists: List[];
+            closing: string;
+            note: string;
+        };
+        risk_controls: {
+            eyebrow: string;
+            heading: string;
+            cards: { title: string; text: string }[];
+        };
+        ramp_up: {
+            eyebrow: string;
+            heading: string;
+            phases: { title: string; subtitle: string; items: string[] }[];
+            note: string;
+        };
+        cadence: {
+            heading: string;
+            columns: string[];
+            rows: { frequency: string; activity: string }[];
+            text: string;
+        };
+        faqs: { question: string; answer: string }[];
+        cta: {
+            heading: string;
+            text: string;
+            primary: string;
+            secondary: string;
+            note: string;
+        };
+        form: {
+            heading: string;
+            text: string;
+            submit: string;
+            consent: string;
+            confirmation: string;
+        };
+    };
+    industries: Choice[];
+    engagementTypes: Choice[];
+}>();
 
 const heroPhoto = '/how-it-works.jpg';
 
-const bpoSteps = [
-    {
-        icon: ClipboardList,
-        title: 'Identify Roles or Functions',
-        text: 'Construction support, accounting and finance, or customer support and operations.',
-    },
-    {
-        icon: Users,
-        title: 'Partner with a BPO Provider',
-        text: 'The provider recruits and supports qualified staff aligned to your needs.',
-    },
-    {
-        icon: Workflow,
-        title: 'Team Integration',
-        text: 'Offshore staff work directly within your systems, tools, and processes.',
-    },
-    {
-        icon: Headphones,
-        title: 'Ongoing Support',
-        text: 'The provider handles HR, infrastructure, and backend operations.',
-    },
+/** One icon per risk-control card, in the order the cards are configured. */
+const riskIcons = [
+    UserCheck,
+    ClipboardList,
+    Building2,
+    Zap,
+    BarChart3,
+    Briefcase,
 ];
 
-const modernComparison = [
-    ['Task-based', 'Dedicated team members'],
-    ['Limited control', 'Full client control'],
-    ['Shared resources', 'Exclusive staff'],
-    ['Minimal integration', 'Fully integrated workflows'],
-];
-
-const comparisonRows = [
-    ['Hourly Cost', '$25 - $45+', '$7 - $15', '$8 - $15'],
-    ['Control', 'High', 'High', 'High'],
-    ['Office Setup', 'High Cost', 'None', 'Included'],
-    ['Infrastructure', 'Variable', 'Unreliable', 'Enterprise-Grade'],
-    ['Scalability', 'Limited', 'Limited', 'High'],
-    ['Continuity', 'Medium', 'Low', 'High'],
-];
-
-let staggerObserver: IntersectionObserver | null = null;
-
-onMounted(() => {
-    const reduceMotion = window.matchMedia(
-        '(prefers-reduced-motion: reduce)',
-    ).matches;
-    const targets = document.querySelectorAll<HTMLElement>(
-        '[data-stagger-group]',
-    );
-
-    if (reduceMotion) {
-        targets.forEach((el) => el.classList.add('is-visible'));
-
-        return;
-    }
-
-    staggerObserver = new IntersectionObserver(
-        (entries) => {
-            entries.forEach((entry) => {
-                if (entry.isIntersecting) {
-                    entry.target.classList.add('is-visible');
-                    staggerObserver?.unobserve(entry.target);
-                }
-            });
-        },
-        { threshold: 0.18 },
-    );
-    targets.forEach((el) => staggerObserver?.observe(el));
-});
-
-onUnmounted(() => {
-    staggerObserver?.disconnect();
-    staggerObserver = null;
-});
+const openFaq = ref<number | null>(0);
+const toggleFaq = (index: number) => {
+    openFaq.value = openFaq.value === index ? null : index;
+};
 </script>
 
 <template>
     <MarketingLayout
-        title="How It Works | CorePathBPO"
-        description="A structured approach to scaling your team. You manage your team. We handle recruiting support, onboarding, workspace, HR, payroll, and infrastructure."
+        title="How Offshore Staffing Works | CorePathBPO"
+        description="See how CorePathBPO defines your role, recruits candidates, coordinates interviews, establishes employment, supports onboarding, and manages ongoing offshore staffing."
         transparent-header
     >
         <main class="bg-white">
@@ -145,29 +191,587 @@ onUnmounted(() => {
                         <ChevronRight class="h-3 w-3" />
                         <span class="text-white">How It Works</span>
                     </nav>
-                    <h1
-                        class="mt-6 text-4xl leading-[1.05] font-black tracking-tight md:text-5xl lg:text-6xl"
+
+                    <p
+                        class="mt-7 text-xs font-bold tracking-wider text-[#7bc043] uppercase"
                     >
-                        A structured approach to
-                        <span class="text-[#7bc043]">scaling</span>
-                        your team.
+                        {{ content.hero.eyebrow }}
+                    </p>
+                    <h1
+                        class="mt-4 max-w-4xl text-4xl leading-[1.05] font-black tracking-tight md:text-5xl lg:text-6xl"
+                    >
+                        <HeroHeadline
+                            :text="content.hero.headline"
+                            :highlight="content.hero.highlight"
+                        />
                     </h1>
                     <p
-                        class="mt-5 max-w-xl text-base leading-7 text-white/75 md:text-lg md:leading-8"
+                        v-for="paragraph in content.hero.paragraphs"
+                        :key="paragraph"
+                        class="mt-5 max-w-2xl text-base leading-7 text-white/75 md:text-lg md:leading-8"
                     >
-                        You manage your team. We handle recruiting, onboarding,
-                        workspace, HR, payroll, and infrastructure — everything
-                        behind the scenes.
+                        {{ paragraph }}
+                    </p>
+
+                    <div class="mt-9 flex flex-col gap-3 sm:flex-row">
+                        <Link
+                            :href="contact.url()"
+                            class="group inline-flex items-center justify-center gap-2 rounded-md bg-[#7bc043] px-6 py-3.5 text-sm font-bold text-white transition hover:bg-[#69a935]"
+                        >
+                            {{ content.hero.primary_cta }}
+                            <ArrowRight
+                                class="h-4 w-4 transition group-hover:translate-x-0.5"
+                            />
+                        </Link>
+                        <a
+                            href="#staffing-assessment"
+                            class="inline-flex items-center justify-center gap-2 rounded-md border border-white/30 px-6 py-3.5 text-sm font-bold text-white transition hover:bg-white/10"
+                        >
+                            {{ content.hero.secondary_cta }}
+                        </a>
+                    </div>
+
+                    <p
+                        class="mt-8 text-xs font-bold tracking-wider text-white/50 uppercase"
+                    >
+                        {{ content.hero.trust_line }}
                     </p>
                 </div>
             </section>
 
-            <!-- HOW BPO WORKS -->
+            <!-- TIMELINE OVERVIEW -->
+            <section class="relative overflow-hidden bg-white py-16 lg:py-20">
+                <DecorShape
+                    variant="dots"
+                    color="#7bc043"
+                    class="mk-float pointer-events-none absolute top-12 left-6 h-28 w-28 opacity-25"
+                />
+                <DecorShape
+                    variant="plus"
+                    color="#0b2545"
+                    class="mk-float-alt pointer-events-none absolute right-8 bottom-14 h-24 w-24 opacity-15"
+                />
+                <div class="relative mx-auto max-w-5xl px-5 lg:px-8">
+                    <p
+                        class="text-xs font-bold tracking-wider text-[#7bc043] uppercase"
+                    >
+                        {{ content.timeline.eyebrow }}
+                    </p>
+                    <h2
+                        class="mt-3 text-2xl font-black tracking-tight text-[#0b2545] md:text-3xl"
+                    >
+                        {{ content.timeline.heading }}
+                    </h2>
+                    <p
+                        v-for="paragraph in content.timeline.paragraphs"
+                        :key="paragraph"
+                        class="mt-4 text-sm leading-7 text-[#4b6074] md:text-base md:leading-8"
+                    >
+                        {{ paragraph }}
+                    </p>
+
+                    <div
+                        class="mt-8 overflow-hidden rounded-xl border border-[#eceee6] bg-white"
+                    >
+                        <div class="overflow-x-auto">
+                            <table
+                                class="w-full min-w-[640px] text-left text-sm"
+                            >
+                                <thead>
+                                    <tr class="bg-[#0b2545] text-white">
+                                        <th
+                                            v-for="(column, at) in content
+                                                .timeline.columns"
+                                            :key="column"
+                                            :class="[
+                                                'px-5 py-4 text-xs font-bold tracking-wider uppercase',
+                                                at ===
+                                                content.timeline.columns
+                                                    .length -
+                                                    1
+                                                    ? 'bg-[#7bc043]'
+                                                    : '',
+                                            ]"
+                                        >
+                                            {{ column }}
+                                        </th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-[#eceee6]">
+                                    <tr
+                                        v-for="row in content.timeline.rows"
+                                        :key="row.step"
+                                    >
+                                        <td
+                                            class="px-5 py-4 font-black text-[#7bc043]"
+                                        >
+                                            {{ row.step }}
+                                        </td>
+                                        <td
+                                            class="px-5 py-4 font-bold text-[#0b2545]"
+                                        >
+                                            {{ row.stage }}
+                                        </td>
+                                        <td
+                                            class="bg-[#edf7e8] px-5 py-4 whitespace-nowrap text-[#0b2545]"
+                                        >
+                                            {{ row.timing }}
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <p class="mt-6 text-xs leading-6 text-[#7d8a9a]">
+                        {{ content.timeline.disclaimer }}
+                    </p>
+                </div>
+            </section>
+
+            <!-- THE SIX STEPS -->
+            <section
+                v-for="(step, index) in content.steps"
+                :id="`step-${step.number}`"
+                :key="step.number"
+                :class="[
+                    'relative scroll-mt-24 overflow-hidden py-16 lg:py-20',
+                    index % 2 === 0 ? 'bg-[#f5f7f9]' : 'bg-white',
+                ]"
+            >
+                <!--
+                    Six sections rendered from one template, so the decor
+                    alternates with the index instead of repeating the same
+                    corner six times down the page.
+                -->
+                <DecorShape
+                    :variant="index % 2 === 0 ? 'dots' : 'plus'"
+                    color="#7bc043"
+                    :class="[
+                        'pointer-events-none absolute h-28 w-28 opacity-25',
+                        index % 2 === 0
+                            ? 'mk-float top-14 right-8'
+                            : 'mk-float-alt top-12 left-6',
+                    ]"
+                />
+                <DecorShape
+                    :variant="index % 2 === 0 ? 'rings' : 'blob'"
+                    color="#7bc043"
+                    :class="[
+                        'pointer-events-none absolute',
+                        index % 2 === 0
+                            ? 'mk-spin-slow -bottom-20 -left-16 h-72 w-72 opacity-15'
+                            : 'mk-pulse-soft -right-16 -bottom-24 h-64 w-64 opacity-10',
+                    ]"
+                />
+                <div class="relative mx-auto max-w-6xl px-5 lg:px-8">
+                    <div class="flex items-center gap-4">
+                        <span
+                            class="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-[#0b2545] text-sm font-black text-white"
+                        >
+                            {{ step.number }}
+                        </span>
+                        <p
+                            class="text-xs font-bold tracking-wider text-[#7bc043] uppercase"
+                        >
+                            {{ step.stage }}
+                        </p>
+                    </div>
+
+                    <h2
+                        class="mt-6 max-w-3xl text-2xl font-black tracking-tight text-[#0b2545] md:text-3xl"
+                    >
+                        {{ step.heading }}
+                    </h2>
+                    <p
+                        v-for="paragraph in step.paragraphs"
+                        :key="paragraph"
+                        class="mt-4 max-w-3xl text-sm leading-7 text-[#4b6074] md:text-base md:leading-8"
+                    >
+                        {{ paragraph }}
+                    </p>
+
+                    <div
+                        v-if="step.lists.length"
+                        :class="[
+                            'mt-9 grid gap-6',
+                            step.lists.length === 1
+                                ? 'md:grid-cols-1'
+                                : step.lists.length === 2
+                                  ? 'md:grid-cols-2'
+                                  : 'md:grid-cols-2 lg:grid-cols-3',
+                        ]"
+                    >
+                        <div
+                            v-for="list in step.lists"
+                            :key="list.title"
+                            class="rounded-xl border border-[#eceee6] bg-white p-7"
+                        >
+                            <h3 class="font-black text-[#0b2545]">
+                                {{ list.title }}
+                            </h3>
+                            <p
+                                v-if="list.intro"
+                                class="mt-2 text-sm leading-6 text-[#4b6074]"
+                            >
+                                {{ list.intro }}
+                            </p>
+                            <ul
+                                :class="[
+                                    'mt-5 gap-x-8 gap-y-3',
+                                    step.lists.length === 1
+                                        ? 'grid sm:grid-cols-2 lg:grid-cols-3'
+                                        : 'space-y-3',
+                                ]"
+                            >
+                                <li
+                                    v-for="item in list.items"
+                                    :key="item"
+                                    class="flex items-start gap-3 text-sm leading-6 text-[#4b6074]"
+                                >
+                                    <Check
+                                        class="mt-0.5 h-4 w-4 shrink-0 text-[#7bc043]"
+                                    />
+                                    {{ item }}
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div
+                        v-if="step.notes.length"
+                        class="mt-8 grid gap-5 md:grid-cols-2"
+                    >
+                        <div
+                            v-for="note in step.notes"
+                            :key="note.title"
+                            class="rounded-xl border-l-4 border-[#7bc043] bg-[#edf7e8] px-6 py-5"
+                        >
+                            <p
+                                class="text-xs font-bold tracking-wider text-[#0b2545] uppercase"
+                            >
+                                {{ note.title }}
+                            </p>
+                            <p class="mt-2 text-sm leading-6 text-[#4b6074]">
+                                {{ note.text }}
+                            </p>
+                        </div>
+                    </div>
+
+                    <Link
+                        v-if="step.cta"
+                        :href="contact.url()"
+                        class="group mt-8 inline-flex items-center justify-center gap-2 rounded-md bg-[#7bc043] px-6 py-3.5 text-sm font-bold text-white transition hover:bg-[#69a935]"
+                    >
+                        {{ step.cta.label }}
+                        <ArrowRight
+                            class="h-4 w-4 transition group-hover:translate-x-0.5"
+                        />
+                    </Link>
+                </div>
+            </section>
+
+            <!-- EMPLOYMENT STRUCTURE -->
+            <section
+                class="relative overflow-hidden bg-[#0b2545] py-16 text-white lg:py-20"
+            >
+                <DecorShape
+                    variant="rings"
+                    color="#7bc043"
+                    class="mk-spin-slow pointer-events-none absolute -top-20 -right-20 h-80 w-80 opacity-15"
+                />
+                <DecorShape
+                    variant="plus"
+                    color="#7bc043"
+                    class="mk-float pointer-events-none absolute bottom-10 left-8 h-24 w-24 opacity-20"
+                />
+                <div class="relative mx-auto max-w-6xl px-5 lg:px-8">
+                    <p
+                        class="text-xs font-bold tracking-wider text-[#7bc043] uppercase"
+                    >
+                        {{ content.employment.eyebrow }}
+                    </p>
+                    <h2
+                        class="mt-3 text-2xl font-black tracking-tight md:text-3xl"
+                    >
+                        {{ content.employment.heading }}
+                    </h2>
+                    <div class="mt-6 grid gap-10 lg:grid-cols-2">
+                        <div>
+                            <p
+                                v-for="paragraph in content.employment
+                                    .paragraphs"
+                                :key="paragraph"
+                                class="mt-4 text-sm leading-7 text-white/75 md:text-base md:leading-8"
+                            >
+                                {{ paragraph }}
+                            </p>
+                        </div>
+                        <div
+                            class="rounded-2xl border border-white/15 bg-white/5 p-8"
+                        >
+                            <h3 class="text-lg font-black">
+                                {{ content.employment.control.heading }}
+                            </h3>
+                            <p class="mt-3 text-sm text-white/60">
+                                {{ content.employment.control.intro }}
+                            </p>
+                            <ul class="mt-5 grid gap-3 sm:grid-cols-2">
+                                <li
+                                    v-for="item in content.employment.control
+                                        .items"
+                                    :key="item"
+                                    class="flex items-start gap-3 text-sm leading-6 text-white/75"
+                                >
+                                    <Check
+                                        class="mt-0.5 h-4 w-4 shrink-0 text-[#7bc043]"
+                                    />
+                                    {{ item }}
+                                </li>
+                            </ul>
+                            <p class="mt-6 text-xs leading-6 text-white/50">
+                                {{ content.employment.control.note }}
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PERFORMANCE, DEPARTURE, REPLACEMENT -->
+            <section class="relative overflow-hidden bg-white py-16 lg:py-20">
+                <DecorShape
+                    variant="dots"
+                    color="#7bc043"
+                    class="mk-float pointer-events-none absolute top-14 right-8 h-28 w-28 opacity-25"
+                />
+                <DecorShape
+                    variant="blob"
+                    color="#7bc043"
+                    class="mk-pulse-soft pointer-events-none absolute -bottom-24 -left-16 h-64 w-64 opacity-10"
+                />
+                <div
+                    class="relative mx-auto flex max-w-5xl flex-col gap-14 px-5 lg:px-8"
+                >
+                    <!-- PERFORMANCE -->
+                    <div>
+                        <h2
+                            class="text-2xl font-black tracking-tight text-[#0b2545] md:text-3xl"
+                        >
+                            {{ content.performance.heading }}
+                        </h2>
+                        <p
+                            v-for="paragraph in content.performance.paragraphs"
+                            :key="paragraph"
+                            class="mt-4 text-sm leading-7 text-[#4b6074] md:text-base md:leading-8"
+                        >
+                            {{ paragraph }}
+                        </p>
+                        <div class="mt-7 grid gap-6 md:grid-cols-2">
+                            <div
+                                v-for="list in content.performance.lists"
+                                :key="list.title"
+                                class="rounded-xl border border-[#eceee6] bg-[#fafbf8] p-7"
+                            >
+                                <h3 class="font-black text-[#0b2545]">
+                                    {{ list.title }}
+                                </h3>
+                                <ul class="mt-5 space-y-3">
+                                    <li
+                                        v-for="item in list.items"
+                                        :key="item"
+                                        class="flex items-start gap-3 text-sm leading-6 text-[#4b6074]"
+                                    >
+                                        <Check
+                                            class="mt-0.5 h-4 w-4 shrink-0 text-[#7bc043]"
+                                        />
+                                        {{ item }}
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                        <p class="mt-6 text-xs leading-6 text-[#7d8a9a]">
+                            {{ content.performance.note }}
+                        </p>
+                    </div>
+
+                    <!-- RESIGNATION AND ABSENCE -->
+                    <div>
+                        <h2
+                            class="text-2xl font-black tracking-tight text-[#0b2545] md:text-3xl"
+                        >
+                            {{ content.departure.heading }}
+                        </h2>
+                        <p
+                            v-for="paragraph in content.departure.paragraphs"
+                            :key="paragraph"
+                            class="mt-4 text-sm leading-7 text-[#4b6074] md:text-base md:leading-8"
+                        >
+                            {{ paragraph }}
+                        </p>
+                        <div
+                            v-for="list in content.departure.lists"
+                            :key="list.title"
+                            class="mt-7 rounded-xl border border-[#eceee6] bg-[#fafbf8] p-7"
+                        >
+                            <h3 class="font-black text-[#0b2545]">
+                                {{ list.title }}
+                            </h3>
+                            <ul
+                                class="mt-5 grid gap-x-8 gap-y-3 sm:grid-cols-2"
+                            >
+                                <li
+                                    v-for="item in list.items"
+                                    :key="item"
+                                    class="flex items-start gap-3 text-sm leading-6 text-[#4b6074]"
+                                >
+                                    <Check
+                                        class="mt-0.5 h-4 w-4 shrink-0 text-[#7bc043]"
+                                    />
+                                    {{ item }}
+                                </li>
+                            </ul>
+                        </div>
+                        <p class="mt-6 text-xs leading-6 text-[#7d8a9a]">
+                            {{ content.departure.note }}
+                        </p>
+
+                        <h3
+                            class="mt-10 text-lg font-black tracking-tight text-[#0b2545]"
+                        >
+                            {{ content.departure.absence.heading }}
+                        </h3>
+                        <p
+                            v-for="paragraph in content.departure.absence
+                                .paragraphs"
+                            :key="paragraph"
+                            class="mt-3 text-sm leading-7 text-[#4b6074] md:text-base"
+                        >
+                            {{ paragraph }}
+                        </p>
+                    </div>
+
+                    <!-- REPLACEMENT -->
+                    <div>
+                        <h2
+                            class="text-2xl font-black tracking-tight text-[#0b2545] md:text-3xl"
+                        >
+                            {{ content.replacement.heading }}
+                        </h2>
+                        <p
+                            v-for="paragraph in content.replacement.paragraphs"
+                            :key="paragraph"
+                            class="mt-4 text-sm leading-7 text-[#4b6074] md:text-base md:leading-8"
+                        >
+                            {{ paragraph }}
+                        </p>
+                        <div
+                            v-for="list in content.replacement.lists"
+                            :key="list.title"
+                            class="mt-7 rounded-xl border border-[#eceee6] bg-[#fafbf8] p-7"
+                        >
+                            <h3 class="font-black text-[#0b2545]">
+                                {{ list.title }}
+                            </h3>
+                            <ul
+                                class="mt-5 grid gap-x-8 gap-y-3 sm:grid-cols-2"
+                            >
+                                <li
+                                    v-for="item in list.items"
+                                    :key="item"
+                                    class="flex items-start gap-3 text-sm leading-6 text-[#4b6074]"
+                                >
+                                    <Check
+                                        class="mt-0.5 h-4 w-4 shrink-0 text-[#7bc043]"
+                                    />
+                                    {{ item }}
+                                </li>
+                            </ul>
+                        </div>
+                        <p
+                            class="mt-6 text-sm leading-7 text-[#4b6074] md:text-base"
+                        >
+                            {{ content.replacement.closing }}
+                        </p>
+                        <p class="mt-4 text-xs leading-6 text-[#7d8a9a]">
+                            {{ content.replacement.note }}
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- RISK CONTROLS -->
+            <section
+                class="relative overflow-hidden bg-[#f5f7f9] py-16 lg:py-20"
+            >
+                <DecorShape
+                    variant="rings"
+                    color="#7bc043"
+                    class="mk-spin-slow pointer-events-none absolute -top-16 -right-16 h-72 w-72 opacity-15"
+                />
+                <DecorShape
+                    variant="dots"
+                    color="#7bc043"
+                    class="mk-float pointer-events-none absolute top-14 left-6 h-28 w-28 opacity-25"
+                />
+                <DecorShape
+                    variant="blob"
+                    color="#0b2545"
+                    class="mk-pulse-soft pointer-events-none absolute -bottom-24 -left-12 h-64 w-64 opacity-10"
+                />
+                <div class="relative mx-auto max-w-7xl px-5 lg:px-8">
+                    <p
+                        class="text-xs font-bold tracking-wider text-[#7bc043] uppercase"
+                    >
+                        {{ content.risk_controls.eyebrow }}
+                    </p>
+                    <h2
+                        class="mt-3 text-2xl font-black tracking-tight text-[#0b2545] md:text-3xl"
+                    >
+                        {{ content.risk_controls.heading }}
+                    </h2>
+
+                    <div class="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+                        <article
+                            v-for="(card, index) in content.risk_controls.cards"
+                            :key="card.title"
+                            class="motion-card rounded-xl border border-[#eceee6] bg-white p-7"
+                        >
+                            <div
+                                class="grid h-11 w-11 place-items-center rounded-full bg-[#edf7e8]"
+                            >
+                                <component
+                                    :is="riskIcons[index] ?? ShieldCheck"
+                                    class="h-5 w-5 text-[#7bc043]"
+                                />
+                            </div>
+                            <h3 class="mt-5 font-black text-[#0b2545]">
+                                {{ card.title }}
+                            </h3>
+                            <p class="mt-3 text-sm leading-6 text-[#4b6074]">
+                                {{ card.text }}
+                            </p>
+                        </article>
+                    </div>
+
+                    <Link
+                        :href="security.url()"
+                        class="group mt-8 inline-flex items-center gap-2 text-sm font-black text-[#0b2545] transition hover:text-[#69a935]"
+                    >
+                        Read how we protect client data and keep the office
+                        running
+                        <ArrowRight
+                            class="h-4 w-4 text-[#7bc043] transition group-hover:translate-x-0.5"
+                        />
+                    </Link>
+                </div>
+            </section>
+
+            <!-- FIRST 90 DAYS -->
             <section class="relative overflow-hidden bg-white py-16 lg:py-20">
                 <DecorShape
                     variant="plus"
                     color="#7bc043"
-                    class="mk-float pointer-events-none absolute top-12 right-8 h-28 w-28 opacity-25"
+                    class="mk-float pointer-events-none absolute top-12 right-10 h-28 w-28 opacity-25"
                 />
                 <DecorShape
                     variant="dots"
@@ -175,47 +779,55 @@ onUnmounted(() => {
                     class="mk-float-alt pointer-events-none absolute bottom-12 left-6 h-24 w-24 opacity-15"
                 />
                 <div class="relative mx-auto max-w-7xl px-5 lg:px-8">
-                    <div class="text-center">
-                        <p
-                            class="text-xs font-bold tracking-wider text-[#7bc043] uppercase"
-                        >
-                            How BPO Works
-                        </p>
-                        <h2
-                            class="mt-3 text-2xl font-black tracking-tight text-[#0b2545] md:text-3xl"
-                        >
-                            You stay in control. We handle the overhead.
-                        </h2>
-                    </div>
-                    <div
-                        data-stagger-group
-                        class="stagger-grid mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-4"
+                    <p
+                        class="text-xs font-bold tracking-wider text-[#7bc043] uppercase"
                     >
-                        <article
-                            v-for="(step, index) in bpoSteps"
-                            :key="step.title"
-                            class="stagger-item rounded-xl border border-[#eceee6] bg-white p-6"
-                            :style="{ '--stagger-delay': `${index * 100}ms` }"
+                        {{ content.ramp_up.eyebrow }}
+                    </p>
+                    <h2
+                        class="mt-3 text-2xl font-black tracking-tight text-[#0b2545] md:text-3xl"
+                    >
+                        {{ content.ramp_up.heading }}
+                    </h2>
+
+                    <div class="mt-10 grid gap-6 lg:grid-cols-3">
+                        <div
+                            v-for="phase in content.ramp_up.phases"
+                            :key="phase.title"
+                            class="rounded-xl border border-[#eceee6] bg-[#fafbf8] p-7"
                         >
-                            <div
-                                class="grid h-10 w-10 place-items-center rounded-lg bg-[#edf7e8] text-[#7bc043]"
+                            <p
+                                class="text-xs font-bold tracking-wider text-[#7bc043] uppercase"
                             >
-                                <component :is="step.icon" class="h-5 w-5" />
-                            </div>
-                            <h3 class="mt-4 text-base font-bold text-[#0b2545]">
-                                {{ step.title }}
-                            </h3>
-                            <p class="mt-2 text-sm leading-6 text-[#4b6074]">
-                                {{ step.text }}
+                                {{ phase.title }}
                             </p>
-                        </article>
+                            <h3 class="mt-2 font-black text-[#0b2545]">
+                                {{ phase.subtitle }}
+                            </h3>
+                            <ul class="mt-5 space-y-3">
+                                <li
+                                    v-for="item in phase.items"
+                                    :key="item"
+                                    class="flex items-start gap-3 text-sm leading-6 text-[#4b6074]"
+                                >
+                                    <Check
+                                        class="mt-0.5 h-4 w-4 shrink-0 text-[#7bc043]"
+                                    />
+                                    {{ item }}
+                                </li>
+                            </ul>
+                        </div>
                     </div>
+
+                    <p class="mt-7 text-xs leading-6 text-[#7d8a9a]">
+                        {{ content.ramp_up.note }}
+                    </p>
                 </div>
             </section>
 
-            <!-- OUR PROCESS — 5 STEP -->
+            <!-- MANAGEMENT CADENCE -->
             <section
-                class="relative overflow-hidden bg-[#0b2545] py-16 text-white lg:py-20"
+                class="relative overflow-hidden bg-[#f5f7f9] py-16 lg:py-20"
             >
                 <DecorShape
                     variant="rings"
@@ -223,259 +835,156 @@ onUnmounted(() => {
                     class="mk-spin-slow pointer-events-none absolute -top-16 -left-16 h-72 w-72 opacity-15"
                 />
                 <DecorShape
-                    variant="plus"
-                    color="#7bc043"
-                    class="mk-float-alt pointer-events-none absolute right-8 bottom-12 h-28 w-28 opacity-25"
-                />
-                <DecorShape
-                    variant="blob"
-                    color="#7bc043"
-                    class="mk-pulse-soft pointer-events-none absolute top-1/2 -right-20 h-72 w-72 opacity-10"
-                />
-                <div class="relative mx-auto max-w-7xl px-5 lg:px-8">
-                    <div class="text-center">
-                        <p
-                            class="text-xs font-bold tracking-wider text-[#7bc043] uppercase"
-                        >
-                            Our Process
-                        </p>
-                        <h2
-                            class="mt-3 text-2xl font-black tracking-tight md:text-3xl"
-                        >
-                            Simple. Structured. Scalable.
-                        </h2>
-                    </div>
-                    <div
-                        data-stagger-group
-                        class="stagger-grid mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-5"
-                    >
-                        <article
-                            v-for="(step, index) in processSteps"
-                            :key="step.title"
-                            class="stagger-item rounded-xl border border-white/10 bg-white/5 p-5"
-                            :style="{ '--stagger-delay': `${index * 100}ms` }"
-                        >
-                            <div
-                                class="grid h-9 w-9 place-items-center rounded-md bg-[#7bc043] text-sm font-black text-white"
-                            >
-                                {{ index + 1 }}
-                            </div>
-                            <h3 class="mt-3 text-sm leading-snug font-bold">
-                                {{ step.title }}
-                            </h3>
-                            <p class="mt-2 text-xs leading-5 text-white/70">
-                                {{ step.text }}
-                            </p>
-                        </article>
-                    </div>
-                </div>
-            </section>
-
-            <!-- MODERN BPO VS TRADITIONAL -->
-            <section class="relative overflow-hidden bg-white py-16 lg:py-20">
-                <DecorShape
                     variant="dots"
                     color="#7bc043"
-                    class="mk-float pointer-events-none absolute top-16 right-10 h-28 w-28 opacity-25"
+                    class="mk-float pointer-events-none absolute right-8 bottom-12 h-28 w-28 opacity-20"
                 />
-                <DecorShape
-                    variant="wave"
-                    color="#7bc043"
-                    class="mk-float-alt pointer-events-none absolute bottom-10 left-10 h-12 w-48 opacity-30"
-                />
-                <div class="relative mx-auto max-w-7xl px-5 lg:px-8">
-                    <div class="max-w-2xl">
-                        <p
-                            class="text-xs font-bold tracking-wider text-[#7bc043] uppercase"
-                        >
-                            Modern BPO vs Traditional Outsourcing
-                        </p>
-                        <h2
-                            class="mt-3 text-2xl font-black tracking-tight text-[#0b2545] md:text-3xl"
-                        >
-                            You're not outsourcing your business — you're
-                            building your team more efficiently.
-                        </h2>
-                        <p class="mt-3 text-sm leading-6 text-[#4b6074]">
-                            Many business owners associate BPO with outsourcing
-                            tasks. Modern BPO has evolved significantly.
-                        </p>
-                    </div>
-                    <div class="mt-10 grid gap-4 md:grid-cols-2">
-                        <div
-                            class="rounded-xl border border-[#eceee6] bg-white p-7"
-                        >
-                            <p
-                                class="text-xs font-bold tracking-wider text-[#7d8a9a] uppercase"
-                            >
-                                Traditional Outsourcing
-                            </p>
-                            <ul class="mt-5 space-y-3">
-                                <li
-                                    v-for="row in modernComparison"
-                                    :key="row[0]"
-                                    class="flex items-start gap-2.5 text-sm text-[#4b6074]"
-                                >
-                                    <span
-                                        class="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-[#fbe9e8] text-[#c44b44]"
-                                    >
-                                        <X class="h-3 w-3" />
-                                    </span>
-                                    {{ row[0] }}
-                                </li>
-                            </ul>
-                        </div>
-                        <div class="rounded-xl bg-[#0b2545] p-7 text-white">
-                            <p
-                                class="text-xs font-bold tracking-wider text-[#7bc043] uppercase"
-                            >
-                                Modern BPO — CorePathBPO Model
-                            </p>
-                            <ul class="mt-5 space-y-3">
-                                <li
-                                    v-for="row in modernComparison"
-                                    :key="row[1]"
-                                    class="flex items-start gap-2.5 text-sm font-bold"
-                                >
-                                    <span
-                                        class="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-[#7bc043]"
-                                    >
-                                        <Check class="h-3 w-3" />
-                                    </span>
-                                    {{ row[1] }}
-                                </li>
-                            </ul>
-                        </div>
-                    </div>
-                </div>
-            </section>
+                <div class="relative mx-auto max-w-5xl px-5 lg:px-8">
+                    <h2
+                        class="text-2xl font-black tracking-tight text-[#0b2545] md:text-3xl"
+                    >
+                        {{ content.cadence.heading }}
+                    </h2>
 
-            <!-- COMPARATIVE TABLE -->
-            <section
-                class="relative overflow-hidden bg-[#f5f7f9] py-16 lg:py-20"
-            >
-                <DecorShape
-                    variant="rings"
-                    color="#7bc043"
-                    class="mk-spin-slow pointer-events-none absolute -top-12 -right-12 h-64 w-64 opacity-15"
-                />
-                <DecorShape
-                    variant="plus"
-                    color="#0b2545"
-                    class="mk-float pointer-events-none absolute bottom-12 left-8 h-24 w-24 opacity-15"
-                />
-                <div class="relative mx-auto max-w-7xl px-5 lg:px-8">
-                    <div class="max-w-2xl">
-                        <p
-                            class="text-xs font-bold tracking-wider text-[#7bc043] uppercase"
-                        >
-                            Comparative Analysis
-                        </p>
-                        <h2
-                            class="mt-3 text-2xl font-black tracking-tight text-[#0b2545] md:text-3xl"
-                        >
-                            CorePathBPO vs U.S. Hiring vs Direct VA
-                        </h2>
-                    </div>
                     <div
                         class="mt-8 overflow-hidden rounded-xl border border-[#eceee6] bg-white"
                     >
                         <div class="overflow-x-auto">
                             <table
-                                class="w-full min-w-[720px] text-left text-sm"
+                                class="w-full min-w-[560px] text-left text-sm"
                             >
                                 <thead>
                                     <tr class="bg-[#0b2545] text-white">
                                         <th
+                                            v-for="column in content.cadence
+                                                .columns"
+                                            :key="column"
                                             class="px-5 py-4 text-xs font-bold tracking-wider uppercase"
                                         >
-                                            Category
-                                        </th>
-                                        <th
-                                            class="px-5 py-4 text-xs font-bold tracking-wider uppercase"
-                                        >
-                                            U.S. Hiring
-                                        </th>
-                                        <th
-                                            class="px-5 py-4 text-xs font-bold tracking-wider uppercase"
-                                        >
-                                            Direct Virtual Assistant
-                                        </th>
-                                        <th
-                                            class="bg-[#7bc043] px-5 py-4 text-xs font-bold tracking-wider uppercase"
-                                        >
-                                            CorePathBPO.com
+                                            {{ column }}
                                         </th>
                                     </tr>
                                 </thead>
                                 <tbody class="divide-y divide-[#eceee6]">
                                     <tr
-                                        v-for="row in comparisonRows"
-                                        :key="row[0]"
+                                        v-for="row in content.cadence.rows"
+                                        :key="row.frequency"
                                     >
                                         <td
-                                            class="px-5 py-3.5 font-bold text-[#0b2545]"
+                                            class="px-5 py-4 font-bold text-[#0b2545]"
                                         >
-                                            {{ row[0] }}
+                                            {{ row.frequency }}
                                         </td>
-                                        <td class="px-5 py-3.5 text-[#4b6074]">
-                                            {{ row[1] }}
-                                        </td>
-                                        <td class="px-5 py-3.5 text-[#4b6074]">
-                                            {{ row[2] }}
-                                        </td>
-                                        <td
-                                            class="bg-[#edf7e8] px-5 py-3.5 font-bold text-[#0b2545]"
-                                        >
-                                            {{ row[3] }}
+                                        <td class="px-5 py-4 text-[#4b6074]">
+                                            {{ row.activity }}
                                         </td>
                                     </tr>
                                 </tbody>
                             </table>
                         </div>
                     </div>
+
+                    <p
+                        class="mt-6 text-sm leading-7 text-[#4b6074] md:text-base"
+                    >
+                        {{ content.cadence.text }}
+                    </p>
                 </div>
             </section>
 
-            <!-- DUE DILIGENCE -->
-            <section class="bg-white py-14 lg:py-16">
-                <div class="mx-auto max-w-7xl px-5 lg:px-8">
-                    <div
-                        class="flex flex-col gap-6 rounded-2xl border border-[#eceee6] bg-[#f5f7f9] px-8 py-10 lg:flex-row lg:items-center lg:justify-between lg:px-12"
+            <!-- FAQ -->
+            <section class="relative overflow-hidden bg-white py-16 lg:py-20">
+                <DecorShape
+                    variant="dots"
+                    color="#7bc043"
+                    class="mk-float pointer-events-none absolute top-12 left-6 h-28 w-28 opacity-25"
+                />
+                <DecorShape
+                    variant="rings"
+                    color="#7bc043"
+                    class="mk-spin-slow pointer-events-none absolute -top-16 -right-16 h-72 w-72 opacity-15"
+                />
+                <DecorShape
+                    variant="plus"
+                    color="#0b2545"
+                    class="mk-float-alt pointer-events-none absolute right-10 bottom-16 h-24 w-24 opacity-15"
+                />
+                <div class="relative mx-auto max-w-4xl px-5 lg:px-8">
+                    <h2
+                        class="text-2xl font-black tracking-tight text-[#0b2545] md:text-3xl"
                     >
-                        <div class="flex items-start gap-5">
-                            <div
-                                class="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-[#edf7e8] text-[#7bc043]"
+                        Questions about the process
+                    </h2>
+                    <div class="mt-8 space-y-3">
+                        <div
+                            v-for="(item, index) in content.faqs"
+                            :key="item.question"
+                            class="overflow-hidden rounded-xl border border-[#eceee6] bg-white"
+                        >
+                            <button
+                                type="button"
+                                :aria-expanded="openFaq === index"
+                                class="flex w-full items-center justify-between gap-4 px-6 py-5 text-left transition hover:bg-[#fafbf8]"
+                                @click="toggleFaq(index)"
                             >
-                                <ShieldCheck class="h-6 w-6" />
-                            </div>
-                            <div class="max-w-2xl">
-                                <h2
-                                    class="text-xl font-black tracking-tight text-[#0b2545] md:text-2xl"
+                                <span
+                                    class="text-base font-bold text-[#0b2545] md:text-lg"
                                 >
-                                    Running due diligence on us?
-                                </h2>
-                                <p
-                                    class="mt-3 text-sm leading-7 text-[#4b6074] md:text-base"
+                                    {{ item.question }}
+                                </span>
+                                <span
+                                    :class="[
+                                        'grid h-8 w-8 shrink-0 place-items-center rounded-full transition',
+                                        openFaq === index
+                                            ? 'bg-[#7bc043] text-white'
+                                            : 'bg-[#edf7e8] text-[#7bc043]',
+                                    ]"
                                 >
-                                    NDAs, employee screening, managed devices,
-                                    multi-factor authentication, access control,
-                                    backups, fiber and Starlink redundancy,
-                                    generator power, and Philippine employment
-                                    compliance — documented in one place.
-                                </p>
+                                    <Minus
+                                        v-if="openFaq === index"
+                                        class="h-4 w-4"
+                                    />
+                                    <Plus v-else class="h-4 w-4" />
+                                </span>
+                            </button>
+                            <div
+                                v-show="openFaq === index"
+                                class="px-6 pb-6 text-sm leading-7 text-[#4b6074] md:text-base"
+                            >
+                                {{ item.answer }}
                             </div>
                         </div>
-                        <Link
-                            :href="security.url()"
-                            class="group inline-flex items-center justify-center gap-2 rounded-md bg-[#0b2545] px-6 py-3.5 text-sm font-bold whitespace-nowrap text-white transition hover:bg-[#16375f] lg:shrink-0"
-                        >
-                            Security &amp; Compliance
-                            <ArrowRight
-                                class="h-4 w-4 transition group-hover:translate-x-0.5"
-                            />
-                        </Link>
                     </div>
+                </div>
+            </section>
+
+            <!-- STAFFING ASSESSMENT FORM -->
+            <section
+                id="staffing-assessment"
+                class="relative scroll-mt-24 overflow-hidden bg-[#f5f7f9] py-16 lg:py-20"
+            >
+                <DecorShape
+                    variant="plus"
+                    color="#7bc043"
+                    class="mk-float pointer-events-none absolute top-12 right-10 h-28 w-28 opacity-25"
+                />
+                <DecorShape
+                    variant="blob"
+                    color="#7bc043"
+                    class="mk-pulse-soft pointer-events-none absolute -bottom-20 -left-12 h-56 w-56 opacity-10"
+                />
+                <div class="relative mx-auto max-w-4xl px-5 lg:px-8">
+                    <RoleStaffingForm
+                        :industries="industries"
+                        :engagement-types="engagementTypes"
+                        default-industry=""
+                        default-position=""
+                        :heading="content.form.heading"
+                        :text="content.form.text"
+                        :submit-label="content.form.submit"
+                        :consent="content.form.consent"
+                        :confirmation="content.form.confirmation"
+                    />
                 </div>
             </section>
 
@@ -502,14 +1011,15 @@ onUnmounted(() => {
                                 <h2
                                     class="text-3xl leading-tight font-black tracking-tight md:text-4xl"
                                 >
-                                    Start with a consultation.
+                                    {{ content.cta.heading }}
                                 </h2>
                                 <p
                                     class="mt-4 text-base leading-7 text-white/75"
                                 >
-                                    Tell us what you're scaling. We'll map an
-                                    offshore team, timeline, and pricing that
-                                    fits your operation.
+                                    {{ content.cta.text }}
+                                </p>
+                                <p class="mt-4 text-xs text-white/50">
+                                    {{ content.cta.note }}
                                 </p>
                             </div>
                             <div
@@ -519,18 +1029,17 @@ onUnmounted(() => {
                                     :href="contact.url()"
                                     class="group inline-flex items-center justify-center gap-2 rounded-md bg-[#7bc043] px-6 py-3.5 text-sm font-bold whitespace-nowrap text-white transition hover:bg-[#69a935]"
                                 >
-                                    Book a Free Consultation
+                                    {{ content.cta.primary }}
                                     <ArrowRight
                                         class="h-4 w-4 transition group-hover:translate-x-0.5"
                                     />
                                 </Link>
-                                <a
-                                    href="tel:+12815457685"
+                                <Link
+                                    :href="readinessAssessment.url()"
                                     class="inline-flex items-center justify-center gap-2 rounded-md border border-white/30 px-6 py-3.5 text-sm font-bold whitespace-nowrap text-white transition hover:bg-white/10"
                                 >
-                                    <Phone class="h-4 w-4 text-[#7bc043]" />
-                                    +1 (281) 545-7685
-                                </a>
+                                    {{ content.cta.secondary }}
+                                </Link>
                             </div>
                         </div>
                     </div>
@@ -539,27 +1048,3 @@ onUnmounted(() => {
         </main>
     </MarketingLayout>
 </template>
-
-<style scoped>
-.stagger-grid .stagger-item {
-    opacity: 0;
-    transform: translateY(20px);
-    transition:
-        opacity 600ms cubic-bezier(0.2, 0.8, 0.2, 1),
-        transform 600ms cubic-bezier(0.2, 0.8, 0.2, 1);
-    transition-delay: var(--stagger-delay, 0ms);
-}
-
-.stagger-grid.is-visible .stagger-item {
-    opacity: 1;
-    transform: translateY(0);
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .stagger-grid .stagger-item {
-        transition: none !important;
-        opacity: 1 !important;
-        transform: none !important;
-    }
-}
-</style>

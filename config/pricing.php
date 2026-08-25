@@ -300,6 +300,87 @@ return [
 
     ],
 
+    /*
+     * The parts of the pricing story that only /pricing tells. The FAQ page
+     * answers the same questions one at a time; this is the same material laid
+     * out as a page somebody can read top to bottom before asking for a quote.
+     */
+    'page' => [
+
+        'hero' => [
+            'eyebrow' => 'Pricing',
+            'headline' => 'What a dedicated offshore employee costs.',
+            'highlight' => 'offshore employee',
+            'text' => 'One hourly client rate covers the employee and everything it takes to keep them working — the office, the equipment, the connectivity, the payroll, and the people who supervise the floor.',
+        ],
+
+        'includes' => [
+            'heading' => 'What the client rate covers',
+            'text' => 'The rate a client pays is not the employee’s salary. It is the employee’s compensation plus the employment administration, workplace, and infrastructure required to keep an office-based position running.',
+            'groups' => [
+                [
+                    'title' => 'The employee',
+                    'items' => [
+                        'Base salary or hourly compensation',
+                        'Night-shift differential, when applicable',
+                        'Statutory employer contributions',
+                        '13th-month pay',
+                        'Paid leave based on the employment package',
+                        'Health or HMO benefits, when included',
+                    ],
+                ],
+                [
+                    'title' => 'The workplace',
+                    'items' => [
+                        'Dedicated office workspace',
+                        'Standard computer and workstation',
+                        'Primary and backup internet access',
+                        'Backup power support',
+                        'Standard IT and administrative support',
+                    ],
+                ],
+                [
+                    'title' => 'The employer of record',
+                    'items' => [
+                        'HR and payroll administration',
+                        'Employment compliance administration',
+                        'Employee attendance monitoring',
+                        'Local workplace supervision',
+                        'Account coordination',
+                    ],
+                ],
+            ],
+            'note' => 'The exact inclusions for a position are identified in the client’s service proposal and agreement. Role-specific expenses or exclusions are disclosed before the engagement begins.',
+        ],
+
+        'estimate' => [
+            'heading' => 'Working out a monthly figure',
+            'text' => 'For a full-time position, the estimated monthly service amount is calculated as:',
+            'formula' => 'Hourly client rate × scheduled weekly hours × 52 weeks ÷ 12 months',
+            'example_label' => 'Example using a hypothetical rate',
+            'example' => '$10 per hour × 40 hours × 52 ÷ 12 = approximately $1,733.33 per month',
+            'note' => 'The $10 rate demonstrates the calculation only and is not a standard or guaranteed price. Actual invoices vary with scheduled hours, holidays, approved overtime, leave arrangements, and billing terms.',
+        ],
+
+        'terms' => [
+            'heading' => 'The commercial terms, in short',
+            'items' => [
+                ['label' => 'Setup fee', 'value' => '$950 one time, per employee'],
+                ['label' => 'Minimum engagement', 'value' => 'One employee, 40 hours per week'],
+                ['label' => 'Agreement term', 'value' => 'Initial 12 months, renewing unless notice is given'],
+                ['label' => 'Invoicing', 'value' => 'Monthly on approved hours, due 5 days after invoice date'],
+                ['label' => 'Deposit', 'value' => 'Refundable, 1.5× the estimated monthly rate'],
+            ],
+        ],
+
+        'more' => [
+            'heading' => 'The longer answers',
+            'text' => 'Setup fees, deposits, software licences, part-time arrangements, invoicing, and how the rate compares with a freelancer or a U.S. hire are all answered in full on the FAQ.',
+            'link_label' => 'Read the pricing questions in full',
+        ],
+
+    ],
+
     'cta' => [
         'heading' => 'Get a Role-Specific Staffing Estimate',
         'text' => 'Tell us what position you need, the responsibilities involved, the required experience, and your preferred work schedule. We’ll provide a clear estimate showing the hourly client rate, standard inclusions, and any optional costs.',

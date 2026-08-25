@@ -145,6 +145,11 @@ class BlogController extends Controller
             'image' => $image,
             'canonical' => $url,
             'type' => 'article',
+            // Matches the trail the article itself displays.
+            'breadcrumbs' => [
+                ['name' => 'Blog', 'url' => $siteUrl.route('blog.index', [], false)],
+                ['name' => $post->title, 'url' => $url],
+            ],
             'schema' => array_filter([
                 '@context' => 'https://schema.org',
                 '@type' => 'BlogPosting',

@@ -19,11 +19,13 @@ import {
 } from '@/components/ui/navigation-menu';
 import {
     about,
+    caseStudies,
     contact,
     dashboard,
     faq,
     home,
     howItWorks,
+    pricing,
     readinessAssessment,
     savingsCalculator,
     security,
@@ -513,6 +515,19 @@ onUnmounted(() => {
                         <h3 class="font-black text-[#7bc043]">Resources</h3>
                         <div class="mt-4 flex flex-col gap-3 text-white/75">
                             <Link :href="howItWorks.url()">How It Works</Link>
+                            <!--
+                                Pricing and case studies are reachable from the
+                                footer only. Both are for a visitor already far
+                                enough along to look for them; neither earns a
+                                slot in a header that is already eight wide.
+                            -->
+                            <Link :href="pricing.url()">Pricing</Link>
+                            <Link
+                                v-if="$page.props.caseStudiesPublished"
+                                :href="caseStudies.url()"
+                            >
+                                Case Studies
+                            </Link>
                             <Link :href="security.url()"
                                 >Security &amp; Compliance</Link
                             >

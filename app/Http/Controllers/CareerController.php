@@ -7,6 +7,9 @@ use App\Enums\ApplicationSource;
 use App\Enums\PreferredContactMethod;
 use App\Http\Requests\StoreJobApplicationRequest;
 use App\Models\JobPosting;
+use App\Support\PageSeo;
+use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -31,11 +34,13 @@ class CareerController extends Controller
         ]);
     }
 
-    public function show(JobPosting $jobPosting): Response
+    public function show(Request $request, JobPosting $jobPosting): Response
     {
         abort_unless($jobPosting->isOpen(), 404);
 
         $jobPosting->load('department:id,name');
+
+        $this->sharePostingSeo($request, $jobPosting);
 
         return Inertia::render('public/Careers/Show', [
             'job' => [
@@ -55,9 +60,11 @@ class CareerController extends Controller
      * from the enums rather than duplicated in the Vue component so a new
      * source or document type appears on the form automatically.
      */
-    public function apply(JobPosting $jobPosting): Response
+    public function apply(Request $request, JobPosting $jobPosting): Response
     {
         abort_unless($jobPosting->isOpen(), 404);
+
+        $this->sharePostingSeo($request, $jobPosting, isApplication: true);
 
         return Inertia::render('public/Careers/Apply', [
             'job' => [
@@ -93,6 +100,50 @@ class CareerController extends Controller
             // Set for the one render that follows a submission, which is what
             // raises the confirmation dialog.
             'justSubmitted' => (bool) session('application_submitted'),
+        ]);
+    }
+
+    /**
+     * Put this posting's title, description, and breadcrumb trail in the page
+     * head.
+     *
+     * Server-side rather than in the Vue layout because SSR is disabled: a
+     * crawler only ever sees what Blade renders. Carried on the request rather
+     * than shared onto the view, because shared view data outlives the request.
+     *
+     * The application form is left noindexed by config/seo.php -- it is the
+     * form behind a posting, not a page worth finding in a search result --
+     * but it still gets a trail so its breadcrumbs read correctly.
+     */
+    private function sharePostingSeo(Request $request, JobPosting $jobPosting, bool $isApplication = false): void
+    {
+        $siteUrl = PageSeo::siteUrl();
+        $postingUrl = $siteUrl.route('careers.show', $jobPosting, false);
+
+        $trail = [
+            ['name' => 'Careers', 'url' => $siteUrl.route('careers.index', [], false)],
+            ['name' => $jobPosting->title, 'url' => $postingUrl],
+        ];
+
+        if ($isApplication) {
+            $request->attributes->set('seoOverrides', [
+                'breadcrumbs' => [...$trail, [
+                    'name' => 'Apply',
+                    'url' => $siteUrl.route('careers.apply.form', $jobPosting, false),
+                ]],
+            ]);
+
+            return;
+        }
+
+        $request->attributes->set('seoOverrides', [
+            'title' => $jobPosting->title.' | Careers at CorePathBPO',
+            'description' => Str::limit(
+                trim(preg_replace('/\s+/', ' ', strip_tags($jobPosting->description)) ?? ''),
+                155,
+            ),
+            'canonical' => $postingUrl,
+            'breadcrumbs' => $trail,
         ]);
     }
 }

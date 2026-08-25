@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\JobPosting;
 use Inertia\Testing\AssertableInertia;
 
 beforeEach(function () {
@@ -171,4 +172,204 @@ test('public/robots.txt exists and references the sitemap', function () {
         ->toContain('User-agent: *')
         ->toContain('Disallow: /admin')
         ->toContain('Sitemap: https://corepathbpo.com/sitemap.xml');
+});
+
+/**
+ * The breadcrumb a page displays and the breadcrumb a crawler reads have to be
+ * the same trail, so the structured data is generated from config/seo.php and
+ * the visible trail is written to match it.
+ */
+test('a role page carries the breadcrumb trail it displays', function () {
+    $body = $this->get(route('roles.construction-estimator'))->getContent();
+
+    expect($body)
+        ->toContain('"@type":"BreadcrumbList"')
+        ->toContain('"position":1,"name":"Home","item":"https://corepathbpo.com/"')
+        ->toContain('"position":2,"name":"Services","item":"https://corepathbpo.com/services"')
+        ->toContain('"position":3,"name":"Construction Estimator","item":"https://corepathbpo.com/services/construction-estimator"');
+});
+
+/**
+ * The homepage is the root of every trail and never an item in one.
+ */
+test('the homepage renders no breadcrumb list', function () {
+    expect($this->get(route('home'))->getContent())->not->toContain('BreadcrumbList');
+});
+
+/**
+ * A commercial page describes the one service it sells. The full offer catalog
+ * stays on /services -- repeating it on every page is how a Service block stops
+ * saying anything.
+ */
+test('each industry and role page carries its own Service schema', function (string $routeName, string $serviceName) {
+    $body = $this->get(route($routeName))->getContent();
+
+    expect($body)
+        ->toContain('"name":"'.$serviceName.'"')
+        ->toContain('"provider":{"@id":"https://corepathbpo.com/#organization"}')
+        ->not->toContain('"@type":"OfferCatalog"');
+})->with([
+    ['services.construction', 'Construction Offshore Staffing'],
+    ['services.property-management', 'Property Management Offshore Staffing'],
+    ['services.home-services', 'Home Services Offshore Staffing'],
+    ['roles.construction-estimator', 'Offshore Construction Estimator Staffing'],
+    ['roles.offshore-bookkeeper', 'Offshore Bookkeeping Staffing'],
+    ['roles.executive-assistant', 'Offshore Executive Assistant Staffing'],
+]);
+
+/**
+ * A lastmod that moves every day tells a crawler the whole site changed every
+ * day, and stops being read. The static pages report the date the content was
+ * last revised instead.
+ */
+test('sitemap entries report a fixed lastmod, not today', function () {
+    config()->set('seo.defaults.content_updated_at', '2026-01-15');
+
+    $body = $this->get('/sitemap.xml')->getContent();
+
+    expect($body)
+        ->toContain('<lastmod>2026-01-15</lastmod>')
+        ->not->toContain('<lastmod>'.now()->toDateString().'</lastmod>');
+});
+
+test('the pricing page renders the rate table and is listed in the sitemap', function () {
+    $this
+        ->get(route('pricing'))
+        ->assertOk()
+        ->assertInertia(fn (AssertableInertia $page) => $page
+            ->component('public/Pricing')
+            ->has('pricing.framework.rows', 5)
+            ->has('pricing.page.includes.groups', 3)
+            ->has('industries')
+            ->has('engagementTypes', 2)
+            // The seventeen pricing questions belong to /faq and are not
+            // shipped to this page as well.
+            ->missing('pricing.faqs')
+        );
+
+    expect($this->get('/sitemap.xml')->getContent())
+        ->toContain('<loc>https://corepathbpo.com/pricing</loc>');
+});
+
+test('the pricing page declares its own canonical and breadcrumb', function () {
+    $body = $this->get(route('pricing'))->getContent();
+
+    expect($body)
+        ->toContain('rel="canonical" href="https://corepathbpo.com/pricing"')
+        ->toContain('"position":2,"name":"Pricing","item":"https://corepathbpo.com/pricing"')
+        // The FAQ page owns the pricing Q&A; the same questions must not be
+        // published as FAQ schema on a second page.
+        ->not->toContain('"@type":"FAQPage"');
+});
+
+/**
+ * A case study is a claim about a real client. Until one is published the page
+ * has nothing to say, and a thin page in the index is worse than no page.
+ */
+test('case studies answer 404 and stay out of the sitemap while none are published', function () {
+    expect(config('case-studies.entries'))->toBe([]);
+
+    $this->get(route('case-studies'))->assertNotFound();
+
+    expect($this->get('/sitemap.xml')->getContent())
+        ->not->toContain('<loc>https://corepathbpo.com/case-studies</loc>');
+});
+
+test('a configured case study publishes the page and the sitemap entry', function () {
+    config()->set('case-studies.entries', [[
+        'slug' => 'regional-property-manager',
+        'client' => 'Regional property management company',
+        'industry' => 'Property Management',
+        'headline' => 'A U.S.-hours coordination desk',
+        'summary' => 'What the team took on.',
+        'challenge' => ['Paragraph.'],
+        'approach' => ['Paragraph.'],
+        'outcomes' => [['label' => 'Same-day work orders', 'value' => 'Consistent']],
+        'quote' => null,
+    ]]);
+
+    $this
+        ->get(route('case-studies'))
+        ->assertOk()
+        ->assertInertia(fn (AssertableInertia $page) => $page
+            ->component('public/CaseStudies')
+            ->has('entries', 1)
+            ->where('entries.0.slug', 'regional-property-manager')
+        );
+
+    expect($this->get('/sitemap.xml')->getContent())
+        ->toContain('<loc>https://corepathbpo.com/case-studies</loc>');
+});
+
+test('an open job posting is listed in the sitemap and describes itself', function () {
+    $posting = JobPosting::factory()->create([
+        'title' => 'Work Order Coordinator',
+        'slug' => 'work-order-coordinator-manila',
+        'description' => '<p>Coordinate maintenance requests for a U.S. property manager.</p>',
+    ]);
+
+    expect($this->get('/sitemap.xml')->getContent())
+        ->toContain('<loc>https://corepathbpo.com/careers/work-order-coordinator-manila</loc>')
+        ->toContain('<loc>https://corepathbpo.com/careers</loc>');
+
+    $body = $this->get(route('careers.show', $posting))->getContent();
+
+    expect($body)
+        ->toContain('<title data-inertia>Work Order Coordinator | Careers at CorePathBPO</title>')
+        ->toContain('rel="canonical" href="https://corepathbpo.com/careers/work-order-coordinator-manila"')
+        ->toContain('"position":3,"name":"Work Order Coordinator"');
+});
+
+/**
+ * The application wizard is the form behind a posting, not a page worth
+ * finding in a search result.
+ */
+test('the job application form is noindexed and kept out of the sitemap', function () {
+    $posting = JobPosting::factory()->create();
+
+    $body = $this->get(route('careers.apply.form', $posting))->getContent();
+
+    expect($body)->toContain('name="robots" content="noindex,follow"');
+
+    expect($this->get('/sitemap.xml')->getContent())
+        ->not->toContain('/apply');
+});
+
+test('robots.txt keeps tracking-parameter copies out of the crawl', function () {
+    $contents = file_get_contents(public_path('robots.txt'));
+
+    expect($contents)
+        ->toContain('Disallow: /*?utm_')
+        ->toContain('Disallow: /*?gclid=');
+});
+
+/**
+ * sameAs is how a search engine decides which accounts speak for the brand, so
+ * it has to name the profiles the site itself links to.
+ */
+test('the organization schema names the verified social profiles', function () {
+    $body = $this->get(route('home'))->getContent();
+
+    expect($body)
+        ->toContain('"alternateName":"CorePathBPO"')
+        ->toContain('linkedin.com/company/corepathbpo-com-corp/');
+});
+
+/**
+ * HeroHeadline colours the highlighted phrase only when it occurs in the
+ * headline, and falls back to plain text without complaining otherwise -- so a
+ * phrase edited on one line and not the other just quietly turns the green
+ * word off.
+ */
+test('every hero highlight is a phrase its own headline contains', function () {
+    $heroes = [
+        'how-it-works' => config('how-it-works.hero'),
+        'pricing' => config('pricing.page.hero'),
+        'case-studies' => config('case-studies.page'),
+    ];
+
+    foreach ($heroes as $page => $hero) {
+        expect($hero['highlight'])->not->toBeEmpty("{$page} has no highlighted phrase");
+        expect($hero['headline'])->toContain($hero['highlight']);
+    }
 });

@@ -11,4 +11,10 @@ Disallow: /verify-email
 Disallow: /confirm-password
 Disallow: /two-factor-challenge
 
+# Tracking parameters. The canonical tag is what actually settles duplicates;
+# these only keep tagged copies out of the crawl budget.
+Disallow: /*?utm_
+Disallow: /*?fbclid=
+Disallow: /*?gclid=
+
 Sitemap: https://corepathbpo.com/sitemap.xml

@@ -33,6 +33,7 @@ declare module '@inertiajs/core' {
                 created_at: string | null;
             }[];
             activeWorkspace: string | null;
+            caseStudiesPublished: boolean;
             sidebarOpen: boolean;
             [key: string]: unknown;
         };

@@ -49,6 +49,7 @@ use App\Http\Controllers\AnnouncementController;
 use App\Http\Controllers\AssetRequestController;
 use App\Http\Controllers\BlogController;
 use App\Http\Controllers\CareerController as PublicCareerController;
+use App\Http\Controllers\CaseStudyController;
 use App\Http\Controllers\CommunityController;
 use App\Http\Controllers\CompanyPolicyController;
 use App\Http\Controllers\ConsultationController as PublicConsultationController;
@@ -69,6 +70,7 @@ use App\Http\Controllers\Employee\EmployeeWorkExperienceController;
 use App\Http\Controllers\Employee\My201FileController;
 use App\Http\Controllers\FaqController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\HowItWorksController;
 use App\Http\Controllers\IndustryStaffingController;
 use App\Http\Controllers\KpiReviewController;
 use App\Http\Controllers\LeaveApprovalController;
@@ -82,6 +84,7 @@ use App\Http\Controllers\MyAttendanceReportController;
 use App\Http\Controllers\MyTimeController;
 use App\Http\Controllers\OnboardingController;
 use App\Http\Controllers\PerformanceEvaluationController;
+use App\Http\Controllers\PricingController;
 use App\Http\Controllers\ReadinessAssessmentController;
 use App\Http\Controllers\RoleScorecardController;
 use App\Http\Controllers\RoleStaffingController;
@@ -122,11 +125,18 @@ Route::middleware('track.pageview')->group(function () {
     Route::get('/services/offshore-bookkeeper', [RoleStaffingController::class, 'bookkeeper'])->name('roles.offshore-bookkeeper');
     Route::get('/services/senior-accountant', [RoleStaffingController::class, 'seniorAccountant'])->name('roles.senior-accountant');
     Route::get('/services/executive-assistant', [RoleStaffingController::class, 'executiveAssistant'])->name('roles.executive-assistant');
-    Route::inertia('/how-it-works', 'public/HowItWorks')->name('how-it-works');
+    Route::get('/how-it-works', HowItWorksController::class)->name('how-it-works');
     // Due diligence reading for a U.S. buyer: what protects their data, what
     // keeps the office running, and what we carry as the employer.
     Route::get('/security', SecurityController::class)->name('security');
     Route::get('/faq', FaqController::class)->name('faq');
+    // Pricing has its own page as well as its half of the FAQ: somebody
+    // searching for a cost is not asking a question, and the two pages answer
+    // for different intents rather than repeating one another.
+    Route::get('/pricing', PricingController::class)->name('pricing');
+    // Published only once config/case-studies.php has a study in it; 404 until
+    // then.
+    Route::get('/case-studies', CaseStudyController::class)->name('case-studies');
     Route::get('/contact', ContactController::class)->name('contact');
     // Self-serve tools for a visitor who is evaluating rather than buying. Own
     // pages rather than panels on /contact: both are worth indexing, worth

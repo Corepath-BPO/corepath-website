@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\GalleryAlbum;
+use App\Models\JobPosting;
 use App\Models\Post;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Route;
@@ -14,14 +15,20 @@ class SitemapController extends Controller
     {
         $siteUrl = rtrim(config('seo.defaults.site_url'), '/');
         $pages = config('seo.pages', []);
-        $today = now()->toDateString();
+        $contentUpdatedAt = config('seo.defaults.content_updated_at');
 
         $urls = [];
 
         foreach ($pages as $routeName => $page) {
             $sitemap = $page['sitemap'] ?? [];
 
-            if (($sitemap['include'] ?? true) === false) {
+            if (($sitemap['include'] ?? true) === false || ($page['noindex'] ?? false)) {
+                continue;
+            }
+
+            // A page that is only published once its content exists. Listing it
+            // while empty would submit a URL that answers 404.
+            if (isset($sitemap['include_when_config']) && config($sitemap['include_when_config'], []) === []) {
                 continue;
             }
 
@@ -34,13 +41,20 @@ class SitemapController extends Controller
 
             $urls[] = [
                 'loc' => $loc,
-                'lastmod' => $today,
+                // A fixed date, not today's: a lastmod that moves every day
+                // says the whole site changed every day, and stops being read.
+                'lastmod' => $sitemap['lastmod'] ?? $contentUpdatedAt,
                 'changefreq' => $sitemap['changefreq'] ?? 'monthly',
                 'priority' => number_format((float) ($sitemap['priority'] ?? 0.5), 1),
             ];
         }
 
-        $urls = [...$urls, ...$this->postUrls($siteUrl), ...$this->albumUrls($siteUrl)];
+        $urls = [
+            ...$urls,
+            ...$this->postUrls($siteUrl),
+            ...$this->jobPostingUrls($siteUrl),
+            ...$this->albumUrls($siteUrl),
+        ];
 
         $xml = view('sitemap', ['urls' => $urls])->render();
 
@@ -71,6 +85,34 @@ class SitemapController extends Controller
                 'lastmod' => $post->updated_at?->toDateString() ?? now()->toDateString(),
                 'changefreq' => 'monthly',
                 'priority' => '0.7',
+            ])
+            ->all();
+    }
+
+    /**
+     * One entry per job posting that is still open.
+     *
+     * Same reasoning as the articles: the set changes whenever a posting opens
+     * or closes, so it cannot live in config/seo.php with the static pages.
+     * The application form behind each posting is left out -- it is noindexed.
+     *
+     * @return list<array{loc: string, lastmod: string, changefreq: string, priority: string}>
+     */
+    private function jobPostingUrls(string $siteUrl): array
+    {
+        if (! Route::has('careers.show') || ! Schema::hasTable('job_postings')) {
+            return [];
+        }
+
+        return JobPosting::query()
+            ->open()
+            ->latest('published_at')
+            ->get(['slug', 'updated_at'])
+            ->map(fn (JobPosting $posting): array => [
+                'loc' => $siteUrl.'/careers/'.$posting->slug,
+                'lastmod' => $posting->updated_at?->toDateString() ?? now()->toDateString(),
+                'changefreq' => 'weekly',
+                'priority' => '0.6',
             ])
             ->all();
     }

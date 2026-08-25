@@ -61,6 +61,9 @@ class HandleInertiaRequests extends Middleware
                 'user' => $request->user(),
             ],
             'activeWorkspace' => $this->activeWorkspace($request),
+            // The marketing footer offers /case-studies only once there is a
+            // study to read: until then the route answers 404.
+            'caseStudiesPublished' => config('case-studies.entries', []) !== [],
             'timeClock' => fn () => $this->timeClock($request),
             'announcementFeed' => fn () => $this->announcementFeed($request),
             'unreadAnnouncements' => fn () => $this->unreadAnnouncements($request),
