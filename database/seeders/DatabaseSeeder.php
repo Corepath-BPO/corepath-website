@@ -18,6 +18,7 @@ class DatabaseSeeder extends Seeder
             ['name' => 'Test User', 'password' => 'password'],
         );
 
+        $this->call(AdminAccountSeeder::class);
         $this->call(HrSeeder::class);
         $this->call(JobPostingSeeder::class);
         $this->call(PartnerLogoSeeder::class);

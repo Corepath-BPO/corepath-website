@@ -11,6 +11,7 @@ import {
 } from 'lucide-vue-next';
 import { computed, ref, watch } from 'vue';
 import AttendanceDayDetail from '@/components/AttendanceDayDetail.vue';
+import EmptyState from '@/components/EmptyState.vue';
 import PageHeader from '@/components/PageHeader.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -230,23 +231,15 @@ defineOptions({
             </Button>
         </div>
 
-        <div
+        <EmptyState
             v-if="rows.length === 0"
-            class="flex flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-sidebar-border/70 bg-card py-20 text-center dark:border-sidebar-border"
-        >
-            <div
-                class="grid h-12 w-12 place-items-center rounded-full bg-primary/10 text-primary"
-            >
-                <Clock class="h-5 w-5" />
-            </div>
-            <p class="text-sm font-medium">
-                {{
-                    selectedDate
-                        ? 'No time records for this date'
-                        : 'No time records yet'
-                }}
-            </p>
-        </div>
+            :icon="Clock"
+            :title="
+                selectedDate
+                    ? 'No time records for this date'
+                    : 'No time records yet'
+            "
+        />
 
         <Card v-else class="gap-0 overflow-x-auto py-0">
             <table class="w-full text-sm">

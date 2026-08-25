@@ -5,7 +5,6 @@ import { ref, watch } from 'vue';
 import DecorShape from '@/components/marketing/DecorShape.vue';
 import PostCard from '@/components/marketing/PostCard.vue';
 import type { PostCardData } from '@/components/marketing/PostCard.vue';
-import TypewriterText from '@/components/marketing/TypewriterText.vue';
 import MarketingLayout from '@/layouts/MarketingLayout.vue';
 import { home } from '@/routes';
 import * as blog from '@/routes/blog';
@@ -25,13 +24,6 @@ const props = defineProps<{
     categories: { name: string; slug: string; posts_count: number }[];
     filters: { category: string | null; search: string };
 }>();
-
-const rotatingTopics = [
-    'offshore teams',
-    'outsourcing',
-    'hiring',
-    'operations',
-];
 
 const heroPhoto = '/hero-bg.jpg';
 
@@ -134,9 +126,7 @@ const pillClass = (active: boolean): string =>
                         class="mt-6 text-4xl leading-[1.05] font-black tracking-tight md:text-5xl lg:text-6xl"
                     >
                         Notes on
-                        <span class="text-[#7bc043]">
-                            <TypewriterText :words="rotatingTopics" />
-                        </span>
+                        <span class="text-[#7bc043]">offshore teams</span>
                     </h1>
                     <p
                         class="mt-5 max-w-xl text-base leading-7 text-white/75 md:text-lg md:leading-8"

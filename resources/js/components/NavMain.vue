@@ -21,6 +21,14 @@ withDefaults(
 );
 
 const { isCurrentUrl } = useCurrentUrl();
+
+/**
+ * A section stays lit on the pages beneath it -- a staff member's 201 file
+ * belongs to Employees, a job description to Job Descriptions. Items marked
+ * exact opt out, so a workspace dashboard does not claim its own children.
+ */
+const isActive = (item: NavItem): boolean =>
+    isCurrentUrl(item.href, undefined, item.exact !== true);
 </script>
 
 <template>
@@ -30,7 +38,7 @@ const { isCurrentUrl } = useCurrentUrl();
             <SidebarMenuItem v-for="item in items" :key="item.title">
                 <SidebarMenuButton
                     as-child
-                    :is-active="isCurrentUrl(item.href)"
+                    :is-active="isActive(item)"
                     :tooltip="item.title"
                 >
                     <Link :href="item.href">

@@ -2,6 +2,7 @@
 import { Head, Link, useForm } from '@inertiajs/vue3';
 import { Camera, ExternalLink, Images, Plus } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
+import EmptyState from '@/components/EmptyState.vue';
 import InputError from '@/components/InputError.vue';
 import PageHeader from '@/components/PageHeader.vue';
 import { Badge } from '@/components/ui/badge';
@@ -159,27 +160,17 @@ const formatDate = (iso: string): string =>
             </Link>
         </div>
 
-        <div
+        <EmptyState
             v-if="albums.length === 0"
-            class="flex flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-sidebar-border/70 bg-card py-20 text-center dark:border-sidebar-border"
+            :icon="Camera"
+            :title="`No ${activeCategory?.label ?? ''} albums yet`"
+            description="Group photos into albums and publish the ones you want the public to see."
         >
-            <div
-                class="grid h-12 w-12 place-items-center rounded-full bg-primary/10 text-primary"
-            >
-                <Camera class="h-5 w-5" />
-            </div>
-            <p class="text-sm font-medium">
-                No {{ activeCategory?.label ?? '' }} albums yet
-            </p>
-            <p class="max-w-sm text-sm text-muted-foreground">
-                Group photos into albums and publish the ones you want the
-                public to see.
-            </p>
-            <Button type="button" class="mt-2" @click="openCreate">
+            <Button type="button" @click="openCreate">
                 <Plus class="h-4 w-4" />
                 New album
             </Button>
-        </div>
+        </EmptyState>
 
         <div v-else class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             <Link

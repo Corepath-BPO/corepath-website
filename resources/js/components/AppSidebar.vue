@@ -13,6 +13,7 @@ import {
     Clock,
     FileText,
     FolderTree,
+    Gauge,
     IdCard,
     Image,
     Images,
@@ -29,6 +30,7 @@ import {
     Settings2,
     Scale,
     ShieldAlert,
+    ShieldCheck,
     Target,
     Trophy,
     UserPlus,
@@ -75,6 +77,7 @@ import * as adminDepartments from '@/routes/admin/departments';
 import * as adminGallery from '@/routes/admin/gallery';
 import * as adminHr from '@/routes/admin/hr';
 import * as adminIssuances from '@/routes/admin/issuances';
+import * as adminJobDescriptions from '@/routes/admin/job-descriptions';
 import * as adminKpiReviews from '@/routes/admin/kpi-reviews';
 import * as adminLeaveCredits from '@/routes/admin/leave-credits';
 import * as adminLeaveMonetizations from '@/routes/admin/leave-monetizations';
@@ -87,6 +90,8 @@ import * as adminPosts from '@/routes/admin/posts';
 import * as adminRequests from '@/routes/admin/requests';
 import * as adminStaff from '@/routes/admin/staff';
 import * as adminTestimonials from '@/routes/admin/testimonials';
+import * as adminToolUsage from '@/routes/admin/tool-usage';
+import * as adminTrust from '@/routes/admin/trust';
 import * as adminUsers from '@/routes/admin/users';
 import * as adminWallOfFame from '@/routes/admin/wall-of-fame';
 import * as announcementRoutes from '@/routes/announcements';
@@ -212,114 +217,193 @@ const dashboardItem = computed<NavItem>(() => ({
     title: 'Dashboard',
     href: workspaceDashboard(workspace.value),
     icon: LayoutGrid,
+    // /admin/hr is the parent of /admin/hr/calendar, and the calendar has its
+    // own entry -- without this both would light on the calendar page.
+    exact: true,
 }));
 
-const personalNavItems = computed<NavItem[]>(() => {
-    const items: NavItem[] = [
-        dashboardItem.value,
-        { title: 'Attendance', href: myTime(), icon: Clock },
-        {
-            title: 'Assets',
-            href: myAssets(),
-            icon: Laptop,
-            badge: pendingAgreements.value || undefined,
-        },
-        { title: 'Information Sheet', href: my201File(), icon: IdCard },
-        {
-            title: 'Announcements',
-            href: announcementRoutes.index(),
-            icon: Megaphone,
-            badge: unreadAnnouncements.value || undefined,
-        },
-        {
-            title: 'Company Policies',
-            href: companyPolicies.index(),
-            icon: ScrollText,
-        },
-        {
-            title: 'My KPI Reviews',
-            href: kpiReviews.index(),
-            icon: Target,
-            badge: kpiReviewsAwaitingMe.value || undefined,
-        },
-        {
-            title: 'My Evaluations',
-            href: performanceEvaluations.index(),
-            icon: ClipboardList,
-            badge: evaluationsAwaitingMe.value || undefined,
-        },
-        {
-            title: 'Disciplinary Records',
-            href: disciplinaryRecords.index(),
-            icon: ShieldAlert,
-            badge: unacknowledgedDiscipline.value || undefined,
-        },
-    ];
+/**
+ * A staff member's own screens, grouped the way they think about them: when
+ * they worked, what the company has given them, how they are being measured,
+ * and what the company is telling everyone.
+ */
+const personalNavGroups = computed<{ label: string; items: NavItem[] }[]>(
+    () => {
+        const timeAndLeave: NavItem[] = [
+            { title: 'Attendance', href: myTime(), icon: Clock },
+        ];
 
-    if (!isAdmin.value) {
-        items.splice(2, 0, {
-            title: 'Leaves',
-            href: leaves.index(),
-            icon: CalendarDays,
-        });
-    }
+        // An admin files leave from the HR workspace, where they can also file
+        // it for somebody else.
+        if (!isAdmin.value) {
+            timeAndLeave.push({
+                title: 'Leaves',
+                href: leaves.index(),
+                icon: CalendarDays,
+            });
+        }
 
-    // A supervisor is usually not an admin, so their approvals queue lives
-    // here beside their own leave rather than in the HR workspace.
-    if (supervisesStaff.value) {
-        items.splice(isAdmin.value ? 2 : 3, 0, {
-            title: 'Leave Approvals',
-            href: leaveApprovals.index(),
-            icon: ClipboardCheck,
-            badge: leaveApprovalsAwaitingMe.value || undefined,
-        });
-    }
+        // A supervisor is usually not an admin, so their approvals queue lives
+        // here beside their own leave rather than in the HR workspace.
+        if (supervisesStaff.value) {
+            timeAndLeave.push({
+                title: 'Leave Approvals',
+                href: leaveApprovals.index(),
+                icon: ClipboardCheck,
+                badge: leaveApprovalsAwaitingMe.value || undefined,
+            });
+        }
 
-    return items;
-});
+        return [
+            { label: 'Personal', items: [dashboardItem.value] },
+            { label: 'Time & Leave', items: timeAndLeave },
+            {
+                label: 'My Record',
+                items: [
+                    {
+                        title: 'Information Sheet',
+                        href: my201File(),
+                        icon: IdCard,
+                    },
+                    {
+                        title: 'Assets',
+                        href: myAssets(),
+                        icon: Laptop,
+                        badge: pendingAgreements.value || undefined,
+                    },
+                    {
+                        title: 'Disciplinary Records',
+                        href: disciplinaryRecords.index(),
+                        icon: ShieldAlert,
+                        badge: unacknowledgedDiscipline.value || undefined,
+                    },
+                ],
+            },
+            {
+                label: 'My Performance',
+                items: [
+                    {
+                        title: 'My KPI Reviews',
+                        href: kpiReviews.index(),
+                        icon: Target,
+                        badge: kpiReviewsAwaitingMe.value || undefined,
+                    },
+                    {
+                        title: 'My Evaluations',
+                        href: performanceEvaluations.index(),
+                        icon: ClipboardList,
+                        badge: evaluationsAwaitingMe.value || undefined,
+                    },
+                ],
+            },
+            {
+                label: 'Company',
+                items: [
+                    {
+                        title: 'Announcements',
+                        href: announcementRoutes.index(),
+                        icon: Megaphone,
+                        badge: unreadAnnouncements.value || undefined,
+                    },
+                    {
+                        title: 'Company Policies',
+                        href: companyPolicies.index(),
+                        icon: ScrollText,
+                    },
+                ],
+            },
+        ];
+    },
+);
 
-const hrNavItems: NavItem[] = [
-    { title: 'Employees', href: adminStaff.index(), icon: IdCard },
+/**
+ * Human Resources runs to sixteen screens, which is more than anyone scans as
+ * a flat list. Grouped by the question being asked: who works here, when are
+ * they working, how are they doing, and how is the company arranged.
+ */
+const hrNavGroups: { label: string; items: NavItem[] }[] = [
     {
-        title: 'Correction Requests',
-        href: adminChangeRequests.index(),
-        icon: FileClock,
+        label: 'People',
+        items: [
+            { title: 'Employees', href: adminStaff.index(), icon: IdCard },
+            {
+                title: 'Job Descriptions',
+                href: adminJobDescriptions.index(),
+                icon: FileText,
+            },
+            {
+                title: 'Correction Requests',
+                href: adminChangeRequests.index(),
+                icon: FileClock,
+            },
+        ],
     },
     {
-        title: 'Leave Requests',
-        href: adminLeaveRequests.index(),
-        icon: ClipboardCheck,
+        label: 'Time & Leave',
+        items: [
+            { title: 'Attendance', href: adminAttendance.index(), icon: Clock },
+            { title: 'Calendar', href: adminHr.calendar(), icon: CalendarDays },
+            {
+                title: 'Leave Requests',
+                href: adminLeaveRequests.index(),
+                icon: ClipboardCheck,
+            },
+            {
+                title: 'Cash-Out Requests',
+                href: adminLeaveMonetizations.index(),
+                icon: Banknote,
+            },
+            {
+                title: 'Leave Credits',
+                href: adminLeaveCredits.index(),
+                icon: Wallet,
+            },
+        ],
     },
     {
-        title: 'Cash-Out Requests',
-        href: adminLeaveMonetizations.index(),
-        icon: Banknote,
+        label: 'Performance',
+        items: [
+            {
+                title: 'KPI Reviews',
+                href: adminKpiReviews.index(),
+                icon: Target,
+            },
+            {
+                title: 'Performance Evaluations',
+                href: adminPerformanceEvaluations.index(),
+                icon: ClipboardList,
+            },
+            {
+                title: 'Competencies',
+                href: adminCompetencies.index(),
+                icon: Scale,
+            },
+            {
+                title: 'Awards & Recognition',
+                href: adminAwards.index(),
+                icon: Trophy,
+            },
+        ],
     },
     {
-        title: 'Leave Credits',
-        href: adminLeaveCredits.index(),
-        icon: Wallet,
-    },
-    { title: 'Calendar', href: adminHr.calendar(), icon: CalendarDays },
-    { title: 'Attendance', href: adminAttendance.index(), icon: Clock },
-    { title: 'Departments', href: adminDepartments.index(), icon: Building2 },
-    { title: 'Positions', href: adminPositions.index(), icon: Briefcase },
-    {
-        title: 'Announcements',
-        href: adminAnnouncements.index(),
-        icon: Megaphone,
-    },
-    {
-        title: 'Awards & Recognition',
-        href: adminAwards.index(),
-        icon: Trophy,
-    },
-    { title: 'KPI Reviews', href: adminKpiReviews.index(), icon: Target },
-    { title: 'Competencies', href: adminCompetencies.index(), icon: Scale },
-    {
-        title: 'Performance Evaluations',
-        href: adminPerformanceEvaluations.index(),
-        icon: ClipboardList,
+        label: 'Organization',
+        items: [
+            {
+                title: 'Departments',
+                href: adminDepartments.index(),
+                icon: Building2,
+            },
+            {
+                title: 'Positions',
+                href: adminPositions.index(),
+                icon: Briefcase,
+            },
+            {
+                title: 'Announcements',
+                href: adminAnnouncements.index(),
+                icon: Megaphone,
+            },
+        ],
     },
 ];
 
@@ -340,69 +424,112 @@ const inventoryNavItems = computed<NavItem[]>(() => [
     { title: 'Accounts', href: adminAccounts.index(), icon: KeyRound },
 ]);
 
-const websiteNavItems: NavItem[] = [
+/**
+ * Company Settings covers three different jobs -- publishing content, running
+ * the marketing pages, and working the leads those pages produce -- plus the
+ * admin screens that are not the website at all. Grouped so each is findable
+ * without reading the whole list.
+ */
+const websiteNavGroups: { label: string; items: NavItem[] }[] = [
     {
-        title: 'Company Policies',
-        href: adminCompanyPolicies.index(),
-        icon: ScrollText,
+        label: 'Content',
+        items: [
+            { title: 'Blog', href: adminPosts.index(), icon: Newspaper },
+            {
+                title: 'Blog Categories',
+                href: adminPostCategories.index(),
+                icon: FolderTree,
+            },
+            {
+                title: 'Photo Albums',
+                href: adminGallery.index(),
+                icon: Images,
+            },
+        ],
     },
     {
-        title: 'Wall of Fame',
-        href: adminWallOfFame.index(),
-        icon: Trophy,
+        label: 'Site Pages',
+        items: [
+            {
+                title: 'Trust & Security',
+                href: adminTrust.index(),
+                icon: ShieldCheck,
+            },
+            {
+                title: 'Testimonials',
+                href: adminTestimonials.index(),
+                icon: MessageSquareQuote,
+            },
+            {
+                title: 'Partner Logos',
+                href: adminPartnerLogos.index(),
+                icon: Image,
+            },
+            {
+                title: 'Wall of Fame',
+                href: adminWallOfFame.index(),
+                icon: Trophy,
+            },
+        ],
     },
-    { title: 'Blog', href: adminPosts.index(), icon: Newspaper },
     {
-        title: 'Photo Albums',
-        href: adminGallery.index(),
-        icon: Images,
+        label: 'Leads',
+        items: [
+            {
+                title: 'Consultations',
+                href: adminConsultations.index(),
+                icon: Mail,
+            },
+            { title: 'Tool Usage', href: adminToolUsage.index(), icon: Gauge },
+        ],
     },
     {
-        title: 'Blog Categories',
-        href: adminPostCategories.index(),
-        icon: FolderTree,
+        // Neither of these is the public website; they are the admin screens
+        // this workspace happens to own.
+        label: 'Administration',
+        items: [
+            {
+                title: 'Company Policies',
+                href: adminCompanyPolicies.index(),
+                icon: ScrollText,
+            },
+            { title: 'Users', href: adminUsers.index(), icon: Users },
+        ],
     },
-    {
-        title: 'Consultations',
-        href: adminConsultations.index(),
-        icon: Mail,
-    },
-    {
-        title: 'Testimonials',
-        href: adminTestimonials.index(),
-        icon: MessageSquareQuote,
-    },
-    { title: 'Partner Logos', href: adminPartnerLogos.index(), icon: Image },
-    { title: 'Users', href: adminUsers.index(), icon: Users },
 ];
 
-const adminNavItems = computed<NavItem[]>(() => {
+/**
+ * Each workspace renders as one or more labelled groups. HR and Company
+ * Settings are long enough to need more than one.
+ */
+const adminNavGroups = computed<{ label: string; items: NavItem[] }[]>(() => {
     switch (workspace.value) {
         case 'hr':
-            return [dashboardItem.value, ...hrNavItems];
+            return [
+                { label: 'Human Resources', items: [dashboardItem.value] },
+                ...hrNavGroups,
+            ];
         case 'recruitment':
-            return [dashboardItem.value, ...careersNavItems];
+            return [
+                {
+                    label: 'Recruitment',
+                    items: [dashboardItem.value, ...careersNavItems],
+                },
+            ];
         case 'inventory':
-            return [dashboardItem.value, ...inventoryNavItems.value];
+            return [
+                {
+                    label: 'Inventory',
+                    items: [dashboardItem.value, ...inventoryNavItems.value],
+                },
+            ];
         case 'company':
-            return [dashboardItem.value, ...websiteNavItems];
+            return [
+                { label: 'Website', items: [dashboardItem.value] },
+                ...websiteNavGroups,
+            ];
         default:
-            return personalNavItems.value;
-    }
-});
-
-const adminNavLabel = computed(() => {
-    switch (workspace.value) {
-        case 'hr':
-            return 'Human Resources';
-        case 'recruitment':
-            return 'Recruitment';
-        case 'inventory':
-            return 'Inventory';
-        case 'company':
-            return 'Website';
-        default:
-            return 'Personal';
+            return personalNavGroups.value;
     }
 });
 </script>
@@ -469,12 +596,22 @@ const adminNavLabel = computed(() => {
         </SidebarHeader>
 
         <SidebarContent>
-            <NavMain
-                v-if="isAdmin"
-                :items="adminNavItems"
-                :label="adminNavLabel"
-            />
-            <NavMain v-else :items="personalNavItems" label="Platform" />
+            <template v-if="isAdmin">
+                <NavMain
+                    v-for="group in adminNavGroups"
+                    :key="group.label"
+                    :items="group.items"
+                    :label="group.label"
+                />
+            </template>
+            <template v-else>
+                <NavMain
+                    v-for="group in personalNavGroups"
+                    :key="group.label"
+                    :items="group.items"
+                    :label="group.label"
+                />
+            </template>
         </SidebarContent>
 
         <SidebarFooter>

@@ -17,6 +17,7 @@ use App\Http\Controllers\Admin\DepartmentController;
 use App\Http\Controllers\Admin\DisciplinaryRecordAttachmentController;
 use App\Http\Controllers\Admin\DisciplinaryRecordController as AdminDisciplinaryRecordController;
 use App\Http\Controllers\Admin\EmployeeChangeRequestController as AdminEmployeeChangeRequestController;
+use App\Http\Controllers\Admin\EmployeeJobDescriptionController;
 use App\Http\Controllers\Admin\EmployeeSalaryController;
 use App\Http\Controllers\Admin\GalleryAlbumController;
 use App\Http\Controllers\Admin\GalleryImageController;
@@ -39,6 +40,9 @@ use App\Http\Controllers\Admin\PostImageController;
 use App\Http\Controllers\Admin\RecruitmentDashboardController;
 use App\Http\Controllers\Admin\StaffController;
 use App\Http\Controllers\Admin\TestimonialController;
+use App\Http\Controllers\Admin\ToolUsageController as AdminToolUsageController;
+use App\Http\Controllers\Admin\TrustController;
+use App\Http\Controllers\Admin\TrustSectionController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\WallOfFameController as AdminWallOfFameController;
 use App\Http\Controllers\AnnouncementController;
@@ -48,6 +52,7 @@ use App\Http\Controllers\CareerController as PublicCareerController;
 use App\Http\Controllers\CommunityController;
 use App\Http\Controllers\CompanyPolicyController;
 use App\Http\Controllers\ConsultationController as PublicConsultationController;
+use App\Http\Controllers\ContactController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DisciplinaryRecordController;
 use App\Http\Controllers\Employee\EmployeeChangeRequestController;
@@ -62,7 +67,9 @@ use App\Http\Controllers\Employee\EmployeeTrainingController;
 use App\Http\Controllers\Employee\EmployeeVoluntaryWorkController;
 use App\Http\Controllers\Employee\EmployeeWorkExperienceController;
 use App\Http\Controllers\Employee\My201FileController;
+use App\Http\Controllers\FaqController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\IndustryStaffingController;
 use App\Http\Controllers\KpiReviewController;
 use App\Http\Controllers\LeaveApprovalController;
 use App\Http\Controllers\LeaveFormController;
@@ -75,8 +82,15 @@ use App\Http\Controllers\MyAttendanceReportController;
 use App\Http\Controllers\MyTimeController;
 use App\Http\Controllers\OnboardingController;
 use App\Http\Controllers\PerformanceEvaluationController;
+use App\Http\Controllers\ReadinessAssessmentController;
+use App\Http\Controllers\RoleScorecardController;
+use App\Http\Controllers\RoleStaffingController;
+use App\Http\Controllers\SampleProfileController;
+use App\Http\Controllers\SecurityController;
+use App\Http\Controllers\ServicesController;
 use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\TimeClockController;
+use App\Http\Controllers\ToolUsageController;
 use App\Http\Controllers\WallOfFameController;
 use Illuminate\Support\Facades\Route;
 
@@ -93,10 +107,32 @@ Route::redirect('/my-assets', '/my/assets', 301);
 Route::middleware('track.pageview')->group(function () {
     Route::get('/', HomeController::class)->name('home');
     Route::inertia('/about', 'public/About')->name('about');
-    Route::inertia('/services', 'public/Services')->name('services');
+    Route::get('/services', ServicesController::class)->name('services');
+    // One component, three verticals -- the pages differ only in the content
+    // held in config/industries.php.
+    Route::get('/services/property-management-offshore-staffing', [IndustryStaffingController::class, 'propertyManagement'])->name('services.property-management');
+    Route::get('/services/construction-offshore-staffing', [IndustryStaffingController::class, 'construction'])->name('services.construction');
+    Route::get('/services/home-services-offshore-staffing', [IndustryStaffingController::class, 'homeServices'])->name('services.home-services');
+
+    // One page per position we staff. Same shape as the industry pages: a
+    // shared component, with the content that makes each distinct in config.
+    Route::get('/services/construction-estimator', [RoleStaffingController::class, 'constructionEstimator'])->name('roles.construction-estimator');
+    Route::get('/services/project-coordinator', [RoleStaffingController::class, 'projectCoordinator'])->name('roles.project-coordinator');
+    Route::get('/services/work-order-coordinator', [RoleStaffingController::class, 'workOrderCoordinator'])->name('roles.work-order-coordinator');
+    Route::get('/services/offshore-bookkeeper', [RoleStaffingController::class, 'bookkeeper'])->name('roles.offshore-bookkeeper');
+    Route::get('/services/senior-accountant', [RoleStaffingController::class, 'seniorAccountant'])->name('roles.senior-accountant');
+    Route::get('/services/executive-assistant', [RoleStaffingController::class, 'executiveAssistant'])->name('roles.executive-assistant');
     Route::inertia('/how-it-works', 'public/HowItWorks')->name('how-it-works');
-    Route::inertia('/faq', 'public/Faq')->name('faq');
-    Route::inertia('/contact', 'public/Contact')->name('contact');
+    // Due diligence reading for a U.S. buyer: what protects their data, what
+    // keeps the office running, and what we carry as the employer.
+    Route::get('/security', SecurityController::class)->name('security');
+    Route::get('/faq', FaqController::class)->name('faq');
+    Route::get('/contact', ContactController::class)->name('contact');
+    // Self-serve tools for a visitor who is evaluating rather than buying. Own
+    // pages rather than panels on /contact: both are worth indexing, worth
+    // linking to from an ad, and long enough to crowd the form out.
+    Route::get('/offshore-readiness-assessment', ReadinessAssessmentController::class)->name('readiness-assessment');
+    Route::inertia('/offshore-savings-calculator', 'public/SavingsCalculator')->name('savings-calculator');
     Route::get('/wall-of-fame', WallOfFameController::class)->name('wall-of-fame');
     Route::get('/life-at-corepath', [LifeController::class, 'index'])->name('life.index');
     Route::get('/life-at-corepath/{album:slug}', [LifeController::class, 'show'])->name('life.show');
@@ -118,6 +154,38 @@ Route::post('/careers/{jobPosting:slug}/apply', [JobApplicationController::class
 Route::post('/contact', [PublicConsultationController::class, 'store'])
     ->middleware('throttle:3,10')
     ->name('contact.store');
+
+// The contact page's other two offers. Same pipeline, same throttle -- they
+// are leads with a different first question, not a different kind of thing.
+Route::post('/contact/role-scorecard', [RoleScorecardController::class, 'store'])
+    ->middleware('throttle:3,10')
+    ->name('role-scorecard.store');
+
+Route::post('/contact/sample-profiles', [SampleProfileController::class, 'store'])
+    ->middleware('throttle:3,10')
+    ->name('sample-profiles.store');
+
+// The staffing enquiry on an industry landing page. Same pipeline as every
+// other form on the site -- a lead with a vertical already attached.
+Route::post('/services/staffing-enquiry', [IndustryStaffingController::class, 'store'])
+    ->middleware('throttle:3,10')
+    ->name('industry-staffing.store');
+
+Route::post('/services/role-enquiry', [RoleStaffingController::class, 'store'])
+    ->middleware('throttle:3,10')
+    ->name('role-staffing.store');
+
+// What the self-serve tools are being used for. Answered as JSON rather than
+// as an Inertia redirect: these fire while somebody is mid-question, and a
+// page visit would throw away what they had entered. The allowance is
+// generous because the calculator updates its run as the numbers change.
+Route::post('/tools/usage', [ToolUsageController::class, 'store'])
+    ->middleware('throttle:60,1')
+    ->name('tools.usage.store');
+
+Route::post('/tools/usage/{toolUsage}/results', [ToolUsageController::class, 'emailResults'])
+    ->middleware('throttle:3,10')
+    ->name('tools.usage.results');
 
 Route::middleware(['auth', 'verified'])->group(function () {
     // Staff onboarding (reachable before onboarding completes).
@@ -268,6 +336,21 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::post('partner-logos', [PartnerLogoController::class, 'store'])->name('partner-logos.store');
             Route::put('partner-logos/{partnerLogo}', [PartnerLogoController::class, 'update'])->name('partner-logos.update');
             Route::delete('partner-logos/{partnerLogo}', [PartnerLogoController::class, 'destroy'])->name('partner-logos.destroy');
+
+            // The public Security, Reliability & Compliance page. The page's
+            // own copy and the sections beneath it are edited together, so
+            // both live behind one screen.
+            // What the contact page's self-serve tools are being used for.
+            Route::get('tool-usage', [AdminToolUsageController::class, 'index'])->name('tool-usage.index');
+
+            Route::get('trust', [TrustController::class, 'index'])->name('trust.index');
+            Route::put('trust', [TrustController::class, 'update'])->name('trust.update');
+            Route::post('trust/restore-defaults', [TrustController::class, 'restoreDefaults'])->name('trust.restore-defaults');
+            Route::post('trust/sections', [TrustSectionController::class, 'store'])->name('trust.sections.store');
+            Route::post('trust/sections/reorder', [TrustSectionController::class, 'reorder'])->name('trust.sections.reorder');
+            Route::put('trust/sections/{trustSection}', [TrustSectionController::class, 'update'])->name('trust.sections.update');
+            Route::post('trust/sections/{trustSection}/toggle', [TrustSectionController::class, 'toggle'])->name('trust.sections.toggle');
+            Route::delete('trust/sections/{trustSection}', [TrustSectionController::class, 'destroy'])->name('trust.sections.destroy');
             // Blog. Create and edit are full pages rather than dialogs -- an
             // article is written over several sittings, and a modal cannot
             // survive a page reload.
@@ -331,6 +414,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::get('positions', [PositionController::class, 'index'])->name('positions.index');
             Route::get('positions/{position}/job-description', [PositionController::class, 'editJobDescription'])->name('positions.job-description.edit');
             Route::put('positions/{position}/job-description', [PositionController::class, 'updateJobDescription'])->name('positions.job-description.update');
+            Route::post('positions/{position}/job-description/file', [PositionController::class, 'uploadJobDescription'])->name('positions.job-description.upload');
+            Route::get('positions/{position}/job-description/file', [PositionController::class, 'downloadJobDescription'])->name('positions.job-description.download');
+            Route::delete('positions/{position}/job-description/file', [PositionController::class, 'destroyJobDescriptionFile'])->name('positions.job-description.file.destroy');
             // KPIs, defined against the position. Named under "positions" so
             // module access routes them to HR automatically -- an unmapped
             // admin route group fails open, and this one is already claimed.
@@ -377,6 +463,15 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::put('staff/{employee}', [StaffController::class, 'update'])->name('staff.update');
             Route::put('staff/{employee}/job-description', [StaffController::class, 'updateJobDescription'])->name('staff.job-description');
             Route::post('staff/{employee}/job-description/copy', [StaffController::class, 'copyJobDescriptionFromPosition'])->name('staff.job-description.copy');
+
+            // Job descriptions get a screen of their own: HR writes them one
+            // at a time and returns to them months later, which is a poor fit
+            // for a tab inside somebody's 201 file.
+            Route::get('job-descriptions', [EmployeeJobDescriptionController::class, 'index'])->name('job-descriptions.index');
+            Route::get('job-descriptions/{employee}', [EmployeeJobDescriptionController::class, 'edit'])->name('job-descriptions.edit');
+            Route::post('job-descriptions/{employee}/file', [EmployeeJobDescriptionController::class, 'upload'])->name('job-descriptions.upload');
+            Route::get('job-descriptions/{employee}/file', [EmployeeJobDescriptionController::class, 'download'])->name('job-descriptions.download');
+            Route::delete('job-descriptions/{employee}/file', [EmployeeJobDescriptionController::class, 'destroyFile'])->name('job-descriptions.file.destroy');
 
             // Salary history. Gated by the hr module like the rest of the staff
             // record, so whoever manages a 201 File also sees pay.

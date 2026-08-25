@@ -1,7 +1,11 @@
 <?php
 
 use App\Enums\ConsultationEvent;
+use App\Enums\ConsultationIndustry;
+use App\Enums\ConsultationRequestType;
 use App\Enums\ConsultationStatus;
+use App\Enums\HiringTimeline;
+use App\Enums\PreferredContactMethod;
 use App\Mail\ConsultationReceivedMail;
 use App\Mail\NewConsultationMail;
 use App\Mail\NewJobApplicationMail;
@@ -20,14 +24,12 @@ test('visitors can submit a consultation request', function () {
 
     $response = $this
         ->from(route('contact'))
-        ->post(route('contact.store'), [
-            'name' => 'Jane Doe',
-            'email' => 'jane@example.com',
+        ->post(route('contact.store'), consultationPayload([
             'phone' => '+1 (555) 123-4567',
-            'company' => 'Acme Property Group',
-            'position_wanted' => 'Customer support specialist',
-            'message' => 'We need help scaling a support team.',
-        ]);
+            'hiring_timeline' => 'within_30_days',
+            'preferred_contact_method' => 'email',
+            'heard_about_us' => 'Google',
+        ]));
 
     $response
         ->assertSessionHasNoErrors()
@@ -38,11 +40,22 @@ test('visitors can submit a consultation request', function () {
 
     expect($consultation)
         ->not->toBeNull()
+        // Both halves are stored, and the display name every screen and email
+        // reads is composed from them once, on the way in.
+        ->first_name->toBe('Jane')
+        ->last_name->toBe('Doe')
         ->name->toBe('Jane Doe')
         ->email->toBe('jane@example.com')
+        ->company->toBe('Acme Property Group')
         ->position_wanted->toBe('Customer support specialist')
         ->message->toBe('We need help scaling a support team.')
         ->status->toBe(ConsultationStatus::New);
+
+    expect($consultation->industry)->toBe(ConsultationIndustry::PropertyManagement)
+        ->and($consultation->hiring_timeline)->toBe(HiringTimeline::Within30Days)
+        ->and($consultation->preferred_contact_method)->toBe(PreferredContactMethod::Email)
+        ->and($consultation->heard_about_us)->toBe('Google')
+        ->and($consultation->request_type)->toBe(ConsultationRequestType::Consultation);
 
     Mail::assertSent(NewConsultationMail::class, function (NewConsultationMail $mail) use ($consultation) {
         return $mail->hasTo('john@corepathbpo.com')
@@ -56,11 +69,7 @@ test('the client is emailed a receipt for their own request', function () {
 
     $this
         ->from(route('contact'))
-        ->post(route('contact.store'), [
-            'name' => 'Jane Doe',
-            'email' => 'jane@example.com',
-            'message' => 'We need help scaling a support team.',
-        ]);
+        ->post(route('contact.store'), consultationPayload());
 
     // Queued, so a slow mail API never holds up the client's submission and a
     // mail outage cannot fail a request that has already been stored.
@@ -111,11 +120,7 @@ test('the receipt is sent from the unmonitored address and promises contact', fu
 test('a submitted request opens its own history', function () {
     Mail::fake();
 
-    $this->post(route('contact.store'), [
-        'name' => 'Jane Doe',
-        'email' => 'jane@example.com',
-        'message' => 'We need help scaling a support team.',
-    ]);
+    $this->post(route('contact.store'), consultationPayload());
 
     $activity = Consultation::first()->activities()
         ->where('action', ConsultationEvent::Submitted)
@@ -134,13 +139,19 @@ test('consultation request validation errors are returned', function () {
     $response = $this
         ->from(route('contact'))
         ->post(route('contact.store'), [
-            'name' => '',
+            'first_name' => '',
             'email' => 'not-an-email',
-            'message' => '',
         ]);
 
     $response
-        ->assertSessionHasErrors(['name', 'email', 'message'])
+        ->assertSessionHasErrors([
+            'first_name',
+            'last_name',
+            'email',
+            'company',
+            'industry',
+            'position_wanted',
+        ])
         ->assertRedirect(route('contact'));
 
     expect(Consultation::count())->toBe(0);
@@ -156,11 +167,7 @@ test('consultation requests go to the configured inbox in every environment', fu
 
     $this
         ->from(route('contact'))
-        ->post(route('contact.store'), [
-            'name' => 'Jane Doe',
-            'email' => 'jane@example.com',
-            'message' => 'We need help scaling a support team.',
-        ])
+        ->post(route('contact.store'), consultationPayload())
         ->assertRedirect(route('contact'));
 
     Mail::assertSent(
@@ -212,11 +219,7 @@ test('the job application email carries the same branding', function () {
 test('consultation request submissions are throttled', function () {
     Mail::fake();
 
-    $payload = [
-        'name' => 'Jane Doe',
-        'email' => 'jane@example.com',
-        'message' => 'We need help scaling a support team.',
-    ];
+    $payload = consultationPayload();
 
     for ($attempt = 1; $attempt <= 3; $attempt++) {
         $this

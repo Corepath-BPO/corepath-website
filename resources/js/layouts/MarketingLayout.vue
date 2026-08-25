@@ -24,7 +24,9 @@ import {
     faq,
     home,
     howItWorks,
-    login,
+    readinessAssessment,
+    savingsCalculator,
+    security,
     services,
     wallOfFame,
 } from '@/routes';
@@ -110,10 +112,55 @@ const navItems = computed<NavEntry[]>(() => [
             },
         ],
     },
-    { label: 'Services', href: services.url() },
+    {
+        label: 'Services',
+        href: services.url(),
+        children: [
+            {
+                label: 'All Services',
+                href: services.url(),
+                description:
+                    'The three practice areas we staff, and what each covers.',
+            },
+            {
+                label: 'Property Management',
+                href: '/services/property-management-offshore-staffing',
+                description:
+                    'Leasing, maintenance coordination, resident support, and accounting.',
+            },
+            {
+                label: 'Construction',
+                href: '/services/construction-offshore-staffing',
+                description:
+                    'Estimating, takeoffs, bid coordination, and project administration.',
+            },
+            {
+                label: 'Home Services',
+                href: '/services/home-services-offshore-staffing',
+                description:
+                    'Scheduling, dispatch, work orders, estimates, and invoicing.',
+            },
+        ],
+    },
     { label: 'Careers', href: careers.index.url() },
     { label: 'Blog', href: blog.index.url() },
-    { label: 'How It Works', href: howItWorks.url() },
+    {
+        label: 'How It Works',
+        href: howItWorks.url(),
+        children: [
+            {
+                label: 'How It Works',
+                href: howItWorks.url(),
+                description: 'From consultation to a team working your hours.',
+            },
+            {
+                label: 'Security & Compliance',
+                href: security.url(),
+                description:
+                    'NDAs, screening, access control, uptime, and Philippine employment compliance.',
+            },
+        ],
+    },
     { label: 'FAQ', href: faq.url() },
     { label: 'Contact', href: contact.url() },
 ]);
@@ -410,7 +457,7 @@ onUnmounted(() => {
 
         <footer class="bg-[#0b2545] text-white">
             <div
-                class="mx-auto grid max-w-7xl gap-10 px-5 py-14 lg:grid-cols-[1fr_0.75fr] lg:px-8"
+                class="mx-auto grid max-w-7xl gap-10 px-5 py-14 lg:grid-cols-[1fr_1.5fr] lg:px-8"
             >
                 <div>
                     <img
@@ -419,9 +466,10 @@ onUnmounted(() => {
                         class="h-16 w-auto brightness-0 invert"
                     />
                     <p class="mt-6 max-w-xl text-lg leading-8 text-white/75">
-                        Dedicated offshore team members for U.S. businesses,
-                        supported by professional office space, equipment, IT,
-                        HR, and admin operations.
+                        Dedicated, office-based professionals for construction,
+                        property management, and home-service companies—working
+                        U.S. hours with reliable infrastructure, local
+                        management, and full HR support.
                     </p>
                     <div class="mt-7 flex items-center gap-3">
                         <a
@@ -444,13 +492,14 @@ onUnmounted(() => {
                         </a>
                     </div>
                 </div>
-                <div class="grid gap-8 sm:grid-cols-2">
+                <div class="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
                     <div>
                         <h3 class="font-black text-[#7bc043]">Company</h3>
                         <div class="mt-4 flex flex-col gap-3 text-white/75">
                             <Link :href="about.url()">About</Link>
                             <Link :href="services.url()">Services</Link>
                             <Link :href="careers.index.url()">Careers</Link>
+                            <Link :href="blog.index.url()">Blog</Link>
                             <Link :href="life.index.url()"
                                 >Life at CorePath</Link
                             >
@@ -458,8 +507,22 @@ onUnmounted(() => {
                             <Link :href="community.index.url()"
                                 >Community Services</Link
                             >
+                        </div>
+                    </div>
+                    <div>
+                        <h3 class="font-black text-[#7bc043]">Resources</h3>
+                        <div class="mt-4 flex flex-col gap-3 text-white/75">
                             <Link :href="howItWorks.url()">How It Works</Link>
+                            <Link :href="security.url()"
+                                >Security &amp; Compliance</Link
+                            >
                             <Link :href="faq.url()">FAQ</Link>
+                            <Link :href="readinessAssessment.url()"
+                                >Readiness Assessment</Link
+                            >
+                            <Link :href="savingsCalculator.url()"
+                                >Savings Calculator</Link
+                            >
                         </div>
                     </div>
                     <div>
@@ -486,19 +549,18 @@ onUnmounted(() => {
                     <p>© CorePathBPO.com Corp. All rights reserved.</p>
                     <div class="flex flex-wrap items-center gap-4">
                         <p>Dedicated Staff | Office-Based | Fully Supported</p>
+                        <!--
+                            Staff who are already signed in get their way back
+                            to the dashboard. Visitors are shown nothing: there
+                            is no reason to advertise the staff entrance on a
+                            marketing page.
+                        -->
                         <Link
                             v-if="$page.props.auth.user"
                             :href="dashboard.url()"
                             class="text-white/40 transition hover:text-white/80"
                         >
                             Dashboard
-                        </Link>
-                        <Link
-                            v-else
-                            :href="login.url()"
-                            class="text-white/40 transition hover:text-white/80"
-                        >
-                            Login
                         </Link>
                     </div>
                 </div>

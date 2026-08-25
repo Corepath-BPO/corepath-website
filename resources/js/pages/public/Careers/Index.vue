@@ -10,7 +10,6 @@ import {
 } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 import DecorShape from '@/components/marketing/DecorShape.vue';
-import TypewriterText from '@/components/marketing/TypewriterText.vue';
 import MarketingLayout from '@/layouts/MarketingLayout.vue';
 import { home } from '@/routes';
 import * as careers from '@/routes/careers';
@@ -27,8 +26,6 @@ type Job = {
 const props = defineProps<{
     jobs: Job[];
 }>();
-
-const rotatingRoles = ['support', 'operations', 'sales', 'admin'];
 
 const heroPhoto = '/hero-bg.jpg';
 
@@ -123,10 +120,9 @@ const selectClass =
                     <h1
                         class="mt-6 text-4xl leading-[1.05] font-black tracking-tight md:text-5xl lg:text-6xl"
                     >
-                        Build your career in
-                        <span class="text-[#7bc043]">
-                            <TypewriterText :words="rotatingRoles" />
-                        </span>
+                        Build your career on a
+                        <span class="text-[#7bc043]">dedicated</span>
+                        offshore team
                     </h1>
                     <p
                         class="mt-5 max-w-xl text-base leading-7 text-white/75 md:text-lg md:leading-8"

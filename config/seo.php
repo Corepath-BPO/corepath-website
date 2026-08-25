@@ -108,8 +108,8 @@ return [
     'pages' => [
 
         'home' => [
-            'title' => 'CorePathBPO | Dedicated Offshore Teams',
-            'description' => 'CorePathBPO helps U.S. businesses build dedicated offshore teams with recruiting support, office space, equipment, payroll, HR, and IT infrastructure included.',
+            'title' => 'Offshore Teams for Construction & Property Management | CorePathBPO',
+            'description' => 'CorePathBPO staffs U.S. construction, property management, and home-services companies with dedicated office-based employees working your U.S. business hours.',
             'sitemap' => ['priority' => 1.0, 'changefreq' => 'weekly'],
         ],
 
@@ -125,15 +125,75 @@ return [
             'sitemap' => ['priority' => 0.9, 'changefreq' => 'monthly'],
         ],
 
+        'services.property-management' => [
+            'title' => 'Property Management Offshore Staffing | CorePathBPO',
+            'description' => 'Build a dedicated offshore property management team for leasing, maintenance, accounting, applications, renewals, and resident support. Office-based professionals working U.S. hours.',
+            'sitemap' => ['priority' => 0.9, 'changefreq' => 'monthly'],
+        ],
+
+        'services.construction' => [
+            'title' => 'Construction Offshore Staffing Services | CorePathBPO',
+            'description' => 'Build an offshore construction support team for estimating, takeoffs, bid coordination, project administration, accounting, and documentation. Dedicated staff working U.S. hours.',
+            'sitemap' => ['priority' => 0.9, 'changefreq' => 'monthly'],
+        ],
+
+        'services.home-services' => [
+            'title' => 'Home Services Offshore Staffing | CorePathBPO',
+            'description' => 'Build a dedicated offshore team for scheduling, dispatch, work orders, customer service, invoicing, estimating, and administrative support. U.S.-hour coverage.',
+            'sitemap' => ['priority' => 0.9, 'changefreq' => 'monthly'],
+        ],
+
+        'roles.construction-estimator' => [
+            'title' => 'Hire an Offshore Construction Estimator | CorePathBPO',
+            'description' => 'Hire a dedicated offshore construction estimator for plan review, quantity takeoffs, cost estimates, bid coordination, and subcontractor outreach.',
+            'sitemap' => ['priority' => 0.8, 'changefreq' => 'monthly'],
+        ],
+
+        'roles.project-coordinator' => [
+            'title' => 'Hire an Offshore Project Coordinator | CorePathBPO',
+            'description' => 'Hire a dedicated offshore project coordinator for scheduling, documentation, purchase orders, change orders, reports, and project follow-up.',
+            'sitemap' => ['priority' => 0.8, 'changefreq' => 'monthly'],
+        ],
+
+        'roles.work-order-coordinator' => [
+            'title' => 'Hire an Offshore Work Order Coordinator | CorePathBPO',
+            'description' => 'Hire an offshore work order coordinator for customer communication, scheduling, dispatch, vendor follow-up, and maintenance tracking.',
+            'sitemap' => ['priority' => 0.8, 'changefreq' => 'monthly'],
+        ],
+
+        'roles.offshore-bookkeeper' => [
+            'title' => 'Hire a Dedicated Offshore Bookkeeper | CorePathBPO',
+            'description' => 'Hire a dedicated offshore bookkeeper for reconciliations, accounts payable, receivables, transaction recording, and monthly financial reporting.',
+            'sitemap' => ['priority' => 0.8, 'changefreq' => 'monthly'],
+        ],
+
+        'roles.senior-accountant' => [
+            'title' => 'Hire an Offshore Senior Accountant | CorePathBPO',
+            'description' => 'Hire an offshore senior accountant for month-end close, reconciliations, financial statements, variance analysis, controls, and management reporting.',
+            'sitemap' => ['priority' => 0.8, 'changefreq' => 'monthly'],
+        ],
+
+        'roles.executive-assistant' => [
+            'title' => 'Hire a Dedicated Offshore Executive Assistant | CorePathBPO',
+            'description' => 'Hire a dedicated offshore executive assistant for calendar management, email organization, documents, reporting, research, and executive follow-up.',
+            'sitemap' => ['priority' => 0.8, 'changefreq' => 'monthly'],
+        ],
+
         'how-it-works' => [
             'title' => 'How It Works | CorePathBPO',
             'description' => 'A structured approach to scaling your team. You manage your team. We handle recruiting support, onboarding, workspace, HR, payroll, and infrastructure.',
             'sitemap' => ['priority' => 0.8, 'changefreq' => 'monthly'],
         ],
 
+        'security' => [
+            'title' => 'Security, Reliability & Compliance | CorePathBPO',
+            'description' => 'How CorePathBPO protects client data: NDAs, employee screening, managed devices, MFA and access control, backups, fiber and Starlink redundancy, generator power, and Philippine employment compliance.',
+            'sitemap' => ['priority' => 0.8, 'changefreq' => 'monthly'],
+        ],
+
         'faq' => [
-            'title' => 'FAQ | CorePathBPO',
-            'description' => 'Common questions about working with CorePathBPO — pricing, team management, working hours, reliability, and more.',
+            'title' => 'FAQ & Pricing | CorePathBPO',
+            'description' => 'What offshore staffing costs and how CorePathBPO prices it — hourly client rates by role level, what the rate includes, setup fees, invoicing, and how it compares to a freelancer or a U.S. hire.',
             'sitemap' => ['priority' => 0.7, 'changefreq' => 'monthly'],
         ],
 
@@ -159,6 +219,18 @@ return [
             'title' => 'Blog | CorePathBPO',
             'description' => 'Insights on offshore staffing, outsourcing, and building dedicated teams — written by the CorePathBPO team.',
             'sitemap' => ['priority' => 0.8, 'changefreq' => 'weekly'],
+        ],
+
+        'readiness-assessment' => [
+            'title' => 'Offshore Readiness Assessment | CorePathBPO',
+            'description' => 'A ten-question assessment of whether your business is ready for a dedicated offshore employee — processes, workload, management capacity, technology, and role readiness.',
+            'sitemap' => ['priority' => 0.7, 'changefreq' => 'monthly'],
+        ],
+
+        'savings-calculator' => [
+            'title' => 'Offshore Staffing Savings Calculator | CorePathBPO',
+            'description' => 'Compare the estimated annual cost of a U.S.-based employee with a dedicated offshore professional supported by CorePathBPO — wages, payroll tax, benefits, and recruiting included.',
+            'sitemap' => ['priority' => 0.7, 'changefreq' => 'monthly'],
         ],
 
         'contact' => [

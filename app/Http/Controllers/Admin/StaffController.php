@@ -164,6 +164,12 @@ class StaffController extends Controller
                 'tin' => $employee->tin,
                 'job_description' => $employee->job_description ?? [],
                 'position_has_job_description' => filled($employee->position?->job_description),
+                // Written on the job descriptions screen; shown here so the
+                // Employment tab is the whole picture in one place.
+                'job_description_file' => $employee->job_description_path === null ? null : [
+                    'name' => $employee->job_description_name,
+                    'uploaded_at' => $employee->job_description_uploaded_at?->diffForHumans(),
+                ],
             ],
             // Read from the position, not the person: everyone in a role is
             // measured the same way. Empty for someone between roles.

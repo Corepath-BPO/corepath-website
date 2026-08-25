@@ -7,20 +7,18 @@ import {
     ClipboardList,
     Headphones,
     Phone,
+    ShieldCheck,
     Users,
     Workflow,
     X,
 } from 'lucide-vue-next';
 import { onMounted, onUnmounted } from 'vue';
 import DecorShape from '@/components/marketing/DecorShape.vue';
-import TypewriterText from '@/components/marketing/TypewriterText.vue';
 import MarketingLayout from '@/layouts/MarketingLayout.vue';
 import { processSteps } from '@/lib/marketing';
-import { contact, home } from '@/routes';
+import { contact, home, security } from '@/routes';
 
 const heroPhoto = '/how-it-works.jpg';
-
-const rotatingGoals = ['scaling', 'growing', 'expanding', 'building'];
 
 const bpoSteps = [
     {
@@ -151,9 +149,7 @@ onUnmounted(() => {
                         class="mt-6 text-4xl leading-[1.05] font-black tracking-tight md:text-5xl lg:text-6xl"
                     >
                         A structured approach to
-                        <span class="text-[#7bc043]">
-                            <TypewriterText :words="rotatingGoals" />
-                        </span>
+                        <span class="text-[#7bc043]">scaling</span>
                         your team.
                     </h1>
                     <p
@@ -437,6 +433,48 @@ onUnmounted(() => {
                                 </tbody>
                             </table>
                         </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- DUE DILIGENCE -->
+            <section class="bg-white py-14 lg:py-16">
+                <div class="mx-auto max-w-7xl px-5 lg:px-8">
+                    <div
+                        class="flex flex-col gap-6 rounded-2xl border border-[#eceee6] bg-[#f5f7f9] px-8 py-10 lg:flex-row lg:items-center lg:justify-between lg:px-12"
+                    >
+                        <div class="flex items-start gap-5">
+                            <div
+                                class="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-[#edf7e8] text-[#7bc043]"
+                            >
+                                <ShieldCheck class="h-6 w-6" />
+                            </div>
+                            <div class="max-w-2xl">
+                                <h2
+                                    class="text-xl font-black tracking-tight text-[#0b2545] md:text-2xl"
+                                >
+                                    Running due diligence on us?
+                                </h2>
+                                <p
+                                    class="mt-3 text-sm leading-7 text-[#4b6074] md:text-base"
+                                >
+                                    NDAs, employee screening, managed devices,
+                                    multi-factor authentication, access control,
+                                    backups, fiber and Starlink redundancy,
+                                    generator power, and Philippine employment
+                                    compliance — documented in one place.
+                                </p>
+                            </div>
+                        </div>
+                        <Link
+                            :href="security.url()"
+                            class="group inline-flex items-center justify-center gap-2 rounded-md bg-[#0b2545] px-6 py-3.5 text-sm font-bold whitespace-nowrap text-white transition hover:bg-[#16375f] lg:shrink-0"
+                        >
+                            Security &amp; Compliance
+                            <ArrowRight
+                                class="h-4 w-4 transition group-hover:translate-x-0.5"
+                            />
+                        </Link>
                     </div>
                 </div>
             </section>

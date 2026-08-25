@@ -4,7 +4,9 @@ import {
     ArrowLeft,
     CalendarClock,
     Camera,
-    Copy,
+    Download,
+    Paperclip,
+    PenLine,
     Wallet,
 } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
@@ -36,17 +38,12 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import {
-    Tooltip,
-    TooltipContent,
-    TooltipProvider,
-    TooltipTrigger,
-} from '@/components/ui/tooltip';
 import { useConfirm } from '@/composables/useConfirm';
 import { formatCredits } from '@/lib/leave-credits';
 import { dashboard } from '@/routes';
 // KPIs are defined against the position, so the "manage" link leaves the staff
 // record for the role.
+import * as adminJobDescriptions from '@/routes/admin/job-descriptions';
 import * as adminKpiReviews from '@/routes/admin/kpi-reviews';
 import * as adminPerformanceEvaluations from '@/routes/admin/performance-evaluations';
 import * as positionKpis from '@/routes/admin/positions/kpis';
@@ -54,7 +51,6 @@ import * as adminStaff from '@/routes/admin/staff';
 // Imported directly: the staff index re-exports nested groups through
 // Object.assign, which drops their types.
 import * as adminStaffDisciplinaryRecords from '@/routes/admin/staff/disciplinary-records';
-import * as adminStaffJobDescription from '@/routes/admin/staff/job-description';
 import * as staffPhoto from '@/routes/admin/staff/photo';
 import * as adminStaffSalaries from '@/routes/admin/staff/salaries';
 import type { LeaveCredit, LeavePolicy } from '@/types/leave-credits';
@@ -183,6 +179,10 @@ const props = defineProps<{
         onboarded: boolean;
         job_description: { title: string; body: string }[];
         position_has_job_description: boolean;
+        job_description_file: {
+            name: string | null;
+            uploaded_at: string | null;
+        } | null;
     };
     /** Null for an admin without HR access: they are not sent these at all. */
     discipline: DisciplinaryRecordRow[] | null;
@@ -369,35 +369,6 @@ const openCreditsDialog = () => {
         name: props.staff.name,
         leave_balance: props.staff.leave_balance,
     };
-};
-
-// --- Job description: copy the position's template into this staff record ---
-const copyingJobDesc = ref(false);
-
-const copyFromPosition = async () => {
-    const ok = await confirm({
-        title: 'Copy from position?',
-        message:
-            'This replaces this staff member’s job description with the position template.',
-        confirmLabel: 'Copy',
-        destructive: false,
-    });
-
-    if (!ok) {
-        return;
-    }
-
-    copyingJobDesc.value = true;
-    router.post(
-        adminStaffJobDescription.copy(props.staff.id).url,
-        {},
-        {
-            preserveScroll: true,
-            onFinish: () => {
-                copyingJobDesc.value = false;
-            },
-        },
-    );
 };
 
 const initials = props.staff.name
@@ -632,7 +603,7 @@ const employmentTone = (status: string) => {
             <TabsContent value="employment">
                 <JobDescriptionEditor
                     :model-value="staff.job_description"
-                    :can-edit="true"
+                    :can-edit="false"
                     :endpoint="adminStaff.jobDescription(staff.id).url"
                     :kpis="kpis"
                     :kpis-manage-url="
@@ -642,6 +613,10 @@ const employmentTone = (status: string) => {
                     "
                     :leading-sections="[
                         {
+                            id: 'job-description-file',
+                            title: 'Uploaded Job Description',
+                        },
+                        {
                             id: 'employment-details',
                             title: 'Employment Details',
                         },
@@ -649,36 +624,86 @@ const employmentTone = (status: string) => {
                         { id: 'recognition', title: 'Recognition' },
                     ]"
                 >
-                    <template #action>
-                        <TooltipProvider
-                            v-if="staff.position_has_job_description"
-                            :delay-duration="200"
-                        >
-                            <Tooltip>
-                                <TooltipTrigger as-child>
-                                    <Button
-                                        variant="link"
-                                        size="icon"
-                                        class="size-6"
-                                        :disabled="copyingJobDesc"
-                                        @click="copyFromPosition"
-                                    >
-                                        <Copy class="size-4" />
-                                    </Button>
-                                </TooltipTrigger>
-                                <TooltipContent>
-                                    Copy from position
-                                </TooltipContent>
-                            </Tooltip>
-                        </TooltipProvider>
-                    </template>
-
                     <!--
                         Sections of the document, carrying the same card and
                         scroll-margin as the job-description ones so the
                         navigator lands on them identically.
                     -->
                     <template #leading>
+                        <!--
+                            Writing happens on the job descriptions screen,
+                            where HR works through them one at a time. This
+                            section shows the document and points at the
+                            editor, so it stands whether or not a file has
+                            been uploaded yet.
+                        -->
+                        <section
+                            id="job-description-file"
+                            class="scroll-mt-4 rounded-xl border bg-card p-5"
+                        >
+                            <div
+                                class="mb-3 flex flex-wrap items-center justify-between gap-3"
+                            >
+                                <h3 class="font-semibold">
+                                    Uploaded Job Description
+                                </h3>
+                                <Button variant="outline" size="sm" as-child>
+                                    <Link
+                                        :href="
+                                            adminJobDescriptions.edit(staff.id)
+                                        "
+                                    >
+                                        <PenLine class="size-4" />
+                                        Edit job description
+                                    </Link>
+                                </Button>
+                            </div>
+                            <div
+                                v-if="staff.job_description_file"
+                                class="flex flex-wrap items-center justify-between gap-3 rounded-lg border bg-muted/40 px-4 py-3"
+                            >
+                                <div class="flex min-w-0 items-center gap-3">
+                                    <Paperclip
+                                        class="size-4 shrink-0 text-primary"
+                                    />
+                                    <div class="min-w-0">
+                                        <p class="truncate text-sm font-medium">
+                                            {{
+                                                staff.job_description_file.name
+                                            }}
+                                        </p>
+                                        <p
+                                            class="text-xs text-muted-foreground"
+                                        >
+                                            Uploaded
+                                            {{
+                                                staff.job_description_file
+                                                    .uploaded_at
+                                            }}
+                                        </p>
+                                    </div>
+                                </div>
+                                <Button variant="outline" size="sm" as-child>
+                                    <a
+                                        :href="
+                                            adminJobDescriptions.download.url(
+                                                staff.id,
+                                            )
+                                        "
+                                    >
+                                        <Download class="size-4" />
+                                        Download
+                                    </a>
+                                </Button>
+                            </div>
+                            <p
+                                v-else
+                                class="rounded-lg border border-dashed px-4 py-6 text-center text-sm text-muted-foreground"
+                            >
+                                No document uploaded.
+                            </p>
+                        </section>
+
                         <section
                             id="employment-details"
                             class="scroll-mt-4 rounded-xl border bg-card p-5"

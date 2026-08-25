@@ -14,17 +14,9 @@ import {
 } from 'lucide-vue-next';
 import { onMounted, onUnmounted } from 'vue';
 import DecorShape from '@/components/marketing/DecorShape.vue';
-import TypewriterText from '@/components/marketing/TypewriterText.vue';
 import MarketingLayout from '@/layouts/MarketingLayout.vue';
 import { contact, home } from '@/routes';
 import * as life from '@/routes/life';
-
-const rotatingAudiences = [
-    'U.S. companies',
-    'SMBs',
-    'property managers',
-    'growing teams',
-];
 
 const heroPhoto = '/about-us.jpg';
 
@@ -188,9 +180,7 @@ onUnmounted(() => {
                         class="mt-6 text-4xl leading-[1.05] font-black tracking-tight md:text-5xl lg:text-6xl"
                     >
                         Offshore workforce solutions for
-                        <span class="text-[#7bc043]">
-                            <TypewriterText :words="rotatingAudiences" />
-                        </span>
+                        <span class="text-[#7bc043]">U.S. companies</span>
                     </h1>
                     <p
                         class="mt-5 max-w-xl text-base leading-7 text-white/75 md:text-lg md:leading-8"

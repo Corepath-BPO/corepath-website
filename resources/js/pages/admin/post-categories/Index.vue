@@ -14,6 +14,7 @@ import {
     store,
     update,
 } from '@/actions/App/Http/Controllers/Admin/PostCategoryController';
+import EmptyState from '@/components/EmptyState.vue';
 import InputError from '@/components/InputError.vue';
 import PageHeader from '@/components/PageHeader.vue';
 import { Button } from '@/components/ui/button';
@@ -200,91 +201,85 @@ defineOptions({
                 </CardContent>
             </Card>
 
-            <Card class="lg:col-span-2">
-                <CardContent class="pt-6">
-                    <div
-                        v-if="categories.length === 0"
-                        class="rounded-lg border border-dashed p-12 text-center"
-                    >
-                        <FolderTree
-                            class="mx-auto h-6 w-6 text-muted-foreground"
-                        />
-                        <p class="mt-3 text-sm text-muted-foreground">
-                            No categories yet. Add one on the left.
-                        </p>
-                    </div>
+            <div class="lg:col-span-2">
+                <EmptyState
+                    v-if="categories.length === 0"
+                    :icon="FolderTree"
+                    title="No categories yet"
+                    description="Add one on the left."
+                    compact
+                />
 
-                    <div v-else class="overflow-x-auto">
-                        <Table>
-                            <TableHeader>
-                                <TableRow>
-                                    <TableHead>Name</TableHead>
-                                    <TableHead class="hidden sm:table-cell">
-                                        Slug
-                                    </TableHead>
-                                    <TableHead>Posts</TableHead>
-                                    <TableHead class="text-right">
-                                        Actions
-                                    </TableHead>
-                                </TableRow>
-                            </TableHeader>
-                            <TableBody>
-                                <TableRow
-                                    v-for="category in categories"
-                                    :key="category.id"
-                                >
-                                    <TableCell>
-                                        <p class="font-medium">
-                                            {{ category.name }}
-                                        </p>
-                                        <p
-                                            v-if="category.description"
-                                            class="mt-0.5 line-clamp-2 text-xs text-muted-foreground"
-                                        >
-                                            {{ category.description }}
-                                        </p>
-                                    </TableCell>
-                                    <TableCell
-                                        class="hidden font-mono text-xs text-muted-foreground sm:table-cell"
+                <Card v-else class="gap-0 overflow-x-auto py-0">
+                    <Table>
+                        <TableHeader>
+                            <TableRow>
+                                <TableHead>Name</TableHead>
+                                <TableHead class="hidden sm:table-cell">
+                                    Slug
+                                </TableHead>
+                                <TableHead>Posts</TableHead>
+                                <TableHead class="text-right">
+                                    Actions
+                                </TableHead>
+                            </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                            <TableRow
+                                v-for="category in categories"
+                                :key="category.id"
+                            >
+                                <TableCell>
+                                    <p class="font-medium">
+                                        {{ category.name }}
+                                    </p>
+                                    <p
+                                        v-if="category.description"
+                                        class="mt-0.5 line-clamp-2 text-xs text-muted-foreground"
                                     >
-                                        {{ category.slug }}
-                                    </TableCell>
-                                    <TableCell class="text-sm">
-                                        {{ category.posts_count }}
-                                    </TableCell>
-                                    <TableCell>
-                                        <div
-                                            class="flex items-center justify-end gap-1"
+                                        {{ category.description }}
+                                    </p>
+                                </TableCell>
+                                <TableCell
+                                    class="hidden font-mono text-xs text-muted-foreground sm:table-cell"
+                                >
+                                    {{ category.slug }}
+                                </TableCell>
+                                <TableCell class="text-sm">
+                                    {{ category.posts_count }}
+                                </TableCell>
+                                <TableCell>
+                                    <div
+                                        class="flex items-center justify-end gap-1"
+                                    >
+                                        <Button
+                                            type="button"
+                                            variant="ghost"
+                                            size="icon"
+                                            aria-label="Edit"
+                                            title="Edit"
+                                            @click="startEdit(category)"
                                         >
-                                            <Button
-                                                type="button"
-                                                variant="ghost"
-                                                size="icon"
-                                                aria-label="Edit"
-                                                title="Edit"
-                                                @click="startEdit(category)"
-                                            >
-                                                <Pencil class="h-4 w-4" />
-                                            </Button>
-                                            <Button
-                                                type="button"
-                                                variant="ghost"
-                                                size="icon"
-                                                aria-label="Delete"
-                                                title="Delete"
-                                                class="text-destructive hover:text-destructive"
-                                                @click="remove(category)"
-                                            >
-                                                <Trash2 class="h-4 w-4" />
-                                            </Button>
-                                        </div>
-                                    </TableCell>
-                                </TableRow>
-                            </TableBody>
-                        </Table>
-                    </div>
-                </CardContent>
-            </Card>
+                                            <Pencil class="h-4 w-4" />
+                                        </Button>
+                                        <Button
+                                            type="button"
+                                            variant="ghost"
+                                            size="icon"
+                                            aria-label="Delete"
+                                            title="Delete"
+                                            class="text-destructive hover:text-destructive"
+                                            @click="remove(category)"
+                                        >
+                                            <Trash2 class="h-4 w-4" />
+                                        </Button>
+                                    </div>
+                                </TableCell>
+                            </TableRow>
+                        </TableBody>
+                    </Table>
+                </Card>
+            </div>
         </div>
     </div>
 </template>

@@ -25,14 +25,21 @@ const initials = computed(() => getInitials(props.name ?? ''));
 </script>
 
 <template>
-    <Avatar :class="[size, 'shrink-0 rounded-lg']">
+    <!--
+        Round and brand-tinted, matching the employee list. That page is the
+        reference for anywhere staff are shown, and this used to be a tinted
+        square, so the same person looked different on two screens.
+    -->
+    <Avatar :class="[size, 'shrink-0 rounded-full']">
         <AvatarImage
             v-if="photo"
             :src="photo"
             :alt="name ?? 'Staff member'"
-            class="rounded-lg object-cover"
+            class="rounded-full object-cover"
         />
-        <AvatarFallback class="rounded-lg text-xs font-semibold">
+        <AvatarFallback
+            class="rounded-full bg-primary/10 text-xs font-bold text-primary"
+        >
             {{ initials || '?' }}
         </AvatarFallback>
     </Avatar>

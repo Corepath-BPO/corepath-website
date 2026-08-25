@@ -1,5 +1,7 @@
 <?php
 
+use Inertia\Testing\AssertableInertia;
+
 beforeEach(function () {
     config()->set('seo.defaults.site_url', 'https://corepathbpo.com');
 });
@@ -19,6 +21,9 @@ test('sitemap.xml lists every public page with correct priority', function () {
         ->toContain('<loc>https://corepathbpo.com/about</loc>')
         ->toContain('<loc>https://corepathbpo.com/services</loc>')
         ->toContain('<loc>https://corepathbpo.com/how-it-works</loc>')
+        ->toContain('<loc>https://corepathbpo.com/security</loc>')
+        ->toContain('<loc>https://corepathbpo.com/offshore-readiness-assessment</loc>')
+        ->toContain('<loc>https://corepathbpo.com/offshore-savings-calculator</loc>')
         ->toContain('<loc>https://corepathbpo.com/faq</loc>')
         ->toContain('<loc>https://corepathbpo.com/contact</loc>')
         ->toContain('<priority>1.0</priority>');
@@ -32,7 +37,22 @@ test('every public page renders Organization and WebSite JSON-LD', function (str
         ->toContain('"@type":"WebSite"')
         ->toContain('"name":"CorePathBPO.com"')
         ->toContain('"telephone":"+1-281-545-7685"');
-})->with(['home', 'about', 'services', 'how-it-works', 'faq', 'contact']);
+})->with(['home', 'about', 'services', 'how-it-works', 'security', 'faq', 'contact']);
+
+/**
+ * The homepage hero sells to construction, property management, and
+ * home-services companies by name. The crawlable metadata is the only part of
+ * that positioning a search engine actually reads, so it has to carry the same
+ * three industries the hero does.
+ */
+test('home page metadata names the industries the hero is written for', function () {
+    $body = $this->get(route('home'))->getContent();
+
+    expect($body)
+        ->toContain('<title data-inertia>Offshore Teams for Construction &amp; Property Management | CorePathBPO</title>')
+        ->toContain('construction, property management, and home-services companies')
+        ->toContain('office-based employees working your U.S. business hours');
+});
 
 test('services page renders Service schema with offer catalog', function () {
     $body = $this->get(route('services'))->getContent();
@@ -63,6 +83,39 @@ test('the offer catalog advertises only the three practice areas', function () {
     foreach (['Property Management Support', 'Leasing Support', 'Administrative Support'] as $retired) {
         expect($body)->not->toContain('"name":"'.$retired.'"');
     }
+});
+
+/**
+ * Pricing lives on the FAQ page rather than a page of its own: the questions
+ * people ask about the rate are the questions they came to the FAQ for.
+ */
+test('the FAQ page carries the pricing framework and its questions', function () {
+    $this
+        ->get(route('faq'))
+        ->assertOk()
+        ->assertInertia(fn (AssertableInertia $page) => $page
+            ->component('public/Faq')
+            ->has('pricing.framework.rows', 5)
+            ->where('pricing.framework.rows.0.rate', '$8–$9/hour')
+            ->where('pricing.framework.rows.4.level', 'Senior professional')
+            ->has('pricing.faqs', 17)
+            ->has('industries')
+            ->has('engagementTypes', 2)
+        );
+});
+
+/**
+ * Every rate on the page is a range a salesperson has to honour, so the table
+ * is pinned rather than left to drift with a copy edit.
+ */
+test('the published rate ranges are the approved ones', function () {
+    expect(collect(config('pricing.framework.rows'))->pluck('rate', 'level')->all())->toBe([
+        'Administrative support' => '$8–$9/hour',
+        'Coordinator' => '$9–$10/hour',
+        'Accounting support' => '$9–$10/hour',
+        'Specialized professional' => '$12–$13/hour',
+        'Senior professional' => '$13–$15/hour',
+    ]);
 });
 
 test('faq page renders FAQPage schema with all questions', function () {

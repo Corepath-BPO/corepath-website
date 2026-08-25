@@ -7,6 +7,7 @@ import {
     store,
     update,
 } from '@/actions/App/Http/Controllers/Admin/DepartmentController';
+import EmptyState from '@/components/EmptyState.vue';
 import InputError from '@/components/InputError.vue';
 import PageHeader from '@/components/PageHeader.vue';
 import { Badge } from '@/components/ui/badge';
@@ -124,21 +125,16 @@ defineOptions({
             </template>
         </PageHeader>
 
-        <div
+        <EmptyState
             v-if="departments.length === 0"
-            class="flex flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-sidebar-border/70 bg-card py-20 text-center dark:border-sidebar-border"
+            :icon="Building2"
+            title="No departments yet"
         >
-            <div
-                class="grid h-12 w-12 place-items-center rounded-full bg-primary/10 text-primary"
-            >
-                <Building2 class="h-5 w-5" />
-            </div>
-            <p class="text-sm font-medium">No departments yet</p>
-            <Button type="button" class="mt-2" @click="openCreate">
+            <Button type="button" @click="openCreate">
                 <Plus class="h-4 w-4" />
                 New Department
             </Button>
-        </div>
+        </EmptyState>
 
         <Card v-else class="gap-0 overflow-x-auto py-0">
             <table class="w-full text-sm">

@@ -7,8 +7,9 @@ import {
     ClipboardList,
 } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
+import EmptyState from '@/components/EmptyState.vue';
 import PageHeader from '@/components/PageHeader.vue';
-import StaffAvatar from '@/components/StaffAvatar.vue';
+import StaffIdentity from '@/components/StaffIdentity.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -238,24 +239,18 @@ const scoreTone = (tone: string | null) => {
             </Button>
         </div>
 
-        <div
+        <EmptyState
             v-if="rows.length === 0"
-            class="flex flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-sidebar-border/70 bg-card py-20 text-center dark:border-sidebar-border"
-        >
-            <div
-                class="grid h-12 w-12 place-items-center rounded-full bg-primary/10 text-primary"
-            >
-                <ClipboardList class="h-5 w-5" />
-            </div>
-            <p class="text-sm font-medium">No active employees</p>
-        </div>
+            :icon="ClipboardList"
+            title="No active employees"
+        />
 
-        <div
+        <EmptyState
             v-else-if="filtered.length === 0"
-            class="rounded-xl border border-dashed border-sidebar-border/70 bg-card py-16 text-center text-sm text-muted-foreground dark:border-sidebar-border"
-        >
-            Nobody matches this filter for {{ periodLabel }}.
-        </div>
+            :icon="ClipboardList"
+            :title="`Nobody matches this filter for ${periodLabel}.`"
+            compact
+        />
 
         <Card v-else class="gap-0 overflow-x-auto py-0">
             <table class="w-full text-sm">
@@ -288,25 +283,11 @@ const scoreTone = (tone: string | null) => {
                         class="hover:bg-muted/20"
                     >
                         <td class="px-5 py-3">
-                            <div class="flex items-center gap-3">
-                                <StaffAvatar
-                                    :name="row.name"
-                                    :photo="row.photo"
-                                    size="size-9"
-                                />
-                                <div class="min-w-0">
-                                    <p class="font-medium">
-                                        {{ row.name ?? '—' }}
-                                    </p>
-                                    <p
-                                        class="truncate text-xs text-muted-foreground"
-                                    >
-                                        {{
-                                            row.position_title ?? 'No position'
-                                        }}
-                                    </p>
-                                </div>
-                            </div>
+                            <StaffIdentity
+                                :name="row.name"
+                                :photo="row.photo"
+                                :secondary="row.position_title ?? 'No position'"
+                            />
                         </td>
                         <td class="px-5 py-3 text-muted-foreground">
                             <template v-if="row.evaluation === null"

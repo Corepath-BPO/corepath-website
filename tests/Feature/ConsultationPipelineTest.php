@@ -36,11 +36,7 @@ test('a new lead lands on whoever is emailed about new leads', function () {
     $john = companyAdmin('John Reyes');
     $john->update(['email' => config('mail.contacts.general')]);
 
-    $this->post(route('contact.store'), [
-        'name' => 'Jane Doe',
-        'email' => 'jane@example.com',
-        'message' => 'We need help scaling a support team.',
-    ]);
+    $this->post(route('contact.store'), consultationPayload());
 
     $consultation = Consultation::sole();
 
@@ -56,11 +52,7 @@ test('a new lead lands on whoever is emailed about new leads', function () {
 test('a new lead stays unassigned when nobody matches the contact address', function () {
     companyAdmin('Someone Else');
 
-    $this->post(route('contact.store'), [
-        'name' => 'Jane Doe',
-        'email' => 'jane@example.com',
-        'message' => 'We need help scaling a support team.',
-    ]);
+    $this->post(route('contact.store'), consultationPayload());
 
     // Unassigned is a state the queue shows and the filter finds, so it is a
     // safe fallback -- it must not swallow the submission.
@@ -77,21 +69,13 @@ test('a lead cannot be auto-assigned to someone who cannot reach the queue', fun
         'module_access' => [Module::Hr->value],
     ]);
 
-    $this->post(route('contact.store'), [
-        'name' => 'Jane Doe',
-        'email' => 'jane@example.com',
-        'message' => 'We need help scaling a support team.',
-    ]);
+    $this->post(route('contact.store'), consultationPayload());
 
     expect(Consultation::sole()->assigned_to)->toBeNull();
 });
 
 test('the confirmation sent to the client is written to the history', function () {
-    $this->post(route('contact.store'), [
-        'name' => 'Jane Doe',
-        'email' => 'jane@example.com',
-        'message' => 'We need help scaling a support team.',
-    ]);
+    $this->post(route('contact.store'), consultationPayload());
 
     $activity = Consultation::sole()->activities()
         ->where('action', ConsultationEvent::AcknowledgementSent)
@@ -104,11 +88,7 @@ test('the confirmation sent to the client is written to the history', function (
 });
 
 test('an admin can read back the email a lead entry sent', function () {
-    $this->post(route('contact.store'), [
-        'name' => 'Jane Doe',
-        'email' => 'jane@example.com',
-        'message' => 'We need help scaling a support team.',
-    ]);
+    $this->post(route('contact.store'), consultationPayload());
 
     $consultation = Consultation::sole();
     $activity = $consultation->activities()
@@ -461,11 +441,7 @@ test('the company dashboard counts new, due, and won leads separately', function
 });
 
 test('the submission mails still go out alongside the pipeline', function () {
-    $this->post(route('contact.store'), [
-        'name' => 'Jane Doe',
-        'email' => 'jane@example.com',
-        'message' => 'We need help scaling a support team.',
-    ]);
+    $this->post(route('contact.store'), consultationPayload());
 
     Mail::assertSent(NewConsultationMail::class);
     Mail::assertQueued(ConsultationReceivedMail::class);

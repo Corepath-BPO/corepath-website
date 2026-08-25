@@ -2,6 +2,7 @@
 import { Head, router, useForm } from '@inertiajs/vue3';
 import { CheckCircle2, FileText, Inbox, XCircle } from 'lucide-vue-next';
 import { ref } from 'vue';
+import EmptyState from '@/components/EmptyState.vue';
 import PageHeader from '@/components/PageHeader.vue';
 import StaffAvatar from '@/components/StaffAvatar.vue';
 import { Badge } from '@/components/ui/badge';
@@ -137,17 +138,12 @@ defineOptions({
             </Button>
         </div>
 
-        <div
+        <EmptyState
             v-if="props.requests.data.length === 0"
-            class="flex flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-sidebar-border/70 bg-card py-20 text-center dark:border-sidebar-border"
-        >
-            <div
-                class="grid h-12 w-12 place-items-center rounded-full bg-primary/10 text-primary"
-            >
-                <Inbox class="h-6 w-6" />
-            </div>
-            <p class="text-sm text-muted-foreground">Nothing here.</p>
-        </div>
+            :icon="Inbox"
+            title="No correction requests"
+            description="Requests from staff to change a declared 201 file land here."
+        />
 
         <Card
             v-for="request in props.requests.data"

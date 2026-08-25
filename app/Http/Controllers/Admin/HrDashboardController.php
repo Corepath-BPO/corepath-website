@@ -61,50 +61,90 @@ class HrDashboardController extends Controller
                 'departments' => Department::count(),
                 'positions' => Position::count(),
             ],
-            'pendingLeaveRequests' => LeaveRequest::query()
-                ->with('user:id,name')
-                ->where('status', LeaveStatus::Pending->value)
-                ->orderByDesc('created_at')
-                ->limit(6)
-                ->get()
-                ->map(fn (LeaveRequest $leave): array => [
-                    'id' => $leave->id,
-                    'employee_name' => $leave->user->name,
-                    'leave_type_label' => $leave->leave_type->label(),
-                    'start_date' => $leave->start_date->toDateString(),
-                    'end_date' => $leave->end_date->toDateString(),
-                    'days' => $leave->days,
-                ]),
-            'pendingMonetizations' => LeaveMonetization::query()
-                ->with('user:id,name')
-                ->where('status', LeaveStatus::Pending->value)
-                ->orderByDesc('created_at')
-                ->limit(6)
-                ->get()
-                ->map(fn (LeaveMonetization $monetization): array => [
-                    'id' => $monetization->id,
-                    'employee_name' => $monetization->user->name,
-                    'days' => (float) $monetization->days,
-                ]),
-            'upcomingLeaves' => LeaveRequest::query()
-                ->with('user:id,name')
-                ->where('status', LeaveStatus::Approved->value)
-                ->whereDate('end_date', '>=', $today)
-                ->orderBy('start_date')
-                ->limit(6)
-                ->get()
-                ->map(fn (LeaveRequest $leave): array => [
-                    'id' => $leave->id,
-                    'employee_name' => $leave->user->name,
-                    'leave_type_label' => $leave->leave_type->label(),
-                    'start_date' => $leave->start_date->toDateString(),
-                    'end_date' => $leave->end_date->toDateString(),
-                    'days' => $leave->days,
-                ]),
+            // What HR chases rather than what happened: every one of these is
+            // a queue somebody has to empty, and none of them prompts anyone
+            // on its own.
+            'attention' => $this->needsAttention(),
+            'celebrations' => $this->celebrations($today),
             'upcomingHolidays' => HolidayService::upcoming(5),
             'staffOptions' => $this->staffOptions(),
             'leaveTypes' => $this->leaveTypeOptions(),
         ]);
+    }
+
+    /**
+     * The queues and the gaps, as counts.
+     *
+     * Routes are left to the client: it already imports them, and building
+     * URLs here would duplicate what Wayfinder generates.
+     *
+     * @return array<string, int>
+     */
+    private function needsAttention(): array
+    {
+        return [
+            'pendingLeaves' => LeaveRequest::where('status', LeaveStatus::Pending->value)->count(),
+            'pendingMonetizations' => LeaveMonetization::where('status', LeaveStatus::Pending->value)->count(),
+            'pendingChangeRequests' => EmployeeChangeRequest::query()->pending()->count(),
+            // Neither written out nor uploaded: nobody has said what this
+            // person is accountable for.
+            'missingJobDescription' => Employee::query()
+                ->whereNull('job_description')
+                ->whereNull('job_description_path')
+                ->count(),
+            // Asked to declare their 201 file and still have not.
+            'awaitingDeclaration' => Employee::query()
+                ->where('declaration_required', true)
+                ->whereNull('file_submitted_at')
+                ->count(),
+            'notOnboarded' => Employee::query()
+                ->whereHas('user', fn ($query) => $query->whereNull('onboarded_at'))
+                ->count(),
+        ];
+    }
+
+    /**
+     * Birthdays and work anniversaries falling this month.
+     *
+     * The one thing on this page that is not a queue. HR is asked for it
+     * constantly and there was nowhere to read it.
+     *
+     * @return array{birthdays: list<array<string, mixed>>, anniversaries: list<array<string, mixed>>}
+     */
+    private function celebrations(Carbon $today): array
+    {
+        $birthdays = Employee::query()
+            ->with('user:id,name,photo_path')
+            ->whereNotNull('birthdate')
+            ->whereMonth('birthdate', $today->month)
+            ->orderByRaw('DAY(birthdate)')
+            ->get()
+            ->map(fn (Employee $employee): array => [
+                'id' => $employee->id,
+                'name' => $employee->user?->name,
+                'photo' => $employee->user?->photo_path,
+                'day' => $employee->birthdate?->format('M j'),
+                'is_today' => $employee->birthdate?->isBirthday($today) === true,
+            ])
+            ->all();
+
+        $anniversaries = Employee::query()
+            ->with('user:id,name,photo_path')
+            ->whereNotNull('hire_date')
+            ->whereMonth('hire_date', $today->month)
+            ->whereYear('hire_date', '<', $today->year)
+            ->orderByRaw('DAY(hire_date)')
+            ->get()
+            ->map(fn (Employee $employee): array => [
+                'id' => $employee->id,
+                'name' => $employee->user?->name,
+                'photo' => $employee->user?->photo_path,
+                'day' => $employee->hire_date?->format('M j'),
+                'years' => (int) $employee->hire_date?->diffInYears($today),
+            ])
+            ->all();
+
+        return ['birthdays' => $birthdays, 'anniversaries' => $anniversaries];
     }
 
     /**

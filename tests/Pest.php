@@ -26,6 +26,30 @@ pest()->extend(TestCase::class)
     ->in('Feature');
 
 /**
+ * A consultation submission that passes validation.
+ *
+ * The public form asks six required questions. A test that only cares about
+ * what happens after a valid submission should not have to restate all six,
+ * and should not break the next time the form grows a required field.
+ *
+ * @param  array<string, mixed>  $overrides
+ * @return array<string, mixed>
+ */
+function consultationPayload(array $overrides = []): array
+{
+    return [
+        'first_name' => 'Jane',
+        'last_name' => 'Doe',
+        'email' => 'jane@example.com',
+        'company' => 'Acme Property Group',
+        'industry' => 'property_management',
+        'position_wanted' => 'Customer support specialist',
+        'message' => 'We need help scaling a support team.',
+        ...$overrides,
+    ];
+}
+
+/**
  * Skip Inertia's page-file existence assertion for a single test whose Vue
  * page has not been built yet (backend implemented ahead of its frontend).
  */

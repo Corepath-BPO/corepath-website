@@ -17,6 +17,7 @@ import {
     store,
     update,
 } from '@/actions/App/Http/Controllers/Admin/CareerController';
+import EmptyState from '@/components/EmptyState.vue';
 import InputError from '@/components/InputError.vue';
 import PageHeader from '@/components/PageHeader.vue';
 import RichTextEditor from '@/components/RichTextEditor.vue';
@@ -260,21 +261,16 @@ defineOptions({
             </template>
         </PageHeader>
 
-        <div
+        <EmptyState
             v-if="postings.length === 0"
-            class="flex flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-sidebar-border/70 bg-card py-20 text-center dark:border-sidebar-border"
+            :icon="Briefcase"
+            title="No job postings yet"
         >
-            <div
-                class="grid h-12 w-12 place-items-center rounded-full bg-primary/10 text-primary"
-            >
-                <Briefcase class="h-5 w-5" />
-            </div>
-            <p class="text-sm font-medium">No job postings yet</p>
-            <Button type="button" class="mt-2" @click="openCreate">
+            <Button type="button" @click="openCreate">
                 <Plus class="h-4 w-4" />
                 New Posting
             </Button>
-        </div>
+        </EmptyState>
 
         <template v-else>
             <!-- FILTER BAR -->
@@ -494,23 +490,21 @@ defineOptions({
             </div>
 
             <!-- No postings match the active filters -->
-            <div
+            <EmptyState
                 v-else
-                class="flex flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-sidebar-border/70 bg-card py-16 text-center dark:border-sidebar-border"
+                :icon="Search"
+                title="No postings match your filters"
+                compact
             >
-                <Search class="h-5 w-5 text-muted-foreground" />
-                <p class="text-sm font-medium">
-                    No postings match your filters
-                </p>
                 <button
                     type="button"
-                    class="mt-1 inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
+                    class="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
                     @click="resetFilters"
                 >
                     <X class="h-3.5 w-3.5" />
                     Clear filters
                 </button>
-            </div>
+            </EmptyState>
         </template>
 
         <Dialog

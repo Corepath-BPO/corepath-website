@@ -1,0 +1,721 @@
+<script setup lang="ts">
+import { Link } from '@inertiajs/vue3';
+import {
+    ArrowRight,
+    Check,
+    ChevronRight,
+    Minus,
+    Phone,
+    Plus,
+    Target,
+    X,
+} from 'lucide-vue-next';
+import { ref } from 'vue';
+import DecorShape from '@/components/marketing/DecorShape.vue';
+import HeroHeadline from '@/components/marketing/HeroHeadline.vue';
+import IndustryStaffingForm from '@/components/marketing/IndustryStaffingForm.vue';
+import MarketingLayout from '@/layouts/MarketingLayout.vue';
+import type { Choice } from '@/lib/forms';
+import { contact, home, security, services } from '@/routes';
+
+type Industry = {
+    slug: string;
+    label: string;
+    consultation_industry: string;
+    hero: {
+        eyebrow: string;
+        headline: string;
+        text: string;
+        highlight: string | null;
+        primary_cta: string;
+        secondary_cta: string;
+    };
+    pain: { heading: string; text: string | null; points: string[] };
+    solution: { heading: string; paragraphs: string[] };
+    roles: { heading: string; groups: { title: string; roles: string[] }[] };
+    workflows: { heading: string; items: string[] };
+    systems: {
+        heading: string;
+        text: string;
+        items: string[];
+        disclaimer: string;
+    };
+    kpis: { heading: string; text: string; items: string[] };
+    teams: {
+        heading: string;
+        tiers: { title: string; roles: string[]; note: string | null }[];
+        note: string;
+    };
+    case_study: {
+        heading: string;
+        paragraphs: string[];
+        cta_label: string | null;
+        cta_url: string | null;
+    };
+    cta: {
+        heading: string;
+        text: string;
+        primary: string;
+        secondary: string;
+    };
+};
+
+defineProps<{
+    industry: Industry;
+    shared: {
+        trust_line: string[];
+        process: { heading: string; steps: { title: string; text: string }[] };
+        faq: { heading: string; items: { question: string; answer: string }[] };
+        form: {
+            heading: string;
+            text: string;
+            submit: string;
+            confirmation: string;
+        };
+    };
+    related: { label: string; slug: string; headline: string }[];
+    industryOptions: Choice[];
+}>();
+
+const openFaq = ref<number | null>(0);
+const toggleFaq = (index: number) => {
+    openFaq.value = openFaq.value === index ? null : index;
+};
+
+const heroPhoto = '/services.jpg';
+</script>
+
+<template>
+    <MarketingLayout
+        :title="`${industry.label} Offshore Staffing | CorePathBPO`"
+        :description="industry.hero.text"
+        transparent-header
+    >
+        <main class="bg-white">
+            <!-- HERO -->
+            <section
+                class="relative flex min-h-[50vh] items-end overflow-hidden bg-[#0b2545] bg-cover bg-no-repeat"
+                :style="{
+                    backgroundImage: `url(${heroPhoto})`,
+                    backgroundPosition: '100% 55%',
+                }"
+            >
+                <div
+                    class="absolute inset-0 bg-gradient-to-r from-[#0b2545] via-[#0b2545]/85 via-55% to-[#0b2545]/40"
+                    aria-hidden="true"
+                ></div>
+                <div
+                    class="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#7bc043]/40 to-transparent"
+                    aria-hidden="true"
+                ></div>
+                <DecorShape
+                    variant="rings"
+                    color="#7bc043"
+                    class="mk-spin-slow pointer-events-none absolute -top-12 right-1/4 h-72 w-72 opacity-15"
+                />
+                <DecorShape
+                    variant="plus"
+                    color="#7bc043"
+                    class="mk-float pointer-events-none absolute right-12 bottom-12 h-28 w-28 opacity-25 lg:right-32"
+                />
+
+                <div
+                    class="relative mx-auto w-full max-w-7xl px-5 pt-36 pb-16 text-white lg:px-8 lg:pt-44 lg:pb-24"
+                >
+                    <nav
+                        class="flex items-center gap-2 text-xs font-bold tracking-wider text-white/50 uppercase"
+                        aria-label="Breadcrumb"
+                    >
+                        <Link
+                            :href="home.url()"
+                            class="transition hover:text-white"
+                        >
+                            Home
+                        </Link>
+                        <ChevronRight class="h-3 w-3" />
+                        <Link
+                            :href="services.url()"
+                            class="transition hover:text-white"
+                        >
+                            Services
+                        </Link>
+                        <ChevronRight class="h-3 w-3" />
+                        <span class="text-white">{{ industry.label }}</span>
+                    </nav>
+
+                    <p
+                        class="mt-7 text-xs font-bold tracking-wider text-[#7bc043] uppercase"
+                    >
+                        {{ industry.hero.eyebrow }}
+                    </p>
+                    <h1
+                        class="mt-4 max-w-3xl text-4xl leading-[1.05] font-black tracking-tight md:text-5xl lg:text-6xl"
+                    >
+                        <HeroHeadline
+                            :text="industry.hero.headline"
+                            :highlight="industry.hero.highlight"
+                        />
+                    </h1>
+                    <p
+                        class="mt-5 max-w-2xl text-base leading-7 text-white/75 md:text-lg md:leading-8"
+                    >
+                        {{ industry.hero.text }}
+                    </p>
+
+                    <div
+                        class="mt-8 flex flex-col items-stretch gap-3 sm:flex-row sm:items-center"
+                    >
+                        <a
+                            href="#enquiry"
+                            class="group inline-flex items-center justify-center gap-2 rounded-md bg-[#7bc043] px-6 py-3.5 text-sm font-bold text-white transition hover:bg-[#69a935]"
+                        >
+                            {{ industry.hero.primary_cta }}
+                            <ArrowRight
+                                class="h-4 w-4 transition group-hover:translate-x-0.5"
+                            />
+                        </a>
+                        <a
+                            href="#roles"
+                            class="inline-flex items-center justify-center gap-2 rounded-md border border-white/30 bg-white/5 px-6 py-3.5 text-sm font-bold text-white transition hover:bg-white/15"
+                        >
+                            {{ industry.hero.secondary_cta }}
+                        </a>
+                    </div>
+
+                    <div
+                        class="mt-8 flex flex-wrap items-center gap-x-3 gap-y-2 text-xs font-bold text-white/85 sm:text-sm"
+                    >
+                        <template
+                            v-for="(item, index) in shared.trust_line"
+                            :key="item"
+                        >
+                            <span
+                                v-if="index > 0"
+                                class="text-[#7bc043]"
+                                aria-hidden="true"
+                                >•</span
+                            >
+                            <span>{{ item }}</span>
+                        </template>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PAIN POINTS -->
+            <section class="bg-white py-16 lg:py-20">
+                <div class="mx-auto max-w-7xl px-5 lg:px-8">
+                    <div class="max-w-3xl">
+                        <h2
+                            class="text-2xl font-black tracking-tight text-[#0b2545] md:text-3xl"
+                        >
+                            {{ industry.pain.heading }}
+                        </h2>
+                        <p
+                            v-if="industry.pain.text"
+                            class="mt-4 text-sm leading-7 text-[#4b6074] md:text-base"
+                        >
+                            {{ industry.pain.text }}
+                        </p>
+                    </div>
+                    <ul class="mt-10 grid gap-x-8 gap-y-4 md:grid-cols-2">
+                        <li
+                            v-for="point in industry.pain.points"
+                            :key="point"
+                            class="flex gap-3"
+                        >
+                            <span
+                                class="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-[#f4d3d3] text-[#b93b3b]"
+                            >
+                                <X class="h-3 w-3" />
+                            </span>
+                            <span
+                                class="text-sm leading-6 text-[#33475b] md:text-[0.95rem]"
+                            >
+                                {{ point }}
+                            </span>
+                        </li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- SOLUTION -->
+            <section
+                class="relative overflow-hidden bg-[#f5f7f9] py-16 lg:py-20"
+            >
+                <DecorShape
+                    variant="dots"
+                    color="#7bc043"
+                    class="mk-float pointer-events-none absolute top-10 right-8 hidden h-28 w-28 opacity-20 lg:block"
+                />
+                <div class="relative mx-auto max-w-3xl px-5 lg:px-8">
+                    <h2
+                        class="text-2xl font-black tracking-tight text-[#0b2545] md:text-3xl"
+                    >
+                        {{ industry.solution.heading }}
+                    </h2>
+                    <p
+                        v-for="paragraph in industry.solution.paragraphs"
+                        :key="paragraph"
+                        class="mt-5 text-sm leading-7 text-[#4b6074] md:text-base md:leading-8"
+                    >
+                        {{ paragraph }}
+                    </p>
+                </div>
+            </section>
+
+            <!-- ROLES -->
+            <section id="roles" class="scroll-mt-24 bg-white py-16 lg:py-20">
+                <div class="mx-auto max-w-7xl px-5 lg:px-8">
+                    <h2
+                        class="max-w-3xl text-2xl font-black tracking-tight text-[#0b2545] md:text-3xl"
+                    >
+                        {{ industry.roles.heading }}
+                    </h2>
+                    <div class="mt-10 grid gap-5 md:grid-cols-2">
+                        <article
+                            v-for="group in industry.roles.groups"
+                            :key="group.title"
+                            class="rounded-xl border border-[#eceee6] bg-white p-7"
+                        >
+                            <h3
+                                class="text-xs font-bold tracking-wider text-[#7bc043] uppercase"
+                            >
+                                {{ group.title }}
+                            </h3>
+                            <ul class="mt-5 space-y-2.5">
+                                <li
+                                    v-for="role in group.roles"
+                                    :key="role"
+                                    class="flex gap-3 text-sm leading-6 text-[#33475b]"
+                                >
+                                    <span
+                                        class="mt-1 grid h-4 w-4 shrink-0 place-items-center rounded-full bg-[#7bc043]/15 text-[#7bc043]"
+                                    >
+                                        <Check class="h-2.5 w-2.5" />
+                                    </span>
+                                    {{ role }}
+                                </li>
+                            </ul>
+                        </article>
+                    </div>
+                </div>
+            </section>
+
+            <!-- WORKFLOWS -->
+            <section class="bg-[#f5f7f9] py-16 lg:py-20">
+                <div class="mx-auto max-w-7xl px-5 lg:px-8">
+                    <h2
+                        class="max-w-3xl text-2xl font-black tracking-tight text-[#0b2545] md:text-3xl"
+                    >
+                        {{ industry.workflows.heading }}
+                    </h2>
+                    <ul
+                        class="mt-8 grid gap-x-8 gap-y-3 sm:grid-cols-2 lg:grid-cols-3"
+                    >
+                        <li
+                            v-for="item in industry.workflows.items"
+                            :key="item"
+                            class="flex gap-3"
+                        >
+                            <span
+                                class="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-[#7bc043]/15 text-[#7bc043]"
+                            >
+                                <Check class="h-3 w-3" />
+                            </span>
+                            <span class="text-sm leading-6 text-[#33475b]">
+                                {{ item }}
+                            </span>
+                        </li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- SYSTEMS -->
+            <section class="bg-white py-16 lg:py-20">
+                <div class="mx-auto max-w-7xl px-5 lg:px-8">
+                    <div class="max-w-3xl">
+                        <h2
+                            class="text-2xl font-black tracking-tight text-[#0b2545] md:text-3xl"
+                        >
+                            {{ industry.systems.heading }}
+                        </h2>
+                        <p
+                            class="mt-4 text-sm leading-7 text-[#4b6074] md:text-base"
+                        >
+                            {{ industry.systems.text }}
+                        </p>
+                    </div>
+                    <div class="mt-8 flex flex-wrap gap-2.5">
+                        <span
+                            v-for="system in industry.systems.items"
+                            :key="system"
+                            class="rounded-full border border-[#dfe4e9] bg-[#f5f7f9] px-4 py-2 text-sm font-bold text-[#2b415b]"
+                        >
+                            {{ system }}
+                        </span>
+                    </div>
+                    <p class="mt-6 max-w-3xl text-xs leading-6 text-[#7d8a9a]">
+                        {{ industry.systems.disclaimer }}
+                    </p>
+                </div>
+            </section>
+
+            <!-- KPIS -->
+            <section
+                class="relative overflow-hidden bg-[#0b2545] py-16 text-white lg:py-20"
+            >
+                <DecorShape
+                    variant="rings"
+                    color="#7bc043"
+                    class="mk-spin-slow pointer-events-none absolute -top-16 -right-16 h-72 w-72 opacity-15"
+                />
+                <div class="relative mx-auto max-w-7xl px-5 lg:px-8">
+                    <div class="max-w-3xl">
+                        <div
+                            class="grid h-12 w-12 place-items-center rounded-xl bg-[#7bc043]/15 text-[#7bc043]"
+                        >
+                            <Target class="h-6 w-6" />
+                        </div>
+                        <h2
+                            class="mt-5 text-2xl font-black tracking-tight md:text-3xl"
+                        >
+                            {{ industry.kpis.heading }}
+                        </h2>
+                        <p
+                            class="mt-4 text-sm leading-7 text-white/75 md:text-base"
+                        >
+                            {{ industry.kpis.text }}
+                        </p>
+                    </div>
+                    <ul
+                        class="mt-8 grid gap-x-8 gap-y-3 sm:grid-cols-2 lg:grid-cols-3"
+                    >
+                        <li
+                            v-for="item in industry.kpis.items"
+                            :key="item"
+                            class="flex gap-3"
+                        >
+                            <span
+                                class="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-[#7bc043]/20 text-[#7bc043]"
+                            >
+                                <Check class="h-3 w-3" />
+                            </span>
+                            <span class="text-sm leading-6 text-white/85">
+                                {{ item }}
+                            </span>
+                        </li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- TEAM STRUCTURES -->
+            <section class="bg-white py-16 lg:py-20">
+                <div class="mx-auto max-w-7xl px-5 lg:px-8">
+                    <h2
+                        class="max-w-3xl text-2xl font-black tracking-tight text-[#0b2545] md:text-3xl"
+                    >
+                        {{ industry.teams.heading }}
+                    </h2>
+                    <div class="mt-10 grid gap-5 lg:grid-cols-3">
+                        <article
+                            v-for="(tier, index) in industry.teams.tiers"
+                            :key="tier.title"
+                            :class="[
+                                'flex flex-col rounded-2xl border p-7',
+                                index === 1
+                                    ? 'border-[#7bc043] bg-[#f7fbf3]'
+                                    : 'border-[#eceee6] bg-white',
+                            ]"
+                        >
+                            <h3
+                                class="text-lg font-black tracking-tight text-[#0b2545]"
+                            >
+                                {{ tier.title }}
+                            </h3>
+                            <ul class="mt-5 flex-1 space-y-2.5">
+                                <li
+                                    v-for="role in tier.roles"
+                                    :key="role"
+                                    class="flex gap-3 text-sm leading-6 text-[#33475b]"
+                                >
+                                    <span
+                                        class="mt-1 grid h-4 w-4 shrink-0 place-items-center rounded-full bg-[#7bc043]/15 text-[#7bc043]"
+                                    >
+                                        <Check class="h-2.5 w-2.5" />
+                                    </span>
+                                    {{ role }}
+                                </li>
+                            </ul>
+                            <p
+                                v-if="tier.note"
+                                class="mt-5 border-t border-[#eceee6] pt-4 text-xs leading-6 text-[#7d8a9a]"
+                            >
+                                {{ tier.note }}
+                            </p>
+                        </article>
+                    </div>
+                    <p class="mt-6 max-w-3xl text-xs leading-6 text-[#7d8a9a]">
+                        {{ industry.teams.note }}
+                    </p>
+                </div>
+            </section>
+
+            <!-- CASE STUDY -->
+            <section class="bg-[#f5f7f9] py-16 lg:py-20">
+                <div class="mx-auto max-w-3xl px-5 lg:px-8">
+                    <p
+                        class="text-xs font-bold tracking-wider text-[#7bc043] uppercase"
+                    >
+                        In practice
+                    </p>
+                    <h2
+                        class="mt-3 text-2xl font-black tracking-tight text-[#0b2545] md:text-3xl"
+                    >
+                        {{ industry.case_study.heading }}
+                    </h2>
+                    <p
+                        v-for="paragraph in industry.case_study.paragraphs"
+                        :key="paragraph"
+                        class="mt-5 text-sm leading-7 text-[#4b6074] md:text-base md:leading-8"
+                    >
+                        {{ paragraph }}
+                    </p>
+                    <a
+                        v-if="
+                            industry.case_study.cta_url &&
+                            industry.case_study.cta_label
+                        "
+                        :href="industry.case_study.cta_url"
+                        class="group mt-7 inline-flex items-center gap-2 text-sm font-bold text-[#7bc043] transition hover:text-[#69a935]"
+                    >
+                        {{ industry.case_study.cta_label }}
+                        <ArrowRight
+                            class="h-4 w-4 transition group-hover:translate-x-0.5"
+                        />
+                    </a>
+                </div>
+            </section>
+
+            <!-- HOW IT WORKS -->
+            <section class="bg-white py-16 lg:py-20">
+                <div class="mx-auto max-w-7xl px-5 lg:px-8">
+                    <h2
+                        class="max-w-3xl text-2xl font-black tracking-tight text-[#0b2545] md:text-3xl"
+                    >
+                        {{ shared.process.heading }}
+                    </h2>
+                    <ol class="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-5">
+                        <li
+                            v-for="(step, index) in shared.process.steps"
+                            :key="step.title"
+                            class="rounded-xl border border-[#eceee6] bg-white p-6"
+                        >
+                            <span
+                                class="grid h-9 w-9 place-items-center rounded-full bg-[#0b2545] text-sm font-black text-white"
+                            >
+                                {{ index + 1 }}
+                            </span>
+                            <h3
+                                class="mt-4 text-base font-black text-[#0b2545]"
+                            >
+                                {{ step.title }}
+                            </h3>
+                            <p class="mt-2 text-sm leading-6 text-[#4b6074]">
+                                {{ step.text }}
+                            </p>
+                        </li>
+                    </ol>
+                </div>
+            </section>
+
+            <!-- FAQ -->
+            <section class="bg-[#f5f7f9] py-16 lg:py-20">
+                <div class="mx-auto max-w-4xl px-5 lg:px-8">
+                    <h2
+                        class="text-2xl font-black tracking-tight text-[#0b2545] md:text-3xl"
+                    >
+                        {{ shared.faq.heading }}
+                    </h2>
+                    <div class="mt-8 space-y-3">
+                        <div
+                            v-for="(item, index) in shared.faq.items"
+                            :key="item.question"
+                            class="overflow-hidden rounded-xl border border-[#eceee6] bg-white"
+                        >
+                            <button
+                                type="button"
+                                :aria-expanded="openFaq === index"
+                                class="flex w-full items-center justify-between gap-4 px-6 py-5 text-left transition hover:bg-[#fafbf8]"
+                                @click="toggleFaq(index)"
+                            >
+                                <span
+                                    class="text-base font-bold text-[#0b2545]"
+                                >
+                                    {{ item.question }}
+                                </span>
+                                <span
+                                    :class="[
+                                        'grid h-8 w-8 shrink-0 place-items-center rounded-full transition',
+                                        openFaq === index
+                                            ? 'bg-[#7bc043] text-white'
+                                            : 'bg-[#edf7e8] text-[#7bc043]',
+                                    ]"
+                                >
+                                    <Minus
+                                        v-if="openFaq === index"
+                                        class="h-4 w-4"
+                                    />
+                                    <Plus v-else class="h-4 w-4" />
+                                </span>
+                            </button>
+                            <div
+                                v-show="openFaq === index"
+                                class="px-6 pb-6 text-sm leading-7 text-[#4b6074]"
+                            >
+                                {{ item.answer }}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- CTA -->
+            <section class="bg-white py-16 lg:py-20">
+                <div class="mx-auto max-w-7xl px-5 lg:px-8">
+                    <div
+                        class="relative overflow-hidden rounded-2xl bg-[#0b2545] px-8 py-14 text-white sm:px-10 lg:px-16 lg:py-16"
+                    >
+                        <DecorShape
+                            variant="dots"
+                            color="#7bc043"
+                            class="mk-float pointer-events-none absolute top-6 right-8 h-24 w-24 opacity-30"
+                        />
+                        <DecorShape
+                            variant="rings"
+                            color="#7bc043"
+                            class="mk-spin-slow pointer-events-none absolute -bottom-16 -left-16 h-56 w-56 opacity-15"
+                        />
+                        <div
+                            class="relative mx-auto flex max-w-3xl flex-col items-center text-center"
+                        >
+                            <h2
+                                class="text-3xl leading-tight font-black tracking-tight md:text-4xl"
+                            >
+                                {{ industry.cta.heading }}
+                            </h2>
+                            <p
+                                class="mt-5 text-base leading-7 text-white/75 md:text-lg md:leading-8"
+                            >
+                                {{ industry.cta.text }}
+                            </p>
+                            <div
+                                class="mt-9 flex w-full flex-col gap-3 sm:w-auto sm:flex-row"
+                            >
+                                <a
+                                    href="#enquiry"
+                                    class="group inline-flex items-center justify-center gap-2 rounded-md bg-[#7bc043] px-6 py-3.5 text-sm font-bold whitespace-nowrap text-white transition hover:bg-[#69a935]"
+                                >
+                                    {{ industry.cta.primary }}
+                                    <ArrowRight
+                                        class="h-4 w-4 transition group-hover:translate-x-0.5"
+                                    />
+                                </a>
+                                <Link
+                                    :href="contact.url()"
+                                    class="inline-flex items-center justify-center gap-2 rounded-md border border-white/30 px-6 py-3.5 text-sm font-bold whitespace-nowrap text-white transition hover:bg-white/10"
+                                >
+                                    {{ industry.cta.secondary }}
+                                </Link>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ENQUIRY FORM -->
+            <section
+                id="enquiry"
+                class="scroll-mt-24 bg-[#f5f7f9] py-16 lg:py-20"
+            >
+                <div class="mx-auto max-w-4xl px-5 lg:px-8">
+                    <IndustryStaffingForm
+                        :industries="industryOptions"
+                        :default-industry="industry.consultation_industry"
+                        :heading="shared.form.heading"
+                        :text="shared.form.text"
+                        :submit-label="shared.form.submit"
+                        :confirmation="shared.form.confirmation"
+                    />
+                </div>
+            </section>
+
+            <!-- RELATED -->
+            <section class="border-t border-[#eceee6] bg-white py-14 lg:py-16">
+                <div class="mx-auto max-w-7xl px-5 lg:px-8">
+                    <h2
+                        class="text-xs font-bold tracking-wider text-[#7d8a9a] uppercase"
+                    >
+                        Explore more
+                    </h2>
+                    <div class="mt-6 grid gap-4 md:grid-cols-3">
+                        <Link
+                            v-for="page in related"
+                            :key="page.slug"
+                            :href="`/services/${page.slug}`"
+                            class="group rounded-xl border border-[#eceee6] bg-white p-6 transition hover:-translate-y-0.5 hover:border-[#7bc043] hover:shadow-lg hover:shadow-[#0b2545]/5"
+                        >
+                            <p
+                                class="text-xs font-bold tracking-wider text-[#7bc043] uppercase"
+                            >
+                                {{ page.label }}
+                            </p>
+                            <p
+                                class="mt-2 text-base leading-6 font-bold text-[#0b2545]"
+                            >
+                                {{ page.headline }}
+                            </p>
+                        </Link>
+                        <Link
+                            :href="security.url()"
+                            class="group rounded-xl border border-[#eceee6] bg-white p-6 transition hover:-translate-y-0.5 hover:border-[#7bc043] hover:shadow-lg hover:shadow-[#0b2545]/5"
+                        >
+                            <p
+                                class="text-xs font-bold tracking-wider text-[#7bc043] uppercase"
+                            >
+                                Due diligence
+                            </p>
+                            <p
+                                class="mt-2 text-base leading-6 font-bold text-[#0b2545]"
+                            >
+                                Security, Reliability &amp; Compliance
+                            </p>
+                        </Link>
+                    </div>
+                    <div
+                        class="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-center text-sm font-bold"
+                    >
+                        <a
+                            href="tel:+12815457685"
+                            class="inline-flex items-center gap-2 text-[#0b2545] transition hover:text-[#7bc043]"
+                        >
+                            <Phone class="h-4 w-4 text-[#7bc043]" />
+                            +1 (281) 545-7685
+                        </a>
+                        <Link
+                            :href="services.url()"
+                            class="text-[#7bc043] transition hover:text-[#69a935]"
+                        >
+                            All services
+                        </Link>
+                        <Link
+                            :href="contact.url()"
+                            class="text-[#7bc043] transition hover:text-[#69a935]"
+                        >
+                            Contact us
+                        </Link>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </MarketingLayout>
+</template>

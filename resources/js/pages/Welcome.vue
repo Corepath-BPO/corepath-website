@@ -22,17 +22,9 @@ import {
 } from 'lucide-vue-next';
 import { computed, onMounted, onUnmounted, ref } from 'vue';
 import DecorShape from '@/components/marketing/DecorShape.vue';
-import TypewriterText from '@/components/marketing/TypewriterText.vue';
 import MarketingLayout from '@/layouts/MarketingLayout.vue';
 import { faqItems, photos, processSteps, roles } from '@/lib/marketing';
 import { contact } from '@/routes';
-
-const rotatingHeroWords = [
-    'Your Team',
-    'Your Operations',
-    'Your Support',
-    'Your Backoffice',
-];
 
 type Testimonial = {
     id: number;
@@ -66,17 +58,17 @@ const props = withDefaults(
 const heroPhoto = '/hero-bg.jpg';
 
 const trustItems = [
-    'Serving U.S. Small & Mid-Sized Businesses',
-    'Dedicated Staff',
-    'Office-Based',
-    'Fully Supported',
+    'Office-Based Staff, Never Work-From-Home',
+    'Aligned to Your U.S. Business Hours',
+    'Fiber, Starlink Backup & Generator Power',
+    'Dedicated Employees You Manage Directly',
 ];
 
 const heroStats = [
     { value: '60-70%', label: 'Cost reduction vs. U.S. hiring' },
     { value: '$8-$15', label: 'Per-hour, all-in fixed rate' },
     { value: '100%', label: 'Office-based, dedicated team' },
-    { value: '24/7', label: 'Enterprise-grade reliability' },
+    { value: 'U.S. Hours', label: 'EST, CST, or PST shifts' },
 ];
 
 const whyChooseUs = [
@@ -427,8 +419,8 @@ onUnmounted(() => {
 
 <template>
     <MarketingLayout
-        title="CorePathBPO | Dedicated Offshore Teams"
-        description="CorePathBPO helps U.S. businesses build dedicated offshore teams with recruiting support, office space, equipment, payroll, HR, and IT infrastructure included."
+        title="Offshore Teams for Construction & Property Management | CorePathBPO"
+        description="CorePathBPO staffs U.S. construction, property management, and home-services companies with dedicated office-based employees working your U.S. business hours."
         :can-register="props.canRegister"
         transparent-header
     >
@@ -469,19 +461,18 @@ onUnmounted(() => {
                             id="homepage-header"
                             class="text-4xl leading-[1.05] font-black tracking-tight md:text-5xl lg:text-6xl"
                         >
-                            Scale
-                            <span class="text-[#7bc043]">
-                                <TypewriterText :words="rotatingHeroWords" />
-                            </span>
-                            <br />
-                            Without the Overhead
+                            Build a
+                            <span class="text-[#7bc043]">Reliable</span>
+                            Offshore Team for Your Growing U.S. Business
                         </h1>
                         <p
                             class="mt-6 max-w-xl text-base leading-7 text-white/85 md:text-lg md:leading-8"
                         >
-                            Build a dedicated offshore team for your U.S.
-                            business, fully supported with office space,
-                            equipment, and enterprise-grade infrastructure.
+                            Dedicated, office-based professionals for
+                            construction, property management, and home-service
+                            companies—working U.S. hours with reliable
+                            infrastructure, local management, and full HR
+                            support.
                         </p>
 
                         <div
@@ -492,7 +483,7 @@ onUnmounted(() => {
                                 id="homepage-header-hero-button"
                                 class="group inline-flex w-full items-center justify-center gap-2 rounded-md bg-[#7bc043] px-6 py-3.5 text-sm font-bold text-white transition hover:bg-[#69a935] sm:w-auto sm:justify-start"
                             >
-                                Book a Free Consultation
+                                Build Your Offshore Team
                                 <ArrowRight
                                     class="h-4 w-4 transition group-hover:translate-x-0.5"
                                 />

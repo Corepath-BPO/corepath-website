@@ -393,6 +393,31 @@
     height: auto;
     max-width: 100%;
 }
+/*
+  The same content printed over the dark navy hero. Only the colours that were
+  chosen for a white page need overriding -- everything else inherits.
+*/
+.rich-text-on-dark a {
+    color: #7bc043;
+}
+.rich-text-on-dark a:hover {
+    color: #a5d977;
+}
+.rich-text-on-dark blockquote {
+    border-left-color: rgb(255 255 255 / 0.3);
+    color: rgb(255 255 255 / 0.75);
+}
+.rich-text-on-dark hr {
+    border-top-color: rgb(255 255 255 / 0.2);
+}
+/* The hero paragraph is already spaced by the layout around it. */
+.rich-text-on-dark > p:first-child {
+    margin-top: 0;
+}
+.rich-text-on-dark > p:last-child {
+    margin-bottom: 0;
+}
+
 .rich-text pre {
     background: #0b2545;
     color: #e2e8f0;

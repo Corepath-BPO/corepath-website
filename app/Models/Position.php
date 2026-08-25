@@ -14,6 +14,9 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
     'title',
     'description',
     'job_description',
+    'job_description_path',
+    'job_description_name',
+    'job_description_uploaded_at',
     'is_active',
 ])]
 class Position extends Model
@@ -31,6 +34,7 @@ class Position extends Model
         return [
             'is_active' => 'boolean',
             'job_description' => 'array',
+            'job_description_uploaded_at' => 'datetime',
         ];
     }
 

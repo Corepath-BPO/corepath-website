@@ -3,14 +3,54 @@ import { Link } from '@inertiajs/vue3';
 import { ArrowRight, ChevronRight, Minus, Phone, Plus } from 'lucide-vue-next';
 import { ref } from 'vue';
 import DecorShape from '@/components/marketing/DecorShape.vue';
-import TypewriterText from '@/components/marketing/TypewriterText.vue';
+import PricingAnswer from '@/components/marketing/PricingAnswer.vue';
+import type { Block } from '@/components/marketing/PricingAnswer.vue';
+import RoleStaffingForm from '@/components/marketing/RoleStaffingForm.vue';
 import MarketingLayout from '@/layouts/MarketingLayout.vue';
 import { faqItems } from '@/lib/marketing';
 import { contact, home } from '@/routes';
 
+type Choice = { value: string; label: string };
+
+defineProps<{
+    pricing: {
+        intro: { heading: string; paragraphs: string[] };
+        framework: {
+            eyebrow: string;
+            heading: string;
+            text: string;
+            columns: string[];
+            rows: { level: string; examples: string; rate: string }[];
+            note: string;
+            cta: string;
+        };
+        faq_heading: string;
+        faqs: { question: string; blocks: Block[] }[];
+        cta: {
+            heading: string;
+            text: string;
+            primary: string;
+            secondary: string;
+        };
+        form: {
+            heading: string;
+            text: string;
+            submit: string;
+            consent: string;
+            confirmation: string;
+        };
+    };
+    industries: Choice[];
+    engagementTypes: Choice[];
+}>();
+
 const heroPhoto = '/faq.jpg';
 
-const rotatingActions = ['building', 'scaling', 'launching', 'growing'];
+/** The pricing questions run their own accordion, independent of the one above. */
+const openPricing = ref<number | null>(0);
+const togglePricing = (index: number) => {
+    openPricing.value = openPricing.value === index ? null : index;
+};
 
 const extendedFaqItems = [
     ...faqItems,
@@ -88,9 +128,7 @@ const toggleFaq = (index: number) => {
                         class="mt-6 text-4xl leading-[1.05] font-black tracking-tight md:text-5xl lg:text-6xl"
                     >
                         Common questions before
-                        <span class="text-[#7bc043]">
-                            <TypewriterText :words="rotatingActions" />
-                        </span>
+                        <span class="text-[#7bc043]">building</span>
                         your team.
                     </h1>
                     <p
@@ -168,6 +206,194 @@ const toggleFaq = (index: number) => {
                             </div>
                         </div>
                     </div>
+                </div>
+            </section>
+
+            <!-- PRICING: HOW IT WORKS -->
+            <section id="pricing" class="scroll-mt-24 bg-white py-16 lg:py-20">
+                <div class="mx-auto max-w-4xl px-5 lg:px-8">
+                    <h2
+                        class="text-2xl font-black tracking-tight text-[#0b2545] md:text-3xl"
+                    >
+                        {{ pricing.intro.heading }}
+                    </h2>
+                    <p
+                        v-for="paragraph in pricing.intro.paragraphs"
+                        :key="paragraph"
+                        class="mt-4 text-sm leading-7 text-[#4b6074] md:text-base md:leading-8"
+                    >
+                        {{ paragraph }}
+                    </p>
+                </div>
+            </section>
+
+            <!-- RATE TABLE -->
+            <section class="bg-[#f5f7f9] py-16 lg:py-20">
+                <div class="mx-auto max-w-5xl px-5 lg:px-8">
+                    <p
+                        class="text-xs font-bold tracking-wider text-[#7bc043] uppercase"
+                    >
+                        {{ pricing.framework.eyebrow }}
+                    </p>
+                    <h2
+                        class="mt-3 text-2xl font-black tracking-tight text-[#0b2545] md:text-3xl"
+                    >
+                        {{ pricing.framework.heading }}
+                    </h2>
+                    <p
+                        class="mt-4 text-sm leading-7 text-[#4b6074] md:text-base"
+                    >
+                        {{ pricing.framework.text }}
+                    </p>
+
+                    <div
+                        class="mt-8 overflow-hidden rounded-xl border border-[#eceee6] bg-white"
+                    >
+                        <div class="overflow-x-auto">
+                            <table
+                                class="w-full min-w-[720px] text-left text-sm"
+                            >
+                                <thead>
+                                    <tr class="bg-[#0b2545] text-white">
+                                        <th
+                                            v-for="(column, at) in pricing
+                                                .framework.columns"
+                                            :key="column"
+                                            :class="[
+                                                'px-5 py-4 text-xs font-bold tracking-wider uppercase',
+                                                at ===
+                                                pricing.framework.columns
+                                                    .length -
+                                                    1
+                                                    ? 'bg-[#7bc043]'
+                                                    : '',
+                                            ]"
+                                        >
+                                            {{ column }}
+                                        </th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-[#eceee6]">
+                                    <tr
+                                        v-for="row in pricing.framework.rows"
+                                        :key="row.level"
+                                    >
+                                        <td
+                                            class="px-5 py-4 font-bold whitespace-nowrap text-[#0b2545]"
+                                        >
+                                            {{ row.level }}
+                                        </td>
+                                        <td class="px-5 py-4 text-[#4b6074]">
+                                            {{ row.examples }}
+                                        </td>
+                                        <td
+                                            class="bg-[#edf7e8] px-5 py-4 font-black whitespace-nowrap text-[#0b2545]"
+                                        >
+                                            {{ row.rate }}
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <p class="mt-6 text-xs leading-6 text-[#7d8a9a]">
+                        {{ pricing.framework.note }}
+                    </p>
+
+                    <a
+                        href="#estimate"
+                        class="group mt-7 inline-flex items-center justify-center gap-2 rounded-md bg-[#7bc043] px-6 py-3.5 text-sm font-bold text-white transition hover:bg-[#69a935]"
+                    >
+                        {{ pricing.framework.cta }}
+                        <ArrowRight
+                            class="h-4 w-4 transition group-hover:translate-x-0.5"
+                        />
+                    </a>
+                </div>
+            </section>
+
+            <!-- PRICING QUESTIONS -->
+            <section class="bg-white py-16 lg:py-20">
+                <div class="mx-auto max-w-4xl px-5 lg:px-8">
+                    <h2
+                        class="text-2xl font-black tracking-tight text-[#0b2545] md:text-3xl"
+                    >
+                        {{ pricing.faq_heading }}
+                    </h2>
+                    <div class="mt-8 space-y-3">
+                        <div
+                            v-for="(item, index) in pricing.faqs"
+                            :key="item.question"
+                            class="overflow-hidden rounded-xl border border-[#eceee6] bg-white"
+                        >
+                            <button
+                                type="button"
+                                :aria-expanded="openPricing === index"
+                                class="flex w-full items-center justify-between gap-4 px-6 py-5 text-left transition hover:bg-[#fafbf8]"
+                                @click="togglePricing(index)"
+                            >
+                                <span
+                                    class="text-base font-bold text-[#0b2545] md:text-lg"
+                                >
+                                    {{ item.question }}
+                                </span>
+                                <span
+                                    :class="[
+                                        'grid h-8 w-8 shrink-0 place-items-center rounded-full transition',
+                                        openPricing === index
+                                            ? 'bg-[#7bc043] text-white'
+                                            : 'bg-[#edf7e8] text-[#7bc043]',
+                                    ]"
+                                >
+                                    <Minus
+                                        v-if="openPricing === index"
+                                        class="h-4 w-4"
+                                    />
+                                    <Plus v-else class="h-4 w-4" />
+                                </span>
+                            </button>
+                            <div
+                                v-show="openPricing === index"
+                                class="px-6 pb-6"
+                            >
+                                <PricingAnswer :blocks="item.blocks" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ESTIMATE REQUEST -->
+            <section
+                id="estimate"
+                class="scroll-mt-24 bg-[#f5f7f9] py-16 lg:py-20"
+            >
+                <div class="mx-auto max-w-4xl px-5 lg:px-8">
+                    <div class="mb-8 text-center">
+                        <h2
+                            class="text-2xl font-black tracking-tight text-[#0b2545] md:text-3xl"
+                        >
+                            {{ pricing.cta.heading }}
+                        </h2>
+                        <p
+                            class="mx-auto mt-4 max-w-2xl text-sm leading-7 text-[#4b6074] md:text-base"
+                        >
+                            {{ pricing.cta.text }}
+                        </p>
+                    </div>
+
+                    <RoleStaffingForm
+                        :industries="industries"
+                        :engagement-types="engagementTypes"
+                        default-industry=""
+                        default-position=""
+                        :heading="pricing.form.heading"
+                        :text="pricing.form.text"
+                        :submit-label="pricing.form.submit"
+                        :consent="pricing.form.consent"
+                        :confirmation="pricing.form.confirmation"
+                    />
                 </div>
             </section>
 

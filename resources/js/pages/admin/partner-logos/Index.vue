@@ -14,6 +14,7 @@ import {
     store,
     update,
 } from '@/actions/App/Http/Controllers/Admin/PartnerLogoController';
+import EmptyState from '@/components/EmptyState.vue';
 import InputError from '@/components/InputError.vue';
 import PageHeader from '@/components/PageHeader.vue';
 import { Button } from '@/components/ui/button';
@@ -187,24 +188,17 @@ defineOptions({
             </template>
         </PageHeader>
 
-        <div
+        <EmptyState
             v-if="partnerLogos.length === 0"
-            class="flex flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-sidebar-border/70 bg-card py-20 text-center dark:border-sidebar-border"
+            :icon="Image"
+            title="No partner logos yet"
+            description="Add company logos to display in the homepage trust strip."
         >
-            <div
-                class="grid h-12 w-12 place-items-center rounded-full bg-primary/10 text-primary"
-            >
-                <Image class="h-5 w-5" />
-            </div>
-            <p class="text-sm font-medium">No partner logos yet</p>
-            <p class="max-w-sm text-xs text-muted-foreground">
-                Add company logos to display in the homepage trust strip.
-            </p>
-            <Button type="button" class="mt-2" @click="openCreate">
+            <Button type="button" @click="openCreate">
                 <Plus class="h-4 w-4" />
                 New Logo
             </Button>
-        </div>
+        </EmptyState>
 
         <div v-else class="grid gap-4 md:grid-cols-2">
             <article
@@ -342,43 +336,43 @@ defineOptions({
                     </div>
 
                     <div
-                            class="mt-2 flex flex-col gap-3 sm:flex-row sm:items-center"
+                        class="mt-2 flex flex-col gap-3 sm:flex-row sm:items-center"
+                    >
+                        <div
+                            class="grid h-20 w-32 shrink-0 place-items-center overflow-hidden rounded-lg border border-dashed border-sidebar-border/70 bg-muted/40 px-3"
                         >
-                            <div
-                                class="grid h-20 w-32 shrink-0 place-items-center overflow-hidden rounded-lg border border-dashed border-sidebar-border/70 bg-muted/40 px-3"
-                            >
-                                <img
-                                    v-if="previewSrc"
-                                    :src="previewSrc"
-                                    alt="Logo preview"
-                                    class="max-h-14 w-auto object-contain"
-                                />
-                                <Image
-                                    v-else
-                                    class="h-6 w-6 text-muted-foreground"
-                                />
-                            </div>
-
-                            <label
-                                class="inline-flex cursor-pointer items-center gap-2 rounded-md border border-input bg-transparent px-3 py-2 text-sm font-medium shadow-xs hover:bg-accent hover:text-accent-foreground"
-                            >
-                                <Upload class="h-4 w-4" />
-                                {{
-                                    editingId !== null && !form.logo
-                                        ? 'Replace file'
-                                        : 'Choose file'
-                                }}
-                                <input
-                                    id="logo"
-                                    type="file"
-                                    accept="image/png,image/jpeg,image/webp,image/svg+xml,image/gif"
-                                    class="sr-only"
-                                    @change="onFileChange"
-                                />
-                            </label>
+                            <img
+                                v-if="previewSrc"
+                                :src="previewSrc"
+                                alt="Logo preview"
+                                class="max-h-14 w-auto object-contain"
+                            />
+                            <Image
+                                v-else
+                                class="h-6 w-6 text-muted-foreground"
+                            />
                         </div>
 
-                        <label class="flex items-center gap-3 text-sm">
+                        <label
+                            class="inline-flex cursor-pointer items-center gap-2 rounded-md border border-input bg-transparent px-3 py-2 text-sm font-medium shadow-xs hover:bg-accent hover:text-accent-foreground"
+                        >
+                            <Upload class="h-4 w-4" />
+                            {{
+                                editingId !== null && !form.logo
+                                    ? 'Replace file'
+                                    : 'Choose file'
+                            }}
+                            <input
+                                id="logo"
+                                type="file"
+                                accept="image/png,image/jpeg,image/webp,image/svg+xml,image/gif"
+                                class="sr-only"
+                                @change="onFileChange"
+                            />
+                        </label>
+                    </div>
+
+                    <label class="flex items-center gap-3 text-sm">
                         <input
                             v-model="form.is_active"
                             type="checkbox"

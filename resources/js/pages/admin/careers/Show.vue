@@ -9,6 +9,7 @@ import {
 } from 'lucide-vue-next';
 import { computed, ref, watchEffect } from 'vue';
 import { toast } from 'vue-sonner';
+import EmptyState from '@/components/EmptyState.vue';
 import PageHeader from '@/components/PageHeader.vue';
 import { Button } from '@/components/ui/button';
 import { renderPostingPoster, renderPostingQr } from '@/lib/postingQr';
@@ -255,17 +256,12 @@ defineOptions({
                     ></div>
                 </div>
 
-                <div
+                <EmptyState
                     v-if="applications.length === 0"
-                    class="flex flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-sidebar-border/70 bg-card py-16 text-center dark:border-sidebar-border"
-                >
-                    <div
-                        class="grid h-12 w-12 place-items-center rounded-full bg-primary/10 text-primary"
-                    >
-                        <Users class="h-5 w-5" />
-                    </div>
-                    <p class="text-sm font-medium">Nobody has applied yet</p>
-                </div>
+                    :icon="Users"
+                    title="Nobody has applied yet"
+                    compact
+                />
 
                 <div
                     v-else

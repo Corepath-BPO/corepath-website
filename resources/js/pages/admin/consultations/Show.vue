@@ -57,7 +57,24 @@ type Consultation = {
     email: string;
     phone: string | null;
     company: string | null;
+    company_website: string | null;
+    industry: string | null;
+    employee_count: number | null;
     position_wanted: string | null;
+    headcount_wanted: number | null;
+    hiring_timeline: string | null;
+    preferred_contact_method: string | null;
+    preferred_meeting_at: string | null;
+    heard_about_us: string | null;
+    years_experience: number | null;
+    required_skills: string | null;
+    required_systems: string | null;
+    preferred_schedule: string | null;
+    target_start_date: string | null;
+    budget_note: string | null;
+    attachment_name: string | null;
+    request_type: string;
+    request_type_label: string;
     message: string;
     status: string;
     owner: string | null;
@@ -217,7 +234,7 @@ defineOptions({
                 >
                     <h2 class="text-sm font-semibold">What they asked for</h2>
                     <p class="mt-3 text-sm leading-6 whitespace-pre-line">
-                        {{ consultation.message }}
+                        {{ consultation.message || '—' }}
                     </p>
                 </div>
 
@@ -249,6 +266,78 @@ defineOptions({
                                 Roles they asked about
                             </dt>
                             <dd>{{ consultation.position_wanted ?? '—' }}</dd>
+                        </div>
+                        <div>
+                            <dt class="text-muted-foreground">Asked for</dt>
+                            <dd>{{ consultation.request_type_label }}</dd>
+                        </div>
+                        <div v-if="consultation.company_website">
+                            <dt class="text-muted-foreground">Website</dt>
+                            <dd>{{ consultation.company_website }}</dd>
+                        </div>
+                        <div v-if="consultation.industry">
+                            <dt class="text-muted-foreground">Industry</dt>
+                            <dd>{{ consultation.industry }}</dd>
+                        </div>
+                        <div v-if="consultation.employee_count">
+                            <dt class="text-muted-foreground">Company size</dt>
+                            <dd>{{ consultation.employee_count }} employees</dd>
+                        </div>
+                        <div v-if="consultation.headcount_wanted">
+                            <dt class="text-muted-foreground">Seats wanted</dt>
+                            <dd>{{ consultation.headcount_wanted }}</dd>
+                        </div>
+                        <div v-if="consultation.hiring_timeline">
+                            <dt class="text-muted-foreground">
+                                Wants to start
+                            </dt>
+                            <dd>{{ consultation.hiring_timeline }}</dd>
+                        </div>
+                        <div v-if="consultation.years_experience !== null">
+                            <dt class="text-muted-foreground">Experience</dt>
+                            <dd>{{ consultation.years_experience }} years</dd>
+                        </div>
+                        <div v-if="consultation.preferred_schedule">
+                            <dt class="text-muted-foreground">Schedule</dt>
+                            <dd>{{ consultation.preferred_schedule }}</dd>
+                        </div>
+                        <div v-if="consultation.target_start_date">
+                            <dt class="text-muted-foreground">Target start</dt>
+                            <dd>{{ consultation.target_start_date }}</dd>
+                        </div>
+                        <div v-if="consultation.budget_note">
+                            <dt class="text-muted-foreground">Budget</dt>
+                            <dd>{{ consultation.budget_note }}</dd>
+                        </div>
+                        <div v-if="consultation.required_skills">
+                            <dt class="text-muted-foreground">Skills needed</dt>
+                            <dd>{{ consultation.required_skills }}</dd>
+                        </div>
+                        <div v-if="consultation.required_systems">
+                            <dt class="text-muted-foreground">Systems</dt>
+                            <dd>{{ consultation.required_systems }}</dd>
+                        </div>
+                        <div v-if="consultation.preferred_contact_method">
+                            <dt class="text-muted-foreground">
+                                Prefers to be reached by
+                            </dt>
+                            <dd>
+                                {{ consultation.preferred_contact_method }}
+                            </dd>
+                        </div>
+                        <div v-if="consultation.preferred_meeting_at">
+                            <dt class="text-muted-foreground">Wants to meet</dt>
+                            <dd>{{ consultation.preferred_meeting_at }}</dd>
+                        </div>
+                        <div v-if="consultation.heard_about_us">
+                            <dt class="text-muted-foreground">
+                                Heard about us via
+                            </dt>
+                            <dd>{{ consultation.heard_about_us }}</dd>
+                        </div>
+                        <div v-if="consultation.attachment_name">
+                            <dt class="text-muted-foreground">Attached</dt>
+                            <dd>{{ consultation.attachment_name }}</dd>
                         </div>
                         <div>
                             <dt class="text-muted-foreground">Received</dt>

@@ -13,6 +13,7 @@ import {
     approve,
     reject,
 } from '@/actions/App/Http/Controllers/Admin/LeaveController';
+import EmptyState from '@/components/EmptyState.vue';
 import InputError from '@/components/InputError.vue';
 import PageHeader from '@/components/PageHeader.vue';
 import StaffAvatar from '@/components/StaffAvatar.vue';
@@ -237,24 +238,18 @@ defineOptions({
             </Select>
         </div>
 
-        <div
+        <EmptyState
             v-if="leaveRequests.length === 0"
-            class="flex flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-sidebar-border/70 bg-card py-20 text-center dark:border-sidebar-border"
-        >
-            <div
-                class="grid h-12 w-12 place-items-center rounded-full bg-primary/10 text-primary"
-            >
-                <ClipboardCheck class="h-5 w-5" />
-            </div>
-            <p class="text-sm font-medium">No leave requests yet</p>
-        </div>
+            :icon="ClipboardCheck"
+            title="No leave requests yet"
+        />
 
-        <div
+        <EmptyState
             v-else-if="filteredRequests.length === 0"
-            class="rounded-xl border border-dashed border-sidebar-border/70 bg-card py-12 text-center text-sm text-muted-foreground dark:border-sidebar-border"
-        >
-            No leave requests match your search.
-        </div>
+            :icon="ClipboardCheck"
+            title="No leave requests match your search"
+            compact
+        />
 
         <div v-else class="grid gap-4">
             <Card

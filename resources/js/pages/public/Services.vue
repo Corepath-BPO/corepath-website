@@ -11,19 +11,47 @@ import {
 } from 'lucide-vue-next';
 import { onMounted, onUnmounted } from 'vue';
 import DecorShape from '@/components/marketing/DecorShape.vue';
-import TypewriterText from '@/components/marketing/TypewriterText.vue';
 import MarketingLayout from '@/layouts/MarketingLayout.vue';
 import { practiceAreas } from '@/lib/marketing';
 import { contact, home } from '@/routes';
 
-const heroPhoto = '/services.jpg';
+defineProps<{
+    roles: { slug: string; label: string; description: string; cta: string }[];
+    closing: { heading: string; text: string; cta: string };
+}>();
 
-const rotatingRoles = [
-    'construction support',
-    'accounting & finance',
-    'customer support',
-    'operations',
+/**
+ * The verticals, above the practice areas: a visitor identifies by what their
+ * company does long before they identify by which function they need staffed.
+ */
+const industries = [
+    {
+        label: 'Property Management',
+        heading: 'Offshore Staffing for Property Management Companies',
+        description:
+            'Build a dedicated team to support leasing, applications, resident communication, maintenance coordination, accounting, renewals, inspections, and administrative operations.',
+        cta: 'Explore Property Management Staffing',
+        href: '/services/property-management-offshore-staffing',
+    },
+    {
+        label: 'Construction',
+        heading: 'Offshore Staffing for Construction Companies',
+        description:
+            'Expand your preconstruction and project-management capacity with professionals who can assist with estimating, takeoffs, bid coordination, project documentation, purchasing, accounting, and administrative support.',
+        cta: 'Explore Construction Staffing',
+        href: '/services/construction-offshore-staffing',
+    },
+    {
+        label: 'Home Services',
+        heading: 'Offshore Staffing for Home-Service Companies',
+        description:
+            'Strengthen your scheduling, dispatch, customer service, work-order coordination, estimating, invoicing, and operational follow-up with a dedicated offshore employee.',
+        cta: 'Explore Home-Service Staffing',
+        href: '/services/home-services-offshore-staffing',
+    },
 ];
+
+const heroPhoto = '/services.jpg';
 
 const pricingIncludes = [
     'Employee compensation and government mandated benefits',
@@ -123,9 +151,7 @@ onUnmounted(() => {
                         class="mt-6 text-4xl leading-[1.05] font-black tracking-tight md:text-5xl lg:text-6xl"
                     >
                         Dedicated offshore staff for
-                        <span class="text-[#7bc043]">
-                            <TypewriterText :words="rotatingRoles" />
-                        </span>
+                        <span class="text-[#7bc043]">construction support</span>
                     </h1>
                     <p
                         class="mt-5 max-w-xl text-base leading-7 text-white/75 md:text-lg md:leading-8"
@@ -134,6 +160,74 @@ onUnmounted(() => {
                         everything — so the people you hire already know the
                         work.
                     </p>
+                </div>
+            </section>
+
+            <!-- INDUSTRIES -->
+            <section class="relative overflow-hidden bg-white py-16 lg:py-20">
+                <DecorShape
+                    variant="dots"
+                    color="#7bc043"
+                    class="mk-float pointer-events-none absolute top-12 right-8 hidden h-28 w-28 opacity-20 lg:block"
+                />
+                <div class="relative mx-auto max-w-7xl px-5 lg:px-8">
+                    <div class="max-w-3xl">
+                        <h2
+                            class="text-2xl font-black tracking-tight text-[#0b2545] md:text-3xl"
+                        >
+                            Offshore Teams Built Around Your Industry
+                        </h2>
+                        <p
+                            class="mt-4 text-sm leading-7 text-[#4b6074] md:text-base md:leading-8"
+                        >
+                            Effective offshore staffing requires more than
+                            matching a résumé to a job description. CorePathBPO
+                            builds dedicated, office-based teams around your
+                            industry’s workflows, systems, performance
+                            standards, and customer expectations.
+                        </p>
+                        <p
+                            class="mt-4 text-sm leading-7 text-[#4b6074] md:text-base md:leading-8"
+                        >
+                            Our professionals work U.S. business hours and are
+                            supported by local management, reliable technology,
+                            backup internet, and business continuity
+                            infrastructure.
+                        </p>
+                    </div>
+
+                    <div class="mt-10 grid gap-5 lg:grid-cols-3">
+                        <article
+                            v-for="industry in industries"
+                            :key="industry.label"
+                            class="flex flex-col rounded-2xl border border-[#eceee6] bg-white p-7 transition hover:-translate-y-0.5 hover:border-[#7bc043] hover:shadow-lg hover:shadow-[#0b2545]/5"
+                        >
+                            <p
+                                class="text-xs font-bold tracking-wider text-[#7bc043] uppercase"
+                            >
+                                {{ industry.label }}
+                            </p>
+                            <h3
+                                class="mt-4 text-lg font-black tracking-tight text-[#0b2545] md:text-xl"
+                            >
+                                {{ industry.heading }}
+                            </h3>
+                            <p
+                                class="mt-4 flex-1 text-sm leading-7 text-[#4b6074]"
+                            >
+                                {{ industry.description }}
+                            </p>
+                            <Link
+                                :href="industry.href"
+                                class="group mt-7 inline-flex items-center justify-center gap-2 rounded-md bg-[#0b2545] px-6 py-3.5 text-sm font-bold text-white transition hover:bg-[#16375f]"
+                            >
+                                {{ industry.cta }}
+                                <ArrowRight
+                                    class="h-4 w-4 transition group-hover:translate-x-0.5"
+                                />
+                            </Link>
+                        </article>
+                    </div>
                 </div>
             </section>
 
@@ -213,6 +307,86 @@ onUnmounted(() => {
                                 </li>
                             </ul>
                         </article>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ROLES -->
+            <section class="bg-[#f5f7f9] py-16 lg:py-20">
+                <div class="mx-auto max-w-7xl px-5 lg:px-8">
+                    <div class="max-w-3xl">
+                        <h2
+                            class="text-2xl font-black tracking-tight text-[#0b2545] md:text-3xl"
+                        >
+                            Build Your Offshore Team by Role
+                        </h2>
+                        <p
+                            class="mt-4 text-sm leading-7 text-[#4b6074] md:text-base md:leading-8"
+                        >
+                            Hire dedicated, office-based professionals for
+                            clearly defined operational roles. CorePathBPO
+                            recruits based on your required experience, systems,
+                            schedule, and performance expectations.
+                        </p>
+                        <p
+                            class="mt-4 text-sm leading-7 text-[#4b6074] md:text-base md:leading-8"
+                        >
+                            Your selected employee works your U.S. business
+                            hours and becomes a dedicated extension of your
+                            existing team.
+                        </p>
+                    </div>
+
+                    <div class="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+                        <article
+                            v-for="role in roles"
+                            :key="role.slug"
+                            class="flex flex-col rounded-2xl border border-[#eceee6] bg-white p-7 transition hover:-translate-y-0.5 hover:border-[#7bc043] hover:shadow-lg hover:shadow-[#0b2545]/5"
+                        >
+                            <h3
+                                class="text-lg font-black tracking-tight text-[#0b2545]"
+                            >
+                                {{ role.label }}
+                            </h3>
+                            <p
+                                class="mt-3 flex-1 text-sm leading-7 text-[#4b6074]"
+                            >
+                                {{ role.description }}
+                            </p>
+                            <Link
+                                :href="`/services/${role.slug}`"
+                                class="group mt-6 inline-flex items-center gap-2 text-sm font-bold text-[#7bc043] transition hover:text-[#69a935]"
+                            >
+                                {{ role.cta }}
+                                <ArrowRight
+                                    class="h-4 w-4 transition group-hover:translate-x-0.5"
+                                />
+                            </Link>
+                        </article>
+                    </div>
+
+                    <div
+                        class="mt-10 rounded-2xl border border-[#eceee6] bg-white px-8 py-10 text-center lg:px-12"
+                    >
+                        <h3
+                            class="text-xl font-black tracking-tight text-[#0b2545] md:text-2xl"
+                        >
+                            {{ closing.heading }}
+                        </h3>
+                        <p
+                            class="mx-auto mt-4 max-w-2xl text-sm leading-7 text-[#4b6074]"
+                        >
+                            {{ closing.text }}
+                        </p>
+                        <Link
+                            :href="contact.url()"
+                            class="group mt-7 inline-flex items-center justify-center gap-2 rounded-md bg-[#0b2545] px-6 py-3.5 text-sm font-bold text-white transition hover:bg-[#16375f]"
+                        >
+                            {{ closing.cta }}
+                            <ArrowRight
+                                class="h-4 w-4 transition group-hover:translate-x-0.5"
+                            />
+                        </Link>
                     </div>
                 </div>
             </section>

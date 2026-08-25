@@ -6,6 +6,7 @@ import {
     approve,
     reject,
 } from '@/actions/App/Http/Controllers/Admin/LeaveMonetizationController';
+import EmptyState from '@/components/EmptyState.vue';
 import InputError from '@/components/InputError.vue';
 import PageHeader from '@/components/PageHeader.vue';
 import { Badge } from '@/components/ui/badge';
@@ -126,17 +127,11 @@ defineOptions({
             description="Review and approve staff requests to monetize their leave credits."
         />
 
-        <div
+        <EmptyState
             v-if="requests.length === 0"
-            class="flex flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-sidebar-border/70 bg-card py-20 text-center dark:border-sidebar-border"
-        >
-            <div
-                class="grid h-12 w-12 place-items-center rounded-full bg-primary/10 text-primary"
-            >
-                <Banknote class="h-5 w-5" />
-            </div>
-            <p class="text-sm font-medium">No cash-out requests yet</p>
-        </div>
+            :icon="Banknote"
+            title="No cash-out requests yet"
+        />
 
         <div v-else class="space-y-3">
             <Card v-for="item in requests" :key="item.id" class="gap-0 p-5">

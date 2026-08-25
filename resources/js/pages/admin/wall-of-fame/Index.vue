@@ -11,6 +11,7 @@ import {
     publish,
     unpublish,
 } from '@/actions/App/Http/Controllers/Admin/WallOfFameController';
+import EmptyState from '@/components/EmptyState.vue';
 import PageHeader from '@/components/PageHeader.vue';
 import StaffAvatar from '@/components/StaffAvatar.vue';
 import { Badge } from '@/components/ui/badge';
@@ -184,17 +185,12 @@ defineOptions({
             </Card>
         </section>
 
-        <Card
+        <EmptyState
             v-if="!published.length && !internal.length"
-            class="flex flex-col items-center gap-2 p-10 text-center"
-        >
-            <Trophy class="h-10 w-10 text-muted-foreground" />
-            <p class="font-semibold">No awards yet</p>
-            <p class="text-sm text-muted-foreground">
-                HR adds them under Awards &amp; Recognition in the Human
-                Resources workspace.
-            </p>
-        </Card>
+            :icon="Trophy"
+            title="No awards yet"
+            description="HR adds them under Awards & Recognition in the Human Resources workspace."
+        />
 
         <p class="text-xs text-muted-foreground">
             Need a name or a citation changed? That lives with HR — this page

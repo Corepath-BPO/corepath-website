@@ -8,6 +8,9 @@ import {
     CalendarOff,
     CalendarPlus,
     ClipboardCheck,
+    FileClock,
+    FileSignature,
+    FileText,
     UserCheck,
     UserPlus,
     Users,
@@ -16,6 +19,7 @@ import { computed, ref } from 'vue';
 import HrAnalyticsPanel from '@/components/analytics/HrAnalyticsPanel.vue';
 import type { Analytics } from '@/components/analytics/HrAnalyticsPanel.vue';
 import InputError from '@/components/InputError.vue';
+import StaffAvatar from '@/components/StaffAvatar.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -36,15 +40,23 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import {
-    calendar as hrCalendar,
-    dashboard as hrDashboard,
-} from '@/routes/admin/hr';
+import * as adminChangeRequests from '@/routes/admin/change-requests';
+import { dashboard as hrDashboard } from '@/routes/admin/hr';
+import * as adminJobDescriptions from '@/routes/admin/job-descriptions';
 import * as adminLeaveMonetizations from '@/routes/admin/leave-monetizations';
 import * as adminLeaveRequests from '@/routes/admin/leave-requests';
 import * as adminStaff from '@/routes/admin/staff';
 
-defineProps<{
+type Celebration = {
+    id: number;
+    name: string | null;
+    photo: string | null;
+    day: string | null;
+    is_today?: boolean;
+    years?: number;
+};
+
+const props = defineProps<{
     analytics: Analytics;
     departmentOptions: { value: string; label: string }[];
     hr: {
@@ -58,27 +70,18 @@ defineProps<{
         departments: number;
         positions: number;
     };
-    pendingLeaveRequests: {
-        id: number;
-        employee_name: string;
-        leave_type_label: string;
-        start_date: string;
-        end_date: string;
-        days: number;
-    }[];
-    pendingMonetizations: {
-        id: number;
-        employee_name: string;
-        days: number;
-    }[];
-    upcomingLeaves: {
-        id: number;
-        employee_name: string;
-        leave_type_label: string;
-        start_date: string;
-        end_date: string;
-        days: number;
-    }[];
+    attention: {
+        pendingLeaves: number;
+        pendingMonetizations: number;
+        pendingChangeRequests: number;
+        missingJobDescription: number;
+        awaitingDeclaration: number;
+        notOnboarded: number;
+    };
+    celebrations: {
+        birthdays: Celebration[];
+        anniversaries: Celebration[];
+    };
     upcomingHolidays: { date: string; name: string; country: string }[];
     staffOptions: { id: number; name: string }[];
     leaveTypes: { value: string; label: string }[];
@@ -89,6 +92,67 @@ defineOptions({
         breadcrumbs: [{ title: 'Human Resources', href: hrDashboard() }],
     },
 });
+
+/**
+ * The queues with something in them, in the order HR works through them.
+ * A row with a count of zero is noise, so it is not rendered at all.
+ */
+const outstanding = computed(() =>
+    [
+        {
+            label: 'Leave requests',
+            hint: 'Waiting on a decision',
+            count: props.attention.pendingLeaves,
+            href: adminLeaveRequests.index().url,
+            icon: ClipboardCheck,
+        },
+        {
+            label: 'Cash-out requests',
+            hint: 'Leave credits waiting to be converted',
+            count: props.attention.pendingMonetizations,
+            href: adminLeaveMonetizations.index().url,
+            icon: Banknote,
+        },
+        {
+            label: 'Correction requests',
+            hint: 'Staff asking to change a declared 201 file',
+            count: props.attention.pendingChangeRequests,
+            href: adminChangeRequests.index().url,
+            icon: FileClock,
+        },
+        {
+            label: 'Missing job descriptions',
+            hint: 'Nothing written or uploaded for these staff',
+            count: props.attention.missingJobDescription,
+            href: adminJobDescriptions.index().url,
+            icon: FileText,
+        },
+        {
+            label: 'Awaiting declaration',
+            hint: 'Asked to declare their 201 file and have not',
+            count: props.attention.awaitingDeclaration,
+            href: adminStaff.index().url,
+            icon: FileSignature,
+        },
+        {
+            label: 'Never onboarded',
+            hint: 'Accounts created but never signed in',
+            count: props.attention.notOnboarded,
+            href: adminStaff.index().url,
+            icon: UserPlus,
+        },
+    ].filter((item) => item.count > 0),
+);
+
+const formatDay = (iso: string) => {
+    const d = new Date(iso + 'T00:00:00');
+
+    return d.toLocaleDateString('en-US', {
+        weekday: 'short',
+        month: 'short',
+        day: 'numeric',
+    });
+};
 
 const page = usePage();
 const adminId = computed(() => page.props.auth?.user?.id ?? null);
@@ -148,54 +212,6 @@ const submitLeave = () => {
     leaveForm.post(adminLeaveRequests.store().url, {
         preserveScroll: true,
         onSuccess: () => closeLeaveDialog(),
-    });
-};
-
-// --- Helpers ---
-const initials = (name: string) =>
-    name
-        .split(' ')
-        .map((p) => p[0])
-        .filter(Boolean)
-        .slice(0, 2)
-        .join('')
-        .toUpperCase();
-
-const avatarTone = (name: string) => {
-    const tones = [
-        'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400',
-        'bg-sky-500/15 text-sky-700 dark:text-sky-400',
-        'bg-amber-500/15 text-amber-700 dark:text-amber-400',
-        'bg-violet-500/15 text-violet-700 dark:text-violet-400',
-        'bg-rose-500/15 text-rose-700 dark:text-rose-400',
-    ];
-    let hash = 0;
-
-    for (let i = 0; i < name.length; i++) {
-        hash = name.charCodeAt(i) + ((hash << 5) - hash);
-    }
-
-    return tones[Math.abs(hash) % tones.length];
-};
-
-const formatDate = (iso: string) => {
-    const d = new Date(iso + 'T00:00:00');
-
-    return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-};
-
-const formatRange = (start: string, end: string) =>
-    start === end
-        ? formatDate(start)
-        : `${formatDate(start)} – ${formatDate(end)}`;
-
-const formatDay = (iso: string) => {
-    const d = new Date(iso + 'T00:00:00');
-
-    return d.toLocaleDateString('en-US', {
-        weekday: 'short',
-        month: 'short',
-        day: 'numeric',
     });
 };
 </script>
@@ -360,168 +376,166 @@ const formatDay = (iso: string) => {
                     </Link>
                 </div>
 
-                <!-- UPCOMING LEAVES -->
-                <Card class="gap-0 p-5">
-                    <div class="flex items-center justify-between">
-                        <div class="flex items-center gap-2">
-                            <div
-                                class="grid h-8 w-8 place-items-center rounded-lg bg-primary/10 text-primary"
-                            >
-                                <CalendarClock class="h-4 w-4" />
-                            </div>
-                            <p
-                                class="text-xs font-bold tracking-wider text-muted-foreground uppercase"
-                            >
-                                Upcoming Leaves
-                            </p>
-                        </div>
-                        <Link
-                            :href="hrCalendar().url"
-                            class="text-xs font-medium text-primary hover:underline"
-                        >
-                            Calendar
-                        </Link>
-                    </div>
-
-                    <div
-                        v-if="upcomingLeaves.length === 0"
-                        class="mt-6 py-6 text-center text-sm text-muted-foreground"
-                    >
-                        No upcoming approved leaves.
-                    </div>
-                    <ul
-                        v-else
-                        class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3"
-                    >
-                        <li
-                            v-for="leave in upcomingLeaves"
-                            :key="leave.id"
-                            class="flex items-center gap-3 rounded-lg border border-sidebar-border/60 p-3"
-                        >
-                            <span
-                                :class="[
-                                    'grid h-9 w-9 shrink-0 place-items-center rounded-full text-xs font-bold',
-                                    avatarTone(leave.employee_name),
-                                ]"
-                            >
-                                {{ initials(leave.employee_name) }}
-                            </span>
-                            <div class="min-w-0">
-                                <p class="truncate text-sm font-medium">
-                                    {{ leave.employee_name }}
-                                </p>
-                                <p class="text-xs text-muted-foreground">
-                                    {{
-                                        formatRange(
-                                            leave.start_date,
-                                            leave.end_date,
-                                        )
-                                    }}
-                                </p>
-                            </div>
-                        </li>
-                    </ul>
-                </Card>
-
-                <!-- ACTION TO DO -->
-                <div class="grid gap-4">
+                <!-- NEEDS ATTENTION -->
+                <div class="grid gap-4 lg:grid-cols-2">
                     <Card class="gap-0 p-5">
-                        <div class="flex items-center justify-between">
-                            <p
-                                class="text-xs font-bold tracking-wider text-muted-foreground uppercase"
-                            >
-                                Action To Do
-                            </p>
-                            <Link
-                                :href="adminLeaveRequests.index().url"
-                                class="text-xs font-medium text-primary hover:underline"
-                            >
-                                View all
-                            </Link>
-                        </div>
+                        <p
+                            class="text-xs font-bold tracking-wider text-muted-foreground uppercase"
+                        >
+                            Needs Attention
+                        </p>
 
                         <div
-                            v-if="
-                                pendingLeaveRequests.length === 0 &&
-                                pendingMonetizations.length === 0
-                            "
+                            v-if="outstanding.length === 0"
                             class="mt-6 py-8 text-center text-sm text-muted-foreground"
                         >
-                            Nothing needs your attention. You're all caught up.
+                            Every queue is empty. You're all caught up.
                         </div>
                         <ul
-                            v-if="pendingLeaveRequests.length > 0"
+                            v-else
                             class="mt-3 divide-y divide-sidebar-border/60"
                         >
                             <li
-                                v-for="leave in pendingLeaveRequests"
-                                :key="leave.id"
-                                class="flex items-center gap-3 py-3"
+                                v-for="item in outstanding"
+                                :key="item.label"
+                                class="py-3"
                             >
-                                <span
-                                    :class="[
-                                        'grid h-9 w-9 shrink-0 place-items-center rounded-full text-xs font-bold',
-                                        avatarTone(leave.employee_name),
-                                    ]"
-                                >
-                                    {{ initials(leave.employee_name) }}
-                                </span>
-                                <div class="min-w-0 flex-1">
-                                    <p class="truncate text-sm font-medium">
-                                        {{ leave.employee_name }}
-                                    </p>
-                                    <p class="text-xs text-muted-foreground">
-                                        {{ leave.leave_type_label }} ·
-                                        {{
-                                            formatRange(
-                                                leave.start_date,
-                                                leave.end_date,
-                                            )
-                                        }}
-                                    </p>
-                                </div>
                                 <Link
-                                    :href="adminLeaveRequests.index().url"
-                                    class="shrink-0 rounded-md border border-input px-3 py-1.5 text-xs font-medium transition hover:bg-accent"
+                                    :href="item.href"
+                                    class="group flex items-center gap-3"
                                 >
-                                    Review
+                                    <span
+                                        class="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary"
+                                    >
+                                        <component
+                                            :is="item.icon"
+                                            class="h-4 w-4"
+                                        />
+                                    </span>
+                                    <div class="min-w-0 flex-1">
+                                        <p
+                                            class="truncate text-sm font-medium group-hover:underline"
+                                        >
+                                            {{ item.label }}
+                                        </p>
+                                        <p
+                                            class="text-xs text-muted-foreground"
+                                        >
+                                            {{ item.hint }}
+                                        </p>
+                                    </div>
+                                    <span
+                                        class="shrink-0 rounded-full bg-amber-500 px-2 py-0.5 text-xs font-semibold text-white"
+                                    >
+                                        {{ item.count }}
+                                    </span>
                                 </Link>
                             </li>
                         </ul>
-                        <ul
-                            v-if="pendingMonetizations.length > 0"
-                            class="divide-y divide-sidebar-border/60"
-                            :class="
-                                pendingLeaveRequests.length > 0 ? '' : 'mt-3'
-                            "
+                    </Card>
+
+                    <!-- THIS MONTH -->
+                    <Card class="gap-0 p-5">
+                        <p
+                            class="text-xs font-bold tracking-wider text-muted-foreground uppercase"
                         >
-                            <li
-                                v-for="item in pendingMonetizations"
-                                :key="item.id"
-                                class="flex items-center gap-3 py-3"
+                            This Month
+                        </p>
+
+                        <div
+                            v-if="
+                                celebrations.birthdays.length === 0 &&
+                                celebrations.anniversaries.length === 0
+                            "
+                            class="mt-6 py-8 text-center text-sm text-muted-foreground"
+                        >
+                            No birthdays or work anniversaries this month.
+                        </div>
+
+                        <template v-else>
+                            <div
+                                v-if="celebrations.birthdays.length > 0"
+                                class="mt-4"
                             >
-                                <span
-                                    class="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-primary/10 text-primary"
+                                <p
+                                    class="text-xs font-semibold text-muted-foreground"
                                 >
-                                    <Banknote class="h-4 w-4" />
-                                </span>
-                                <div class="min-w-0 flex-1">
-                                    <p class="truncate text-sm font-medium">
-                                        {{ item.employee_name }}
-                                    </p>
-                                    <p class="text-xs text-muted-foreground">
-                                        Cash-out · {{ item.days }}
-                                        {{ item.days === 1 ? 'day' : 'days' }}
-                                    </p>
-                                </div>
-                                <Link
-                                    :href="adminLeaveMonetizations.index().url"
-                                    class="shrink-0 rounded-md border border-input px-3 py-1.5 text-xs font-medium transition hover:bg-accent"
+                                    Birthdays
+                                </p>
+                                <ul class="mt-2 grid gap-2">
+                                    <li
+                                        v-for="person in celebrations.birthdays"
+                                        :key="`b-${person.id}`"
+                                        class="flex items-center gap-3"
+                                    >
+                                        <StaffAvatar
+                                            :name="person.name"
+                                            :photo="person.photo"
+                                            size="size-8"
+                                        />
+                                        <p
+                                            class="min-w-0 flex-1 truncate text-sm"
+                                        >
+                                            {{ person.name }}
+                                        </p>
+                                        <span
+                                            :class="[
+                                                'shrink-0 text-xs',
+                                                person.is_today
+                                                    ? 'font-semibold text-primary'
+                                                    : 'text-muted-foreground',
+                                            ]"
+                                        >
+                                            {{
+                                                person.is_today
+                                                    ? 'Today'
+                                                    : person.day
+                                            }}
+                                        </span>
+                                    </li>
+                                </ul>
+                            </div>
+
+                            <div
+                                v-if="celebrations.anniversaries.length > 0"
+                                class="mt-5"
+                            >
+                                <p
+                                    class="text-xs font-semibold text-muted-foreground"
                                 >
-                                    Review
-                                </Link>
-                            </li>
-                        </ul>
+                                    Work anniversaries
+                                </p>
+                                <ul class="mt-2 grid gap-2">
+                                    <li
+                                        v-for="person in celebrations.anniversaries"
+                                        :key="`a-${person.id}`"
+                                        class="flex items-center gap-3"
+                                    >
+                                        <StaffAvatar
+                                            :name="person.name"
+                                            :photo="person.photo"
+                                            size="size-8"
+                                        />
+                                        <p
+                                            class="min-w-0 flex-1 truncate text-sm"
+                                        >
+                                            {{ person.name }}
+                                        </p>
+                                        <span
+                                            class="shrink-0 text-xs text-muted-foreground"
+                                        >
+                                            {{ person.years }}
+                                            {{
+                                                person.years === 1
+                                                    ? 'year'
+                                                    : 'years'
+                                            }}
+                                            · {{ person.day }}
+                                        </span>
+                                    </li>
+                                </ul>
+                            </div>
+                        </template>
                     </Card>
                 </div>
 

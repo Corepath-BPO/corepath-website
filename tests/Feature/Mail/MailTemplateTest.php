@@ -72,7 +72,7 @@ it('brands the message with a text wordmark, tagline and accent bar', function (
 
 it('adds a preheader for the inbox preview snippet', function () {
     expect(renderedConsultationMail())
-        ->toContain('Marcus Hale — Brightline Logistics requested a consultation.');
+        ->toContain('Marcus Hale — Brightline Logistics submitted a consultation request.');
 });
 
 it('keeps call-to-action labels white and bold on the brand green', function () {

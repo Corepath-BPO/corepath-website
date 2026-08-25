@@ -22,6 +22,7 @@ import type {
     OwnerOption,
     StatusOption,
 } from '@/components/consultations/types';
+import EmptyState from '@/components/EmptyState.vue';
 import PageHeader from '@/components/PageHeader.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -257,17 +258,12 @@ defineOptions({
 
         <!-- The board keeps its columns even with nothing in them: an empty
              pipeline is a shape worth seeing, not a message to replace it. -->
-        <div
+        <EmptyState
             v-if="filteredRequests.length === 0 && view !== 'board'"
-            class="flex flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-sidebar-border/70 bg-card py-20 text-center dark:border-sidebar-border"
+            :icon="Mail"
+            title="No consultations match"
         >
-            <div
-                class="grid h-12 w-12 place-items-center rounded-full bg-primary/10 text-primary"
-            >
-                <Mail class="h-5 w-5" />
-            </div>
-            <p class="text-sm font-medium">No consultations match</p>
-            <p class="max-w-sm text-xs text-muted-foreground">
+            <template #description>
                 {{
                     search ||
                     statusFilter !== 'all' ||
@@ -276,8 +272,8 @@ defineOptions({
                         ? 'Nothing here matches these filters.'
                         : 'When visitors submit the contact form on your website, leads will appear here.'
                 }}
-            </p>
-        </div>
+            </template>
+        </EmptyState>
 
         <ConsultationTable
             v-else-if="view === 'table'"

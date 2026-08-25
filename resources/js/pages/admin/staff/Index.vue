@@ -8,8 +8,10 @@ import {
     update,
 } from '@/actions/App/Http/Controllers/Admin/StaffController';
 import BirthdateInput from '@/components/BirthdateInput.vue';
+import EmptyState from '@/components/EmptyState.vue';
 import InputError from '@/components/InputError.vue';
 import PageHeader from '@/components/PageHeader.vue';
+import StaffIdentity from '@/components/StaffIdentity.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -166,15 +168,6 @@ const remove = async (member: Staff) => {
     router.delete(destroy.url(member.id), { preserveScroll: true });
 };
 
-const initials = (name: string) =>
-    name
-        .split(' ')
-        .map((p) => p[0])
-        .filter(Boolean)
-        .slice(0, 2)
-        .join('')
-        .toUpperCase();
-
 const statusTone = (status: string) => {
     if (status === 'active') {
         return 'bg-emerald-500/10 text-emerald-600';
@@ -213,21 +206,16 @@ defineOptions({
             </template>
         </PageHeader>
 
-        <div
+        <EmptyState
             v-if="staff.length === 0"
-            class="flex flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-sidebar-border/70 bg-card py-20 text-center dark:border-sidebar-border"
+            :icon="IdCard"
+            title="No staff yet"
         >
-            <div
-                class="grid h-12 w-12 place-items-center rounded-full bg-primary/10 text-primary"
-            >
-                <IdCard class="h-5 w-5" />
-            </div>
-            <p class="text-sm font-medium">No staff yet</p>
-            <Button type="button" class="mt-2" @click="openCreate">
+            <Button type="button" @click="openCreate">
                 <Plus class="h-4 w-4" />
                 Add Staff
             </Button>
-        </div>
+        </EmptyState>
 
         <Card v-else class="gap-0 overflow-x-auto py-0">
             <table class="w-full text-sm">
@@ -263,44 +251,22 @@ defineOptions({
                         class="hover:bg-muted/20"
                     >
                         <td class="px-5 py-3">
-                            <div class="flex items-center gap-3">
-                                <Link
-                                    :href="adminStaff.show(member.id).url"
-                                    class="grid h-9 w-9 shrink-0 place-items-center overflow-hidden rounded-full bg-primary/10 text-xs font-bold text-primary"
-                                >
-                                    <img
-                                        v-if="member.photo"
-                                        :src="member.photo"
-                                        :alt="member.name"
-                                        class="h-full w-full object-cover"
-                                    />
-                                    <template v-else>{{
-                                        initials(member.name)
-                                    }}</template>
-                                </Link>
-                                <div class="min-w-0">
-                                    <div class="flex items-center gap-2">
-                                        <Link
-                                            :href="
-                                                adminStaff.show(member.id).url
-                                            "
-                                            class="font-medium hover:underline"
-                                        >
-                                            {{ member.name }}
-                                        </Link>
-                                        <Badge
-                                            v-if="!member.onboarded"
-                                            variant="secondary"
-                                            class="bg-sky-500/10 text-sky-600"
-                                        >
-                                            Onboarding
-                                        </Badge>
-                                    </div>
-                                    <p class="text-xs text-muted-foreground">
-                                        {{ member.email }}
-                                    </p>
-                                </div>
-                            </div>
+                            <StaffIdentity
+                                :name="member.name"
+                                :photo="member.photo"
+                                :secondary="member.email"
+                                :href="adminStaff.show(member.id).url"
+                            >
+                                <template #badge>
+                                    <Badge
+                                        v-if="!member.onboarded"
+                                        variant="secondary"
+                                        class="bg-sky-500/10 text-sky-600"
+                                    >
+                                        Onboarding
+                                    </Badge>
+                                </template>
+                            </StaffIdentity>
                         </td>
                         <td class="px-5 py-3 font-mono text-xs">
                             {{ member.employee_number ?? '—' }}

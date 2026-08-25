@@ -12,4 +12,12 @@ export type NavItem = {
     icon?: LucideIcon;
     isActive?: boolean;
     badge?: number;
+    /**
+     * Match this item's URL exactly rather than by path segment.
+     *
+     * For an item whose URL is a prefix of a sibling's -- a workspace
+     * dashboard at /admin/hr sitting above /admin/hr/calendar -- which would
+     * otherwise stay lit on the sibling's page.
+     */
+    exact?: boolean;
 };

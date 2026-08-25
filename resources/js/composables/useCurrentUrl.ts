@@ -42,8 +42,13 @@ export function useCurrentUrl(): UseCurrentUrlReturn {
         const urlToCompare = currentUrl ?? currentUrlReactive.value;
         const urlString = toUrl(urlToCheck);
 
+        // Compared segment by segment rather than as a raw prefix: without
+        // the trailing slash, /admin/leave-requests would also match
+        // /admin/leave-requests-archive.
         const comparePath = (path: string): boolean =>
-            startsWith ? urlToCompare.startsWith(path) : path === urlToCompare;
+            startsWith
+                ? urlToCompare === path || urlToCompare.startsWith(`${path}/`)
+                : path === urlToCompare;
 
         if (!urlString.startsWith('http')) {
             return comparePath(urlString);

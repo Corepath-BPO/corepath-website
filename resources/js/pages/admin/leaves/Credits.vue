@@ -1,22 +1,16 @@
 <script setup lang="ts">
-import { Head, Link } from '@inertiajs/vue3';
+import { Head } from '@inertiajs/vue3';
 import { CalendarClock, History, Search, Wallet } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
+import EmptyState from '@/components/EmptyState.vue';
 import AdjustCreditsDialog from '@/components/leaves/AdjustCreditsDialog.vue';
 import LeaveCreditHistory from '@/components/leaves/LeaveCreditHistory.vue';
 import PageHeader from '@/components/PageHeader.vue';
+import StaffIdentity from '@/components/StaffIdentity.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
-import {
-    Table,
-    TableBody,
-    TableCell,
-    TableHead,
-    TableHeader,
-    TableRow,
-} from '@/components/ui/table';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { formatCredits, formatLedgerDate } from '@/lib/leave-credits';
 import { dashboard } from '@/routes';
@@ -163,117 +157,122 @@ const isBehindAccrual = (row: CreditRow): boolean =>
                 <TabsTrigger value="activity">Recent Activity</TabsTrigger>
             </TabsList>
 
-            <TabsContent value="balances" class="mt-4">
-                <Card class="gap-0 p-5">
-                    <div class="relative mb-4 max-w-sm">
-                        <Search
-                            class="absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted-foreground"
-                        />
-                        <Input
-                            v-model="search"
-                            class="pl-9"
-                            placeholder="Search staff, number, or department"
-                        />
-                    </div>
+            <TabsContent value="balances" class="mt-4 space-y-4">
+                <div class="relative max-w-sm">
+                    <Search
+                        class="absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+                    />
+                    <Input
+                        v-model="search"
+                        class="pl-9"
+                        placeholder="Search staff, number, or department"
+                    />
+                </div>
 
-                    <p
-                        v-if="visible.length === 0"
-                        class="py-10 text-center text-sm text-muted-foreground"
-                    >
-                        No staff match that search.
-                    </p>
+                <EmptyState
+                    v-if="visible.length === 0"
+                    :icon="Wallet"
+                    title="No staff match that search"
+                    description="Clear the search to see every balance."
+                    compact
+                />
 
-                    <div v-else class="overflow-x-auto">
-                        <Table>
-                            <TableHeader>
-                                <TableRow>
-                                    <TableHead>Employee</TableHead>
-                                    <TableHead>Department</TableHead>
-                                    <TableHead class="text-right"
-                                        >Balance</TableHead
+                <Card v-else class="gap-0 overflow-x-auto py-0">
+                    <table class="w-full text-sm">
+                        <thead
+                            class="border-b border-sidebar-border/60 bg-muted/30"
+                        >
+                            <tr class="text-xs text-muted-foreground">
+                                <th class="px-5 py-3 text-left font-semibold">
+                                    Employee
+                                </th>
+                                <th class="px-5 py-3 text-left font-semibold">
+                                    Department
+                                </th>
+                                <th class="px-5 py-3 text-right font-semibold">
+                                    Balance
+                                </th>
+                                <th class="px-5 py-3 text-right font-semibold">
+                                    Accrued YTD
+                                </th>
+                                <th class="px-5 py-3 text-left font-semibold">
+                                    Last movement
+                                </th>
+                                <th class="px-5 py-3 text-right font-semibold">
+                                    Actions
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-sidebar-border/60">
+                            <tr
+                                v-for="row in visible"
+                                :key="row.id"
+                                class="hover:bg-muted/20"
+                            >
+                                <td class="px-5 py-3">
+                                    <StaffIdentity
+                                        :name="row.name"
+                                        :photo="row.photo"
+                                        :secondary="
+                                            row.employee_number ??
+                                            'No employee #'
+                                        "
+                                        :href="adminStaff.show(row.id).url"
+                                    />
+                                </td>
+                                <td class="px-5 py-3">
+                                    {{ row.department_name ?? '—' }}
+                                    <Badge
+                                        v-if="
+                                            row.employment_status !== 'active'
+                                        "
+                                        variant="outline"
+                                        class="ml-1"
                                     >
-                                    <TableHead class="text-right"
-                                        >Accrued YTD</TableHead
+                                        Inactive
+                                    </Badge>
+                                </td>
+                                <td
+                                    class="px-5 py-3 text-right font-semibold tabular-nums"
+                                >
+                                    {{ formatCredits(row.leave_balance) }}
+                                </td>
+                                <td
+                                    class="px-5 py-3 text-right whitespace-nowrap tabular-nums"
+                                >
+                                    {{ formatCredits(row.accrued_ytd) }}
+                                    <Badge
+                                        v-if="isBehindAccrual(row)"
+                                        variant="outline"
+                                        class="ml-1"
                                     >
-                                    <TableHead>Last movement</TableHead>
-                                    <TableHead class="text-right"
-                                        >Actions</TableHead
+                                        behind
+                                    </Badge>
+                                </td>
+                                <td
+                                    class="px-5 py-3 whitespace-nowrap text-muted-foreground"
+                                >
+                                    {{
+                                        row.last_movement_at
+                                            ? formatLedgerDate(
+                                                  row.last_movement_at,
+                                              )
+                                            : 'Never'
+                                    }}
+                                </td>
+                                <td class="px-5 py-3 text-right">
+                                    <Button
+                                        type="button"
+                                        variant="outline"
+                                        size="sm"
+                                        @click="adjusting = row"
                                     >
-                                </TableRow>
-                            </TableHeader>
-                            <TableBody>
-                                <TableRow v-for="row in visible" :key="row.id">
-                                    <TableCell>
-                                        <Link
-                                            :href="adminStaff.show(row.id).url"
-                                            class="font-medium hover:underline"
-                                        >
-                                            {{ row.name }}
-                                        </Link>
-                                        <p
-                                            class="text-xs text-muted-foreground"
-                                        >
-                                            {{
-                                                row.employee_number ??
-                                                'No employee #'
-                                            }}
-                                        </p>
-                                    </TableCell>
-                                    <TableCell class="text-sm">
-                                        {{ row.department_name ?? '—' }}
-                                        <Badge
-                                            v-if="
-                                                row.employment_status !==
-                                                'active'
-                                            "
-                                            variant="outline"
-                                            class="ml-1"
-                                        >
-                                            Inactive
-                                        </Badge>
-                                    </TableCell>
-                                    <TableCell
-                                        class="text-right font-semibold tabular-nums"
-                                    >
-                                        {{ formatCredits(row.leave_balance) }}
-                                    </TableCell>
-                                    <TableCell
-                                        class="text-right whitespace-nowrap tabular-nums"
-                                    >
-                                        {{ formatCredits(row.accrued_ytd) }}
-                                        <Badge
-                                            v-if="isBehindAccrual(row)"
-                                            variant="outline"
-                                            class="ml-1"
-                                        >
-                                            behind
-                                        </Badge>
-                                    </TableCell>
-                                    <TableCell
-                                        class="text-sm whitespace-nowrap text-muted-foreground"
-                                    >
-                                        {{
-                                            row.last_movement_at
-                                                ? formatLedgerDate(
-                                                      row.last_movement_at,
-                                                  )
-                                                : 'Never'
-                                        }}
-                                    </TableCell>
-                                    <TableCell class="text-right">
-                                        <Button
-                                            type="button"
-                                            variant="outline"
-                                            size="sm"
-                                            @click="adjusting = row"
-                                        >
-                                            Adjust
-                                        </Button>
-                                    </TableCell>
-                                </TableRow>
-                            </TableBody>
-                        </Table>
-                    </div>
+                                        Adjust
+                                    </Button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
                 </Card>
             </TabsContent>
 

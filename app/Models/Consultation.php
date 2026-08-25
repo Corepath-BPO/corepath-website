@@ -3,7 +3,12 @@
 namespace App\Models;
 
 use App\Enums\ConsultationEvent;
+use App\Enums\ConsultationIndustry;
+use App\Enums\ConsultationRequestType;
 use App\Enums\ConsultationStatus;
+use App\Enums\EngagementType;
+use App\Enums\HiringTimeline;
+use App\Enums\PreferredContactMethod;
 use Database\Factories\ConsultationFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -15,11 +20,31 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\Auth;
 
 #[Fillable([
+    'request_type',
     'name',
+    'first_name',
+    'last_name',
     'email',
     'phone',
     'company',
+    'company_website',
+    'industry',
+    'employee_count',
     'position_wanted',
+    'headcount_wanted',
+    'engagement_type',
+    'hiring_timeline',
+    'preferred_contact_method',
+    'preferred_meeting_at',
+    'heard_about_us',
+    'years_experience',
+    'required_skills',
+    'required_systems',
+    'preferred_schedule',
+    'target_start_date',
+    'budget_note',
+    'attachment_path',
+    'attachment_name',
     'message',
     'status',
     'assigned_to',
@@ -44,6 +69,16 @@ class Consultation extends Model
     protected $table = 'contact_requests';
 
     /**
+     * The column has the same default, but an unsaved model has to know it too
+     * -- a freshly created lead is read back before it is ever refreshed.
+     *
+     * @var array<string, mixed>
+     */
+    protected $attributes = [
+        'request_type' => 'consultation',
+    ];
+
+    /**
      * Get the attributes that should be cast.
      *
      * @return array<string, string>
@@ -52,6 +87,16 @@ class Consultation extends Model
     {
         return [
             'status' => ConsultationStatus::class,
+            'request_type' => ConsultationRequestType::class,
+            'industry' => ConsultationIndustry::class,
+            'hiring_timeline' => HiringTimeline::class,
+            'engagement_type' => EngagementType::class,
+            'preferred_contact_method' => PreferredContactMethod::class,
+            'preferred_meeting_at' => 'datetime',
+            'employee_count' => 'integer',
+            'headcount_wanted' => 'integer',
+            'years_experience' => 'integer',
+            'target_start_date' => 'date:Y-m-d',
             'follow_up_at' => 'date:Y-m-d',
             'read_at' => 'datetime',
         ];

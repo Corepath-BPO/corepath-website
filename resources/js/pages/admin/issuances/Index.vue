@@ -3,6 +3,7 @@ import { Head, Link, router } from '@inertiajs/vue3';
 import { ClipboardList, Eye, Plus, Trash2 } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 import { destroy } from '@/actions/App/Http/Controllers/Admin/IssuanceController';
+import EmptyState from '@/components/EmptyState.vue';
 import PageHeader from '@/components/PageHeader.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -115,23 +116,18 @@ defineOptions({
             </template>
         </PageHeader>
 
-        <div
+        <EmptyState
             v-if="issuances.length === 0"
-            class="flex flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-sidebar-border/70 bg-card py-20 text-center dark:border-sidebar-border"
+            :icon="ClipboardList"
+            title="No issuances yet"
         >
-            <div
-                class="grid h-12 w-12 place-items-center rounded-full bg-primary/10 text-primary"
-            >
-                <ClipboardList class="h-5 w-5" />
-            </div>
-            <p class="text-sm font-medium">No issuances yet</p>
-            <Button as-child class="mt-2">
+            <Button as-child>
                 <Link :href="adminIssuances.create()">
                     <Plus class="h-4 w-4" />
                     New Issuance
                 </Link>
             </Button>
-        </div>
+        </EmptyState>
 
         <template v-else>
             <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
