@@ -82,10 +82,9 @@ return [
             'items' => [
                 'Primary fiber internet, with a second independent fiber line from a different provider.',
                 'Starlink satellite failover so a regional ISP outage does not end a shift.',
-                'Generator-backed power for the whole office, with a UPS on every workstation to cover the switchover.',
+                'Generator-backed power for the whole office.',
                 'Nightly backups of internal systems, retained off-site, with periodic restore testing.',
                 'Documented standard operating procedures for each account, so the work survives any change of staff.',
-                'Cross-trained backup staff, so leave, illness, or a typhoon day does not leave your seat empty.',
                 'Escalation contacts you can reach directly during your business hours, not a ticket queue.',
             ],
         ],
