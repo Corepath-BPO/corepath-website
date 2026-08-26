@@ -5,6 +5,7 @@ import {
     Boxes,
     Briefcase,
     Building2,
+    CalendarClock,
     CalendarDays,
     Check,
     ChevronsUpDown,
@@ -67,6 +68,7 @@ import * as adminAnnouncements from '@/routes/admin/announcements';
 import * as adminApplications from '@/routes/admin/applications';
 import * as adminAssets from '@/routes/admin/assets';
 import * as adminAttendance from '@/routes/admin/attendance';
+import * as adminAttendanceRequests from '@/routes/admin/attendance-requests';
 import * as adminAwards from '@/routes/admin/awards';
 import * as adminCareers from '@/routes/admin/careers';
 import * as adminChangeRequests from '@/routes/admin/change-requests';
@@ -342,6 +344,11 @@ const hrNavGroups: { label: string; items: NavItem[] }[] = [
         label: 'Time & Leave',
         items: [
             { title: 'Attendance', href: adminAttendance.index(), icon: Clock },
+            {
+                title: 'Attendance Requests',
+                href: adminAttendanceRequests.index(),
+                icon: CalendarClock,
+            },
             { title: 'Calendar', href: adminHr.calendar(), icon: CalendarDays },
             {
                 title: 'Leave Requests',

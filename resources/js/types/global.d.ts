@@ -23,6 +23,7 @@ declare module '@inertiajs/core' {
                 leaves: number;
                 changeRequests: number;
                 monetizations: number;
+                attendanceRequests: number;
             };
             announcementFeed: {
                 id: number;

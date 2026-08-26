@@ -9,6 +9,7 @@ use App\Enums\KpiReviewStatus;
 use App\Enums\LeaveStatus;
 use App\Enums\Module;
 use App\Models\AssetRequest;
+use App\Models\AttendanceChangeRequest;
 use App\Models\EmployeeChangeRequest;
 use App\Models\JobApplication;
 use App\Models\LeaveMonetization;
@@ -287,20 +288,21 @@ class HandleInertiaRequests extends Middleware
      * Queues awaiting an HR admin's decision, surfaced in the header bell so they
      * are visible away from the HR dashboard. Zeroed for everyone else.
      *
-     * @return array{leaves: int, changeRequests: int, monetizations: int}
+     * @return array{leaves: int, changeRequests: int, monetizations: int, attendanceRequests: int}
      */
     private function hrApprovals(Request $request): array
     {
         $user = $request->user();
 
         if ($user === null || ! $user->canAccessModule(Module::Hr)) {
-            return ['leaves' => 0, 'changeRequests' => 0, 'monetizations' => 0];
+            return ['leaves' => 0, 'changeRequests' => 0, 'monetizations' => 0, 'attendanceRequests' => 0];
         }
 
         return [
             'leaves' => LeaveRequest::where('status', LeaveStatus::Pending->value)->count(),
             'changeRequests' => EmployeeChangeRequest::query()->pending()->count(),
             'monetizations' => LeaveMonetization::where('status', LeaveStatus::Pending->value)->count(),
+            'attendanceRequests' => AttendanceChangeRequest::query()->pending()->count(),
         ];
     }
 

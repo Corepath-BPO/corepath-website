@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\AccountController;
 use App\Http\Controllers\Admin\AnnouncementController as AdminAnnouncementController;
 use App\Http\Controllers\Admin\AssetController;
 use App\Http\Controllers\Admin\AssetRequestController as AdminAssetRequestController;
+use App\Http\Controllers\Admin\AttendanceChangeRequestController as AdminAttendanceChangeRequestController;
 use App\Http\Controllers\Admin\AttendanceController;
 use App\Http\Controllers\Admin\AwardController;
 use App\Http\Controllers\Admin\CareerController;
@@ -56,6 +57,7 @@ use App\Http\Controllers\ConsultationController as PublicConsultationController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DisciplinaryRecordController;
+use App\Http\Controllers\Employee\AttendanceChangeRequestController;
 use App\Http\Controllers\Employee\EmployeeChangeRequestController;
 use App\Http\Controllers\Employee\EmployeeChildController;
 use App\Http\Controllers\Employee\EmployeeDocumentController;
@@ -214,6 +216,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
         // Personal time clock (available to every authenticated user, admins included).
         Route::get('my/time', MyTimeController::class)->name('my-time');
+
+        // Attendance is read-only for the person it belongs to, so a wrong
+        // punch is raised as a request an admin rules on.
+        Route::post('my/attendance-requests', [AttendanceChangeRequestController::class, 'store'])->name('attendance-requests.store');
+        Route::delete('my/attendance-requests/{attendanceChangeRequest}', [AttendanceChangeRequestController::class, 'destroy'])->name('attendance-requests.destroy');
         Route::get('my/time/report', MyAttendanceReportController::class)->name('my-time.report');
 
         // Self-service leave applications.
@@ -270,6 +277,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('my/company-policies', [CompanyPolicyController::class, 'index'])->name('company-policies.index');
         Route::get('my/company-policies/{companyPolicy}', [CompanyPolicyController::class, 'show'])->name('company-policies.show');
         Route::get('my/company-policies/{companyPolicy}/attachments/{attachment}', [CompanyPolicyController::class, 'attachment'])->name('company-policies.attachments.show');
+        // The same file served inline, for reading it without downloading it.
+        Route::get('my/company-policies/{companyPolicy}/attachments/{attachment}/preview', [CompanyPolicyController::class, 'preview'])->name('company-policies.attachments.preview');
 
         // 201 file — self-service.
         Route::get('my/201-file', [My201FileController::class, 'show'])->name('my.pds.show');
@@ -545,6 +554,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::get('attendance/report/pdf', [AttendanceController::class, 'reportPdf'])->name('attendance.report.pdf');
             Route::put('attendance/{timeEntry}', [AttendanceController::class, 'update'])->name('attendance.update');
             Route::delete('attendance/{timeEntry}', [AttendanceController::class, 'destroy'])->name('attendance.destroy');
+
+            // Corrections staff have asked for. Approving here writes the
+            // punches onto the shift; declining leaves it as it stands.
+            Route::get('attendance-requests', [AdminAttendanceChangeRequestController::class, 'index'])->name('attendance-requests.index');
+            Route::put('attendance-requests/{attendanceChangeRequest}', [AdminAttendanceChangeRequestController::class, 'update'])->name('attendance-requests.update');
 
             // Wall of Fame. HR writes an award and says whether it is public;
             // the site managers can take one down under wall-of-fame below.

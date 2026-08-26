@@ -1,10 +1,12 @@
 <script setup lang="ts">
-import { Head } from '@inertiajs/vue3';
-import { ChevronDown, FileDown } from 'lucide-vue-next';
+import { Head, router } from '@inertiajs/vue3';
+import { ChevronDown, FileDown, PencilLine } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
+import AttendanceCorrectionDialog from '@/components/AttendanceCorrectionDialog.vue';
 import AttendanceDayDetail from '@/components/AttendanceDayDetail.vue';
 import PageHeader from '@/components/PageHeader.vue';
 import TimeClockCard from '@/components/TimeClockCard.vue';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
@@ -15,7 +17,9 @@ import {
     DialogTitle,
 } from '@/components/ui/dialog';
 import { dashboard, myTime } from '@/routes';
+import * as attendanceRequests from '@/routes/attendance-requests';
 import * as myTimeRoutes from '@/routes/my-time';
+import type { CorrectableShift } from '@/types/attendance';
 
 type Punch = { label: string; date: string; at: string };
 
@@ -27,6 +31,10 @@ type Day = {
     status: string;
     clock_in_at: string | null;
     clock_out_at: string | null;
+    clock_in_time: string | null;
+    meal_break_start_time: string | null;
+    meal_break_end_time: string | null;
+    clock_out_time: string | null;
     worked_minutes: number | null;
     shift_minutes: number | null;
     break_minutes: number;
@@ -40,6 +48,23 @@ type Day = {
     punches: Punch[];
 };
 
+/** A correction this person has asked an admin to make. */
+type Correction = {
+    id: number;
+    time_entry_id: number | null;
+    work_date: string;
+    clock_in: string | null;
+    meal_break_start: string | null;
+    meal_break_end: string | null;
+    clock_out: string | null;
+    reason: string;
+    status: 'pending' | 'approved' | 'declined';
+    status_label: string;
+    reviewed_by: string | null;
+    review_note: string | null;
+    created_at: string | null;
+};
+
 const props = defineProps<{
     today: {
         status: 'not_started' | 'working' | 'on_break' | 'completed';
@@ -50,6 +75,7 @@ const props = defineProps<{
         worked_minutes: number | null;
     };
     days: Day[];
+    corrections: Correction[];
 }>();
 
 defineOptions({
@@ -102,6 +128,66 @@ const dur = (minutes: number | null) => {
     return `${h}h ${m}m`;
 };
 
+// --- Correction requests ---
+const correctionOpen = ref(false);
+const correctionShift = ref<CorrectableShift | null>(null);
+
+const openCorrection = (day: Day | null) => {
+    correctionShift.value =
+        day === null
+            ? null
+            : {
+                  id: day.id,
+                  work_date: day.work_date,
+                  clock_in_time: day.clock_in_time,
+                  meal_break_start_time: day.meal_break_start_time,
+                  meal_break_end_time: day.meal_break_end_time,
+                  clock_out_time: day.clock_out_time,
+              };
+    correctionOpen.value = true;
+};
+
+/**
+ * Shifts with a request already open, so the button says so rather than
+ * offering a second ask the server would only reject.
+ */
+const awaitingReview = computed(
+    () =>
+        new Set(
+            props.corrections
+                .filter(
+                    (correction) =>
+                        correction.status === 'pending' &&
+                        correction.time_entry_id !== null,
+                )
+                .map((correction) => correction.time_entry_id as number),
+        ),
+);
+
+const withdraw = (correction: Correction) => {
+    router.delete(attendanceRequests.destroy.url(correction.id), {
+        preserveScroll: true,
+    });
+};
+
+const correctionVariant = (status: Correction['status']) =>
+    status === 'approved'
+        ? 'default'
+        : status === 'declined'
+          ? 'destructive'
+          : 'secondary';
+
+/** The punches a request asks for, read as one line. */
+const correctionTimes = (correction: Correction) =>
+    [
+        correction.clock_in,
+        correction.meal_break_start,
+        correction.meal_break_end,
+        correction.clock_out,
+    ]
+        .map((time) => time ?? '—')
+        .join('  ·  ');
+
 // --- Report date-range modal ---
 const pad = (n: number) => String(n).padStart(2, '0');
 const now = new Date();
@@ -129,6 +215,14 @@ const reportUrl = computed(
             description="Punch in and out and review your attendance, shift by shift."
         >
             <template #actions>
+                <button
+                    type="button"
+                    class="inline-flex h-9 w-fit items-center gap-1.5 rounded-md bg-white/15 px-3 text-sm font-medium text-white transition hover:bg-white/25"
+                    @click="openCorrection(null)"
+                >
+                    <PencilLine class="h-4 w-4" />
+                    Request Correction
+                </button>
                 <button
                     type="button"
                     class="inline-flex h-9 w-fit items-center gap-1.5 rounded-md bg-white/15 px-3 text-sm font-medium text-white transition hover:bg-white/25"
@@ -197,9 +291,95 @@ const reportUrl = computed(
                     class="border-t border-sidebar-border/60 px-5 pt-4 pb-5"
                 >
                     <AttendanceDayDetail :day="day" />
+
+                    <!--
+                        Nobody edits their own timesheet, so the only thing to
+                        offer on a wrong punch is the ask. Sits under the
+                        detail, where the wrong number was just read.
+                    -->
+                    <div class="mt-4 flex justify-end">
+                        <Badge
+                            v-if="awaitingReview.has(day.id)"
+                            variant="secondary"
+                        >
+                            Correction requested
+                        </Badge>
+                        <Button
+                            v-else
+                            variant="outline"
+                            size="sm"
+                            @click="openCorrection(day)"
+                        >
+                            <PencilLine class="h-4 w-4" />
+                            Request a correction
+                        </Button>
+                    </div>
                 </div>
             </div>
         </div>
+
+        <template v-if="corrections.length > 0">
+            <h2 class="text-lg font-bold tracking-tight">
+                Correction Requests
+            </h2>
+
+            <div class="grid gap-3">
+                <div
+                    v-for="correction in corrections"
+                    :key="correction.id"
+                    class="rounded-xl border border-sidebar-border/70 bg-card px-5 py-4 dark:border-sidebar-border"
+                >
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="font-semibold">
+                            {{ formatDay(correction.work_date) }}
+                        </span>
+                        <Badge :variant="correctionVariant(correction.status)">
+                            {{ correction.status_label }}
+                        </Badge>
+                    </div>
+
+                    <p class="mt-1 text-sm tabular-nums text-muted-foreground">
+                        {{ correctionTimes(correction) }}
+                    </p>
+
+                    <p class="mt-2 text-sm whitespace-pre-line">
+                        {{ correction.reason }}
+                    </p>
+
+                    <!-- The admin's answer, set apart from the ask. -->
+                    <div
+                        v-if="correction.review_note"
+                        class="mt-3 rounded-md border-l-2 border-primary/40 bg-muted/60 px-3 py-2 text-sm"
+                    >
+                        <p class="text-xs text-muted-foreground">
+                            {{ correction.reviewed_by }}
+                        </p>
+                        <p class="mt-0.5 whitespace-pre-line">
+                            {{ correction.review_note }}
+                        </p>
+                    </div>
+
+                    <div
+                        v-if="correction.status === 'pending'"
+                        class="mt-3 flex justify-end"
+                    >
+                        <Button
+                            variant="ghost"
+                            size="sm"
+                            @click="withdraw(correction)"
+                        >
+                            Withdraw
+                        </Button>
+                    </div>
+                </div>
+            </div>
+        </template>
+
+        <AttendanceCorrectionDialog
+            v-model:open="correctionOpen"
+            :shift="correctionShift"
+            :default-date="todayIso"
+        />
 
         <!-- Report date-range modal -->
         <Dialog v-model:open="reportDialogOpen">

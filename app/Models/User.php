@@ -187,6 +187,16 @@ class User extends Authenticatable
     }
 
     /**
+     * Corrections this user has asked an admin to make to their own shifts.
+     *
+     * @return HasMany<AttendanceChangeRequest, $this>
+     */
+    public function attendanceChangeRequests(): HasMany
+    {
+        return $this->hasMany(AttendanceChangeRequest::class);
+    }
+
+    /**
      * @return HasMany<LeaveRequest, $this>
      */
     public function leaveRequests(): HasMany

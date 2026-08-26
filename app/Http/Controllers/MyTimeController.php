@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\AttendanceChangeRequest;
 use App\Models\TimeEntry;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -51,6 +52,12 @@ class MyTimeController extends Controller
                     'status' => $e->status(),
                     'clock_in_at' => $e->clock_in_at?->format('h:i A'),
                     'clock_out_at' => $e->clock_out_at?->format('h:i A'),
+                    // 24-hour values, to prefill the correction request form
+                    // with the shift as it currently stands.
+                    'clock_in_time' => $e->clock_in_at?->format('H:i'),
+                    'meal_break_start_time' => $e->meal_break_start_at?->format('H:i'),
+                    'meal_break_end_time' => $e->meal_break_end_at?->format('H:i'),
+                    'clock_out_time' => $e->clock_out_at?->format('H:i'),
                     'worked_minutes' => $e->worked_minutes ?? $e->calculateWorkedMinutes(),
                     'shift_minutes' => $e->shiftMinutes(),
                     'break_minutes' => $e->breakMinutes(),
@@ -62,6 +69,29 @@ class MyTimeController extends Controller
                     'punch_integrity' => $e->punchIntegrity(),
                     'geo_integrity' => null,
                     'punches' => $e->punches(),
+                ]),
+            // Corrections this person has asked for, so a pending request is
+            // visible on the shift it concerns rather than vanishing after it
+            // is filed and being asked for a second time a day later.
+            'corrections' => $user->attendanceChangeRequests()
+                ->with('reviewedBy:id,name')
+                ->latest()
+                ->limit(20)
+                ->get()
+                ->map(fn (AttendanceChangeRequest $correction): array => [
+                    'id' => $correction->id,
+                    'time_entry_id' => $correction->time_entry_id,
+                    'work_date' => $correction->work_date->toDateString(),
+                    'clock_in' => $correction->requested_clock_in_at?->format('g:i A'),
+                    'meal_break_start' => $correction->requested_meal_break_start_at?->format('g:i A'),
+                    'meal_break_end' => $correction->requested_meal_break_end_at?->format('g:i A'),
+                    'clock_out' => $correction->requested_clock_out_at?->format('g:i A'),
+                    'reason' => $correction->reason,
+                    'status' => $correction->status->value,
+                    'status_label' => $correction->status->label(),
+                    'reviewed_by' => $correction->reviewedBy?->name,
+                    'review_note' => $correction->review_note,
+                    'created_at' => $correction->created_at?->diffForHumans(),
                 ]),
         ]);
     }

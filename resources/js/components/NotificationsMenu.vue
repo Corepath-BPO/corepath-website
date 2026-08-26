@@ -4,6 +4,7 @@ import {
     AlertCircle,
     Banknote,
     Bell,
+    CalendarClock,
     FileClock,
     FileSignature,
     Inbox,
@@ -27,6 +28,7 @@ import {
 import { dashboard, myAssets, wallOfFame } from '@/routes';
 import * as adminAnnouncements from '@/routes/admin/announcements';
 import * as adminApplications from '@/routes/admin/applications';
+import * as adminAttendanceRequests from '@/routes/admin/attendance-requests';
 import * as adminChangeRequests from '@/routes/admin/change-requests';
 import * as adminLeaveMonetizations from '@/routes/admin/leave-monetizations';
 import * as adminLeaveRequests from '@/routes/admin/leave-requests';
@@ -97,6 +99,7 @@ const approvals = computed(
             leaves: 0,
             changeRequests: 0,
             monetizations: 0,
+            attendanceRequests: 0,
         },
 );
 
@@ -118,7 +121,8 @@ const pendingDeclaration = computed<boolean>(
 
 /** Only the queues with something waiting, so the bell never lists empty work. */
 const approvalItems = computed<ApprovalItem[]>(() => {
-    const { leaves, changeRequests, monetizations } = approvals.value;
+    const { leaves, changeRequests, monetizations, attendanceRequests } =
+        approvals.value;
     const items: ApprovalItem[] = [];
 
     // The user's own obligations come first: nobody else can clear these for
@@ -158,6 +162,15 @@ const approvalItems = computed<ApprovalItem[]>(() => {
             icon: FileClock,
             message: `${changeRequests} Information Sheet ${changeRequests === 1 ? 'correction' : 'corrections'} requested by staff.`,
             href: adminChangeRequests.index().url,
+        });
+    }
+
+    if (attendanceRequests > 0) {
+        items.push({
+            key: 'attendance-requests',
+            icon: CalendarClock,
+            message: `${attendanceRequests} attendance ${attendanceRequests === 1 ? 'correction' : 'corrections'} requested by staff.`,
+            href: adminAttendanceRequests.index().url,
         });
     }
 
