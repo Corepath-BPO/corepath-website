@@ -104,6 +104,100 @@ test('staff can download an attachment of a published policy', function () {
         ->assertDownload('handbook.pdf');
 });
 
+test('staff can read a pdf attachment in place instead of downloading it', function () {
+    Storage::fake('local');
+    $staff = User::factory()->staff()->create();
+
+    $policy = CompanyPolicy::factory()->create();
+    Storage::disk('local')->put('company-policies/handbook.pdf', 'the handbook');
+
+    $attachment = CompanyPolicyAttachment::factory()->for($policy, 'policy')->create([
+        'file_path' => 'company-policies/handbook.pdf',
+        'original_name' => 'handbook.pdf',
+        'mime_type' => 'application/pdf',
+    ]);
+
+    $response = $this
+        ->actingAs($staff)
+        ->get(route('company-policies.attachments.preview', [$policy, $attachment]))
+        ->assertOk()
+        ->assertHeader('Content-Type', 'application/pdf')
+        // The browser must not second-guess the declared type on a file
+        // somebody uploaded.
+        ->assertHeader('X-Content-Type-Options', 'nosniff');
+
+    expect($response->headers->get('Content-Disposition'))->toStartWith('inline');
+});
+
+test('a file the browser cannot render is not served inline', function () {
+    Storage::fake('local');
+    $staff = User::factory()->staff()->create();
+
+    $policy = CompanyPolicy::factory()->create();
+    Storage::disk('local')->put('company-policies/form.docx', 'a form');
+
+    $attachment = CompanyPolicyAttachment::factory()->for($policy, 'policy')->create([
+        'file_path' => 'company-policies/form.docx',
+        'original_name' => 'form.docx',
+        'mime_type' => 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    ]);
+
+    // No inline view exists for it, and serving an arbitrary upload inline
+    // from the app's own origin is not worth an empty frame.
+    $this
+        ->actingAs($staff)
+        ->get(route('company-policies.attachments.preview', [$policy, $attachment]))
+        ->assertNotFound();
+
+    $this
+        ->actingAs($staff)
+        ->get(route('company-policies.attachments.show', [$policy, $attachment]))
+        ->assertOk()
+        ->assertDownload('form.docx');
+});
+
+test('the reader is told which files it can show in place', function () {
+    $staff = User::factory()->staff()->create();
+    $policy = CompanyPolicy::factory()->create();
+
+    CompanyPolicyAttachment::factory()->for($policy, 'policy')->create([
+        'title' => 'Handbook',
+        'mime_type' => 'application/pdf',
+    ]);
+    CompanyPolicyAttachment::factory()->for($policy, 'policy')->create([
+        'title' => 'Signature page',
+        'mime_type' => 'image/png',
+    ]);
+    CompanyPolicyAttachment::factory()->for($policy, 'policy')->create([
+        'title' => 'Claim form',
+        'mime_type' => 'application/msword',
+    ]);
+
+    $this->actingAs($staff)
+        ->get(route('company-policies.show', $policy))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->component('company-policies/Show')
+            ->where('policy.attachments.0.preview', 'pdf')
+            ->where('policy.attachments.1.preview', 'image')
+            ->where('policy.attachments.2.preview', 'none')
+            ->etc()
+        );
+});
+
+test('a draft policy\'s attachment cannot be read in place', function () {
+    Storage::fake('local');
+    $staff = User::factory()->staff()->create();
+
+    $policy = CompanyPolicy::factory()->draft()->create();
+    $attachment = CompanyPolicyAttachment::factory()->for($policy, 'policy')->create();
+
+    $this
+        ->actingAs($staff)
+        ->get(route('company-policies.attachments.preview', [$policy, $attachment]))
+        ->assertNotFound();
+});
+
 test('an attachment cannot be reached through another policy', function () {
     Storage::fake('local');
     $staff = User::factory()->staff()->create();
@@ -115,6 +209,11 @@ test('an attachment cannot be reached through another policy', function () {
     $this
         ->actingAs($staff)
         ->get(route('company-policies.attachments.show', [$policy, $attachment]))
+        ->assertNotFound();
+
+    $this
+        ->actingAs($staff)
+        ->get(route('company-policies.attachments.preview', [$policy, $attachment]))
         ->assertNotFound();
 });
 

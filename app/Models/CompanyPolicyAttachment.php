@@ -51,6 +51,23 @@ class CompanyPolicyAttachment extends Model
     }
 
     /**
+     * How this file can be read without downloading it.
+     *
+     * Browsers render PDFs and images inline; a Word file or a spreadsheet
+     * has no inline view in any of them, so those stay download-only rather
+     * than opening an empty frame. Decided here rather than in the client so
+     * one answer governs both what is offered and what is served.
+     */
+    public function previewKind(): string
+    {
+        return match (true) {
+            $this->mime_type === 'application/pdf' => 'pdf',
+            str_starts_with((string) $this->mime_type, 'image/') => 'image',
+            default => 'none',
+        };
+    }
+
+    /**
      * @return BelongsTo<CompanyPolicy, $this>
      */
     public function policy(): BelongsTo

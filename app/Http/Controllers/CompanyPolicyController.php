@@ -98,6 +98,10 @@ class CompanyPolicyController extends Controller
                     'name' => $attachment->displayName(),
                     'original_name' => $attachment->original_name,
                     'size' => $attachment->size,
+                    // 'pdf', 'image' or 'none' -- what the reader can be
+                    // shown in place, so the row offers a preview only where
+                    // one would actually render.
+                    'preview' => $attachment->previewKind(),
                 ])
                 ->all(),
         ];
@@ -105,11 +109,45 @@ class CompanyPolicyController extends Controller
 
     public function attachment(CompanyPolicy $companyPolicy, CompanyPolicyAttachment $attachment): StreamedResponse
     {
+        $this->authorizeAttachment($companyPolicy, $attachment);
+
+        return Storage::disk('local')->download($attachment->file_path, $attachment->original_name);
+    }
+
+    /**
+     * The same file served for reading in place rather than saving.
+     *
+     * Restricted to what a browser actually renders. Serving an arbitrary
+     * upload inline from the app's own origin is how a file becomes a script
+     * running as the signed-in reader; a PDF or an image cannot, and anything
+     * else has no inline view worth the risk. nosniff holds the browser to
+     * the declared type rather than one it guesses from the bytes.
+     */
+    public function preview(CompanyPolicy $companyPolicy, CompanyPolicyAttachment $attachment): StreamedResponse
+    {
+        $this->authorizeAttachment($companyPolicy, $attachment);
+
+        abort_if($attachment->previewKind() === 'none', 404);
+
+        return Storage::disk('local')->response(
+            $attachment->file_path,
+            $attachment->original_name,
+            [
+                'Content-Type' => $attachment->mime_type,
+                'X-Content-Type-Options' => 'nosniff',
+            ],
+        );
+    }
+
+    /**
+     * A file is only readable through the published policy that owns it, so a
+     * guessed id cannot be fetched against another policy's URL.
+     */
+    private function authorizeAttachment(CompanyPolicy $companyPolicy, CompanyPolicyAttachment $attachment): void
+    {
         abort_unless($companyPolicy->is_published, 404);
         abort_unless($attachment->company_policy_id === $companyPolicy->id, 404);
         abort_unless(Storage::disk('local')->exists($attachment->file_path), 404);
-
-        return Storage::disk('local')->download($attachment->file_path, $attachment->original_name);
     }
 
     /**

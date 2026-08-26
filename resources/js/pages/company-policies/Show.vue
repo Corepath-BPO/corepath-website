@@ -4,23 +4,15 @@ import {
     ArrowLeft,
     ChevronLeft,
     ChevronRight,
-    Download,
-    FileText,
     Printer,
 } from 'lucide-vue-next';
+import PolicyAttachmentList from '@/components/company-policies/PolicyAttachmentList.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { dashboard } from '@/routes';
 import * as companyPolicies from '@/routes/company-policies';
-import * as policyAttachments from '@/routes/company-policies/attachments';
-
-type Attachment = {
-    id: number;
-    name: string;
-    original_name: string;
-    size: number;
-};
+import type { PolicyAttachment } from '@/types/company-policies';
 
 const props = defineProps<{
     policy: {
@@ -31,7 +23,7 @@ const props = defineProps<{
         body: string;
         effective_date: string | null;
         updated_at: string | null;
-        attachments: Attachment[];
+        attachments: PolicyAttachment[];
     };
     siblings: {
         previous: { title: string; slug: string } | null;
@@ -49,18 +41,6 @@ function formatDate(iso: string): string {
         month: 'long',
         day: 'numeric',
     });
-}
-
-function formatSize(bytes: number): string {
-    if (bytes < 1024) {
-        return `${bytes} B`;
-    }
-
-    if (bytes < 1024 * 1024) {
-        return `${Math.round(bytes / 1024)} KB`;
-    }
-
-    return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
 defineOptions({
@@ -132,42 +112,13 @@ defineOptions({
                     the files are the policy rather than extras hung off it,
                     and the section says so instead of sitting under a rule.
                 -->
-                <section
+                <PolicyAttachmentList
                     v-if="props.policy.attachments.length"
-                    class="space-y-2"
+                    :attachments="props.policy.attachments"
+                    :policy-slug="props.policy.slug"
+                    :heading="props.policy.body ? 'Files' : 'Read the policy'"
                     :class="props.policy.body ? 'border-t pt-4' : ''"
-                >
-                    <h2 class="text-sm font-semibold">
-                        {{ props.policy.body ? 'Files' : 'Read the policy' }}
-                    </h2>
-                    <a
-                        v-for="attachment in props.policy.attachments"
-                        :key="attachment.id"
-                        :href="
-                            policyAttachments.show.url([
-                                props.policy.slug,
-                                attachment.id,
-                            ])
-                        "
-                        class="flex items-center gap-3 rounded-md border p-3 transition hover:bg-muted/60"
-                    >
-                        <FileText
-                            class="h-4 w-4 shrink-0 text-muted-foreground"
-                        />
-                        <div class="min-w-0 flex-1">
-                            <p class="truncate text-sm font-medium">
-                                {{ attachment.name }}
-                            </p>
-                            <p class="text-xs text-muted-foreground">
-                                {{ attachment.original_name }} ·
-                                {{ formatSize(attachment.size) }}
-                            </p>
-                        </div>
-                        <Download
-                            class="h-4 w-4 shrink-0 text-muted-foreground"
-                        />
-                    </a>
-                </section>
+                />
             </CardContent>
         </Card>
 
@@ -175,17 +126,27 @@ defineOptions({
         <nav
             class="mx-auto flex w-full max-w-3xl flex-wrap items-center justify-between gap-2 print:hidden"
         >
+            <!--
+                Policy titles are whole sentences in capitals -- "COMMISSION OF
+                A CRIME OR OFFENSE BY THE EMPLOYEE, AGAINST THE PERSON OF HIS
+                EMPLOYER..." -- so the button holds a truncated title and the
+                full one goes in the tooltip.
+            -->
             <Button
                 v-if="props.siblings.previous"
                 variant="outline"
                 size="sm"
+                class="max-w-[48%]"
                 as-child
             >
                 <Link
                     :href="companyPolicies.show(props.siblings.previous.slug)"
+                    :title="props.siblings.previous.title"
                 >
-                    <ChevronLeft class="h-4 w-4" />
-                    {{ props.siblings.previous.title }}
+                    <ChevronLeft class="h-4 w-4 shrink-0" />
+                    <span class="truncate">
+                        {{ props.siblings.previous.title }}
+                    </span>
                 </Link>
             </Button>
             <span v-else />
@@ -193,11 +154,17 @@ defineOptions({
                 v-if="props.siblings.next"
                 variant="outline"
                 size="sm"
+                class="max-w-[48%]"
                 as-child
             >
-                <Link :href="companyPolicies.show(props.siblings.next.slug)">
-                    {{ props.siblings.next.title }}
-                    <ChevronRight class="h-4 w-4" />
+                <Link
+                    :href="companyPolicies.show(props.siblings.next.slug)"
+                    :title="props.siblings.next.title"
+                >
+                    <span class="truncate">
+                        {{ props.siblings.next.title }}
+                    </span>
+                    <ChevronRight class="h-4 w-4 shrink-0" />
                 </Link>
             </Button>
         </nav>

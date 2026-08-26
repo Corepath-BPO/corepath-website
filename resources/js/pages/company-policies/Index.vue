@@ -3,15 +3,14 @@ import { Head, Link, router } from '@inertiajs/vue3';
 import {
     ChevronLeft,
     ChevronRight,
-    Download,
     ExternalLink,
-    FileText,
     Paperclip,
     ScrollText,
     Search,
     Sparkles,
 } from 'lucide-vue-next';
 import { computed, onMounted, ref } from 'vue';
+import PolicyAttachmentList from '@/components/company-policies/PolicyAttachmentList.vue';
 import PageHeader from '@/components/PageHeader.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -26,7 +25,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { dashboard } from '@/routes';
 import * as companyPolicies from '@/routes/company-policies';
-import * as policyAttachments from '@/routes/company-policies/attachments';
+import type { PolicyAttachment } from '@/types/company-policies';
 
 type PolicyListing = {
     title: string;
@@ -42,13 +41,6 @@ type Group = {
     policies: PolicyListing[];
 };
 
-type Attachment = {
-    id: number;
-    name: string;
-    original_name: string;
-    size: number;
-};
-
 type Reading = {
     policy: {
         title: string;
@@ -58,7 +50,7 @@ type Reading = {
         body: string;
         effective_date: string | null;
         updated_at: string | null;
-        attachments: Attachment[];
+        attachments: PolicyAttachment[];
     };
     siblings: {
         previous: { title: string; slug: string } | null;
@@ -121,18 +113,6 @@ onMounted(() => {
         openPolicy(props.policy.policy.slug);
     }
 });
-
-function formatSize(bytes: number): string {
-    if (bytes < 1024) {
-        return `${bytes} B`;
-    }
-
-    if (bytes < 1024 * 1024) {
-        return `${Math.round(bytes / 1024)} KB`;
-    }
-
-    return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-}
 
 const search = ref('');
 
@@ -307,7 +287,12 @@ defineOptions({
             dialog that grows past the viewport takes its close button with it.
         -->
         <Dialog v-model:open="dialogOpen">
-            <DialogScrollContent class="sm:max-w-3xl">
+            <!--
+                Wider than the house dialog. A policy whose whole text is an
+                uploaded PDF is read inside this dialog now, and a document
+                rendered into a 3xl column is a page of unreadable thumbnails.
+            -->
+            <DialogScrollContent class="sm:max-w-5xl">
                 <!-- Waiting on the body. -->
                 <template v-if="loading">
                     <DialogHeader>
@@ -367,47 +352,18 @@ defineOptions({
                         The policy itself when it was uploaded rather than
                         written, so it is not labelled as an afterthought.
                     -->
-                    <section
+                    <PolicyAttachmentList
                         v-if="props.policy.policy.attachments.length"
-                        class="space-y-2"
+                        :attachments="props.policy.policy.attachments"
+                        :policy-slug="props.policy.policy.slug"
+                        :heading="
+                            props.policy.policy.body
+                                ? 'Files'
+                                : 'Read the policy'
+                        "
                         :class="props.policy.policy.body ? 'border-t pt-4' : ''"
-                    >
-                        <h2 class="text-sm font-semibold">
-                            {{
-                                props.policy.policy.body
-                                    ? 'Files'
-                                    : 'Read the policy'
-                            }}
-                        </h2>
-                        <a
-                            v-for="attachment in props.policy.policy
-                                .attachments"
-                            :key="attachment.id"
-                            :href="
-                                policyAttachments.show.url([
-                                    props.policy.policy.slug,
-                                    attachment.id,
-                                ])
-                            "
-                            class="flex items-center gap-3 rounded-md border p-3 transition hover:bg-muted/60"
-                        >
-                            <FileText
-                                class="h-4 w-4 shrink-0 text-muted-foreground"
-                            />
-                            <div class="min-w-0 flex-1">
-                                <p class="truncate text-sm font-medium">
-                                    {{ attachment.name }}
-                                </p>
-                                <p class="text-xs text-muted-foreground">
-                                    {{ attachment.original_name }} ·
-                                    {{ formatSize(attachment.size) }}
-                                </p>
-                            </div>
-                            <Download
-                                class="h-4 w-4 shrink-0 text-muted-foreground"
-                            />
-                        </a>
-                    </section>
+                        viewer-class="h-[65vh]"
+                    />
 
                     <!--
                         Previous and next, so the handbook still reads as pages
@@ -417,16 +373,25 @@ defineOptions({
                     <nav
                         class="flex flex-wrap items-center justify-between gap-2 border-t pt-4"
                     >
+                        <!--
+                            Policy titles are whole sentences in capitals, so
+                            the button holds a truncated one and the full title
+                            goes in the tooltip.
+                        -->
                         <Button
                             v-if="props.policy.siblings.previous"
                             variant="outline"
                             size="sm"
+                            class="max-w-[45%]"
+                            :title="props.policy.siblings.previous.title"
                             @click="
                                 openPolicy(props.policy.siblings.previous.slug)
                             "
                         >
-                            <ChevronLeft class="h-4 w-4" />
-                            {{ props.policy.siblings.previous.title }}
+                            <ChevronLeft class="h-4 w-4 shrink-0" />
+                            <span class="truncate">
+                                {{ props.policy.siblings.previous.title }}
+                            </span>
                         </Button>
                         <span v-else />
                         <div class="flex items-center gap-2">
@@ -446,12 +411,16 @@ defineOptions({
                                 v-if="props.policy.siblings.next"
                                 variant="outline"
                                 size="sm"
+                                class="max-w-[16rem]"
+                                :title="props.policy.siblings.next.title"
                                 @click="
                                     openPolicy(props.policy.siblings.next.slug)
                                 "
                             >
-                                {{ props.policy.siblings.next.title }}
-                                <ChevronRight class="h-4 w-4" />
+                                <span class="truncate">
+                                    {{ props.policy.siblings.next.title }}
+                                </span>
+                                <ChevronRight class="h-4 w-4 shrink-0" />
                             </Button>
                         </div>
                     </nav>
