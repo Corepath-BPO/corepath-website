@@ -5,6 +5,11 @@ namespace App\Http\Controllers;
 use App\Enums\Module;
 use App\Models\Post;
 use App\Models\PostCategory;
+use App\Models\User;
+use App\Support\ArticleBody;
+use App\Support\ArticleChecklist;
+use App\Support\CaseStudyLinks;
+use App\Support\ServiceLinks;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -73,7 +78,15 @@ class BlogController extends Controller
 
         abort_unless($post->isLive() || $canPreview, 404);
 
-        $post->load(['author:id,name', 'categories:id,name,slug', 'tags:id,name,slug']);
+        $post->load([
+            // The byline box needs more of the author than the card does: a
+            // photo, the credential under their name, and the bio they wrote.
+            'author:id,name,photo_path,author_title,author_bio',
+            'author.employee:id,user_id,position_id',
+            'author.employee.position:id,title',
+            'categories:id,name,slug',
+            'tags:id,name,slug',
+        ]);
 
         // Public reads only. An editor checking their own article, or previewing
         // an unpublished one, must not inflate the number they are reading --
@@ -84,6 +97,8 @@ class BlogController extends Controller
 
         $this->shareArticleSeo($request, $post);
 
+        $body = ArticleBody::split($post->body);
+
         return Inertia::render('public/Blog/Show', [
             // Drives the banner that stops a preview being mistaken for the
             // live article.
@@ -93,7 +108,11 @@ class BlogController extends Controller
                 'title' => $post->title,
                 'slug' => $post->slug,
                 'excerpt' => $post->excerpt,
-                'body' => $post->body,
+                // Split rather than sent whole so the page can place the
+                // mid-article offer between two blocks instead of on top of
+                // one. `body_after` is empty on an article too short to break.
+                'body_before' => $body['before'],
+                'body_after' => $body['after'],
                 'cover_path' => $post->cover_path,
                 'cover_alt' => $post->cover_alt ?: $post->title,
                 'meta_title' => $post->meta_title,
@@ -103,6 +122,9 @@ class BlogController extends Controller
                 'published_at' => $post->published_at?->toFormattedDateString(),
                 'published_at_iso' => $post->published_at?->toIso8601String(),
                 'updated_at_iso' => $post->updated_at?->toIso8601String(),
+                // Only shown when the article has actually been revised since
+                // it went live -- see Post::wasRevised().
+                'updated_at' => $post->wasRevised() ? $post->updated_at?->toFormattedDateString() : null,
                 'categories' => $post->categories
                     ->map(fn (PostCategory $category): array => [
                         'name' => $category->name,
@@ -111,8 +133,46 @@ class BlogController extends Controller
                     ->all(),
                 'tags' => $post->tags->pluck('name')->all(),
             ],
+            'author' => $this->authorProfile($post),
+            'serviceLinks' => ServiceLinks::resolve($post->service_links),
+            'caseStudy' => CaseStudyLinks::find($post->case_study_slug),
+            'checklist' => ArticleChecklist::find($post->checklist_key),
             'related' => $this->related($post),
         ]);
+    }
+
+    /**
+     * The byline box under the article, or null when there is nothing to put
+     * in one.
+     *
+     * A box holding nothing but the name the hero already showed is repetition
+     * dressed as credibility, so it is only worth rendering once the author
+     * carries a photo, a credential, or a bio. A guest byline has none of
+     * those -- there is no account behind it to hold them.
+     *
+     * @return array{name: string, title: string|null, bio: string|null, photo: string|null}|null
+     */
+    private function authorProfile(Post $post): ?array
+    {
+        $author = $post->author;
+
+        if (! $author instanceof User || trim((string) $post->author_name) !== '') {
+            return null;
+        }
+
+        $title = $author->authorTitle();
+        $bio = trim((string) $author->author_bio) ?: null;
+
+        if ($title === null && $bio === null && $author->photo_path === null) {
+            return null;
+        }
+
+        return [
+            'name' => $author->name,
+            'title' => $title,
+            'bio' => $bio,
+            'photo' => $author->photo_path,
+        ];
     }
 
     /**

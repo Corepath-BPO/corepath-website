@@ -5,9 +5,19 @@ import {
     CalendarDays,
     ChevronRight,
     Clock,
+    RefreshCw,
     Tag,
 } from 'lucide-vue-next';
 import { computed } from 'vue';
+import ArticleAuthorCard from '@/components/marketing/ArticleAuthorCard.vue';
+import type { ArticleAuthorData } from '@/components/marketing/ArticleAuthorCard.vue';
+import ArticleCaseStudy from '@/components/marketing/ArticleCaseStudy.vue';
+import type { ArticleCaseStudyData } from '@/components/marketing/ArticleCaseStudy.vue';
+import ArticleChecklistOffer from '@/components/marketing/ArticleChecklistOffer.vue';
+import type { ArticleChecklistData } from '@/components/marketing/ArticleChecklistOffer.vue';
+import ArticleInlineCta from '@/components/marketing/ArticleInlineCta.vue';
+import ArticleServiceLinks from '@/components/marketing/ArticleServiceLinks.vue';
+import type { ServiceLinkData } from '@/components/marketing/ArticleServiceLinks.vue';
 import DecorShape from '@/components/marketing/DecorShape.vue';
 import PostCard from '@/components/marketing/PostCard.vue';
 import type { PostCardData } from '@/components/marketing/PostCard.vue';
@@ -23,7 +33,8 @@ const props = defineProps<{
         title: string;
         slug: string;
         excerpt: string | null;
-        body: string;
+        body_before: string;
+        body_after: string;
         cover_path: string | null;
         cover_alt: string;
         meta_title: string | null;
@@ -33,9 +44,15 @@ const props = defineProps<{
         published_at: string | null;
         published_at_iso: string | null;
         updated_at_iso: string | null;
+        /** Set only once the article has been revised since publication. */
+        updated_at: string | null;
         categories: { name: string; slug: string }[];
         tags: string[];
     };
+    author: ArticleAuthorData | null;
+    serviceLinks: ServiceLinkData[];
+    caseStudy: ArticleCaseStudyData | null;
+    checklist: ArticleChecklistData | null;
     related: PostCardData[];
 }>();
 
@@ -48,6 +65,15 @@ const pageTitle = computed(
 const canonical = computed(
     () => `${SITE_URL}${blog.show.url(props.post.slug)}`,
 );
+
+/**
+ * Whether there is a second half of the article to render.
+ *
+ * BlogController splits the body between two top-level blocks; a piece too
+ * short to break comes back with an empty second half, and then the offer
+ * belongs after the article rather than inside it.
+ */
+const hasMidBreak = computed(() => props.post.body_after !== '');
 
 // The BlogPosting schema is rendered server-side by BlogController, because SSR
 // is off and anything added here would land in the DOM only after hydration --
@@ -164,6 +190,13 @@ const canonical = computed(
                             <Clock class="h-4 w-4 text-[#7bc043]" />
                             {{ post.reading_minutes }} min read
                         </span>
+                        <span
+                            v-if="post.updated_at"
+                            class="inline-flex items-center gap-1.5"
+                        >
+                            <RefreshCw class="h-4 w-4 text-[#7bc043]" />
+                            Updated {{ post.updated_at }}
+                        </span>
                     </div>
                 </div>
             </section>
@@ -181,8 +214,35 @@ const canonical = computed(
                     <!-- eslint-disable-next-line vue/no-v-html -- server-sanitized through the HTMLPurifier "post" profile on save -->
                     <article
                         class="rich-text article-body mt-8"
-                        v-html="post.body"
+                        v-html="post.body_before"
                     ></article>
+
+                    <!-- MID-ARTICLE OFFER -->
+                    <ArticleChecklistOffer
+                        v-if="checklist"
+                        :checklist="checklist"
+                        :post-slug="post.slug"
+                    />
+                    <ArticleInlineCta v-else-if="hasMidBreak" />
+
+                    <!-- eslint-disable-next-line vue/no-v-html -- server-sanitized through the HTMLPurifier "post" profile on save -->
+                    <article
+                        v-if="hasMidBreak"
+                        class="rich-text article-body"
+                        v-html="post.body_after"
+                    ></article>
+
+                    <ArticleServiceLinks
+                        v-if="serviceLinks.length"
+                        :links="serviceLinks"
+                    />
+
+                    <ArticleCaseStudy
+                        v-if="caseStudy"
+                        :case-study="caseStudy"
+                    />
+
+                    <ArticleAuthorCard v-if="author" :author="author" />
 
                     <div
                         v-if="post.tags.length"

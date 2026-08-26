@@ -3,6 +3,11 @@ import { Head, Link } from '@inertiajs/vue3';
 import { ArrowLeft } from 'lucide-vue-next';
 import PageHeader from '@/components/PageHeader.vue';
 import PostForm from '@/components/posts/PostForm.vue';
+import type {
+    CaseStudyOption,
+    ChecklistOption,
+    ServiceLinkOption,
+} from '@/components/posts/PostForm.vue';
 import { Button } from '@/components/ui/button';
 import { dashboard } from '@/routes';
 import * as adminPosts from '@/routes/admin/posts';
@@ -12,6 +17,9 @@ defineProps<{
     tagSuggestions: string[];
     authors: { id: number; name: string }[];
     defaultAuthorId: number | null;
+    serviceLinkOptions: ServiceLinkOption[];
+    caseStudyOptions: CaseStudyOption[];
+    checklistOptions: ChecklistOption[];
 }>();
 
 defineOptions({
@@ -48,6 +56,9 @@ defineOptions({
             :tag-suggestions="tagSuggestions"
             :authors="authors"
             :default-author-id="defaultAuthorId"
+            :service-link-options="serviceLinkOptions"
+            :case-study-options="caseStudyOptions"
+            :checklist-options="checklistOptions"
         />
     </div>
 </template>

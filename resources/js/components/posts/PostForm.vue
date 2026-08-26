@@ -6,10 +6,12 @@ import {
     ExternalLink,
     Eye,
     ImagePlus,
+    ClipboardCheck,
     Save,
     Settings2,
     Star,
     Tag,
+    Target,
     Trash2,
     UserRound,
     X,
@@ -60,11 +62,36 @@ export type PostFormData = {
     meta_description: string | null;
     categories: number[];
     tags: string[];
+    service_links: string[];
+    case_study_slug: string | null;
+    checklist_key: string | null;
     user_id: number | null;
     author_name: string | null;
     byline: string | null;
     views: number;
     created_at: string | null;
+};
+
+export type ServiceLinkOption = {
+    route: string;
+    label: string;
+    blurb: string | null;
+    url: string;
+};
+
+export type CaseStudyOption = {
+    slug: string;
+    headline: string;
+    client: string | null;
+    industry: string | null;
+};
+
+export type ChecklistOption = {
+    key: string;
+    title: string;
+    summary: string;
+    /** False until the PDF has been added to public/downloads. */
+    available: boolean;
 };
 
 export type PostAnalytics = {
@@ -85,6 +112,11 @@ const props = defineProps<{
     authors: { id: number; name: string }[];
     /** Who to credit by default on a new post — the writer. */
     defaultAuthorId: number | null;
+    /** Service and role pages this article may point a reader at. */
+    serviceLinkOptions: ServiceLinkOption[];
+    /** Published case studies. Empty until config/case-studies.php has one. */
+    caseStudyOptions: CaseStudyOption[];
+    checklistOptions: ChecklistOption[];
 }>();
 
 const { confirm } = useConfirm();
@@ -106,6 +138,9 @@ const form = useForm<{
     meta_description: string;
     categories: number[];
     tags: string[];
+    service_links: string[];
+    case_study_slug: string;
+    checklist_key: string;
     user_id: number | null;
     author_name: string;
 }>({
@@ -123,8 +158,38 @@ const form = useForm<{
     meta_description: props.post?.meta_description ?? '',
     categories: [...(props.post?.categories ?? [])],
     tags: [...(props.post?.tags ?? [])],
+    service_links: [...(props.post?.service_links ?? [])],
+    case_study_slug: props.post?.case_study_slug ?? '',
+    checklist_key: props.post?.checklist_key ?? '',
     user_id: props.post ? props.post.user_id : props.defaultAuthorId,
     author_name: props.post?.author_name ?? '',
+});
+
+/**
+ * The most links an article may carry, matching the rule the request enforces.
+ * A reader offered every page on the site picks none of them.
+ */
+const MAX_SERVICE_LINKS = 4;
+
+/**
+ * Stands in for "nothing chosen" in the two selects. The Select primitive
+ * treats an empty string as no value at all and shows the placeholder instead
+ * of a pickable row, so clearing a choice needs a real value to bind to.
+ */
+const CLEAR = '__none__';
+
+const caseStudyChoice = computed({
+    get: (): string => form.case_study_slug || CLEAR,
+    set: (value: string): void => {
+        form.case_study_slug = value === CLEAR ? '' : value;
+    },
+});
+
+const checklistChoice = computed({
+    get: (): string => form.checklist_key || CLEAR,
+    set: (value: string): void => {
+        form.checklist_key = value === CLEAR ? '' : value;
+    },
 });
 
 const coverInput = ref<HTMLInputElement | null>(null);
@@ -317,6 +382,27 @@ function toggleCategory(id: number, checked: boolean): void {
     form.categories = checked
         ? [...form.categories, id]
         : form.categories.filter((categoryId) => categoryId !== id);
+}
+
+/**
+ * Ticking a service page appends it, so the order the editor picks them in is
+ * the order the reader sees them in — the first link is the one the article
+ * most wants clicked.
+ */
+function toggleServiceLink(route: string, checked: boolean): void {
+    if (!checked) {
+        form.service_links = form.service_links.filter(
+            (name) => name !== route,
+        );
+
+        return;
+    }
+
+    if (form.service_links.length >= MAX_SERVICE_LINKS) {
+        return;
+    }
+
+    form.service_links = [...form.service_links, route];
 }
 
 /**
@@ -924,6 +1010,127 @@ async function remove(): Promise<void> {
                         </div>
                     </div>
                     <InputError :message="form.errors.tags" />
+                </CardContent>
+            </Card>
+
+            <Card>
+                <CardHeader>
+                    <CardTitle class="flex items-center gap-2 text-base">
+                        <Target class="h-4 w-4" />
+                        Where this article sends readers
+                    </CardTitle>
+                </CardHeader>
+                <CardContent class="space-y-5">
+                    <div class="space-y-3">
+                        <div class="flex items-baseline justify-between gap-2">
+                            <Label class="text-xs">Service pages</Label>
+                            <span class="text-xs text-muted-foreground">
+                                {{ form.service_links.length }} /
+                                {{ MAX_SERVICE_LINKS }}
+                            </span>
+                        </div>
+                        <p class="text-xs text-muted-foreground">
+                            Shown under the article, in the order you tick them.
+                        </p>
+                        <div
+                            v-for="option in serviceLinkOptions"
+                            :key="option.route"
+                            class="flex items-start gap-2"
+                        >
+                            <Checkbox
+                                :id="`service-${option.route}`"
+                                class="mt-0.5"
+                                :model-value="
+                                    form.service_links.includes(option.route)
+                                "
+                                :disabled="
+                                    !form.service_links.includes(
+                                        option.route,
+                                    ) &&
+                                    form.service_links.length >=
+                                        MAX_SERVICE_LINKS
+                                "
+                                @update:model-value="
+                                    toggleServiceLink(
+                                        option.route,
+                                        $event === true,
+                                    )
+                                "
+                            />
+                            <Label
+                                :for="`service-${option.route}`"
+                                class="text-sm leading-5 font-normal"
+                            >
+                                {{ option.label }}
+                            </Label>
+                        </div>
+                        <InputError :message="form.errors.service_links" />
+                    </div>
+
+                    <Separator />
+
+                    <div class="space-y-2">
+                        <Label class="text-xs">Case study</Label>
+                        <Select v-model="caseStudyChoice">
+                            <SelectTrigger class="w-full">
+                                <SelectValue placeholder="No case study" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                <SelectItem :value="CLEAR">
+                                    No case study
+                                </SelectItem>
+                                <SelectItem
+                                    v-for="study in caseStudyOptions"
+                                    :key="study.slug"
+                                    :value="study.slug"
+                                >
+                                    {{ study.headline }}
+                                </SelectItem>
+                            </SelectContent>
+                        </Select>
+                        <p
+                            v-if="caseStudyOptions.length === 0"
+                            class="text-xs text-muted-foreground"
+                        >
+                            None published yet — add one to
+                            config/case-studies.php.
+                        </p>
+                        <InputError :message="form.errors.case_study_slug" />
+                    </div>
+
+                    <Separator />
+
+                    <div class="space-y-2">
+                        <Label class="flex items-center gap-2 text-xs">
+                            <ClipboardCheck class="h-3.5 w-3.5" />
+                            Checklist offer
+                        </Label>
+                        <Select v-model="checklistChoice">
+                            <SelectTrigger class="w-full">
+                                <SelectValue placeholder="No checklist" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                <SelectItem :value="CLEAR">
+                                    No checklist
+                                </SelectItem>
+                                <SelectItem
+                                    v-for="checklist in checklistOptions"
+                                    :key="checklist.key"
+                                    :value="checklist.key"
+                                >
+                                    {{ checklist.title }}
+                                    <template v-if="!checklist.available">
+                                        (file not uploaded)
+                                    </template>
+                                </SelectItem>
+                            </SelectContent>
+                        </Select>
+                        <p class="text-xs text-muted-foreground">
+                            Replaces the mid-article prompt with a form. Every
+                            request lands in the consultations queue.
+                        </p>
+                        <InputError :message="form.errors.checklist_key" />
+                    </div>
                 </CardContent>
             </Card>
         </div>

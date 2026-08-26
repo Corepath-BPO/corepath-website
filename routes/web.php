@@ -47,6 +47,7 @@ use App\Http\Controllers\Admin\TrustSectionController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\WallOfFameController as AdminWallOfFameController;
 use App\Http\Controllers\AnnouncementController;
+use App\Http\Controllers\ArticleChecklistController;
 use App\Http\Controllers\AssetRequestController;
 use App\Http\Controllers\BlogController;
 use App\Http\Controllers\CareerController as PublicCareerController;
@@ -186,6 +187,12 @@ Route::post('/services/staffing-enquiry', [IndustryStaffingController::class, 's
 Route::post('/services/role-enquiry', [RoleStaffingController::class, 'store'])
     ->middleware('throttle:3,10')
     ->name('role-staffing.store');
+
+// The checklist offered inside an article. Scoped to the post so the lead
+// records which article earned it, and throttled like every other public form.
+Route::post('/blog/{post:slug}/checklist', [ArticleChecklistController::class, 'store'])
+    ->middleware('throttle:3,10')
+    ->name('blog.checklist');
 
 // What the self-serve tools are being used for. Answered as JSON rather than
 // as an Inertia redirect: these fire while somebody is mid-question, and a

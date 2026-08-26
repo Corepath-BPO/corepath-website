@@ -3,6 +3,9 @@
 namespace App\Http\Requests;
 
 use App\Enums\PostStatus;
+use App\Support\ArticleChecklist;
+use App\Support\CaseStudyLinks;
+use App\Support\ServiceLinks;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -41,6 +44,15 @@ class StorePostRequest extends FormRequest
             'categories.*' => ['integer', 'exists:post_categories,id'],
             'tags' => ['array', 'max:20'],
             'tags.*' => ['string', 'max:50'],
+            // Capped low on purpose: a reader offered nine next steps takes
+            // none of them, and the ranking of the list is the editor's point.
+            'service_links' => ['array', 'max:4'],
+            'service_links.*' => ['string', Rule::in(ServiceLinks::allowedRoutes())],
+            // Both resolve against config, so an entry that has been retired
+            // cannot be saved against a new article. Empty configs make every
+            // value invalid, which is correct -- there is nothing to link to.
+            'case_study_slug' => ['nullable', 'string', Rule::in(CaseStudyLinks::allowedSlugs())],
+            'checklist_key' => ['nullable', 'string', Rule::in(ArticleChecklist::allowedKeys())],
         ];
     }
 
@@ -51,6 +63,9 @@ class StorePostRequest extends FormRequest
     {
         return [
             'slug.regex' => 'The slug may only contain lowercase letters, numbers, and single hyphens.',
+            'service_links.*.in' => 'One of the chosen service pages no longer exists.',
+            'case_study_slug.in' => 'That case study is not published.',
+            'checklist_key.in' => 'That checklist is not configured.',
         ];
     }
 }

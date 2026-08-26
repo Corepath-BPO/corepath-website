@@ -11,7 +11,10 @@ use App\Models\Post;
 use App\Models\PostCategory;
 use App\Models\PostTag;
 use App\Models\User;
+use App\Support\ArticleChecklist;
+use App\Support\CaseStudyLinks;
 use App\Support\ImageStorage;
+use App\Support\ServiceLinks;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -75,6 +78,7 @@ class PostController extends Controller
             'categories' => $this->categoryOptions(),
             'tagSuggestions' => $this->tagSuggestions(),
             'authors' => $this->authorOptions(),
+            ...$this->conversionOptions(),
             // Whoever is writing is the obvious default byline; they can pick
             // someone else, type a guest name, or clear it.
             'defaultAuthorId' => $request->user()->id,
@@ -104,6 +108,9 @@ class PostController extends Controller
                 'meta_description' => $post->meta_description,
                 'categories' => $post->categories->pluck('id')->all(),
                 'tags' => $post->tags->pluck('name')->all(),
+                'service_links' => $post->service_links ?? [],
+                'case_study_slug' => $post->case_study_slug,
+                'checklist_key' => $post->checklist_key,
                 'user_id' => $post->user_id,
                 'author_name' => $post->author_name,
                 'byline' => $post->byline(),
@@ -114,6 +121,7 @@ class PostController extends Controller
             'tagSuggestions' => $this->tagSuggestions(),
             'authors' => $this->authorOptions(),
             'defaultAuthorId' => null,
+            ...$this->conversionOptions(),
             'analytics' => $this->trafficFor($post),
         ]);
     }
@@ -300,6 +308,24 @@ class PostController extends Controller
     }
 
     /**
+     * What an article can be pointed at: service pages, published case
+     * studies, and configured checklists.
+     *
+     * All three come from config, so the editor is offered exactly what exists
+     * rather than a free-text field that can be typed wrong.
+     *
+     * @return array{serviceLinkOptions: list<array<string, mixed>>, caseStudyOptions: list<array<string, mixed>>, checklistOptions: list<array<string, mixed>>}
+     */
+    private function conversionOptions(): array
+    {
+        return [
+            'serviceLinkOptions' => ServiceLinks::catalog(),
+            'caseStudyOptions' => CaseStudyLinks::options(),
+            'checklistOptions' => ArticleChecklist::options(),
+        ];
+    }
+
+    /**
      * @return list<array{id: int, name: string}>
      */
     private function categoryOptions(): array
@@ -331,9 +357,23 @@ class PostController extends Controller
      */
     private function preparedData(StorePostRequest $request): array
     {
-        $data = $request->safe()->except(['cover', 'remove_cover', 'body', 'categories', 'tags', 'slug']);
+        $data = $request->safe()->except([
+            'cover', 'remove_cover', 'body', 'categories', 'tags', 'slug', 'service_links',
+        ]);
         $data['body'] = Purify::config('post')->clean($request->string('body')->value());
         $data['is_featured'] = $request->boolean('is_featured');
+        // Re-resolved rather than stored as submitted, so the column only ever
+        // holds route names that still exist, in the order the editor ranked
+        // them. Nothing chosen is stored as null, not as an empty array.
+        $data['service_links'] = array_column(
+            ServiceLinks::resolve($request->input('service_links', [])),
+            'route',
+        ) ?: null;
+        // Read from the request rather than left to the validated set: a field
+        // the form clears arrives as an empty string, and both of these mean
+        // "no link" when empty.
+        $data['case_study_slug'] = $request->string('case_study_slug')->value() ?: null;
+        $data['checklist_key'] = $request->string('checklist_key')->value() ?: null;
         $data['status'] = PostStatus::from($request->string('status')->value());
         $data['published_at'] = $this->resolvePublishedAt($request, $data['status']);
 

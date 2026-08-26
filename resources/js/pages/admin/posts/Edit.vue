@@ -4,8 +4,11 @@ import { ArrowLeft, ExternalLink } from 'lucide-vue-next';
 import PageHeader from '@/components/PageHeader.vue';
 import PostForm from '@/components/posts/PostForm.vue';
 import type {
+    CaseStudyOption,
+    ChecklistOption,
     PostAnalytics,
     PostFormData,
+    ServiceLinkOption,
 } from '@/components/posts/PostForm.vue';
 import { Button } from '@/components/ui/button';
 import { dashboard } from '@/routes';
@@ -18,6 +21,9 @@ const props = defineProps<{
     tagSuggestions: string[];
     authors: { id: number; name: string }[];
     defaultAuthorId: number | null;
+    serviceLinkOptions: ServiceLinkOption[];
+    caseStudyOptions: CaseStudyOption[];
+    checklistOptions: ChecklistOption[];
     analytics: PostAnalytics;
 }>();
 
@@ -66,6 +72,9 @@ defineOptions({
             :tag-suggestions="tagSuggestions"
             :authors="authors"
             :default-author-id="defaultAuthorId"
+            :service-link-options="serviceLinkOptions"
+            :case-study-options="caseStudyOptions"
+            :checklist-options="checklistOptions"
             :analytics="analytics"
         />
     </div>

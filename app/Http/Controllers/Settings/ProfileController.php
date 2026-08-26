@@ -28,6 +28,11 @@ class ProfileController extends Controller
             'mustVerifyEmail' => $user instanceof MustVerifyEmail,
             'status' => $request->session()->get('status'),
             'photo' => $user->photo_path,
+            // Passed explicitly rather than read off the shared auth user:
+            // these are only wanted on this screen, and the shared payload is
+            // sent with every page on the site.
+            'authorTitle' => $user->author_title,
+            'authorBio' => $user->author_bio,
             'employee' => $employee === null ? null : [
                 'employee_number' => $employee->employee_number,
                 'department_name' => $employee->department?->name,

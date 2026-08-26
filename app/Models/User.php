@@ -18,7 +18,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Fortify\TwoFactorAuthenticatable;
 
-#[Fillable(['name', 'email', 'password', 'photo_path', 'is_admin', 'module_access', 'role', 'must_change_password', 'onboarded_at'])]
+#[Fillable(['name', 'email', 'password', 'photo_path', 'author_title', 'author_bio', 'is_admin', 'module_access', 'role', 'must_change_password', 'onboarded_at'])]
 #[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'])]
 class User extends Authenticatable
 {
@@ -40,6 +40,21 @@ class User extends Authenticatable
     protected function avatar(): Attribute
     {
         return Attribute::get(fn (): ?string => $this->photo_path);
+    }
+
+    /**
+     * The credential to show under an article this user wrote.
+     *
+     * Falls back to their position of record, which is right for nearly
+     * everyone and saves the writer filling in a field to repeat their own job
+     * title. Returns null when there is neither -- a byline with no line under
+     * it reads better than an empty one.
+     */
+    public function authorTitle(): ?string
+    {
+        $typed = trim((string) $this->author_title);
+
+        return $typed !== '' ? $typed : $this->employee?->position?->title;
     }
 
     /**

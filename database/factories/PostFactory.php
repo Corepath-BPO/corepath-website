@@ -37,6 +37,31 @@ class PostFactory extends Factory
         ];
     }
 
+    /**
+     * Long enough for ArticleBody::split() to find a mid-article break.
+     */
+    public function longBody(): static
+    {
+        return $this->state(fn (array $attributes): array => [
+            'body' => '<p>'.implode('</p><p>', fake()->paragraphs(10)).'</p>',
+        ]);
+    }
+
+    /**
+     * Carrying the links and the offer that turn a reader into a lead.
+     *
+     * @param  list<string>  $serviceLinks
+     */
+    public function converting(
+        array $serviceLinks = ['roles.offshore-bookkeeper'],
+        ?string $checklistKey = 'offshore-readiness',
+    ): static {
+        return $this->state(fn (array $attributes): array => [
+            'service_links' => $serviceLinks,
+            'checklist_key' => $checklistKey,
+        ]);
+    }
+
     public function draft(): static
     {
         return $this->state(fn (array $attributes): array => [

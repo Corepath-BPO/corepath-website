@@ -15,6 +15,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
+import { Textarea } from '@/components/ui/textarea';
 import { edit } from '@/routes/profile';
 import { update as updateDetails } from '@/routes/profile/details';
 import { send } from '@/routes/verification';
@@ -43,6 +44,9 @@ const props = defineProps<{
     mustVerifyEmail: boolean;
     status?: string;
     photo: string | null;
+    /** The credential shown under a blog article this user wrote. */
+    authorTitle: string | null;
+    authorBio: string | null;
     employee: Employee | null;
 }>();
 
@@ -167,6 +171,37 @@ const dash = (value: string | null | undefined): string =>
                         placeholder="Email address"
                     />
                     <InputError class="mt-2" :message="errors.email" />
+                </div>
+
+                <div class="grid gap-2">
+                    <Label for="author_title">Author title</Label>
+                    <Input
+                        id="author_title"
+                        class="mt-1 block w-full"
+                        name="author_title"
+                        :default-value="authorTitle ?? ''"
+                        maxlength="120"
+                        placeholder="e.g. Head of Client Operations"
+                    />
+                    <p class="text-xs text-muted-foreground">
+                        Shown under your name on blog articles you write. Leave
+                        blank to use your position on record.
+                    </p>
+                    <InputError class="mt-2" :message="errors.author_title" />
+                </div>
+
+                <div class="grid gap-2">
+                    <Label for="author_bio">Author bio</Label>
+                    <Textarea
+                        id="author_bio"
+                        class="mt-1 block w-full"
+                        name="author_bio"
+                        :default-value="authorBio ?? ''"
+                        rows="3"
+                        maxlength="600"
+                        placeholder="A sentence or two on what you work on and why a reader should trust you on it."
+                    />
+                    <InputError class="mt-2" :message="errors.author_bio" />
                 </div>
 
                 <div v-if="mustVerifyEmail && !user.email_verified_at">

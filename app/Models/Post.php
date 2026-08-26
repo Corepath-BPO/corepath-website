@@ -26,6 +26,9 @@ use Illuminate\Support\Str;
     'is_featured',
     'meta_title',
     'meta_description',
+    'service_links',
+    'case_study_slug',
+    'checklist_key',
 ])]
 class Post extends Model
 {
@@ -47,6 +50,7 @@ class Post extends Model
             'status' => PostStatus::class,
             'published_at' => 'datetime',
             'is_featured' => 'boolean',
+            'service_links' => 'array',
         ];
     }
 
@@ -143,6 +147,30 @@ class Post extends Model
         }
 
         return Str::limit(trim(preg_replace('/\s+/', ' ', strip_tags($this->body ?? '')) ?? ''), $limit);
+    }
+
+    /**
+     * Whether this article has been meaningfully revised since it went live.
+     *
+     * Any save touches updated_at -- correcting a typo, re-syncing tags -- so
+     * a same-day edit is not worth announcing to a reader. A revision a day or
+     * more later is a different article than the one somebody read before.
+     *
+     * Measured from whichever came last, the publish date or the day the post
+     * was written: an article backdated on the day it is imported has not been
+     * revised at all, and must not open its life announcing an update.
+     */
+    public function wasRevised(): bool
+    {
+        if ($this->published_at === null || $this->updated_at === null) {
+            return false;
+        }
+
+        $baseline = $this->created_at !== null && $this->created_at->gt($this->published_at)
+            ? $this->created_at
+            : $this->published_at;
+
+        return $this->updated_at->gt($baseline->copy()->addDay());
     }
 
     /**
