@@ -508,6 +508,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::post('staff/{employee}/photo', [StaffController::class, 'updatePhoto'])->name('staff.photo.update');
             Route::delete('staff/{employee}/photo', [StaffController::class, 'destroyPhoto'])->name('staff.photo.destroy');
             Route::delete('staff/{employee}', [StaffController::class, 'destroy'])->name('staff.destroy');
+            // Drops the employee record and keeps the account, for someone who
+            // was added as staff when they only ever needed a login.
+            Route::delete('staff/{employee}/employment', [StaffController::class, 'destroyEmployment'])->name('staff.employment.destroy');
 
             // 201 file — admin management.
             Route::put('staff/{employee}/personal', [EmployeePdsController::class, 'update'])->name('staff.pds.update');

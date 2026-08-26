@@ -1,13 +1,16 @@
 <?php
 
+use App\Enums\ChangeRequestStatus;
 use App\Enums\UserRole;
 use App\Models\Department;
 use App\Models\Employee;
+use App\Models\EmployeeDocument;
 use App\Models\Position;
 use App\Models\User;
 use App\Notifications\StaffWelcomeNotification;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Storage;
 
 uses(RefreshDatabase::class);
 
@@ -85,6 +88,84 @@ test('deleting a staff member removes their user account', function () {
 
     expect(User::find($userId))->toBeNull()
         ->and(Employee::find($employee->id))->toBeNull();
+});
+
+test('removing someone from the staff list keeps their account', function () {
+    $admin = User::factory()->admin()->create();
+    $boss = User::factory()->admin()->create(['name' => 'The Boss']);
+    $employee = Employee::factory()->for($boss, 'user')->create();
+
+    $this->actingAs($admin)
+        ->delete(route('admin.staff.employment.destroy', $employee))
+        ->assertRedirect(route('admin.staff.index'));
+
+    $boss->refresh();
+
+    // The whole point: the record goes, the login and the access stay.
+    expect(Employee::find($employee->id))->toBeNull()
+        ->and($boss->exists)->toBeTrue()
+        ->and($boss->name)->toBe('The Boss')
+        ->and($boss->is_admin)->toBeTrue()
+        // A user with no employee record is an ordinary state, not a broken
+        // one -- it is how every /admin/users account exists.
+        ->and($boss->fresh()->employee)->toBeNull()
+        ->and($boss->needsToCertifyFile())->toBeFalse();
+});
+
+test('removing someone from the staff list leaves the people they supervise', function () {
+    $admin = User::factory()->admin()->create();
+    $supervisor = User::factory()->admin()->create();
+    $employee = Employee::factory()->for($supervisor, 'user')->create();
+    $report = Employee::factory()->create(['supervisor_id' => $supervisor->id]);
+
+    $this->actingAs($admin)
+        ->delete(route('admin.staff.employment.destroy', $employee))
+        ->assertRedirect(route('admin.staff.index'));
+
+    // supervisor_id names a user, not an employee record, so dropping the
+    // record cannot orphan a report.
+    expect($report->fresh()->supervisor_id)->toBe($supervisor->id);
+});
+
+test('removing an employee record takes its files off the disk with it', function () {
+    Storage::fake('local');
+    $admin = User::factory()->admin()->create();
+    $employee = Employee::factory()->create();
+
+    $document = EmployeeDocument::factory()->for($employee)->create([
+        'file_path' => 'employee-documents/contract.pdf',
+    ]);
+    Storage::disk('local')->put($document->file_path, 'a contract');
+
+    $changeRequest = $employee->changeRequests()->create([
+        'requested_by' => $employee->user_id,
+        'body' => 'Please correct the spelling of my surname.',
+        'status' => ChangeRequestStatus::Pending,
+        'attachment_path' => 'change-requests/proof.pdf',
+        'attachment_name' => 'proof.pdf',
+    ]);
+    Storage::disk('local')->put($changeRequest->attachment_path, 'proof');
+
+    $this->actingAs($admin)
+        ->delete(route('admin.staff.employment.destroy', $employee))
+        ->assertRedirect(route('admin.staff.index'));
+
+    // The database clears these rows by cascade, which never loads a model and
+    // so never runs the hooks that unlink the file. Deleting them through
+    // Eloquent first is what stops the disk filling with orphans.
+    Storage::disk('local')->assertMissing('employee-documents/contract.pdf');
+    Storage::disk('local')->assertMissing('change-requests/proof.pdf');
+});
+
+test('staff cannot remove an employee record', function () {
+    $staff = User::factory()->staff()->create();
+    $employee = Employee::factory()->create();
+
+    $this->actingAs($staff)
+        ->delete(route('admin.staff.employment.destroy', $employee))
+        ->assertForbidden();
+
+    expect(Employee::find($employee->id))->not->toBeNull();
 });
 
 test('staff cannot manage other staff', function () {

@@ -7,6 +7,7 @@ import {
     Download,
     Paperclip,
     PenLine,
+    UserMinus,
     Wallet,
 } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
@@ -48,6 +49,7 @@ import * as adminKpiReviews from '@/routes/admin/kpi-reviews';
 import * as adminPerformanceEvaluations from '@/routes/admin/performance-evaluations';
 import * as positionKpis from '@/routes/admin/positions/kpis';
 import * as adminStaff from '@/routes/admin/staff';
+import * as adminStaffEmployment from '@/routes/admin/staff/employment';
 // Imported directly: the staff index re-exports nested groups through
 // Object.assign, which drops their types.
 import * as adminStaffDisciplinaryRecords from '@/routes/admin/staff/disciplinary-records';
@@ -58,6 +60,27 @@ import type { LeaveCredit, LeavePolicy } from '@/types/leave-credits';
 // rather than a named export on the staff index.
 
 const { confirm } = useConfirm();
+
+/**
+ * Takes someone off the staff list and leaves their login alone -- the fix for
+ * a person who was added as staff when they only ever needed an account.
+ *
+ * Deliberately worded as what survives, not just what goes: the whole reason
+ * to reach for this rather than Remove is that the account must stay.
+ */
+const removeFromStaff = async () => {
+    const ok = await confirm({
+        title: 'Remove from staff list?',
+        message: `This deletes ${props.staff.name}'s employee record and 201 File, along with their attendance, leave and evaluation history. Their account and login stay, and so does their admin access.`,
+        confirmLabel: 'Remove from staff list',
+    });
+
+    if (!ok) {
+        return;
+    }
+
+    router.delete(adminStaffEmployment.destroy.url(props.staff.id));
+};
 
 const photoDialogOpen = ref(false);
 const photoPreview = ref<string | null>(null);
@@ -726,6 +749,32 @@ const employmentTone = (status: string) => {
                                     </dd>
                                 </div>
                             </dl>
+
+                            <!--
+                                Sits under the employment facts because that is
+                                what it undoes. Kept off the staff list, where
+                                it would be a fourth icon beside Remove and
+                                indistinguishable from it.
+                            -->
+                            <div class="mt-5 border-t pt-4">
+                                <div
+                                    class="flex flex-wrap items-center justify-between gap-3"
+                                >
+                                    <p class="text-xs text-muted-foreground">
+                                        Added as staff by mistake? Remove the
+                                        employee record and keep the account.
+                                    </p>
+                                    <Button
+                                        type="button"
+                                        variant="outline"
+                                        size="sm"
+                                        @click="removeFromStaff"
+                                    >
+                                        <UserMinus class="size-4" />
+                                        Remove from staff list
+                                    </Button>
+                                </div>
+                            </div>
                         </section>
 
                         <section

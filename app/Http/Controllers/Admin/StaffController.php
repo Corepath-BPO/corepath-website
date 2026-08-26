@@ -620,4 +620,38 @@ class StaffController extends Controller
 
         return to_route('admin.staff.index');
     }
+
+    /**
+     * Take someone off the staff list without touching their account.
+     *
+     * The counterpart to destroy(), which deletes the user and is right for
+     * somebody who should never have had an account at all. This is for the
+     * opposite mistake: the account is correct and the employee record is not
+     * -- a director added through the staff screen when /admin/users was the
+     * door they should have come through.
+     *
+     * A user with no employee record is an ordinary state here, not a broken
+     * one: it is how every account created under /admin/users exists. The 201
+     * File answers 404 for them and the certification prompt stays off.
+     *
+     * Their login, their admin access, and everything they authored or
+     * approved are untouched -- those hang off the user, not the employee.
+     * Anyone they supervise keeps them as supervisor for the same reason:
+     * employees.supervisor_id names a user.
+     */
+    public function destroyEmployment(Employee $employee): RedirectResponse
+    {
+        $name = $employee->user?->name;
+
+        $employee->delete();
+
+        Inertia::flash('toast', [
+            'type' => 'success',
+            'message' => $name === null
+                ? __('Employee record removed. The account was kept.')
+                : __(':name was removed from the staff list. Their account was kept.', ['name' => $name]),
+        ]);
+
+        return to_route('admin.staff.index');
+    }
 }

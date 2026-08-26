@@ -70,6 +70,21 @@ class Employee extends Model
 
     protected static function booted(): void
     {
+        // Rows hanging off an employee are cleared by the database, and the
+        // database never loads a model -- so the deleting hooks that unlink a
+        // file from the private disk are never reached, and the file outlives
+        // the record forever.
+        //
+        // The three that own a file are therefore deleted here, through
+        // Eloquent, so their own cleanup runs before the cascade takes the
+        // rest. Everything else is data only and is left to the cascade.
+        static::deleting(function (Employee $employee): void {
+            $employee->documents()->get()->each->delete();
+            $employee->changeRequests()->get()->each->delete();
+            $employee->disciplinaryRecords()->with('attachments')->get()
+                ->each(fn (DisciplinaryRecord $record) => $record->attachments->each->delete());
+        });
+
         // The birthdate lives in two places: here, where HR set it, and on the
         // 201 File, which is seeded from here once and then edited on its own.
         // Left alone the two drift, and whichever page you are not looking at
