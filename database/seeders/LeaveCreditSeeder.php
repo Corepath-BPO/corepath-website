@@ -27,8 +27,11 @@ class LeaveCreditSeeder extends Seeder
     public function run(): void
     {
         $admin = User::where('is_admin', true)->first();
-        $year = (int) now()->year;
-        $month = (int) now()->month;
+        // History runs to the last month that ended, the same months the real
+        // accrual command would have paid for by now.
+        $period = LeaveAccrual::currentPeriod();
+        $year = $period->year;
+        $month = $period->month;
 
         $employees = Employee::query()
             ->where('employment_status', EmploymentStatus::Active)
@@ -171,9 +174,9 @@ class LeaveCreditSeeder extends Seeder
                 'type' => LeaveCreditType::Accrual,
                 'days' => $delta,
                 'note' => 'Monthly accrual for '.$period->format('F Y'),
-                // The first of the period, matching the day the real command
-                // grants it.
-                'on' => $period->toDateString(),
+                // The end of the month earned, matching the row the real
+                // command writes.
+                'on' => $period->copy()->endOfMonth()->toDateString(),
             ];
         }
 

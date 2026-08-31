@@ -93,10 +93,11 @@ test('seeded accruals follow the real monthly schedule', function () {
         ->where('type', LeaveCreditType::Accrual)
         ->get();
 
-    // One per month elapsed, summing to August's year-to-date target.
-    expect($accruals)->toHaveCount(8);
+    // One per month earned -- January through July, August not being over --
+    // summing to July's year-to-date target.
+    expect($accruals)->toHaveCount(7);
     expect(round($accruals->sum(fn (LeaveCredit $c): float => (float) $c->days), 2))
-        ->toBe(LeaveAccrual::targetForMonth(8));
+        ->toBe(LeaveAccrual::targetForMonth(7));
     // Every seeded month is the flat rate, the same figure the screens quote.
     expect($accruals->pluck('days')->map(fn ($d): float => (float) $d)->unique()->values()->all())
         ->toBe([0.83]);

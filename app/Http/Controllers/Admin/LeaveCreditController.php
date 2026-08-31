@@ -53,7 +53,7 @@ class LeaveCreditController extends Controller
                 'annual_entitlement' => (float) config('leave.annual_entitlement', 10),
                 'accrual_months' => (int) config('leave.accrual_months', 12),
                 'monthly_rate' => LeaveAccrual::monthlyRate(),
-                'target_ytd' => LeaveAccrual::targetForMonth((int) now()->month),
+                'target_ytd' => LeaveAccrual::targetForMonth(LeaveAccrual::currentPeriod()->month),
             ],
         ]);
     }

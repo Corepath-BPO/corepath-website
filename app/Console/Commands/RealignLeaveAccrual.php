@@ -45,8 +45,10 @@ class RealignLeaveAccrual extends Command
 
     public function handle(): int
     {
-        $now = now();
-        $target = LeaveAccrual::targetForMonth((int) $now->month);
+        // Measured against the last month that ended, which is what the clock
+        // is meant to be carrying -- not the month in progress.
+        $period = LeaveAccrual::currentPeriod();
+        $target = LeaveAccrual::targetForMonth($period->month);
         $dryRun = (bool) $this->option('dry-run');
 
         $rows = [];
@@ -57,7 +59,7 @@ class RealignLeaveAccrual extends Command
             // Anyone still on a previous year's clock is left alone: their next
             // accrual resets the figure to zero and regrants it correctly, so
             // there is nothing here to repair.
-            ->where('leave_accrual_year', $now->year)
+            ->where('leave_accrual_year', $period->year)
             ->with('user:id,name')
             ->chunkById(200, function ($employees) use ($target, $dryRun, &$rows, &$net): void {
                 foreach ($employees as $employee) {

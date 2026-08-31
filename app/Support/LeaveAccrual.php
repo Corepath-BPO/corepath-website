@@ -51,6 +51,21 @@ class LeaveAccrual
     }
 
     /**
+     * The month an accrual run pays for: the one that has just ended.
+     *
+     * Credits are earned by working the month, so nothing is owed for a month
+     * still in progress. The schedule in routes/console.php runs on the first,
+     * and what it grants is the month behind it -- on 1 September a staff
+     * member is paid for August, dated 31 August. Paying for the month the run
+     * is standing in credited days nobody had worked yet and stamped the row
+     * with a date that had not arrived.
+     */
+    public static function currentPeriod(): CarbonInterface
+    {
+        return now()->startOfMonth()->subMonth();
+    }
+
+    /**
      * The credits actually granted by accrual this calendar year.
      *
      * Read off the ledger rather than from employees.leave_accrued_ytd, which
@@ -72,11 +87,11 @@ class LeaveAccrual
     }
 
     /**
-     * What the next accrual run will grant this employee.
+     * What this employee is owed for months already worked.
      *
      * Zero when they are on schedule. Anyone still on a previous year's clock
-     * is owed the whole prorated target, because their next accrual resets the
-     * figure to zero before granting it.
+     * is owed the whole target for the months elapsed, because their next
+     * accrual resets the figure to zero before granting it.
      */
     public static function pendingFor(?Employee $employee): float
     {
@@ -84,15 +99,20 @@ class LeaveAccrual
             return 0.0;
         }
 
-        $accrued = $employee->leave_accrual_year === (int) now()->year
+        $period = self::currentPeriod();
+
+        $accrued = $employee->leave_accrual_year === $period->year
             ? (float) $employee->leave_accrued_ytd
             : 0.0;
 
-        return max(0.0, round(self::targetForMonth((int) now()->month) - $accrued, 2));
+        return max(0.0, round(self::targetForMonth($period->month) - $accrued, 2));
     }
 
     /**
      * When credits next land, matching the schedule in routes/console.php.
+     *
+     * The first of next month, which is when the month now in progress gets
+     * paid.
      */
     public static function nextAccrualDate(): CarbonInterface
     {
@@ -100,8 +120,13 @@ class LeaveAccrual
     }
 
     /**
-     * Bring an employee's accrual up to the prorated target for the given
-     * period, posting the difference to their ledger.
+     * Bring an employee's accrual up to the target for the given period,
+     * posting the difference to their ledger.
+     *
+     * The period is a month that has ended -- see currentPeriod(). $year is
+     * the period's year, not necessarily the current one: the run on 1 January
+     * pays for the December behind it and must not reset the clock before
+     * granting it.
      *
      * Returns the credit posted, or null when they are already caught up --
      * which is what makes running the command twice in a month harmless.
@@ -131,12 +156,10 @@ class LeaveAccrual
                 LeaveCreditType::Accrual,
                 $delta,
                 note: __('Monthly accrual for :period', ['period' => $period->format('F Y')]),
-                // The first of the period, which is when the schedule in
-                // routes/console.php grants it. Dating the row to the end of
-                // the month stamped credits already sitting in the balance
-                // with a date that had not arrived yet, and contradicted the
-                // "next accrual on the 1st" line on the same screen.
-                effectiveDate: $period->toDateString(),
+                // The last day of the month earned -- the day the credit was
+                // finished being worked for. The run happens the morning after,
+                // so this is always a date that has already passed.
+                effectiveDate: $period->endOfMonth()->toDateString(),
             );
         });
     }

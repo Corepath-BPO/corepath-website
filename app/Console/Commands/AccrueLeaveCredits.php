@@ -18,9 +18,10 @@ class AccrueLeaveCredits extends Command
      */
     public function handle(): int
     {
-        $now = now();
-        $year = $now->year;
-        $month = $now->month;
+        // The month just ended, not the one this run is standing in.
+        $period = LeaveAccrual::currentPeriod();
+        $year = $period->year;
+        $month = $period->month;
         $count = 0;
 
         Employee::query()
@@ -34,7 +35,12 @@ class AccrueLeaveCredits extends Command
             });
 
         $target = LeaveAccrual::targetForMonth($month);
-        $this->info("Accrued leave credits for {$count} active staff (target {$target} days year-to-date).");
+        $this->info(sprintf(
+            'Accrued %s leave credits for %d active staff (target %s days year-to-date).',
+            $period->format('F Y'),
+            $count,
+            $target,
+        ));
 
         return self::SUCCESS;
     }

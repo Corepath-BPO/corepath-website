@@ -479,10 +479,11 @@ class StaffController extends Controller
                 // starting figure is a movement someone can point at rather
                 // than a number that was simply there.
                 'leave_balance' => 0,
-                // Start the accrual clock at the current prorated target so the
-                // new hire only earns credits going forward, not retroactively.
-                'leave_accrual_year' => now()->year,
-                'leave_accrued_ytd' => LeaveAccrual::targetForMonth(now()->month),
+                // Start the accrual clock at the target for the months already
+                // gone so the new hire only earns credits going forward, not
+                // retroactively.
+                'leave_accrual_year' => LeaveAccrual::currentPeriod()->year,
+                'leave_accrued_ytd' => LeaveAccrual::targetForMonth(LeaveAccrual::currentPeriod()->month),
             ]);
 
             if ($openingBalance > 0) {

@@ -42,7 +42,7 @@ test('the monthly rate is reported to two decimal places', function () {
     expect(LeaveAccrual::monthlyRate())->toBe(0.83);
 });
 
-test('running the accrual command grants the prorated monthly credit', function () {
+test('running the accrual command grants the month that has just ended', function () {
     Carbon::setTestNow('2026-06-01 00:30:00');
 
     $employee = Employee::factory()->create([
@@ -55,9 +55,10 @@ test('running the accrual command grants the prorated monthly credit', function 
     $this->artisan('leave:accrue-credits')->assertSuccessful();
 
     $employee->refresh();
-    // June target is 4.98; nothing accrued yet, so balance gains the full 4.98.
-    expect($employee->leave_balance)->toBe(6.98);
-    expect($employee->leave_accrued_ytd)->toBe(4.98);
+    // Running on 1 June pays for May: five months earned, 4.15, and nothing
+    // accrued yet, so the balance gains all of it.
+    expect($employee->leave_balance)->toBe(6.15);
+    expect($employee->leave_accrued_ytd)->toBe(4.15);
 
     Carbon::setTestNow();
 });
@@ -68,7 +69,7 @@ test('an accrual is written to the credit ledger', function () {
     $employee = Employee::factory()->create([
         'employment_status' => EmploymentStatus::Active,
         'leave_balance' => 0,
-        'leave_accrued_ytd' => 0.83,
+        'leave_accrued_ytd' => 0,
         'leave_accrual_year' => 2026,
     ]);
 
@@ -78,10 +79,11 @@ test('an accrual is written to the credit ledger', function () {
 
     expect($credit->type)->toBe(LeaveCreditType::Accrual);
     expect((float) $credit->days)->toBe(0.83);
-    expect($credit->note)->toBe('Monthly accrual for February 2026');
-    // Dated to the first of the period, the day the schedule grants it -- not
-    // to a month-end that has not happened yet.
-    expect($credit->effective_date->toDateString())->toBe('2026-02-01');
+    // The run on 1 February pays for January, the month behind it.
+    expect($credit->note)->toBe('Monthly accrual for January 2026');
+    // Dated to the last day of the month earned, which has already passed --
+    // never to a date still in the future.
+    expect($credit->effective_date->toDateString())->toBe('2026-01-31');
 
     Carbon::setTestNow();
 });
@@ -94,8 +96,11 @@ test('twelve months of accrual add up to the full annual entitlement', function 
         'leave_accrual_year' => 2026,
     ]);
 
-    foreach (range(1, 12) as $month) {
-        Carbon::setTestNow("2026-{$month}-15 00:30:00");
+    // February 2026 through January 2027: twelve runs, each paying for the
+    // month behind it, so the twelve months of 2026 are all earned.
+    foreach (range(2, 13) as $run) {
+        $on = $run <= 12 ? "2026-{$run}-15 00:30:00" : '2027-01-15 00:30:00';
+        Carbon::setTestNow($on);
         $this->artisan('leave:accrue-credits')->assertSuccessful();
     }
 
@@ -118,7 +123,7 @@ test('accrual never double-grants within the same month', function () {
     $this->artisan('leave:accrue-credits')->assertSuccessful();
     $this->artisan('leave:accrue-credits')->assertSuccessful();
 
-    expect($employee->fresh()->leave_balance)->toBe(4.98);
+    expect($employee->fresh()->leave_balance)->toBe(4.15);
     expect(LeaveCredit::query()->where('employee_id', $employee->id)->count())->toBe(1);
 
     Carbon::setTestNow();
@@ -144,12 +149,13 @@ test('inactive staff do not accrue credits', function () {
 test('the accrual reported for the year is what the ledger granted, not where the clock sits', function () {
     Carbon::setTestNow('2026-08-11 09:00:00');
 
-    // A new hire: the clock starts at August's target so they do not earn
-    // retroactively, but nothing has been credited to them yet.
+    // A new hire: the clock starts at the target for the months already gone
+    // -- July, seven months, 5.81 -- so they do not earn retroactively, but
+    // nothing has been credited to them yet.
     $employee = Employee::factory()->create([
         'employment_status' => EmploymentStatus::Active,
         'leave_balance' => 0,
-        'leave_accrued_ytd' => 6.64,
+        'leave_accrued_ytd' => 5.81,
         'leave_accrual_year' => 2026,
     ]);
 
@@ -191,12 +197,12 @@ test('an employee still on last year clock is reported as owed the whole prorate
     ]);
 
     // The accrual run resets the figure before granting, so the whole of
-    // August's target is still owed even though the stale clock reads 10.
-    expect(LeaveAccrual::pendingFor($employee))->toBe(6.64);
+    // July's target is still owed even though the stale clock reads 10.
+    expect(LeaveAccrual::pendingFor($employee))->toBe(5.81);
 
     $this->artisan('leave:accrue-credits')->assertSuccessful();
 
-    expect($employee->fresh()->leave_balance)->toBe(6.64);
+    expect($employee->fresh()->leave_balance)->toBe(5.81);
     expect(LeaveAccrual::pendingFor($employee->fresh()))->toBe(0.0);
 
     Carbon::setTestNow();
@@ -208,7 +214,7 @@ test('the staff record reports accrual from the ledger beside the balance', func
     $admin = User::factory()->admin()->create();
     $employee = Employee::factory()->create([
         'leave_balance' => 0,
-        'leave_accrued_ytd' => 6.64,
+        'leave_accrued_ytd' => 5.81,
         'leave_accrual_year' => 2026,
     ]);
 
@@ -232,7 +238,7 @@ test('an employee sees their own accrual read off the ledger', function () {
     $staff = User::factory()->staff()->create();
     $employee = $staff->employee()->create([
         'leave_balance' => 2,
-        'leave_accrued_ytd' => 6.64,
+        'leave_accrued_ytd' => 5.81,
         'leave_accrual_year' => 2026,
     ]);
 
@@ -240,7 +246,7 @@ test('an employee sees their own accrual read off the ledger', function () {
         'employee_id' => $employee->id,
         'type' => LeaveCreditType::Accrual,
         'days' => 0.83,
-        'effective_date' => '2026-07-01',
+        'effective_date' => '2026-07-31',
     ]);
 
     $this->actingAs($staff)
@@ -268,7 +274,8 @@ test('a new staff member is created already caught up so accrual does not lump r
     $employee = Employee::query()->whereHas('user', fn ($q) => $q->where('email', 'new.hire@corepathbpo.com'))->first();
 
     expect($employee->leave_balance)->toBe(3.0);
-    expect($employee->leave_accrued_ytd)->toBe(4.98);
+    // Hired in June, so the clock starts on the five months already earned.
+    expect($employee->leave_accrued_ytd)->toBe(4.15);
 
     // The starting balance is a movement someone can point at, not a bare number.
     $opening = LeaveCredit::query()->where('employee_id', $employee->id)->first();
