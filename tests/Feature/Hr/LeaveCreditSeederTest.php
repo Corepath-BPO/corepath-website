@@ -97,8 +97,9 @@ test('seeded accruals follow the real monthly schedule', function () {
     expect($accruals)->toHaveCount(8);
     expect(round($accruals->sum(fn (LeaveCredit $c): float => (float) $c->days), 2))
         ->toBe(LeaveAccrual::targetForMonth(8));
-    expect($accruals->pluck('days')->map(fn ($d): float => (float) $d)->unique()->sort()->values()->all())
-        ->toBe([0.83, 0.84]);
+    // Every seeded month is the flat rate, the same figure the screens quote.
+    expect($accruals->pluck('days')->map(fn ($d): float => (float) $d)->unique()->values()->all())
+        ->toBe([0.83]);
 });
 
 test('seeding leaves the accrual clock caught up so the command does not double-grant', function () {

@@ -12,30 +12,36 @@ use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 
 /**
- * Move existing accrual figures onto the two-decimal schedule.
+ * Move existing accrual figures onto the current schedule.
  *
- * Staff carrying a one-decimal year-to-date figure -- 6.70 rather than 6.67 --
- * would otherwise get one more uneven month before the new schedule takes
- * hold, because the next accrual grants the gap between where they are and
- * where they should be. Realigning now makes that next grant a clean 0.83.
+ * Staff carrying a year-to-date figure from an older schedule -- 6.70 from the
+ * one-decimal column, or 6.67 from the prorated one -- would otherwise get one
+ * more uneven month before the new schedule takes hold, because the next
+ * accrual grants the gap between where they are and where they should be.
+ * Realigning now makes that next grant a clean 0.83.
  *
- * Run once after migrating. Safe to run again: once a figure matches its
- * target there is nothing to do, so a second run reports zero.
+ * Run once after the schedule changes. Safe to run again: once a figure
+ * matches its target there is nothing to do, so a second run reports zero.
  */
 #[Signature('leave:realign-accrual {--dry-run : Report what would change without writing anything}')]
-#[Description('Realign year-to-date leave accrual to the two-decimal schedule.')]
+#[Description('Realign year-to-date leave accrual to the current monthly schedule.')]
 class RealignLeaveAccrual extends Command
 {
     /**
      * The widest gap a rounding artefact can open.
      *
-     * A one-decimal target is at most half of one tenth away from the real
-     * figure, so anything past this is not rounding -- it is somebody who has
-     * genuinely not accrued yet this year. Granting them the difference here
-     * would hand out months of accrual under the label "rounding correction"
-     * and then hand it out again when leave:accrue-credits next runs.
+     * A one-decimal target sits at most half of one tenth from the real figure
+     * (0.05), and the flat schedule sits at most another 0.04 below the
+     * prorated one it replaced -- so 0.09 covers both, and covers them
+     * together for anyone who missed the first realignment.
+     *
+     * Anything past this is not rounding: it is somebody who has genuinely not
+     * accrued yet this year, and the smallest real month is 0.83, nowhere near
+     * the tolerance. Granting them the difference here would hand out months of
+     * accrual under the label "rounding correction" and then hand it out again
+     * when leave:accrue-credits next runs.
      */
-    private const ROUNDING_TOLERANCE = 0.05;
+    private const ROUNDING_TOLERANCE = 0.09;
 
     public function handle(): int
     {
@@ -86,7 +92,7 @@ class RealignLeaveAccrual extends Command
                         $employee,
                         LeaveCreditType::Correction,
                         $delta,
-                        note: __('Rounding correction: accrual moved to the two-decimal schedule'),
+                        note: __('Rounding correction: accrual moved to the current monthly schedule'),
                     );
                 }
             });

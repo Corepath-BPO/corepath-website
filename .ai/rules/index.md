@@ -5,4 +5,4 @@ Before planning or editing, find the row whose globs match the file's path and r
 | Applies to | Rule file |
 | --- | --- |
 | app/Http/Controllers/**/Attendance*.php, app/Http/Controllers/** | .ai/rules/controllers.md |
-| app/Support/** | .ai/rules/support.md |
+| app/Support/**, app/Support/LeaveAccrual.php | .ai/rules/support.md |

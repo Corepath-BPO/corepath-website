@@ -13,23 +13,34 @@ class LeaveAccrual
 {
     /**
      * The year-to-date leave credits an employee should have accrued by the
-     * end of the given month, prorated toward the annual entitlement.
+     * given month, counted in whole months at the monthly rate.
      *
-     * Two decimal places, not one. At one place the December figure was still
-     * right, but the gaps between consecutive months came out 0.8, 0.9, 0.8,
-     * 0.8, 0.9 -- so a policy of 0.83 a month visibly credited 0.9 in some
-     * months. At two places every month is 0.83 or 0.84.
+     * The schedule is flat: every ordinary month is worth exactly the rate the
+     * screens promise -- 0.83 -- so nobody reads their history and finds a
+     * month that credited something else. Prorating the entitlement instead
+     * spread the half-centavo across the year and made some months 0.84, which
+     * is arithmetically tidy and reads like a mistake.
+     *
+     * The final month is the true-up. Twelve months at 0.83 come to 9.96, so
+     * December grants whatever is left to land on exactly the annual
+     * entitlement rather than quietly ending the year short.
      */
     public static function targetForMonth(int $month): float
     {
-        $entitlement = (float) config('leave.annual_entitlement', 10);
+        $entitlement = round((float) config('leave.annual_entitlement', 10), 2);
         $months = max(1, (int) config('leave.accrual_months', 12));
+        $elapsed = max(0, min($month, $months));
 
-        return round($entitlement * min($month, $months) / $months, 2);
+        if ($elapsed >= $months) {
+            return $entitlement;
+        }
+
+        return min(round(self::monthlyRate() * $elapsed, 2), $entitlement);
     }
 
     /**
-     * What a single month of service is worth, for display.
+     * What a single month of service is worth -- both for display and for the
+     * accrual itself, which grants exactly this every month but the last.
      */
     public static function monthlyRate(): float
     {
@@ -120,7 +131,12 @@ class LeaveAccrual
                 LeaveCreditType::Accrual,
                 $delta,
                 note: __('Monthly accrual for :period', ['period' => $period->format('F Y')]),
-                effectiveDate: $period->endOfMonth()->toDateString(),
+                // The first of the period, which is when the schedule in
+                // routes/console.php grants it. Dating the row to the end of
+                // the month stamped credits already sitting in the balance
+                // with a date that had not arrived yet, and contradicted the
+                // "next accrual on the 1st" line on the same screen.
+                effectiveDate: $period->toDateString(),
             );
         });
     }

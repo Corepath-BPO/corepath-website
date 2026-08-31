@@ -149,8 +149,8 @@ class LeaveCreditSeeder extends Seeder
      * One accrual per month elapsed, taken from the real schedule.
      *
      * Read off targetForMonth rather than hardcoded, so the seeded months show
-     * the same 0.83 / 0.84 alternation staff will see in production and add up
-     * to the same year-to-date figure.
+     * the same flat 0.83 staff will see in production -- including December's
+     * true-up -- and add up to the same year-to-date figure.
      *
      * @return list<array<string, mixed>>
      */
@@ -171,7 +171,9 @@ class LeaveCreditSeeder extends Seeder
                 'type' => LeaveCreditType::Accrual,
                 'days' => $delta,
                 'note' => 'Monthly accrual for '.$period->format('F Y'),
-                'on' => $period->copy()->endOfMonth()->toDateString(),
+                // The first of the period, matching the day the real command
+                // grants it.
+                'on' => $period->toDateString(),
             ];
         }
 
