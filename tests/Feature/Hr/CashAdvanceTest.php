@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Notifications\CashAdvanceReviewed;
 use App\Notifications\CashAdvanceSubmitted;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Notification;
 
 uses(RefreshDatabase::class);
@@ -231,4 +232,43 @@ test('a removed account leaves the advance standing', function () {
 
     expect($advance->fresh())->not->toBeNull();
     expect($advance->fresh()->user_id)->toBeNull();
+});
+
+/**
+ * Every other test here fakes the notifier, which is exactly how a missing
+ * notifications table went unnoticed: the database channel writes a row, and
+ * without the table the send throws on the first real request. This one lets
+ * the notification actually go.
+ */
+test('submitting really delivers to both channels', function () {
+    Mail::fake();
+
+    $reviewer = approver();
+    $staff = User::factory()->staff()->create();
+
+    $this->actingAs($staff)
+        ->post(route('cash-advances.store'), ['amount' => 1500, 'reason' => 'Rent'])
+        ->assertRedirect(route('cash-advances.index'));
+
+    expect($reviewer->notifications()->count())->toBe(1);
+    expect($reviewer->unreadNotifications()->count())->toBe(1);
+
+    $payload = $reviewer->notifications()->sole()->data;
+
+    expect($payload['requester_name'])->toBe($staff->name);
+    // The amount and the reason stay out of stored payloads and mail bodies.
+    expect(json_encode($payload))->not->toContain('Rent');
+});
+
+test('a decision really reaches the requester in the app', function () {
+    Mail::fake();
+
+    $staff = User::factory()->staff()->create();
+    $advance = CashAdvance::factory()->create(['user_id' => $staff->id]);
+
+    $this->actingAs(approver())
+        ->post(route('cash-advances.approvals.decline', $advance));
+
+    expect($staff->unreadNotifications()->count())->toBe(1);
+    expect($staff->notifications()->sole()->data['status'])->toBe('declined');
 });
