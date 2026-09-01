@@ -127,17 +127,25 @@ jobs:
         run: php artisan test --compact
 
   deploy:
-    runs-on: ubuntu-latest
+    # The self-hosted runner is the VPS itself, so this connection no longer
+    # crosses the internet. Hosted runners intermittently failed to reach the
+    # host with "dial tcp :22: i/o timeout" -- roughly two attempts in five,
+    # and on 2026-07-28 all three retries lost to it on a single push. The VPS
+    # was never the cause: no firewall, no fail2ban, load under 0.3, sshd well
+    # inside MaxStartups, and connections from other networks succeeded
+    # throughout. Running here removes the leg that was failing.
+    runs-on: self-hosted
     needs: ci
     environment: production
 
     steps:
-      # Plain ssh rather than a third-party action, so the connection can be
-      # retried. GitHub runners intermittently fail to reach this host with
-      # "dial tcp :22: i/o timeout" -- roughly two attempts in five. The VPS is
-      # not the cause: no firewall, no fail2ban, load under 0.3, sshd well
-      # inside MaxStartups, and connections from other networks succeed
-      # throughout. Retrying from a fresh attempt clears it.
+      # Still ssh rather than running bin/deploy.sh directly: the runner user
+      # is deliberately not root and owns neither /opt/corepath nor the git
+      # checkout it pulls into. Authenticating as the deploy user keeps the
+      # runner's own privileges as small as they are.
+      #
+      # The retry stays. It costs nothing when the first attempt succeeds, and
+      # sshd can still refuse a connection during its own restart.
       - name: Deploy to VPS
         env:
           VPS_HOST: ${{ secrets.VPS_HOST }}
