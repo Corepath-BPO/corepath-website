@@ -255,25 +255,6 @@ const personalNavGroups = computed<{ label: string; items: NavItem[] }[]>(
             });
         }
 
-        // Cash advance sits with the staff member's own things, admin or not:
-        // everybody is paid, so everybody can ask.
-        timeAndLeave.push({
-            title: 'Cash Advance',
-            href: cashAdvances.index(),
-            icon: Banknote,
-        });
-
-        // Offered only to the named approvers. Being an administrator has no
-        // bearing on it -- see User::isCashAdvanceApprover().
-        if (reviewsCashAdvances.value) {
-            timeAndLeave.push({
-                title: 'Cash Advance Approvals',
-                href: cashAdvanceApprovals.index(),
-                icon: Banknote,
-                badge: cashAdvancesAwaitingMe.value || undefined,
-            });
-        }
-
         // A supervisor is usually not an admin, so their approvals queue lives
         // here beside their own leave rather than in the HR workspace.
         if (supervisesStaff.value) {
@@ -535,39 +516,88 @@ const websiteNavGroups: { label: string; items: NavItem[] }[] = [
 ];
 
 /**
+ * Cash advance follows the person, not the workspace.
+ *
+ * Everybody is paid, so everybody can ask -- including an admin, who would
+ * otherwise have to leave the workspace they work in to find it. The
+ * approvals queue is offered only to the named approvers, and being an
+ * administrator has no bearing on that: see User::isCashAdvanceApprover().
+ */
+const cashAdvanceNavGroup = computed<{ label: string; items: NavItem[] }>(
+    () => {
+        const items: NavItem[] = [
+            {
+                title: 'Cash Advance',
+                href: cashAdvances.index(),
+                icon: Banknote,
+            },
+        ];
+
+        if (reviewsCashAdvances.value) {
+            items.push({
+                title: 'Cash Advance Approvals',
+                href: cashAdvanceApprovals.index(),
+                icon: ClipboardCheck,
+                badge: cashAdvancesAwaitingMe.value || undefined,
+            });
+        }
+
+        return { label: 'Cash Advance', items };
+    },
+);
+
+/**
  * Each workspace renders as one or more labelled groups. HR and Company
  * Settings are long enough to need more than one.
  */
-const adminNavGroups = computed<{ label: string; items: NavItem[] }[]>(() => {
-    switch (workspace.value) {
-        case 'hr':
-            return [
-                { label: 'Human Resources', items: [dashboardItem.value] },
-                ...hrNavGroups,
-            ];
-        case 'recruitment':
-            return [
-                {
-                    label: 'Recruitment',
-                    items: [dashboardItem.value, ...careersNavItems],
-                },
-            ];
-        case 'inventory':
-            return [
-                {
-                    label: 'Inventory',
-                    items: [dashboardItem.value, ...inventoryNavItems.value],
-                },
-            ];
-        case 'company':
-            return [
-                { label: 'Website', items: [dashboardItem.value] },
-                ...websiteNavGroups,
-            ];
-        default:
-            return personalNavGroups.value;
-    }
-});
+const adminNavGroups = computed<{ label: string; items: NavItem[] }[]>(() => [
+    ...workspaceNavGroups.value,
+    cashAdvanceNavGroup.value,
+]);
+
+/**
+ * What a staff member sees, who has no workspace switcher.
+ */
+const staffNavGroups = computed<{ label: string; items: NavItem[] }[]>(() => [
+    ...personalNavGroups.value,
+    cashAdvanceNavGroup.value,
+]);
+
+const workspaceNavGroups = computed<{ label: string; items: NavItem[] }[]>(
+    () => {
+        switch (workspace.value) {
+            case 'hr':
+                return [
+                    { label: 'Human Resources', items: [dashboardItem.value] },
+                    ...hrNavGroups,
+                ];
+            case 'recruitment':
+                return [
+                    {
+                        label: 'Recruitment',
+                        items: [dashboardItem.value, ...careersNavItems],
+                    },
+                ];
+            case 'inventory':
+                return [
+                    {
+                        label: 'Inventory',
+                        items: [
+                            dashboardItem.value,
+                            ...inventoryNavItems.value,
+                        ],
+                    },
+                ];
+            case 'company':
+                return [
+                    { label: 'Website', items: [dashboardItem.value] },
+                    ...websiteNavGroups,
+                ];
+            default:
+                return personalNavGroups.value;
+        }
+    },
+);
 </script>
 
 <template>
@@ -642,7 +672,7 @@ const adminNavGroups = computed<{ label: string; items: NavItem[] }[]>(() => {
             </template>
             <template v-else>
                 <NavMain
-                    v-for="group in personalNavGroups"
+                    v-for="group in staffNavGroups"
                     :key="group.label"
                     :items="group.items"
                     :label="group.label"

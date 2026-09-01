@@ -106,10 +106,16 @@ defineOptions({
             title="Cash Advance"
             description="Ask to draw part of your pay early. Only the approver sees these requests."
         >
-            <Button type="button" @click="requesting = true">
-                <Plus class="mr-1 size-4" />
-                Request an advance
-            </Button>
+            <template #actions>
+                <Button
+                    type="button"
+                    variant="secondary"
+                    @click="requesting = true"
+                >
+                    <Plus class="mr-1 size-4" />
+                    Request an advance
+                </Button>
+            </template>
         </PageHeader>
 
         <Card v-if="requests.length === 0" class="p-10 text-center">
@@ -118,6 +124,10 @@ defineOptions({
             <p class="mt-1 text-sm text-muted-foreground">
                 Requests you make appear here with their decision.
             </p>
+            <Button type="button" class="mt-4" @click="requesting = true">
+                <Plus class="mr-1 size-4" />
+                Request an advance
+            </Button>
         </Card>
 
         <Card v-else class="gap-0 overflow-x-auto py-0">
