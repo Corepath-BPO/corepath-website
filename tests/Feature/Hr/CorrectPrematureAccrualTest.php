@@ -93,6 +93,26 @@ test('the next scheduled run then grants the month normally', function () {
     Carbon::setTestNow();
 });
 
+test('running it twice does not reverse the same accrual again', function () {
+    Carbon::setTestNow('2026-09-02 09:00:00');
+
+    $employee = employeeWithPrematureAccrual();
+
+    $this->artisan('leave:correct-premature-accrual')->assertSuccessful();
+    $balanceAfterFirstRun = (float) $employee->fresh()->leave_balance;
+
+    // The reversal keeps the original row, so it stays in range of the query
+    // that finds it. A rerun that reverses it again deducts the credit twice.
+    $this->artisan('leave:correct-premature-accrual')
+        ->expectsOutputToContain('No accruals are dated')
+        ->assertSuccessful();
+
+    expect((float) $employee->fresh()->leave_balance)->toBe($balanceAfterFirstRun);
+    expect(LeaveCredit::query()->where('type', LeaveCreditType::Correction)->count())->toBe(1);
+
+    Carbon::setTestNow();
+});
+
 test('a dry run writes nothing', function () {
     Carbon::setTestNow('2026-09-02 09:00:00');
 

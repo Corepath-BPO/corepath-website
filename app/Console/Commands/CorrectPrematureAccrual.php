@@ -46,9 +46,21 @@ class CorrectPrematureAccrual extends Command
 
         // Dated past today is the whole definition of the defect: an accrual
         // is earned by working the month, so its date cannot be in the future.
+        //
+        // The reversal keeps the original row rather than deleting it, so the
+        // row stays in range of this query forever. Without the second clause
+        // a rerun reverses everything a second time and deducts the credits
+        // twice -- so skip any accrual that already carries its reversal.
         $credits = LeaveCredit::query()
             ->where('type', LeaveCreditType::Accrual)
             ->whereDate('effective_date', '>', now()->toDateString())
+            ->whereNotExists(function ($query): void {
+                $query->select(DB::raw(1))
+                    ->from('leave_credits as reversals')
+                    ->whereColumn('reversals.source_id', 'leave_credits.id')
+                    ->where('reversals.source_type', LeaveCredit::class)
+                    ->where('reversals.type', LeaveCreditType::Correction->value);
+            })
             ->with('employee.user:id,name')
             ->orderBy('id')
             ->get();

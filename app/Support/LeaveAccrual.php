@@ -51,6 +51,34 @@ class LeaveAccrual
     }
 
     /**
+     * What a given month actually grants.
+     *
+     * Flat: every month is worth the rate the screens promise -- 0.83 -- and
+     * nothing about the employee changes it. The figure used to be the gap
+     * between a running target and whatever the accrual clock happened to
+     * hold, which meant a clock left slightly off by an older schedule paid
+     * out 0.80 or 0.84 under a header that said 0.83. A month is a month.
+     *
+     * The final month is the exception, and the only one: eleven months at
+     * 0.83 come to 9.13, so December grants the 0.87 that lands the year on
+     * exactly the annual entitlement.
+     */
+    public static function grantForMonth(int $month): float
+    {
+        $months = max(1, (int) config('leave.accrual_months', 12));
+
+        if ($month < $months) {
+            return self::monthlyRate();
+        }
+
+        return round(
+            round((float) config('leave.annual_entitlement', 10), 2)
+                - self::monthlyRate() * ($months - 1),
+            2,
+        );
+    }
+
+    /**
      * The month an accrual run pays for: the one that has just ended.
      *
      * Credits are earned by working the month, so nothing is owed for a month
@@ -120,46 +148,58 @@ class LeaveAccrual
     }
 
     /**
-     * Bring an employee's accrual up to the target for the given period,
-     * posting the difference to their ledger.
+     * Grant an employee this period's leave credit.
      *
      * The period is a month that has ended -- see currentPeriod(). $year is
      * the period's year, not necessarily the current one: the run on 1 January
      * pays for the December behind it and must not reset the clock before
      * granting it.
      *
-     * Returns the credit posted, or null when they are already caught up --
-     * which is what makes running the command twice in a month harmless.
+     * The grant is flat, and what makes running the command twice in a month
+     * harmless is the ledger, not arithmetic: a period already carrying an
+     * accrual that has not been reversed is simply skipped. Comparing a clock
+     * against a target used to serve that purpose, but it also meant anybody
+     * whose clock had drifted got the drift paid out as their month.
+     *
+     * Returns the credit posted, or null when the period is already paid.
      */
     public static function accrue(Employee $employee, int $year, int $month): ?LeaveCredit
     {
         return DB::transaction(function () use ($employee, $year, $month): ?LeaveCredit {
+            $period = Carbon::create($year, $month, 1);
+            // The last day of the month earned -- the day the credit was
+            // finished being worked for. The run happens the morning after,
+            // so this is always a date that has already passed.
+            $effectiveDate = $period->endOfMonth()->toDateString();
+
+            $alreadyPaid = $employee->leaveCredits()
+                ->where('type', LeaveCreditType::Accrual)
+                ->whereDate('effective_date', $effectiveDate)
+                ->notReversed()
+                ->exists();
+
+            if ($alreadyPaid) {
+                return null;
+            }
+
             if ($employee->leave_accrual_year !== $year) {
                 $employee->leave_accrual_year = $year;
                 $employee->leave_accrued_ytd = 0;
                 $employee->save();
             }
 
-            $target = self::targetForMonth($month);
-            $delta = round($target - (float) $employee->leave_accrued_ytd, 2);
+            $grant = self::grantForMonth($month);
 
-            if ($delta <= 0) {
-                return null;
-            }
-
-            $employee->forceFill(['leave_accrued_ytd' => $target])->save();
-
-            $period = Carbon::create($year, $month, 1);
+            $employee->forceFill([
+                'leave_accrued_ytd' => round((float) $employee->leave_accrued_ytd + $grant, 2),
+            ])->save();
 
             return LeaveLedger::post(
                 $employee,
                 LeaveCreditType::Accrual,
-                $delta,
+                $grant,
                 note: __('Monthly accrual for :period', ['period' => $period->format('F Y')]),
-                // The last day of the month earned -- the day the credit was
-                // finished being worked for. The run happens the morning after,
-                // so this is always a date that has already passed.
-                effectiveDate: $period->endOfMonth()->toDateString(),
+                effectiveDate: $effectiveDate,
             );
         });
     }

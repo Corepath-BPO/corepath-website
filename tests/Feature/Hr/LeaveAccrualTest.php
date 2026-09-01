@@ -6,6 +6,7 @@ use App\Models\Employee;
 use App\Models\LeaveCredit;
 use App\Models\User;
 use App\Support\LeaveAccrual;
+use App\Support\LeaveLedger;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 use Inertia\Testing\AssertableInertia;
@@ -55,10 +56,10 @@ test('running the accrual command grants the month that has just ended', functio
     $this->artisan('leave:accrue-credits')->assertSuccessful();
 
     $employee->refresh();
-    // Running on 1 June pays for May: five months earned, 4.15, and nothing
-    // accrued yet, so the balance gains all of it.
-    expect($employee->leave_balance)->toBe(6.15);
-    expect($employee->leave_accrued_ytd)->toBe(4.15);
+    // Running on 1 June pays for May, and a month is a flat 0.83 -- the run
+    // grants the month it is paying for, never a catch-up for months behind.
+    expect($employee->leave_balance)->toBe(2.83);
+    expect($employee->leave_accrued_ytd)->toBe(0.83);
 
     Carbon::setTestNow();
 });
@@ -123,7 +124,8 @@ test('accrual never double-grants within the same month', function () {
     $this->artisan('leave:accrue-credits')->assertSuccessful();
     $this->artisan('leave:accrue-credits')->assertSuccessful();
 
-    expect($employee->fresh()->leave_balance)->toBe(4.15);
+    // The ledger is what makes the second run harmless: May is already paid.
+    expect($employee->fresh()->leave_balance)->toBe(0.83);
     expect(LeaveCredit::query()->where('employee_id', $employee->id)->count())->toBe(1);
 
     Carbon::setTestNow();
@@ -285,6 +287,87 @@ test('a new staff member is created already caught up so accrual does not lump r
     // Running accrual the same month grants nothing extra.
     $this->artisan('leave:accrue-credits')->assertSuccessful();
     expect($employee->fresh()->leave_balance)->toBe(3.0);
+
+    Carbon::setTestNow();
+});
+
+test('a drifted accrual clock still grants exactly the monthly rate', function () {
+    Carbon::setTestNow('2026-09-01 00:30:00');
+
+    // 6.70 is the shape of a real production clock: 6.67 rounded by the
+    // one-decimal column this schedule used to live in. Measuring the grant
+    // against a target turned that stale 0.03 into a month worth 0.80.
+    $employee = Employee::factory()->create([
+        'employment_status' => EmploymentStatus::Active,
+        'leave_balance' => 0.90,
+        'leave_accrued_ytd' => 6.70,
+        'leave_accrual_year' => 2026,
+    ]);
+
+    $this->artisan('leave:accrue-credits')->assertSuccessful();
+
+    $credit = LeaveCredit::query()->where('employee_id', $employee->id)->latest('id')->first();
+
+    expect((float) $credit->days)->toBe(0.83);
+    expect($credit->note)->toBe('Monthly accrual for August 2026');
+    expect((float) $employee->fresh()->leave_balance)->toBe(1.73);
+
+    Carbon::setTestNow();
+});
+
+test('december grants the true-up that lands the year on the entitlement', function () {
+    Carbon::setTestNow('2027-01-01 00:30:00');
+
+    $employee = Employee::factory()->create([
+        'employment_status' => EmploymentStatus::Active,
+        'leave_balance' => 0,
+        'leave_accrued_ytd' => 9.13,
+        'leave_accrual_year' => 2026,
+    ]);
+
+    $this->artisan('leave:accrue-credits')->assertSuccessful();
+
+    $credit = LeaveCredit::query()->where('employee_id', $employee->id)->latest('id')->first();
+
+    // Eleven months at 0.83 leave 0.87 to reach exactly 10.00.
+    expect((float) $credit->days)->toBe(0.87);
+    expect($credit->note)->toBe('Monthly accrual for December 2026');
+    expect($credit->effective_date->toDateString())->toBe('2026-12-31');
+
+    Carbon::setTestNow();
+});
+
+test('a reversed accrual lets the period be granted again', function () {
+    Carbon::setTestNow('2026-09-01 00:30:00');
+
+    $employee = Employee::factory()->create([
+        'employment_status' => EmploymentStatus::Active,
+        'leave_balance' => 0,
+        'leave_accrued_ytd' => 0,
+        'leave_accrual_year' => 2026,
+    ]);
+
+    $this->artisan('leave:accrue-credits')->assertSuccessful();
+    $granted = LeaveCredit::query()->where('employee_id', $employee->id)->latest('id')->first();
+
+    // A correction pointing at the accrual undoes it, so August is unpaid
+    // again and the next run may grant it. Without this the guard would read
+    // a movement that no longer stands. Posted the way the correction command
+    // posts it -- source_type is not fillable, so a factory would drop it.
+    LeaveLedger::post(
+        $employee,
+        LeaveCreditType::Correction,
+        -0.83,
+        note: 'Reversal',
+        source: $granted,
+    );
+
+    $this->artisan('leave:accrue-credits')->assertSuccessful();
+
+    expect(LeaveCredit::query()
+        ->where('employee_id', $employee->id)
+        ->where('type', LeaveCreditType::Accrual)
+        ->count())->toBe(2);
 
     Carbon::setTestNow();
 });

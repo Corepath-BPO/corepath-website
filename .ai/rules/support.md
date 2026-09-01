@@ -17,3 +17,12 @@ The one deliberate exception is the gated checklist form. It runs even when the 
 A run pays for the month that has **ended**, never the one it is standing in — credits are earned by working the month. `LeaveAccrual::currentPeriod()` is that month, and everything that reads the clock (the command, the realign command, new-hire seeding, the HR target figure) must go through it. The row is dated the last day of the month earned, so the 1st-of-month run always writes a date already in the past. The run on 1 January pays for the previous December: pass the **period's** year to `accrue()`, or the clock resets before December's true-up is granted.
 
 Changing the schedule strands every `employees.leave_accrued_ytd` on the old one, and the next run then grants the gap as one uneven month. Run `leave:realign-accrual` (dry-run first) after any change here.
+
+## Accrual grants a flat month; the ledger, not arithmetic, prevents double-granting
+`accrue()` grants `grantForMonth()` outright -- a flat `monthlyRate()` (0.83) for months 1-11, and for the final month the remainder that lands the year on exactly `leave.annual_entitlement` (0.87 in December, so the year totals 10.00).
+
+It no longer grants `target - leave_accrued_ytd`. That delta paid out clock drift as if it were the month: staff carrying 6.70 (6.67 rounded by the `decimal(5,1)` column that predates migration `2026_08_10_212806`) were credited 0.80 under a header promising 0.83. A month is a month, whatever the clock says.
+
+Rerunning in the same month is harmless because the ledger is checked, not the clock: an Accrual dated that period's `endOfMonth()` and not reversed means the period is paid. Use `LeaveCredit::notReversed()` -- a reversal is a Correction whose `source` points at the row it undoes, and the original row is never deleted, so anything asking "did this already happen?" must discount it. `leave_accrued_ytd` now just accumulates the grants.
+
+Consequence: a run that is missed is NOT back-paid. Each run grants one period only, so a scheduler outage spanning a month-end needs that month granted deliberately.
