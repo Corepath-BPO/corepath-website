@@ -7,6 +7,7 @@ use App\Models\LeaveCredit;
 use App\Models\LeaveRequest;
 use App\Models\User;
 use App\Support\LeaveCreditPayload;
+use App\Support\LeaveLedger;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);
@@ -276,30 +277,41 @@ test('an approved leave cannot be flipped to rejected, which would strand its de
     expect($employee->fresh()->leave_balance)->toBe(7.0);
 });
 
-test('an employee history reads newest first, whatever order the rows were posted', function () {
-    $employee = Employee::factory()->create(['leave_balance' => 0.90]);
+test('an employee history chains its balances, backdated rows included', function () {
+    $employee = Employee::factory()->create(['leave_balance' => 0]);
 
-    // Posted out of order on purpose, which is what actually happened: an
-    // accrual dated to a month end, then a reversal of it recorded later but
-    // dated earlier. Without an explicit ORDER BY the rows came back in
-    // storage order and the history read as a shuffled list.
-    LeaveCredit::factory()->create([
-        'employee_id' => $employee->id,
-        'type' => LeaveCreditType::Opening,
-        'effective_date' => '2026-08-10',
-    ]);
-    LeaveCredit::factory()->create([
-        'employee_id' => $employee->id,
-        'type' => LeaveCreditType::Accrual,
-        'effective_date' => '2026-09-30',
-    ]);
-    LeaveCredit::factory()->create([
-        'employee_id' => $employee->id,
-        'type' => LeaveCreditType::Correction,
-        'effective_date' => '2026-09-01',
-    ]);
+    // The real shape of the problem: an accrual and its reversal posted last
+    // week and dated to a month end, then a sick day recorded today but dated
+    // to 31 August. Sorted by effective date the sick day falls below the
+    // pair, and the top row reports a balance the employee does not have.
+    LeaveLedger::post($employee, LeaveCreditType::Opening, 0.90, effectiveDate: '2026-08-10');
+    $accrual = LeaveLedger::post($employee, LeaveCreditType::Accrual, 0.80, effectiveDate: '2026-09-30');
+    LeaveLedger::post($employee, LeaveCreditType::Correction, -0.80, source: $accrual, effectiveDate: '2026-09-30');
+    LeaveLedger::post($employee, LeaveCreditType::LeaveTaken, -0.90, effectiveDate: '2026-08-31');
 
-    $dates = collect(LeaveCreditPayload::forEmployee($employee))->pluck('effective_date')->all();
+    $rows = LeaveCreditPayload::forEmployee($employee->fresh());
 
-    expect($dates)->toBe(['2026-09-30', '2026-09-01', '2026-08-10']);
+    // The top row is the balance as it stands.
+    expect($rows[0]['balance_after'])->toBe((float) $employee->fresh()->leave_balance);
+    expect($rows[0]['balance_after'])->toBe(0.0);
+
+    // And every row hands its opening figure to the one above it.
+    foreach (array_slice($rows, 0, -1) as $index => $row) {
+        expect($row['balance_before'])->toBe($rows[$index + 1]['balance_after']);
+    }
+});
+
+test('no credit is dated later than the day it was written', function () {
+    $employee = Employee::factory()->create(['leave_balance' => 0]);
+
+    // A credit is earned by working the month, so it cannot be dated to a day
+    // that has not arrived. The September 2026 run stamped every row 30
+    // September while it was still August.
+    LeaveLedger::post($employee, LeaveCreditType::Accrual, 0.83, effectiveDate: '2026-08-31');
+
+    $offenders = LeaveCredit::query()
+        ->whereRaw('effective_date > DATE(created_at)')
+        ->count();
+
+    expect($offenders)->toBe(0);
 });

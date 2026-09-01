@@ -27,13 +27,24 @@ class LeaveCreditPayload
         return self::collection(
             $employee->leaveCredits()
                 ->with('recordedBy:id,name')
-                // Newest first, and explicitly: without an ORDER BY the rows
-                // arrive in whatever order the storage engine hands back, so
-                // the history read as a shuffled list and the limit dropped an
-                // arbitrary hundred rather than the oldest ones. Tie-broken on
-                // id because several movements can share an effective date --
-                // an accrual and the correction that reverses it, for one.
-                ->orderByDesc('effective_date')
+                // Posting order, newest first -- not effective date.
+                //
+                // balance_before and balance_after are read and written as
+                // each movement is posted, so they only chain in the order
+                // they were posted. Sorting by effective date breaks that the
+                // moment anything is backdated: a sick day recorded today for
+                // 31 August sorts below an accrual posted last week, and the
+                // topmost row then reports a balance the employee does not
+                // have. Chrisbel Albinda's history opened on 0.90 against a
+                // real balance of 0.00.
+                //
+                // In posting order every row's "before" is the row below's
+                // "after", the top row is the balance as it stands, and each
+                // row still shows the date it belongs to.
+                //
+                // reorder() because the relation itself sorts by effective
+                // date, and adding to that only makes id the tie-break.
+                ->reorder()
                 ->orderByDesc('id')
                 ->limit($limit)
                 ->get()
