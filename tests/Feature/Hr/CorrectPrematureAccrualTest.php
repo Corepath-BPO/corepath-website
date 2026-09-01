@@ -51,6 +51,9 @@ test('it reverses an accrual dated to a month that has not ended', function () {
 
     expect((float) $reversal->days)->toBe(-0.80);
     expect($reversal->note)->toContain('September 2026');
+    // Dated to the row it undoes, not to today: a history sorted by date
+    // otherwise puts the reversal above the accrual it reverses.
+    expect($reversal->effective_date->toDateString())->toBe('2026-09-30');
     expect((float) $employee->fresh()->leave_balance)->toBe(0.90);
 
     Carbon::setTestNow();

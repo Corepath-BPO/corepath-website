@@ -122,6 +122,11 @@ class CorrectPrematureAccrual extends Command
                         'note' => $credit->note,
                     ]),
                     source: $credit,
+                    // The date of the row being undone, not today. A history
+                    // sorted by effective date otherwise shows the reversal
+                    // above the accrual it reverses, with the two balance
+                    // columns contradicting each other.
+                    effectiveDate: $credit->effective_date->toDateString(),
                 );
 
                 $employee->forceFill([
