@@ -151,15 +151,7 @@ class LeaveAccrual
      */
     private static function isPaidFor(Employee $employee, int $year, int $month): bool
     {
-        $effectiveDate = Carbon::create($year, $month, 1)->endOfMonth()->toDateString();
-
-        $inLedger = $employee->leaveCredits()
-            ->where('type', LeaveCreditType::Accrual)
-            ->whereDate('effective_date', $effectiveDate)
-            ->notReversed()
-            ->exists();
-
-        if ($inLedger) {
+        if (self::hasLedgerAccrualFor($employee, $year, $month)) {
             return true;
         }
 
@@ -197,35 +189,94 @@ class LeaveAccrual
     public static function accrue(Employee $employee, int $year, int $month): ?LeaveCredit
     {
         return DB::transaction(function () use ($employee, $year, $month): ?LeaveCredit {
-            $period = Carbon::create($year, $month, 1);
-            // The last day of the month earned -- the day the credit was
-            // finished being worked for. The run happens the morning after,
-            // so this is always a date that has already passed.
-            $effectiveDate = $period->endOfMonth()->toDateString();
-
             if (self::isPaidFor($employee, $year, $month)) {
                 return null;
             }
 
-            if ($employee->leave_accrual_year !== $year) {
-                $employee->leave_accrual_year = $year;
-                $employee->leave_accrued_ytd = 0;
-                $employee->save();
-            }
-
-            $grant = self::grantForMonth($month);
-
-            $employee->forceFill([
-                'leave_accrued_ytd' => round((float) $employee->leave_accrued_ytd + $grant, 2),
-            ])->save();
-
-            return LeaveLedger::post(
-                $employee,
-                LeaveCreditType::Accrual,
-                $grant,
-                note: __('Monthly accrual for :period', ['period' => $period->format('F Y')]),
-                effectiveDate: $effectiveDate,
-            );
+            return self::post($employee, $year, $month, advanceClock: true);
         });
+    }
+
+    /**
+     * Post a month the schedule never recorded.
+     *
+     * For repairing history by hand, which the scheduled run deliberately
+     * will not do: it grants one period, so a month lost to an outage or to a
+     * clock wound past it stays lost until somebody grants it on purpose.
+     *
+     * Unlike accrue() this ignores the clock, because a clock already reading
+     * past the month is exactly the situation being repaired -- as it was
+     * after the September 2026 reversal, which wound every clock back to
+     * August's target and so marked August paid without a ledger row to show
+     * for it.
+     *
+     * The clock is reconciled rather than advanced. Adding the grant on top
+     * would push it past the month it stands for and swallow the next one:
+     * a clock reading 6.64 for August, advanced by 0.83, reads 7.47 -- which
+     * is September's target, and September would then be skipped.
+     *
+     * The ledger still guards it, so running it twice grants nothing twice.
+     */
+    public static function backfill(Employee $employee, int $year, int $month): ?LeaveCredit
+    {
+        return DB::transaction(function () use ($employee, $year, $month): ?LeaveCredit {
+            return self::post($employee, $year, $month, advanceClock: false);
+        });
+    }
+
+    /**
+     * Whether the ledger already carries an unreversed accrual for the month.
+     */
+    public static function hasLedgerAccrualFor(Employee $employee, int $year, int $month): bool
+    {
+        return $employee->leaveCredits()
+            ->where('type', LeaveCreditType::Accrual)
+            ->whereDate('effective_date', Carbon::create($year, $month, 1)->endOfMonth()->toDateString())
+            ->notReversed()
+            ->exists();
+    }
+
+    /**
+     * Write the month's credit and move the clock with it.
+     *
+     * $advanceClock says which of the two meanings the clock takes here.
+     * A scheduled run adds the grant, because it is paying the next month in
+     * sequence. A backfill lifts it only as far as the month's own target,
+     * because the clock had already counted that month -- the row is what was
+     * missing, not the entitlement.
+     */
+    private static function post(Employee $employee, int $year, int $month, bool $advanceClock): ?LeaveCredit
+    {
+        if (self::hasLedgerAccrualFor($employee, $year, $month)) {
+            return null;
+        }
+
+        if ($employee->leave_accrual_year !== $year) {
+            $employee->leave_accrual_year = $year;
+            $employee->leave_accrued_ytd = 0;
+            $employee->save();
+        }
+
+        $grant = self::grantForMonth($month);
+        $clock = round((float) $employee->leave_accrued_ytd, 2);
+
+        $employee->forceFill([
+            'leave_accrued_ytd' => $advanceClock
+                ? round($clock + $grant, 2)
+                : max($clock, self::targetForMonth($month)),
+        ])->save();
+
+        $period = Carbon::create($year, $month, 1);
+
+        return LeaveLedger::post(
+            $employee,
+            LeaveCreditType::Accrual,
+            $grant,
+            note: __('Monthly accrual for :period', ['period' => $period->format('F Y')]),
+            // The last day of the month earned -- the day the credit was
+            // finished being worked for. The run happens the morning after,
+            // so this is always a date that has already passed.
+            effectiveDate: $period->endOfMonth()->toDateString(),
+        );
     }
 }
