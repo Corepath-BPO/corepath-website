@@ -8,8 +8,10 @@ use App\Services\ResumeScreening\ClaudeResumeScreener;
 use App\Services\ResumeScreening\OpenAiResumeScreener;
 use App\Services\ResumeScreening\ResumeScreener;
 use Carbon\CarbonImmutable;
+use Illuminate\Foundation\Events\DiagnosingHealth;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
@@ -81,6 +83,28 @@ class AppServiceProvider extends ServiceProvider
         $this->configureDefaults();
         $this->registerMicrosoftGraphMailer();
         $this->registerInertiaErrorPages();
+        $this->registerHealthDiagnosis();
+    }
+
+    /**
+     * Teach /up to check the database before it answers.
+     *
+     * Without this the health route reports 200 as long as PHP can render a
+     * response, so it stayed green through four separate outages in which the
+     * bind mount to the host's MySQL socket had gone stale and every real page
+     * 500'd -- twice for over six hours, ending only when someone noticed. The
+     * database is the dependency every request already has: sessions, cache
+     * and the queue all run on it, so a health answer that ignores it is not
+     * describing whether the app can serve anyone.
+     *
+     * A throw here is what the route turns into a 500, and it is also what
+     * `app:health` reports to the containers that serve no HTTP.
+     */
+    protected function registerHealthDiagnosis(): void
+    {
+        Event::listen(DiagnosingHealth::class, function (): void {
+            DB::connection()->select('select 1');
+        });
     }
 
     /**

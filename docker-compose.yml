@@ -144,10 +144,16 @@ services:
     # The image's FastCGI health check does not apply -- this container runs no
     # FPM. --max-time makes the worker exit hourly; restart brings it back with
     # freshly loaded code, so a dead worker is a genuine fault.
+    #
+    # pgrep alone is not enough: a worker that cannot reach MySQL keeps running
+    # and keeps reporting healthy while processing nothing, which is how the
+    # database outages of 2026-08-27 and 09-01 stayed invisible. app:health
+    # runs the same diagnosis /up runs. The timeout allows for booting the
+    # framework, which pinging a process did not.
     healthcheck:
-      test: ["CMD-SHELL", "pgrep -f 'queue:work' > /dev/null || exit 1"]
+      test: ["CMD-SHELL", "pgrep -f 'queue:work' > /dev/null && php artisan app:health > /dev/null 2>&1 || exit 1"]
       interval: 30s
-      timeout: 5s
+      timeout: 15s
       start_period: 20s
       retries: 3
 
@@ -171,10 +177,11 @@ services:
     networks:
       - internal
       - platform
+    # Process check plus the shared diagnosis -- see the note on `queue`.
     healthcheck:
-      test: ["CMD-SHELL", "pgrep -f 'schedule:work' > /dev/null || exit 1"]
+      test: ["CMD-SHELL", "pgrep -f 'schedule:work' > /dev/null && php artisan app:health > /dev/null 2>&1 || exit 1"]
       interval: 30s
-      timeout: 5s
+      timeout: 15s
       start_period: 20s
       retries: 3
 
