@@ -6,6 +6,7 @@ use App\Models\Employee;
 use App\Models\LeaveCredit;
 use App\Models\LeaveRequest;
 use App\Models\User;
+use App\Support\LeaveCreditPayload;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);
@@ -273,4 +274,32 @@ test('an approved leave cannot be flipped to rejected, which would strand its de
 
     expect($leave->fresh()->status)->toBe(LeaveStatus::Approved);
     expect($employee->fresh()->leave_balance)->toBe(7.0);
+});
+
+test('an employee history reads newest first, whatever order the rows were posted', function () {
+    $employee = Employee::factory()->create(['leave_balance' => 0.90]);
+
+    // Posted out of order on purpose, which is what actually happened: an
+    // accrual dated to a month end, then a reversal of it recorded later but
+    // dated earlier. Without an explicit ORDER BY the rows came back in
+    // storage order and the history read as a shuffled list.
+    LeaveCredit::factory()->create([
+        'employee_id' => $employee->id,
+        'type' => LeaveCreditType::Opening,
+        'effective_date' => '2026-08-10',
+    ]);
+    LeaveCredit::factory()->create([
+        'employee_id' => $employee->id,
+        'type' => LeaveCreditType::Accrual,
+        'effective_date' => '2026-09-30',
+    ]);
+    LeaveCredit::factory()->create([
+        'employee_id' => $employee->id,
+        'type' => LeaveCreditType::Correction,
+        'effective_date' => '2026-09-01',
+    ]);
+
+    $dates = collect(LeaveCreditPayload::forEmployee($employee))->pluck('effective_date')->all();
+
+    expect($dates)->toBe(['2026-09-30', '2026-09-01', '2026-08-10']);
 });

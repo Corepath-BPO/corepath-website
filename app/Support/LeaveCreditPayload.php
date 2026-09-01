@@ -25,7 +25,18 @@ class LeaveCreditPayload
         }
 
         return self::collection(
-            $employee->leaveCredits()->with('recordedBy:id,name')->limit($limit)->get()
+            $employee->leaveCredits()
+                ->with('recordedBy:id,name')
+                // Newest first, and explicitly: without an ORDER BY the rows
+                // arrive in whatever order the storage engine hands back, so
+                // the history read as a shuffled list and the limit dropped an
+                // arbitrary hundred rather than the oldest ones. Tie-broken on
+                // id because several movements can share an effective date --
+                // an accrual and the correction that reverses it, for one.
+                ->orderByDesc('effective_date')
+                ->orderByDesc('id')
+                ->limit($limit)
+                ->get()
         );
     }
 
