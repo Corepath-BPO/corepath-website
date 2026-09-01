@@ -11,11 +11,13 @@ use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\DB;
 use Laravel\Fortify\TwoFactorAuthenticatable;
 
 #[Fillable(['name', 'email', 'password', 'photo_path', 'author_title', 'author_bio', 'is_admin', 'module_access', 'role', 'must_change_password', 'onboarded_at'])]
@@ -79,6 +81,43 @@ class User extends Authenticatable
     public function isAdmin(): bool
     {
         return $this->is_admin === true;
+    }
+
+    /**
+     * Whether this account may read cash advance requests and rule on them.
+     *
+     * Read from config, never from module_access. Whoever administers
+     * accounts can grant themselves any module, so a module grant would let
+     * the person maintaining the accounts read what a colleague asked to
+     * borrow -- the exact disclosure this feature exists to prevent. An email
+     * in config cannot be granted from inside the application.
+     *
+     * Compared case-insensitively: an address is the same address whatever
+     * case it was typed in, and a mismatch here fails closed and silently.
+     */
+    public function isCashAdvanceApprover(): bool
+    {
+        $approvers = array_map('strtolower', (array) config('cash_advance.approvers', []));
+
+        return in_array(strtolower((string) $this->email), $approvers, true);
+    }
+
+    /**
+     * Everyone who may rule on cash advances, for addressing notifications.
+     *
+     * @return Collection<int, User>
+     */
+    public static function cashAdvanceApprovers(): Collection
+    {
+        $approvers = (array) config('cash_advance.approvers', []);
+
+        if ($approvers === []) {
+            return new Collection;
+        }
+
+        return static::query()
+            ->whereIn(DB::raw('LOWER(email)'), array_map('strtolower', $approvers))
+            ->get();
     }
 
     public function canAccessModule(Module|string $module): bool
@@ -225,6 +264,14 @@ class User extends Authenticatable
     public function leaveMonetizations(): HasMany
     {
         return $this->hasMany(LeaveMonetization::class);
+    }
+
+    /**
+     * @return HasMany<CashAdvance, $this>
+     */
+    public function cashAdvances(): HasMany
+    {
+        return $this->hasMany(CashAdvance::class);
     }
 
     /**

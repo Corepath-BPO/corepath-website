@@ -100,6 +100,8 @@ import * as announcementRoutes from '@/routes/announcements';
 import * as companyPolicies from '@/routes/company-policies';
 import * as disciplinaryRecords from '@/routes/disciplinary-records';
 import * as kpiReviews from '@/routes/kpi-reviews';
+import * as cashAdvanceApprovals from '@/routes/cash-advances/approvals';
+import * as cashAdvances from '@/routes/cash-advances';
 import * as leaveApprovals from '@/routes/leave-approvals';
 import * as leaves from '@/routes/leaves';
 import * as performanceEvaluations from '@/routes/performance-evaluations';
@@ -140,6 +142,14 @@ const supervisesStaff = computed<boolean>(
 
 const leaveApprovalsAwaitingMe = computed<number>(
     () => (page.props.leaveApprovalsAwaitingMe as number | undefined) ?? 0,
+);
+
+const reviewsCashAdvances = computed<boolean>(
+    () => (page.props.reviewsCashAdvances as boolean | undefined) ?? false,
+);
+
+const cashAdvancesAwaitingMe = computed<number>(
+    () => (page.props.cashAdvancesAwaitingMe as number | undefined) ?? 0,
 );
 
 const evaluationsAwaitingMe = computed<number>(
@@ -242,6 +252,25 @@ const personalNavGroups = computed<{ label: string; items: NavItem[] }[]>(
                 title: 'Leaves',
                 href: leaves.index(),
                 icon: CalendarDays,
+            });
+        }
+
+        // Cash advance sits with the staff member's own things, admin or not:
+        // everybody is paid, so everybody can ask.
+        timeAndLeave.push({
+            title: 'Cash Advance',
+            href: cashAdvances.index(),
+            icon: Banknote,
+        });
+
+        // Offered only to the named approvers. Being an administrator has no
+        // bearing on it -- see User::isCashAdvanceApprover().
+        if (reviewsCashAdvances.value) {
+            timeAndLeave.push({
+                title: 'Cash Advance Approvals',
+                href: cashAdvanceApprovals.index(),
+                icon: Banknote,
+                badge: cashAdvancesAwaitingMe.value || undefined,
             });
         }
 

@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\EnsureAdmin;
+use App\Http\Middleware\EnsureCashAdvanceApprover;
 use App\Http\Middleware\EnsureModuleAccess;
 use App\Http\Middleware\EnsureOnboarded;
 use App\Http\Middleware\HandleAppearance;
@@ -48,6 +49,7 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->alias([
             'admin' => EnsureAdmin::class,
+            'cash-advance-approver' => EnsureCashAdvanceApprover::class,
             'module' => EnsureModuleAccess::class,
             'onboarded' => EnsureOnboarded::class,
             'track.pageview' => TrackPageView::class,

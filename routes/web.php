@@ -52,6 +52,8 @@ use App\Http\Controllers\AssetRequestController;
 use App\Http\Controllers\BlogController;
 use App\Http\Controllers\CareerController as PublicCareerController;
 use App\Http\Controllers\CaseStudyController;
+use App\Http\Controllers\CashAdvanceApprovalController;
+use App\Http\Controllers\CashAdvanceController;
 use App\Http\Controllers\CommunityController;
 use App\Http\Controllers\CompanyPolicyController;
 use App\Http\Controllers\ConsultationController as PublicConsultationController;
@@ -241,6 +243,18 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('my/approvals', [LeaveApprovalController::class, 'index'])->name('leave-approvals.index');
         Route::post('my/approvals/{leaveRequest}/approve', [LeaveApprovalController::class, 'approve'])->name('leave-approvals.approve');
         Route::post('my/approvals/{leaveRequest}/reject', [LeaveApprovalController::class, 'reject'])->name('leave-approvals.reject');
+        // Cash advances. Staff ask here; the queue that answers them is gated
+        // by config, not by admin -- see EnsureCashAdvanceApprover.
+        Route::get('my/cash-advances', [CashAdvanceController::class, 'index'])->name('cash-advances.index');
+        Route::post('my/cash-advances', [CashAdvanceController::class, 'store'])->name('cash-advances.store');
+        Route::delete('my/cash-advances/{cashAdvance}', [CashAdvanceController::class, 'destroy'])->name('cash-advances.destroy');
+
+        Route::middleware('cash-advance-approver')->group(function (): void {
+            Route::get('my/cash-advance-approvals', [CashAdvanceApprovalController::class, 'index'])->name('cash-advances.approvals.index');
+            Route::post('my/cash-advance-approvals/{cashAdvance}/approve', [CashAdvanceApprovalController::class, 'approve'])->name('cash-advances.approvals.approve');
+            Route::post('my/cash-advance-approvals/{cashAdvance}/decline', [CashAdvanceApprovalController::class, 'decline'])->name('cash-advances.approvals.decline');
+        });
+
         Route::post('my/leave-monetizations', [LeaveMonetizationController::class, 'store'])->name('leave-monetizations.store');
         Route::get('my/leave-monetizations/{leaveMonetization}/form', LeaveMonetizationFormController::class)->name('leave-monetizations.form');
         Route::delete('my/leave-monetizations/{leaveMonetization}', [LeaveMonetizationController::class, 'destroy'])->name('leave-monetizations.destroy');

@@ -10,6 +10,7 @@ use App\Enums\LeaveStatus;
 use App\Enums\Module;
 use App\Models\AssetRequest;
 use App\Models\AttendanceChangeRequest;
+use App\Models\CashAdvance;
 use App\Models\EmployeeChangeRequest;
 use App\Models\JobApplication;
 use App\Models\LeaveMonetization;
@@ -75,6 +76,12 @@ class HandleInertiaRequests extends Middleware
             // Whether to offer the approvals screen at all, which is not the
             // same question as whether anything is waiting on it today.
             'supervisesStaff' => fn (): bool => $request->user()?->supervisesAnyone() ?? false,
+            // Whether to offer the cash advance queue. Deliberately not tied
+            // to admin: see User::isCashAdvanceApprover().
+            'reviewsCashAdvances' => fn (): bool => $request->user()?->isCashAdvanceApprover() ?? false,
+            'cashAdvancesAwaitingMe' => fn (): int => $request->user()?->isCashAdvanceApprover()
+                ? CashAdvance::query()->awaitingDecision()->count()
+                : 0,
             'leaveApprovalsAwaitingMe' => fn () => $this->leaveApprovalsAwaitingMe($request),
             'hrApprovals' => fn () => $this->hrApprovals($request),
             'pendingAgreements' => fn () => $this->pendingAgreements($request),
