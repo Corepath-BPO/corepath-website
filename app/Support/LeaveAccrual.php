@@ -129,11 +129,42 @@ class LeaveAccrual
 
         $period = self::currentPeriod();
 
-        $accrued = $employee->leave_accrual_year === $period->year
-            ? (float) $employee->leave_accrued_ytd
-            : 0.0;
+        return self::isPaidFor($employee, $period->year, $period->month)
+            ? 0.0
+            : self::grantForMonth($period->month);
+    }
 
-        return max(0.0, round(self::targetForMonth($period->month) - $accrued, 2));
+    /**
+     * Whether this employee has already been paid for the given month.
+     *
+     * Two ways to be paid, and both have to be asked. The ledger is the
+     * record: an accrual dated that month end which has not since been
+     * reversed. The clock covers what predates the ledger -- a new hire is
+     * seeded with the target for the months already gone so they do not earn
+     * for time before they arrived, and nothing about that appears as a
+     * credit. Asking the ledger alone hands every new joiner a month on their
+     * first day.
+     *
+     * Note this decides *whether* to pay, never *how much*: the grant is flat
+     * either way. Measuring the amount against the clock is what paid drift
+     * out as a month and produced 0.80 under a header promising 0.83.
+     */
+    private static function isPaidFor(Employee $employee, int $year, int $month): bool
+    {
+        $effectiveDate = Carbon::create($year, $month, 1)->endOfMonth()->toDateString();
+
+        $inLedger = $employee->leaveCredits()
+            ->where('type', LeaveCreditType::Accrual)
+            ->whereDate('effective_date', $effectiveDate)
+            ->notReversed()
+            ->exists();
+
+        if ($inLedger) {
+            return true;
+        }
+
+        return (int) $employee->leave_accrual_year === $year
+            && round((float) $employee->leave_accrued_ytd, 2) >= self::targetForMonth($month);
     }
 
     /**
@@ -172,13 +203,7 @@ class LeaveAccrual
             // so this is always a date that has already passed.
             $effectiveDate = $period->endOfMonth()->toDateString();
 
-            $alreadyPaid = $employee->leaveCredits()
-                ->where('type', LeaveCreditType::Accrual)
-                ->whereDate('effective_date', $effectiveDate)
-                ->notReversed()
-                ->exists();
-
-            if ($alreadyPaid) {
+            if (self::isPaidFor($employee, $year, $month)) {
                 return null;
             }
 

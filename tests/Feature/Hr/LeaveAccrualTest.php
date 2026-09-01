@@ -198,13 +198,15 @@ test('an employee still on last year clock is reported as owed the whole prorate
         'leave_accrual_year' => 2025,
     ]);
 
-    // The accrual run resets the figure before granting, so the whole of
-    // July's target is still owed even though the stale clock reads 10.
-    expect(LeaveAccrual::pendingFor($employee))->toBe(5.81);
+    // The run resets the stale 2025 figure before granting. What lands is one
+    // month, not the year behind them: months nobody granted are not back-paid
+    // by the next run, they are granted deliberately.
+    expect(LeaveAccrual::pendingFor($employee))->toBe(0.83);
 
     $this->artisan('leave:accrue-credits')->assertSuccessful();
 
-    expect($employee->fresh()->leave_balance)->toBe(5.81);
+    expect($employee->fresh()->leave_balance)->toBe(0.83);
+    // July is now in the ledger, so nothing further is owed for it.
     expect(LeaveAccrual::pendingFor($employee->fresh()))->toBe(0.0);
 
     Carbon::setTestNow();
@@ -292,7 +294,9 @@ test('a new staff member is created already caught up so accrual does not lump r
 });
 
 test('a drifted accrual clock still grants exactly the monthly rate', function () {
-    Carbon::setTestNow('2026-09-01 00:30:00');
+    // October, so the period is September: the clock reads 6.70, past
+    // August's 6.64 but short of September's 7.47, so the month is unpaid.
+    Carbon::setTestNow('2026-10-01 00:30:00');
 
     // 6.70 is the shape of a real production clock: 6.67 rounded by the
     // one-decimal column this schedule used to live in. Measuring the grant
@@ -309,7 +313,7 @@ test('a drifted accrual clock still grants exactly the monthly rate', function (
     $credit = LeaveCredit::query()->where('employee_id', $employee->id)->latest('id')->first();
 
     expect((float) $credit->days)->toBe(0.83);
-    expect($credit->note)->toBe('Monthly accrual for August 2026');
+    expect($credit->note)->toBe('Monthly accrual for September 2026');
     expect((float) $employee->fresh()->leave_balance)->toBe(1.73);
 
     Carbon::setTestNow();
@@ -354,8 +358,12 @@ test('a reversed accrual lets the period be granted again', function () {
     // again and the next run may grant it. Without this the guard would read
     // a movement that no longer stands. Posted the way the correction command
     // posts it -- source_type is not fillable, so a factory would drop it.
+    // fresh(): the command wrote 0.83 straight to the database, so the model
+    // still held here reads a balance of 0. Posting against that stale figure
+    // floors the movement to nothing and post() returns null, leaving no
+    // reversal at all -- and the period looking paid.
     LeaveLedger::post(
-        $employee,
+        $employee->fresh(),
         LeaveCreditType::Correction,
         -0.83,
         note: 'Reversal',

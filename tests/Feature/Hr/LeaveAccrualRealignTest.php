@@ -136,10 +136,11 @@ test('staff who have genuinely not accrued yet are left to the accrual command',
     expect($employee->fresh()->leave_balance)->toBe(0.0);
     expect(LeaveCredit::query()->count())->toBe(0);
 
-    // The accrual command still grants it, once, under its own label.
+    // The accrual command still grants it, once, under its own label -- one
+    // month at the flat rate, not the months nobody granted before it.
     $this->artisan('leave:accrue-credits')->assertSuccessful();
 
-    expect($employee->fresh()->leave_balance)->toBe(5.81);
+    expect($employee->fresh()->leave_balance)->toBe(0.83);
     expect(LeaveCredit::query()->latest('id')->first()->type)->toBe(LeaveCreditType::Accrual);
 });
 
