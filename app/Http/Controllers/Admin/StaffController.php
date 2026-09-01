@@ -610,26 +610,20 @@ class StaffController extends Controller
         return back();
     }
 
-    public function destroy(Employee $employee): RedirectResponse
-    {
-        $employee->user->delete();
-
-        Inertia::flash('toast', [
-            'type' => 'success',
-            'message' => __('Staff member removed.'),
-        ]);
-
-        return to_route('admin.staff.index');
-    }
-
     /**
      * Take someone off the staff list without touching their account.
      *
-     * The counterpart to destroy(), which deletes the user and is right for
-     * somebody who should never have had an account at all. This is for the
-     * opposite mistake: the account is correct and the employee record is not
-     * -- a director added through the staff screen when /admin/users was the
-     * door they should have come through.
+     * The only removal this screen offers. It used to sit beside a Remove
+     * action that deleted the user outright, cascading away the employee row,
+     * their leave ledger and everything hanging off the account -- with no
+     * soft delete to undo it. On 2026-09-01 somebody used it meaning this,
+     * and the account came back only because MySQL's binlog still held the
+     * row. Deleting an account is a real thing to want, rarely, and it lives
+     * on /admin/users where it reads as what it is.
+     *
+     * This is for the ordinary mistake: the account is correct and the
+     * employee record is not -- a director added through the staff screen
+     * when /admin/users was the door they should have come through.
      *
      * A user with no employee record is an ordinary state here, not a broken
      * one: it is how every account created under /admin/users exists. The 201

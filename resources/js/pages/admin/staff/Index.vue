@@ -1,9 +1,8 @@
 <script setup lang="ts">
-import { Head, Link, router, useForm } from '@inertiajs/vue3';
-import { Eye, IdCard, Pencil, Plus, Trash2 } from 'lucide-vue-next';
+import { Head, Link, useForm } from '@inertiajs/vue3';
+import { Eye, IdCard, Pencil, Plus } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 import {
-    destroy,
     store,
     update,
 } from '@/actions/App/Http/Controllers/Admin/StaffController';
@@ -31,12 +30,9 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
-import { useConfirm } from '@/composables/useConfirm';
 import { formatCredits } from '@/lib/leave-credits';
 import { dashboard } from '@/routes';
 import * as adminStaff from '@/routes/admin/staff';
-
-const { confirm } = useConfirm();
 
 type Staff = {
     id: number;
@@ -152,20 +148,6 @@ const submit = () => {
     }
 
     form.post(store.url(), { preserveScroll: true, onSuccess });
-};
-
-const remove = async (member: Staff) => {
-    const ok = await confirm({
-        title: 'Remove staff member?',
-        message: `Remove ${member.name}? This permanently deletes their account and all records.`,
-        confirmLabel: 'Remove',
-    });
-
-    if (!ok) {
-        return;
-    }
-
-    router.delete(destroy.url(member.id), { preserveScroll: true });
 };
 
 const statusTone = (status: string) => {
@@ -312,14 +294,6 @@ defineOptions({
                                     @click="openEdit(member)"
                                 >
                                     <Pencil class="h-4 w-4" />
-                                </Button>
-                                <Button
-                                    type="button"
-                                    variant="destructive"
-                                    size="sm"
-                                    @click="remove(member)"
-                                >
-                                    <Trash2 class="h-4 w-4" />
                                 </Button>
                             </div>
                         </td>

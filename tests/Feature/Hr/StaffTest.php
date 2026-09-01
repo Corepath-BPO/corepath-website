@@ -10,6 +10,7 @@ use App\Models\User;
 use App\Notifications\StaffWelcomeNotification;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
 
 uses(RefreshDatabase::class);
@@ -77,17 +78,13 @@ test('admin can update a staff member', function () {
         ->and($employee->fresh()->employment_status->value)->toBe('inactive');
 });
 
-test('deleting a staff member removes their user account', function () {
-    $admin = User::factory()->admin()->create();
-    $employee = Employee::factory()->create();
-    $userId = $employee->user_id;
-
-    $this->actingAs($admin)
-        ->delete(route('admin.staff.destroy', $employee))
-        ->assertRedirect(route('admin.staff.index'));
-
-    expect(User::find($userId))->toBeNull()
-        ->and(Employee::find($employee->id))->toBeNull();
+/**
+ * The staff list used to offer a Remove that deleted the account outright,
+ * cascading the employee row and the leave ledger with it, and users have no
+ * soft delete to undo it with. Account deletion lives on /admin/users now.
+ */
+test('the staff screen offers no route that deletes an account', function () {
+    expect(Route::has('admin.staff.destroy'))->toBeFalse();
 });
 
 test('removing someone from the staff list keeps their account', function () {
