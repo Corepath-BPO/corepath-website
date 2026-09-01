@@ -23,7 +23,6 @@ class LeaveCreditController extends Controller
     {
         $employees = Employee::query()
             ->with(['user:id,name,photo_path', 'department:id,name'])
-            ->withMax('leaveCredits as last_movement_at', 'effective_date')
             ->get()
             ->sortBy(fn (Employee $employee): string => (string) $employee->user?->name)
             ->values();
@@ -39,7 +38,6 @@ class LeaveCreditController extends Controller
                 'leave_balance' => (float) $employee->leave_balance,
                 'accrued_ytd' => (float) $employee->leave_accrued_ytd,
                 'accrual_year' => $employee->leave_accrual_year,
-                'last_movement_at' => $employee->last_movement_at,
             ])->all(),
             'recentActivity' => LeaveCreditPayload::collection(
                 LeaveCredit::query()

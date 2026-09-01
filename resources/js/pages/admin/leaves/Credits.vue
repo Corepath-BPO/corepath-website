@@ -12,7 +12,7 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { formatCredits, formatLedgerDate } from '@/lib/leave-credits';
+import { formatCredits } from '@/lib/leave-credits';
 import { dashboard } from '@/routes';
 import * as adminLeaveCredits from '@/routes/admin/leave-credits';
 import * as adminStaff from '@/routes/admin/staff';
@@ -28,7 +28,6 @@ type CreditRow = {
     leave_balance: number;
     accrued_ytd: number;
     accrual_year: number | null;
-    last_movement_at: string | null;
 };
 
 const props = defineProps<{
@@ -80,15 +79,6 @@ const totalOutstanding = computed(() =>
 const accruedThisYear = computed(() =>
     props.staff.reduce((sum, row) => sum + row.accrued_ytd, 0),
 );
-
-/**
- * Someone whose accrual is behind the prorated target has stopped earning --
- * usually because they went inactive part-way through the year. Worth naming
- * on the row rather than leaving HR to compare two numbers by eye.
- */
-const isBehindAccrual = (row: CreditRow): boolean =>
-    row.employment_status === 'active' &&
-    row.accrued_ytd + 0.001 < props.policy.target_ytd;
 </script>
 
 <template>
@@ -193,12 +183,6 @@ const isBehindAccrual = (row: CreditRow): boolean =>
                                     Balance
                                 </th>
                                 <th class="px-5 py-3 text-right font-semibold">
-                                    Accrued YTD
-                                </th>
-                                <th class="px-5 py-3 text-left font-semibold">
-                                    Last movement
-                                </th>
-                                <th class="px-5 py-3 text-right font-semibold">
                                     Actions
                                 </th>
                             </tr>
@@ -236,29 +220,6 @@ const isBehindAccrual = (row: CreditRow): boolean =>
                                     class="px-5 py-3 text-right font-semibold tabular-nums"
                                 >
                                     {{ formatCredits(row.leave_balance) }}
-                                </td>
-                                <td
-                                    class="px-5 py-3 text-right whitespace-nowrap tabular-nums"
-                                >
-                                    {{ formatCredits(row.accrued_ytd) }}
-                                    <Badge
-                                        v-if="isBehindAccrual(row)"
-                                        variant="outline"
-                                        class="ml-1"
-                                    >
-                                        behind
-                                    </Badge>
-                                </td>
-                                <td
-                                    class="px-5 py-3 whitespace-nowrap text-muted-foreground"
-                                >
-                                    {{
-                                        row.last_movement_at
-                                            ? formatLedgerDate(
-                                                  row.last_movement_at,
-                                              )
-                                            : 'Never'
-                                    }}
                                 </td>
                                 <td class="px-5 py-3 text-right">
                                     <Button

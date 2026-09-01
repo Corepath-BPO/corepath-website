@@ -204,6 +204,10 @@ test('the credits page lists every balance and the recent movements', function (
         ->assertInertia(fn ($page) => $page
             ->component('admin/leaves/Credits')
             ->where('staff.0.leave_balance', 4.17)
+            // The table dropped its "Last movement" column, and with it the
+            // withMax subquery that fed it -- an aggregate on every row is not
+            // worth paying for once nothing renders it.
+            ->missing('staff.0.last_movement_at')
             ->has('recentActivity', 1)
             ->has('adjustmentTypes', 3)
             ->where('policy.monthly_rate', 0.83)
