@@ -85,9 +85,36 @@ test('guests cannot read the handbook', function () {
     $this->get(route('company-policies.show', $policy))->assertRedirect(route('login'));
 });
 
-test('staff can download an attachment of a published policy', function () {
+test('staff have no route that downloads a policy attachment', function () {
     Storage::fake('local');
     $staff = User::factory()->staff()->create();
+
+    $policy = CompanyPolicy::factory()->create();
+    Storage::disk('local')->put('company-policies/handbook.pdf', 'the handbook');
+
+    $attachment = CompanyPolicyAttachment::factory()->for($policy, 'policy')->create([
+        'file_path' => 'company-policies/handbook.pdf',
+        'original_name' => 'handbook.pdf',
+        'mime_type' => 'application/pdf',
+    ]);
+
+    // The handbook is the company's document. Staff read it in place; nothing
+    // hands them a copy to keep or pass on.
+    $this
+        ->actingAs($staff)
+        ->get("/my/company-policies/{$policy->slug}/attachments/{$attachment->id}")
+        ->assertNotFound();
+
+    // Nor through the admin route, which the module gate holds shut.
+    $this
+        ->actingAs($staff)
+        ->get(route('admin.company-policies.attachments.show', [$policy, $attachment]))
+        ->assertForbidden();
+});
+
+test('an admin can download an attachment they published', function () {
+    Storage::fake('local');
+    $admin = User::factory()->admin()->create();
 
     $policy = CompanyPolicy::factory()->create();
     Storage::disk('local')->put('company-policies/handbook.pdf', 'the handbook');
@@ -98,8 +125,8 @@ test('staff can download an attachment of a published policy', function () {
     ]);
 
     $this
-        ->actingAs($staff)
-        ->get(route('company-policies.attachments.show', [$policy, $attachment]))
+        ->actingAs($admin)
+        ->get(route('admin.company-policies.attachments.show', [$policy, $attachment]))
         ->assertOk()
         ->assertDownload('handbook.pdf');
 });
@@ -132,6 +159,7 @@ test('staff can read a pdf attachment in place instead of downloading it', funct
 test('a file the browser cannot render is not served inline', function () {
     Storage::fake('local');
     $staff = User::factory()->staff()->create();
+    $admin = User::factory()->admin()->create();
 
     $policy = CompanyPolicy::factory()->create();
     Storage::disk('local')->put('company-policies/form.docx', 'a form');
@@ -143,15 +171,17 @@ test('a file the browser cannot render is not served inline', function () {
     ]);
 
     // No inline view exists for it, and serving an arbitrary upload inline
-    // from the app's own origin is not worth an empty frame.
+    // from the app's own origin is not worth an empty frame. With no download
+    // route either, a Word file is simply not readable by staff -- the admin
+    // who uploaded it is the one who can still fetch it.
     $this
         ->actingAs($staff)
         ->get(route('company-policies.attachments.preview', [$policy, $attachment]))
         ->assertNotFound();
 
     $this
-        ->actingAs($staff)
-        ->get(route('company-policies.attachments.show', [$policy, $attachment]))
+        ->actingAs($admin)
+        ->get(route('admin.company-policies.attachments.show', [$policy, $attachment]))
         ->assertOk()
         ->assertDownload('form.docx');
 });
@@ -208,12 +238,14 @@ test('an attachment cannot be reached through another policy', function () {
 
     $this
         ->actingAs($staff)
-        ->get(route('company-policies.attachments.show', [$policy, $attachment]))
+        ->get(route('company-policies.attachments.preview', [$policy, $attachment]))
         ->assertNotFound();
 
+    $admin = User::factory()->admin()->create();
+
     $this
-        ->actingAs($staff)
-        ->get(route('company-policies.attachments.preview', [$policy, $attachment]))
+        ->actingAs($admin)
+        ->get(route('admin.company-policies.attachments.show', [$policy, $attachment]))
         ->assertNotFound();
 });
 
@@ -347,6 +379,48 @@ test('reordering saves the new positions', function () {
 
     expect($second->refresh()->sort_order)->toBe(1)
         ->and($first->refresh()->sort_order)->toBe(2);
+});
+
+test('only a pdf can be attached to a policy', function () {
+    Storage::fake('local');
+    $admin = User::factory()->admin()->create();
+    $policy = CompanyPolicy::factory()->create();
+
+    // Staff read policies in place and cannot download them, so a Word file
+    // would be a policy nobody could open.
+    $this
+        ->actingAs($admin)
+        ->post(route('admin.company-policies.attachments.store', $policy), [
+            'file' => UploadedFile::fake()->create('handbook.docx', 120, 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'),
+        ])
+        ->assertSessionHasErrors('file');
+
+    // Nor does renaming it get it past: the bytes are checked, not the name.
+    $this
+        ->actingAs($admin)
+        ->post(route('admin.company-policies.attachments.store', $policy), [
+            'file' => UploadedFile::fake()->create('handbook.pdf', 120, 'text/plain'),
+        ])
+        ->assertSessionHasErrors('file');
+
+    expect($policy->attachments()->count())->toBe(0);
+});
+
+test('a policy written as a document must be a pdf', function () {
+    Storage::fake('local');
+    $admin = User::factory()->admin()->create();
+
+    $this
+        ->actingAs($admin)
+        ->post(route('admin.company-policies.store'), [
+            'title' => 'Code of Conduct',
+            'category' => PolicyCategory::Conduct->value,
+            'document' => UploadedFile::fake()->create('conduct.docx', 120, 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'),
+            'is_published' => true,
+        ])
+        ->assertSessionHasErrors('document');
+
+    expect(CompanyPolicy::count())->toBe(0);
 });
 
 test('an admin can attach and remove a file', function () {

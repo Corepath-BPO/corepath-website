@@ -107,15 +107,10 @@ class CompanyPolicyController extends Controller
         ];
     }
 
-    public function attachment(CompanyPolicy $companyPolicy, CompanyPolicyAttachment $attachment): StreamedResponse
-    {
-        $this->authorizeAttachment($companyPolicy, $attachment);
-
-        return Storage::disk('local')->download($attachment->file_path, $attachment->original_name);
-    }
-
     /**
-     * The same file served for reading in place rather than saving.
+     * A policy's file, served for reading in place. There is no counterpart
+     * that saves it: the handbook is the company's document, and a reader who
+     * can take a copy away can also hand it on. Reading is what staff need.
      *
      * Restricted to what a browser actually renders. Serving an arbitrary
      * upload inline from the app's own origin is how a file becomes a script

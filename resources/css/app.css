@@ -523,3 +523,35 @@
 .article-body hr {
     margin: 2.25rem 0;
 }
+
+/*
+  ---break---
+*/
+
+/*
+ * Pages that must not leave the screen.
+ *
+ * Set by usePrintWithheld() while a company policy is open. "Print" and
+ * "Save as PDF" are one dialog, so both are answered here: everything on the
+ * page is hidden and a single line takes its place. `visibility` rather than
+ * `display` so the layout does not reflow into something worth capturing, and
+ * the rule is anchored at <html> so a teleported dialog is covered too.
+ */
+@media print {
+    html[data-print-withheld] body * {
+        visibility: hidden !important;
+    }
+
+    html[data-print-withheld] body::before {
+        content: 'This company policy is read on screen only. It is not available to print or save — please ask HR if you need a copy.';
+        visibility: visible !important;
+        display: block;
+        position: fixed;
+        inset: 0;
+        padding: 2rem;
+        font-size: 12pt;
+        line-height: 1.6;
+        color: #000;
+        background: #fff;
+    }
+}

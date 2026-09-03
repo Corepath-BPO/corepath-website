@@ -26,3 +26,8 @@ It no longer grants `target - leave_accrued_ytd`. That delta paid out clock drif
 Rerunning in the same month is harmless because the ledger is checked, not the clock: an Accrual dated that period's `endOfMonth()` and not reversed means the period is paid. Use `LeaveCredit::notReversed()` -- a reversal is a Correction whose `source` points at the row it undoes, and the original row is never deleted, so anything asking "did this already happen?" must discount it. `leave_accrued_ytd` now just accumulates the grants.
 
 Consequence: a run that is missed is NOT back-paid. Each run grants one period only, so a scheduler outage spanning a month-end needs that month granted deliberately.
+
+## Company policy uploads are PDF-only, on purpose
+`PolicyBodyRules::DOCUMENT` is `mimes:pdf` + `mimetypes:application/pdf` and must stay that way. Staff cannot download handbook files (see the controllers rule), so a PDF is the only upload they can actually open — a Word or Excel attachment would be a policy nobody could read. `mimetypes` is there so a renamed .docx is rejected on its bytes, not trusted on its name.
+
+`CompanyPolicyAttachment::previewKind()` still returns 'image' for legacy rows uploaded before this narrowed; leave that branch alone.

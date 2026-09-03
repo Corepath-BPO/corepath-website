@@ -23,6 +23,7 @@ import {
     DialogTitle,
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
+import { usePrintWithheld } from '@/composables/usePrintWithheld';
 import { dashboard } from '@/routes';
 import * as companyPolicies from '@/routes/company-policies';
 import type { PolicyAttachment } from '@/types/company-policies';
@@ -68,6 +69,10 @@ const props = defineProps<{
     /** The policy being read, fetched on demand when one is opened. */
     policy: Reading | null;
 }>();
+
+// Policy bodies are read in the dialog on this page, so the handbook is
+// withheld from print here too -- no printing, no "Save as PDF".
+usePrintWithheld();
 
 const dialogOpen = ref(false);
 const openSlug = ref<string | null>(null);
@@ -367,8 +372,7 @@ defineOptions({
 
                     <!--
                         Previous and next, so the handbook still reads as pages
-                        that follow each other. The full page stays available
-                        for printing, which a dialog cannot do.
+                        that follow each other.
                     -->
                     <nav
                         class="flex flex-wrap items-center justify-between gap-2 border-t pt-4"

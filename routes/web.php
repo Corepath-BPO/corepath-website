@@ -297,8 +297,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
         // included -- it is the same handbook they publish.
         Route::get('my/company-policies', [CompanyPolicyController::class, 'index'])->name('company-policies.index');
         Route::get('my/company-policies/{companyPolicy}', [CompanyPolicyController::class, 'show'])->name('company-policies.show');
-        Route::get('my/company-policies/{companyPolicy}/attachments/{attachment}', [CompanyPolicyController::class, 'attachment'])->name('company-policies.attachments.show');
-        // The same file served inline, for reading it without downloading it.
+        // Files are served inline for reading only. Staff have no download
+        // route: the handbook is read here, not saved and passed around.
         Route::get('my/company-policies/{companyPolicy}/attachments/{attachment}/preview', [CompanyPolicyController::class, 'preview'])->name('company-policies.attachments.preview');
 
         // 201 file — self-service.
@@ -361,6 +361,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::post('company-policies/{companyPolicy}/toggle', [AdminCompanyPolicyController::class, 'toggle'])->name('company-policies.toggle');
             Route::delete('company-policies/{companyPolicy}', [AdminCompanyPolicyController::class, 'destroy'])->name('company-policies.destroy');
             Route::post('company-policies/{companyPolicy}/attachments', [CompanyPolicyAttachmentController::class, 'store'])->name('company-policies.attachments.store');
+            // Downloading is the publisher's, not the reader's -- it is how an
+            // admin checks what was uploaded, including the file types that
+            // have no inline view.
+            Route::get('company-policies/{companyPolicy}/attachments/{attachment}', [CompanyPolicyAttachmentController::class, 'show'])->name('company-policies.attachments.show');
             Route::delete('company-policies/{companyPolicy}/attachments/{attachment}', [CompanyPolicyAttachmentController::class, 'destroy'])->name('company-policies.attachments.destroy');
 
             // The publishing gate for HR's awards: what reaches the public

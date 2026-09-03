@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ChevronDown, Download, ExternalLink, FileText } from 'lucide-vue-next';
+import { ChevronDown, ExternalLink, FileText } from 'lucide-vue-next';
 import { ref } from 'vue';
 import { Button } from '@/components/ui/button';
 import * as policyAttachments from '@/routes/company-policies/attachments';
@@ -40,9 +40,6 @@ const toggle = (attachment: PolicyAttachment) => {
     openId.value = openId.value === attachment.id ? null : attachment.id;
 };
 
-const downloadUrl = (attachment: PolicyAttachment) =>
-    policyAttachments.show.url([props.policySlug, attachment.id]);
-
 const previewUrl = (attachment: PolicyAttachment) =>
     policyAttachments.preview.url([props.policySlug, attachment.id]);
 
@@ -50,8 +47,12 @@ const previewUrl = (attachment: PolicyAttachment) =>
  * Browsers open a PDF at its natural page size and letterbox the rest, so a
  * wide frame shows the document as a narrow column in a grey surround. `FitH`
  * is the PDF open parameter for "fit the page to the frame width".
+ *
+ * `toolbar=0` takes the viewer's own strip of buttons away with it -- that
+ * strip is where the browser puts download and print, and offering them there
+ * would undo the point of serving the handbook for reading only.
  */
-const fitToWidth = (url: string) => `${url}#view=FitH&toolbar=1`;
+const readingUrl = (url: string) => `${url}#view=FitH&toolbar=0`;
 
 function formatSize(bytes: number): string {
     if (bytes < 1024) {
@@ -100,6 +101,12 @@ const caption = (attachment: PolicyAttachment) =>
                     </p>
                 </div>
 
+                <!--
+                    Reading is all that is offered: the handbook is the
+                    company's document and there is no download beside it. A
+                    file with no inline view therefore has nothing to click,
+                    so the row says who to ask instead.
+                -->
                 <div class="flex shrink-0 items-center gap-1">
                     <Button
                         v-if="attachment.preview !== 'none'"
@@ -115,30 +122,22 @@ const caption = (attachment: PolicyAttachment) =>
                             {{ openId === attachment.id ? 'Hide' : 'Read' }}
                         </span>
                     </Button>
-                    <Button variant="ghost" size="sm" as-child>
-                        <a
-                            :href="downloadUrl(attachment)"
-                            :title="`Download ${attachment.name}`"
-                        >
-                            <Download class="h-4 w-4" />
-                            <span class="sr-only">Download</span>
-                        </a>
-                    </Button>
+                    <span v-else class="px-2 text-xs text-muted-foreground">
+                        Ask HR to view
+                    </span>
                 </div>
             </div>
 
             <!-- Rendered only while open, so a heavy PDF is fetched when
                  someone asks to read it rather than on every visit to the
                  policy, and released again on close. -->
-            <!-- Not printed: an embedded PDF prints as a blank box, and the
-                 reader can print the file itself from its own viewer. -->
             <div
                 v-if="openId === attachment.id"
-                class="border-t bg-muted/30 p-2 print:hidden"
+                class="border-t bg-muted/30 p-2"
             >
                 <iframe
                     v-if="attachment.preview === 'pdf'"
-                    :src="fitToWidth(previewUrl(attachment))"
+                    :src="readingUrl(previewUrl(attachment))"
                     class="w-full rounded border bg-white"
                     :class="viewerClass ?? 'h-[70vh]'"
                     :title="attachment.name"
@@ -157,11 +156,13 @@ const caption = (attachment: PolicyAttachment) =>
 
                 <!-- A phone gives an embedded PDF too little room whatever the
                      frame is set to, so the full-screen escape hatch is always
-                     within reach. -->
+                     within reach -- with the viewer's toolbar suppressed there
+                     as well, so it is a bigger reading surface and not a way
+                     around the buttons this page does not offer. -->
                 <div class="flex justify-end pt-2">
                     <Button variant="ghost" size="sm" as-child>
                         <a
-                            :href="previewUrl(attachment)"
+                            :href="readingUrl(previewUrl(attachment))"
                             target="_blank"
                             rel="noopener"
                         >

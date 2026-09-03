@@ -1,15 +1,11 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3';
-import {
-    ArrowLeft,
-    ChevronLeft,
-    ChevronRight,
-    Printer,
-} from 'lucide-vue-next';
+import { ArrowLeft, ChevronLeft, ChevronRight } from 'lucide-vue-next';
 import PolicyAttachmentList from '@/components/company-policies/PolicyAttachmentList.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
+import { usePrintWithheld } from '@/composables/usePrintWithheld';
 import { dashboard } from '@/routes';
 import * as companyPolicies from '@/routes/company-policies';
 import type { PolicyAttachment } from '@/types/company-policies';
@@ -31,9 +27,9 @@ const props = defineProps<{
     };
 }>();
 
-function printPage(): void {
-    window.print();
-}
+// The handbook does not leave the screen: no download, and nothing that
+// prints or saves to PDF either.
+usePrintWithheld();
 
 function formatDate(iso: string): string {
     return new Date(`${iso}T00:00:00`).toLocaleDateString('en-US', {
@@ -63,15 +59,6 @@ defineOptions({
                     <ArrowLeft class="h-4 w-4" />
                     All policies
                 </Link>
-            </Button>
-            <Button
-                variant="ghost"
-                size="sm"
-                class="print:hidden"
-                @click="printPage"
-            >
-                <Printer class="h-4 w-4" />
-                Print
             </Button>
         </div>
 
@@ -124,7 +111,7 @@ defineOptions({
 
         <!-- PREVIOUS / NEXT -->
         <nav
-            class="mx-auto flex w-full max-w-3xl flex-wrap items-center justify-between gap-2 print:hidden"
+            class="mx-auto flex w-full max-w-3xl flex-wrap items-center justify-between gap-2"
         >
             <!--
                 Policy titles are whole sentences in capitals -- "COMMISSION OF

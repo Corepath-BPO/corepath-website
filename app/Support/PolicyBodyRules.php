@@ -9,12 +9,16 @@ namespace App\Support;
 final class PolicyBodyRules
 {
     /**
-     * The uploads a handbook is allowed to arrive as. Matches what the files
-     * panel accepts, so a policy's document and its extras follow one rule.
+     * The uploads a handbook is allowed to arrive as: PDF, and nothing else.
+     *
+     * Staff read policies in place and cannot download them, and a PDF is the
+     * only upload a browser renders inline -- a Word or Excel file would be a
+     * policy nobody could open. `mimetypes` checks the bytes rather than
+     * trusting a name, so a renamed .docx is turned away too.
      *
      * @var list<string>
      */
-    public const DOCUMENT = ['file', 'max:20480', 'mimes:pdf,doc,docx,xls,xlsx,ppt,pptx,jpg,jpeg,png'];
+    public const DOCUMENT = ['file', 'max:20480', 'mimes:pdf', 'mimetypes:application/pdf'];
 
     /**
      * An untouched rich-text editor posts markup rather than nothing -- an

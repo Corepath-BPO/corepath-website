@@ -39,7 +39,7 @@ import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
 import { useConfirm } from '@/composables/useConfirm';
 import * as companyPolicies from '@/routes/company-policies';
-import * as policyAttachments from '@/routes/company-policies/attachments';
+import * as policyAttachments from '@/routes/admin/company-policies/attachments';
 
 export type PolicyAttachment = {
     id: number;
@@ -437,7 +437,7 @@ function formatSize(bytes: number): string {
                             ref="documentInput"
                             type="file"
                             class="hidden"
-                            accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.jpg,.jpeg,.png"
+                            accept="application/pdf,.pdf"
                             @change="onDocumentPicked"
                         />
                         <Button
@@ -455,8 +455,8 @@ function formatSize(bytes: number): string {
                         </Button>
                         <InputError :message="form.errors.document" />
                         <p class="text-xs text-muted-foreground">
-                            PDF, Word, Excel, PowerPoint, or an image. Up to 20
-                            MB. Only signed-in staff can download it. More files
+                            PDF only, up to 20 MB. Staff read it on screen —
+                            they cannot download, print, or save it. More files
                             can be added once it is saved.
                         </p>
                     </div>
@@ -523,7 +523,7 @@ function formatSize(bytes: number): string {
                                 ref="fileInput"
                                 type="file"
                                 class="hidden"
-                                accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.jpg,.jpeg,.png"
+                                accept="application/pdf,.pdf"
                                 @change="onFilePicked"
                             />
                             <Button
@@ -542,8 +542,8 @@ function formatSize(bytes: number): string {
                             </Button>
                             <InputError :message="attachmentForm.errors.file" />
                             <p class="text-xs text-muted-foreground">
-                                PDF, Word, Excel, PowerPoint, or an image. Up to
-                                20 MB. Only signed-in staff can download it.
+                                PDF only, up to 20 MB. Staff read it on screen
+                                — they cannot download, print, or save it.
                             </p>
                         </div>
                     </template>
