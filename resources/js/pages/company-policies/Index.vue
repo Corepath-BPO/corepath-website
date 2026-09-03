@@ -61,8 +61,8 @@ type Reading = {
 
 const props = defineProps<{
     profile: {
-        mission: string | null;
         vision: string | null;
+        mission: string | null;
         core_values: string | null;
     } | null;
     groups: Group[];
@@ -172,25 +172,25 @@ defineOptions({
             description="How we work here — the rules, benefits, and standards that apply to everyone."
         />
 
-        <!-- MISSION, VISION, VALUES -->
+        <!-- VISION, MISSION, VALUES -->
         <Card v-if="profile" class="border-primary/20 bg-primary/5">
             <CardContent class="grid gap-6 pt-6 md:grid-cols-3">
-                <div v-if="profile.mission">
+                <div v-if="profile.vision">
                     <p
                         class="mb-2 flex items-center gap-1.5 text-xs font-semibold tracking-wider text-primary uppercase"
                     >
                         <Sparkles class="h-3.5 w-3.5" />
-                        Our Mission
-                    </p>
-                    <div class="rich-text text-sm" v-html="profile.mission" />
-                </div>
-                <div v-if="profile.vision">
-                    <p
-                        class="mb-2 text-xs font-semibold tracking-wider text-primary uppercase"
-                    >
                         Our Vision
                     </p>
                     <div class="rich-text text-sm" v-html="profile.vision" />
+                </div>
+                <div v-if="profile.mission">
+                    <p
+                        class="mb-2 text-xs font-semibold tracking-wider text-primary uppercase"
+                    >
+                        Our Mission
+                    </p>
+                    <div class="rich-text text-sm" v-html="profile.mission" />
                 </div>
                 <div v-if="profile.core_values">
                     <p

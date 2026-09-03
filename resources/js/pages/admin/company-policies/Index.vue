@@ -49,8 +49,8 @@ type Policy = {
 
 const props = defineProps<{
     profile: {
-        mission: string | null;
         vision: string | null;
+        mission: string | null;
         core_values: string | null;
         updated_by: string | null;
         updated_at: string | null;
@@ -64,8 +64,8 @@ const { confirm } = useConfirm();
 const editingProfile = ref(false);
 
 const profileForm = useForm({
-    mission: props.profile.mission ?? '',
     vision: props.profile.vision ?? '',
+    mission: props.profile.mission ?? '',
     core_values: props.profile.core_values ?? '',
 });
 
@@ -87,15 +87,15 @@ const publishedCount = computed(
 
 const hasProfile = computed(() =>
     [
-        props.profile.mission,
         props.profile.vision,
+        props.profile.mission,
         props.profile.core_values,
     ].some((value) => (value ?? '').replace(/<[^>]*>/g, '').trim() !== ''),
 );
 
 function openProfileEditor(): void {
-    profileForm.mission = props.profile.mission ?? '';
     profileForm.vision = props.profile.vision ?? '';
+    profileForm.mission = props.profile.mission ?? '';
     profileForm.core_values = props.profile.core_values ?? '';
     editingProfile.value = true;
 }
@@ -211,7 +211,7 @@ defineOptions({
             </template>
         </PageHeader>
 
-        <!-- MISSION, VISION, VALUES -->
+        <!-- VISION, MISSION, VALUES -->
         <Card>
             <CardHeader
                 class="flex flex-row items-start justify-between gap-4 space-y-0"
@@ -219,7 +219,7 @@ defineOptions({
                 <div>
                     <CardTitle class="flex items-center gap-2 text-base">
                         <Sparkles class="h-4 w-4 text-primary" />
-                        Mission, Vision & Core Values
+                        Vision, Mission & Core Values
                     </CardTitle>
                     <p class="mt-1 text-sm text-muted-foreground">
                         Shown at the top of the handbook.
@@ -255,17 +255,6 @@ defineOptions({
                 <!-- Reading -->
                 <div v-if="!editingProfile">
                     <div v-if="hasProfile" class="grid gap-6 md:grid-cols-3">
-                        <div v-if="profile.mission">
-                            <p
-                                class="mb-1 text-xs font-semibold tracking-wide text-muted-foreground uppercase"
-                            >
-                                Mission
-                            </p>
-                            <div
-                                class="rich-text text-sm"
-                                v-html="profile.mission"
-                            />
-                        </div>
                         <div v-if="profile.vision">
                             <p
                                 class="mb-1 text-xs font-semibold tracking-wide text-muted-foreground uppercase"
@@ -275,6 +264,17 @@ defineOptions({
                             <div
                                 class="rich-text text-sm"
                                 v-html="profile.vision"
+                            />
+                        </div>
+                        <div v-if="profile.mission">
+                            <p
+                                class="mb-1 text-xs font-semibold tracking-wide text-muted-foreground uppercase"
+                            >
+                                Mission
+                            </p>
+                            <div
+                                class="rich-text text-sm"
+                                v-html="profile.mission"
                             />
                         </div>
                         <div v-if="profile.core_values">
@@ -298,18 +298,18 @@ defineOptions({
                 <!-- Editing -->
                 <div v-else class="space-y-4">
                     <div class="space-y-2">
-                        <Label>Mission</Label>
-                        <RichTextEditor
-                            v-model="profileForm.mission"
-                            placeholder="Why the company exists."
-                            min-height="min-h-28"
-                        />
-                    </div>
-                    <div class="space-y-2">
                         <Label>Vision</Label>
                         <RichTextEditor
                             v-model="profileForm.vision"
                             placeholder="Where the company is headed."
+                            min-height="min-h-28"
+                        />
+                    </div>
+                    <div class="space-y-2">
+                        <Label>Mission</Label>
+                        <RichTextEditor
+                            v-model="profileForm.mission"
+                            placeholder="Why the company exists."
                             min-height="min-h-28"
                         />
                     </div>

@@ -192,7 +192,7 @@ onUnmounted(() => {
                 </div>
             </section>
 
-            <!-- MISSION & VISION -->
+            <!-- VISION -->
             <section class="relative overflow-hidden bg-white py-16 lg:py-20">
                 <DecorShape
                     variant="dots"
@@ -200,65 +200,121 @@ onUnmounted(() => {
                     class="mk-float pointer-events-none absolute top-12 left-6 h-24 w-24 opacity-25 lg:left-12"
                 />
                 <DecorShape
-                    variant="plus"
+                    variant="rings"
                     color="#0b2545"
-                    class="mk-float-alt pointer-events-none absolute right-6 bottom-12 h-28 w-28 opacity-20 lg:right-16"
+                    class="mk-spin-slow pointer-events-none absolute -right-16 -bottom-20 h-64 w-64 opacity-10"
                 />
                 <div class="relative mx-auto max-w-7xl px-5 lg:px-8">
-                    <div class="grid gap-6 md:grid-cols-2">
-                        <article
-                            class="rounded-2xl border border-[#eceee6] bg-white p-7 lg:p-10"
+                    <div class="max-w-3xl">
+                        <p
+                            class="text-xs font-bold tracking-wider text-[#7bc043] uppercase"
                         >
-                            <p
-                                class="text-xs font-bold tracking-wider text-[#7bc043] uppercase"
-                            >
-                                Our Mission
-                            </p>
-                            <h2
-                                class="mt-3 text-2xl font-black tracking-tight text-[#0b2545] md:text-3xl"
-                            >
-                                Empowering scale, removing overhead.
-                            </h2>
-                            <p
-                                class="mt-4 text-sm leading-7 text-[#4b6074] md:text-base md:leading-8"
-                            >
-                                To empower companies to scale efficiently by
-                                providing dedicated offshore teams supported by
-                                enterprise-grade infrastructure, delivering cost
-                                efficiency, operational reliability, and full
-                                workforce control without traditional overhead.
-                            </p>
-                        </article>
-                        <article
-                            class="rounded-2xl bg-[#0b2545] p-7 text-white lg:p-10"
+                            Our Vision
+                        </p>
+                        <h2
+                            class="mt-3 text-3xl font-black tracking-tight text-[#0b2545] md:text-4xl"
                         >
-                            <p
-                                class="text-xs font-bold tracking-wider text-[#7bc043] uppercase"
+                            The most trusted offshore partner.
+                        </h2>
+                        <p
+                            class="mt-5 text-base leading-8 text-[#4b6074] md:text-lg md:leading-9"
+                        >
+                            To be the most trusted offshore workforce partner
+                            for small and mid-sized U.S. businesses, delivering
+                            reliable, high-quality results with measurable
+                            business impact.
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- MISSION -->
+            <section
+                class="relative overflow-hidden bg-[#0b2545] py-16 text-white lg:py-20"
+            >
+                <DecorShape
+                    variant="plus"
+                    color="#7bc043"
+                    class="mk-float-alt pointer-events-none absolute right-6 bottom-12 h-28 w-28 opacity-20 lg:right-16"
+                />
+                <DecorShape
+                    variant="blob"
+                    color="#7bc043"
+                    class="mk-pulse-soft pointer-events-none absolute -top-16 -left-16 h-72 w-72 opacity-10"
+                />
+                <div class="relative mx-auto max-w-7xl px-5 lg:px-8">
+                    <div class="max-w-3xl">
+                        <p
+                            class="text-xs font-bold tracking-wider text-[#7bc043] uppercase"
+                        >
+                            Our Mission
+                        </p>
+                        <h2
+                            class="mt-3 text-2xl font-black tracking-tight md:text-3xl"
+                        >
+                            Empowering scale, removing overhead.
+                        </h2>
+                        <p
+                            class="mt-5 text-sm leading-7 text-white/75 md:text-base md:leading-8"
+                        >
+                            To empower companies to scale efficiently by
+                            providing dedicated offshore teams supported by
+                            enterprise-grade infrastructure, delivering cost
+                            efficiency, operational reliability, and full
+                            workforce control without traditional overhead.
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- CORE VALUES -->
+            <section
+                class="relative overflow-hidden bg-[#f5f7f9] py-16 lg:py-20"
+            >
+                <DecorShape
+                    variant="wave"
+                    color="#7bc043"
+                    class="mk-float pointer-events-none absolute top-10 right-10 h-12 w-48 opacity-30"
+                />
+                <DecorShape
+                    variant="plus"
+                    color="#7bc043"
+                    class="mk-float-alt pointer-events-none absolute bottom-16 left-8 h-20 w-20 opacity-30"
+                />
+                <div class="relative mx-auto max-w-7xl px-5 lg:px-8">
+                    <div class="max-w-3xl">
+                        <p
+                            class="text-xs font-bold tracking-wider text-[#7bc043] uppercase"
+                        >
+                            Core Values
+                        </p>
+                        <h2
+                            class="mt-3 text-2xl font-black tracking-tight text-[#0b2545] md:text-3xl"
+                        >
+                            Standards that shape how we support every client.
+                        </h2>
+                    </div>
+                    <div class="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                        <div
+                            v-for="value in values"
+                            :key="value"
+                            class="flex items-center gap-3 rounded-xl border border-[#eceee6] bg-white p-5 transition hover:border-[#7bc043] hover:shadow-lg hover:shadow-[#0b2545]/5"
+                        >
+                            <span
+                                class="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-[#edf7e8] text-[#7bc043]"
                             >
-                                Our Vision
-                            </p>
-                            <h2
-                                class="mt-3 text-2xl font-black tracking-tight md:text-3xl"
-                            >
-                                The most trusted offshore partner.
-                            </h2>
-                            <p
-                                class="mt-4 text-sm leading-7 text-white/75 md:text-base md:leading-8"
-                            >
-                                To be the most trusted offshore workforce
-                                partner for small and mid-sized U.S. businesses,
-                                delivering reliable, high-quality results with
-                                measurable business impact.
-                            </p>
-                        </article>
+                                <CheckCircle2 class="h-4 w-4" />
+                            </span>
+                            <span class="text-sm font-bold text-[#0b2545]">
+                                {{ value }}
+                            </span>
+                        </div>
                     </div>
                 </div>
             </section>
 
             <!-- WHY CHOOSE US -->
-            <section
-                class="relative overflow-hidden bg-[#f5f7f9] py-16 lg:py-20"
-            >
+            <section class="relative overflow-hidden bg-white py-16 lg:py-20">
                 <DecorShape
                     variant="blob"
                     color="#7bc043"
@@ -304,50 +360,6 @@ onUnmounted(() => {
                                 {{ item.text }}
                             </p>
                         </article>
-                    </div>
-                </div>
-            </section>
-
-            <!-- CORE VALUES -->
-            <section class="relative overflow-hidden bg-white py-16 lg:py-20">
-                <DecorShape
-                    variant="wave"
-                    color="#7bc043"
-                    class="mk-float pointer-events-none absolute top-10 right-10 h-12 w-48 opacity-30"
-                />
-                <DecorShape
-                    variant="plus"
-                    color="#7bc043"
-                    class="mk-float-alt pointer-events-none absolute bottom-16 left-8 h-20 w-20 opacity-30"
-                />
-                <div class="relative mx-auto max-w-7xl px-5 lg:px-8">
-                    <div class="max-w-3xl">
-                        <p
-                            class="text-xs font-bold tracking-wider text-[#7bc043] uppercase"
-                        >
-                            Core Values
-                        </p>
-                        <h2
-                            class="mt-3 text-2xl font-black tracking-tight text-[#0b2545] md:text-3xl"
-                        >
-                            Standards that shape how we support every client.
-                        </h2>
-                    </div>
-                    <div class="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                        <div
-                            v-for="value in values"
-                            :key="value"
-                            class="flex items-center gap-3 rounded-xl border border-[#eceee6] bg-white p-5 transition hover:border-[#7bc043] hover:shadow-lg hover:shadow-[#0b2545]/5"
-                        >
-                            <span
-                                class="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-[#edf7e8] text-[#7bc043]"
-                            >
-                                <CheckCircle2 class="h-4 w-4" />
-                            </span>
-                            <span class="text-sm font-bold text-[#0b2545]">
-                                {{ value }}
-                            </span>
-                        </div>
                     </div>
                 </div>
             </section>
