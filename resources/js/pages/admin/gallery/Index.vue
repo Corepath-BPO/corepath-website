@@ -172,7 +172,10 @@ const formatDate = (iso: string): string =>
             </Button>
         </EmptyState>
 
-        <div v-else class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div
+            v-else
+            class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+        >
             <Link
                 v-for="album in albums"
                 :key="album.id"
@@ -183,7 +186,7 @@ const formatDate = (iso: string): string =>
                     class="h-full gap-0 overflow-hidden p-0 transition hover:border-primary hover:shadow-md"
                 >
                     <div
-                        class="relative bg-muted"
+                        class="relative shrink-0 bg-muted"
                         style="aspect-ratio: 16 / 10"
                     >
                         <img
@@ -200,14 +203,35 @@ const formatDate = (iso: string): string =>
                         >
                             <Camera class="h-7 w-7" />
                         </div>
-                        <Badge
-                            class="absolute top-3 left-3"
-                            :variant="
-                                album.is_published ? 'default' : 'secondary'
-                            "
+                        <div
+                            class="absolute top-3 left-3 flex flex-wrap items-center gap-1.5"
                         >
-                            {{ album.is_published ? 'Published' : 'Draft' }}
-                        </Badge>
+                            <Badge
+                                :variant="
+                                    album.is_published ? 'default' : 'secondary'
+                                "
+                            >
+                                {{ album.is_published ? 'Published' : 'Draft' }}
+                            </Badge>
+                            <!--
+                                An album with no photos cannot be shown
+                                publicly even when it is marked published, so
+                                say so here. It rides on the cover rather than
+                                under the title so one warned album does not
+                                make every card in the row taller.
+                            -->
+                            <Badge
+                                v-if="
+                                    album.is_published &&
+                                    album.photos_count === 0
+                                "
+                                variant="outline"
+                                class="border-amber-500/40 bg-background/85 text-amber-600 backdrop-blur-sm"
+                                title="Published but empty — add photos to make it appear."
+                            >
+                                Empty
+                            </Badge>
+                        </div>
                         <span
                             class="absolute right-3 bottom-3 inline-flex items-center gap-1.5 rounded-full bg-background/85 px-2.5 py-1 text-xs font-semibold backdrop-blur-sm"
                         >
@@ -218,25 +242,14 @@ const formatDate = (iso: string): string =>
 
                     <div class="p-4">
                         <p class="truncate font-semibold">{{ album.title }}</p>
-                        <p class="mt-0.5 text-xs text-muted-foreground">
+                        <p
+                            class="mt-0.5 truncate text-xs text-muted-foreground"
+                        >
                             {{
                                 album.event_date
                                     ? formatDate(album.event_date)
                                     : 'No date'
                             }}
-                        </p>
-                        <!--
-                            An album with no photos cannot be shown publicly
-                            even when it is marked published, so say so here
-                            rather than leaving someone to wonder.
-                        -->
-                        <p
-                            v-if="
-                                album.is_published && album.photos_count === 0
-                            "
-                            class="mt-2 text-xs font-medium text-amber-600"
-                        >
-                            Published but empty — add photos to make it appear.
                         </p>
                     </div>
                 </Card>
