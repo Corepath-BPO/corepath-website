@@ -185,21 +185,25 @@ const formatDate = (iso: string): string =>
                 <Card
                     class="h-full gap-0 overflow-hidden p-0 transition hover:border-primary hover:shadow-md"
                 >
+                    <!-- The cover is pinned inside the ratio box rather
+                         than laid out in it: a tall photo laid out normally
+                         grows the box past its ratio, which is what made one
+                         portrait cover stretch every card in the row. -->
                     <div
-                        class="relative shrink-0 bg-muted"
+                        class="relative shrink-0 overflow-hidden bg-muted"
                         style="aspect-ratio: 16 / 10"
                     >
                         <img
                             v-if="album.cover"
                             :src="album.cover"
                             :alt="album.title"
-                            class="h-full w-full object-cover"
+                            class="absolute inset-0 h-full w-full object-cover"
                             loading="lazy"
                             decoding="async"
                         />
                         <div
                             v-else
-                            class="grid h-full w-full place-items-center text-muted-foreground"
+                            class="absolute inset-0 grid place-items-center text-muted-foreground"
                         >
                             <Camera class="h-7 w-7" />
                         </div>

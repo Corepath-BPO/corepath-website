@@ -427,11 +427,14 @@ const canPublish = computed(() => props.album.photos.length > 0);
                             overIndex = null;
                         "
                     >
-                        <div class="relative" style="aspect-ratio: 4 / 3">
+                        <div
+                            class="relative overflow-hidden"
+                            style="aspect-ratio: 4 / 3"
+                        >
                             <img
                                 :src="photo.src"
                                 :alt="photo.caption ?? ''"
-                                class="h-full w-full object-cover"
+                                class="absolute inset-0 h-full w-full object-cover"
                                 loading="lazy"
                                 decoding="async"
                             />
