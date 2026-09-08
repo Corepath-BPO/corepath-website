@@ -15,6 +15,7 @@ import {
     storeNote,
     update,
 } from '@/actions/App/Http/Controllers/Admin/JobApplicationController';
+import DocumentFrame from '@/components/DocumentFrame.vue';
 import InputError from '@/components/InputError.vue';
 import PageHeader from '@/components/PageHeader.vue';
 import { Button } from '@/components/ui/button';
@@ -750,20 +751,21 @@ defineOptions({
                     <!-- Rendered only while open, so a heavy PDF is fetched
                          when a reviewer asks for it rather than on every visit
                          to the page, and released again on close. -->
-                    <iframe
+                    <DocumentFrame
                         v-if="preview.kind === 'pdf'"
                         :src="fitToWidth(preview.url)"
-                        class="min-h-0 w-full flex-1 rounded-lg border border-sidebar-border/70"
                         :title="preview.title"
-                    ></iframe>
+                        class="min-h-0 w-full flex-1 rounded-lg border border-sidebar-border/70"
+                    />
                     <!-- The mail brings its own background, so the frame gets
                          no styling of its own beyond a border. -->
-                    <iframe
+                    <DocumentFrame
                         v-else-if="preview.kind === 'email'"
                         :src="preview.url"
-                        class="min-h-0 w-full flex-1 rounded-lg border border-sidebar-border/70 bg-white"
                         :title="preview.title"
-                    ></iframe>
+                        :frame-width="640"
+                        class="min-h-0 w-full flex-1 rounded-lg border border-sidebar-border/70 bg-white"
+                    />
                     <div
                         v-else
                         class="flex min-h-0 flex-1 items-center justify-center overflow-auto rounded-lg border border-sidebar-border/70 bg-muted/30 p-4"

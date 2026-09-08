@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ChevronDown, ExternalLink, FileText } from 'lucide-vue-next';
 import { ref } from 'vue';
+import DocumentFrame from '@/components/DocumentFrame.vue';
 import { Button } from '@/components/ui/button';
 import * as policyAttachments from '@/routes/company-policies/attachments';
 import type { PolicyAttachment } from '@/types/company-policies';
@@ -93,7 +94,10 @@ const caption = (attachment: PolicyAttachment) =>
                      below its text, which is how an eighty-character filename
                      pushed the buttons off the dialog. -->
                 <div class="min-w-0 flex-1">
-                    <p class="truncate text-sm font-medium" :title="attachment.name">
+                    <p
+                        class="truncate text-sm font-medium"
+                        :title="attachment.name"
+                    >
                         {{ attachment.name }}
                     </p>
                     <p class="truncate text-xs text-muted-foreground">
@@ -116,7 +120,9 @@ const caption = (attachment: PolicyAttachment) =>
                     >
                         <ChevronDown
                             class="h-4 w-4 transition"
-                            :class="openId === attachment.id ? 'rotate-180' : ''"
+                            :class="
+                                openId === attachment.id ? 'rotate-180' : ''
+                            "
                         />
                         <span class="hidden sm:inline">
                             {{ openId === attachment.id ? 'Hide' : 'Read' }}
@@ -135,13 +141,15 @@ const caption = (attachment: PolicyAttachment) =>
                 v-if="openId === attachment.id"
                 class="border-t bg-muted/30 p-2"
             >
-                <iframe
+                <DocumentFrame
                     v-if="attachment.preview === 'pdf'"
                     :src="readingUrl(previewUrl(attachment))"
-                    class="w-full rounded border bg-white"
-                    :class="viewerClass ?? 'h-[70vh]'"
                     :title="attachment.name"
-                ></iframe>
+                    :class="[
+                        'w-full rounded border bg-white',
+                        viewerClass ?? 'h-[70vh]',
+                    ]"
+                />
                 <div
                     v-else
                     class="flex items-center justify-center overflow-auto rounded border bg-background p-2"

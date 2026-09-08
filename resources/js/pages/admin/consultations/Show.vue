@@ -7,6 +7,7 @@ import {
     storeNote,
     update,
 } from '@/actions/App/Http/Controllers/Admin/ConsultationController';
+import DocumentFrame from '@/components/DocumentFrame.vue';
 import InputError from '@/components/InputError.vue';
 import PageHeader from '@/components/PageHeader.vue';
 import { Badge } from '@/components/ui/badge';
@@ -571,11 +572,12 @@ defineOptions({
                          no styling of its own beyond a border. Rendered only
                          while open, so it is fetched when someone asks for it
                          rather than on every visit to the page. -->
-                    <iframe
+                    <DocumentFrame
                         :src="emailPreview.email_url ?? undefined"
-                        class="min-h-0 w-full flex-1 rounded-lg border border-sidebar-border/70 bg-white"
                         :title="emailPreview.description"
-                    ></iframe>
+                        :frame-width="640"
+                        class="min-h-0 w-full flex-1 rounded-lg border border-sidebar-border/70 bg-white"
+                    />
 
                     <DialogFooter>
                         <Button type="button" variant="secondary" as-child>
