@@ -35,7 +35,7 @@ type Paginated<T> = {
 
 const props = defineProps<{
     employees: Paginated<Row>;
-    filters: { search: string };
+    filters: { search: string; missing: boolean };
     counts: { total: number; documented: number };
 }>();
 
@@ -51,7 +51,12 @@ watch(search, (value) => {
     timer = setTimeout(() => {
         router.get(
             adminJobDescriptions.index().url,
-            { search: value || undefined },
+            // The filter survives a search: someone narrowing down within the
+            // dashboard's queue is still working that queue.
+            {
+                search: value || undefined,
+                missing: props.filters.missing ? 1 : undefined,
+            },
             { preserveState: true, replace: true },
         );
     }, 350);
@@ -76,6 +81,22 @@ defineOptions({
             :description="`${counts.documented} of ${counts.total} staff have a job description on file. Pick someone to write or upload theirs.`"
         />
 
+        <div
+            v-if="filters.missing"
+            class="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm"
+        >
+            <p>
+                Showing only staff with
+                <span class="font-semibold">no job description</span>
+                written or uploaded.
+            </p>
+            <Button as-child variant="outline" size="sm">
+                <Link :href="adminJobDescriptions.index().url">
+                    Show all staff
+                </Link>
+            </Button>
+        </div>
+
         <div class="relative max-w-sm">
             <Search
                 class="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
@@ -91,8 +112,16 @@ defineOptions({
         <EmptyState
             v-if="employees.data.length === 0"
             :icon="FileText"
-            title="No staff match that search"
-            description="Clear the search to see everyone who can have a job description written for them."
+            :title="
+                filters.missing
+                    ? 'Everyone has a job description'
+                    : 'No staff match that search'
+            "
+            :description="
+                filters.missing
+                    ? 'Nothing is missing in this queue.'
+                    : 'Clear the search to see everyone who can have a job description written for them.'
+            "
         />
 
         <Card v-else class="gap-0 overflow-x-auto py-0">

@@ -120,25 +120,30 @@ const outstanding = computed(() =>
             href: adminChangeRequests.index().url,
             icon: FileClock,
         },
+        // Each of these lands on a list already narrowed to the staff being
+        // counted. Sending the reader to the unfiltered page left them holding
+        // a number and no way to find out who it was about.
         {
             label: 'Missing job descriptions',
             hint: 'Nothing written or uploaded for these staff',
             count: props.attention.missingJobDescription,
-            href: adminJobDescriptions.index().url,
+            href: adminJobDescriptions.index({ query: { missing: 1 } }).url,
             icon: FileText,
         },
         {
             label: 'Awaiting declaration',
             hint: 'Asked to declare their 201 file and have not',
             count: props.attention.awaitingDeclaration,
-            href: adminStaff.index().url,
+            href: adminStaff.index({
+                query: { filter: 'awaiting-declaration' },
+            }).url,
             icon: FileSignature,
         },
         {
             label: 'Never onboarded',
             hint: 'Accounts created but never signed in',
             count: props.attention.notOnboarded,
-            href: adminStaff.index().url,
+            href: adminStaff.index({ query: { filter: 'not-onboarded' } }).url,
             icon: UserPlus,
         },
     ].filter((item) => item.count > 0),

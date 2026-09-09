@@ -31,6 +31,9 @@ class EmployeeJobDescriptionController extends Controller
     public function index(Request $request): Response
     {
         $search = trim((string) $request->string('search'));
+        // Arrived from the dashboard's "Missing job descriptions" tile, which
+        // is useless if it drops the reader into the full list of everybody.
+        $missingOnly = $request->boolean('missing');
 
         return Inertia::render('admin/job-descriptions/Index', [
             'employees' => Employee::query()
@@ -39,6 +42,7 @@ class EmployeeJobDescriptionController extends Controller
                     'user',
                     fn ($user) => $user->where('name', 'like', "%{$search}%"),
                 ))
+                ->when($missingOnly, fn ($query) => $query->missingJobDescription())
                 ->join('users', 'users.id', '=', 'employees.user_id')
                 ->orderBy('users.name')
                 ->select('employees.*')
@@ -55,7 +59,7 @@ class EmployeeJobDescriptionController extends Controller
                     'file_name' => $employee->job_description_name,
                     'updated_at' => $employee->updated_at?->diffForHumans(),
                 ]),
-            'filters' => ['search' => $search],
+            'filters' => ['search' => $search, 'missing' => $missingOnly],
             'counts' => [
                 'total' => Employee::query()->count(),
                 'documented' => Employee::query()

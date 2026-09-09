@@ -71,11 +71,23 @@ class StaffController extends Controller
      */
     private const HISTORY_WINDOW_MAX = 500;
 
-    public function index(): Response
+    /**
+     * The staff list, optionally narrowed to one of the dashboard's queues.
+     *
+     * The HR dashboard counts staff awaiting a declaration and staff who never
+     * signed in, and both tiles land here. Without the filter the reader is
+     * handed the whole company and left to work out which three rows the tile
+     * meant.
+     */
+    public function index(Request $request): Response
     {
+        $filter = $this->listFilter($request);
+
         return Inertia::render('admin/staff/Index', [
             'staff' => Employee::query()
                 ->with(['user:id,name,email,photo_path,onboarded_at', 'department:id,name', 'position:id,title', 'supervisor:id,name'])
+                ->when($filter === 'awaiting-declaration', fn ($query) => $query->awaitingDeclaration())
+                ->when($filter === 'not-onboarded', fn ($query) => $query->notOnboarded())
                 ->get()
                 ->sortBy(fn (Employee $employee) => $employee->user->name)
                 ->values()
@@ -97,11 +109,27 @@ class StaffController extends Controller
                     'employment_status' => $employee->employment_status->value,
                     'leave_balance' => $employee->leave_balance,
                     'onboarded' => $employee->user->onboarded_at !== null,
+                    'awaiting_declaration' => $employee->declaration_required
+                        && ! $employee->hasSubmittedFile(),
                 ]),
             'departments' => Department::query()->orderBy('name')->get(['id', 'name']),
             'positions' => Position::query()->orderBy('title')->get(['id', 'title', 'department_id']),
             'supervisors' => $this->supervisorOptions(),
+            'filter' => $filter,
         ]);
+    }
+
+    /**
+     * Which dashboard queue the list is standing in, if any.
+     *
+     * Anything unrecognised is treated as no filter rather than as an empty
+     * list: a mistyped bookmark should show the staff list, not nobody.
+     */
+    private function listFilter(Request $request): ?string
+    {
+        $filter = (string) $request->string('filter');
+
+        return in_array($filter, ['awaiting-declaration', 'not-onboarded'], true) ? $filter : null;
     }
 
     /**

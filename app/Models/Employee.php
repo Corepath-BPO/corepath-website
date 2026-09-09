@@ -6,6 +6,7 @@ use App\Enums\EmploymentStatus;
 use Carbon\CarbonInterface;
 use Database\Factories\EmployeeFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -428,6 +429,40 @@ class Employee extends Model
     public function ownerCanEditFile(): bool
     {
         return $this->declaration_required && ! $this->hasSubmittedFile();
+    }
+
+    /**
+     * Nobody has said what this person is accountable for.
+     *
+     * Neither written out nor uploaded. Defined once here because the HR
+     * dashboard counts these and the job descriptions page lists them: a count
+     * that disagrees with the list it links to is worse than no count.
+     *
+     * @param  Builder<$this>  $query
+     */
+    public function scopeMissingJobDescription(Builder $query): void
+    {
+        $query->whereNull('job_description')->whereNull('job_description_path');
+    }
+
+    /**
+     * Asked to declare their 201 File and still have not.
+     *
+     * @param  Builder<$this>  $query
+     */
+    public function scopeAwaitingDeclaration(Builder $query): void
+    {
+        $query->where('declaration_required', true)->whereNull('file_submitted_at');
+    }
+
+    /**
+     * An account was created for them and never signed in.
+     *
+     * @param  Builder<$this>  $query
+     */
+    public function scopeNotOnboarded(Builder $query): void
+    {
+        $query->whereHas('user', fn (Builder $user) => $user->whereNull('onboarded_at'));
     }
 
     /**

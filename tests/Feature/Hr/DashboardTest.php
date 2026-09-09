@@ -103,3 +103,100 @@ test('the dashboard lists this month’s birthdays and work anniversaries', func
             ->etc(),
         );
 });
+
+/*
+|--------------------------------------------------------------------------
+| The Needs Attention tiles land somewhere useful
+|--------------------------------------------------------------------------
+|
+| A count with nothing behind it is a riddle. Each tile links to a list
+| already narrowed to the staff it counted, and these check the two agree.
+*/
+
+test('the staff list narrows to the staff awaiting a declaration', function () {
+    $admin = User::factory()->withModules(['hr'])->create();
+    $waiting = Employee::factory()->create([
+        'declaration_required' => true,
+        'file_submitted_at' => null,
+    ]);
+    Employee::factory()->create([
+        'declaration_required' => true,
+        'file_submitted_at' => now(),
+    ]);
+    Employee::factory()->create(['declaration_required' => false]);
+
+    $this->actingAs($admin)
+        ->get(route('admin.staff.index', ['filter' => 'awaiting-declaration']))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('filter', 'awaiting-declaration')
+            ->has('staff', 1)
+            ->where('staff.0.id', $waiting->id)
+            ->where('staff.0.awaiting_declaration', true)
+        );
+});
+
+test('the staff list narrows to accounts that never signed in', function () {
+    $admin = User::factory()->withModules(['hr'])->create();
+    $never = Employee::factory()->for(User::factory()->staff()->create(['onboarded_at' => null]))->create();
+    Employee::factory()->for(User::factory()->staff()->create(['onboarded_at' => now()]))->create();
+
+    $this->actingAs($admin)
+        ->get(route('admin.staff.index', ['filter' => 'not-onboarded']))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->has('staff', 1)
+            ->where('staff.0.id', $never->id)
+        );
+});
+
+test('an unrecognised filter shows the whole list rather than nobody', function () {
+    $admin = User::factory()->withModules(['hr'])->create();
+    Employee::factory()->count(2)->create();
+
+    $this->actingAs($admin)
+        ->get(route('admin.staff.index', ['filter' => 'nonsense']))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('filter', null)
+            ->has('staff', 2)
+        );
+});
+
+test('the job descriptions list narrows to the staff missing one', function () {
+    $admin = User::factory()->withModules(['hr'])->create();
+    $missing = Employee::factory()->create([
+        'job_description' => null,
+        'job_description_path' => null,
+    ]);
+    Employee::factory()->create(['job_description' => 'Answers the phones.']);
+
+    $this->actingAs($admin)
+        ->get(route('admin.job-descriptions.index', ['missing' => 1]))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('filters.missing', true)
+            ->has('employees.data', 1)
+            ->where('employees.data.0.id', $missing->id)
+        );
+});
+
+test('the dashboard count and the list it opens agree', function () {
+    $admin = User::factory()->withModules(['hr'])->create();
+    Employee::factory()->count(2)->create([
+        'job_description' => null,
+        'job_description_path' => null,
+    ]);
+    Employee::factory()->create(['job_description' => 'Answers the phones.']);
+
+    $counted = null;
+
+    $this->actingAs($admin)->get(route('admin.hr.dashboard'))
+        ->assertInertia(function (Assert $page) use (&$counted) {
+            $counted = $page->toArray()['props']['attention']['missingJobDescription'];
+        });
+
+    $this->actingAs($admin)
+        ->get(route('admin.job-descriptions.index', ['missing' => 1]))
+        ->assertInertia(fn (Assert $page) => $page->has('employees.data', $counted));
+});

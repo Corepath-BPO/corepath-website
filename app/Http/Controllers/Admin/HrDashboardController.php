@@ -86,20 +86,12 @@ class HrDashboardController extends Controller
             'pendingLeaves' => LeaveRequest::where('status', LeaveStatus::Pending->value)->count(),
             'pendingMonetizations' => LeaveMonetization::where('status', LeaveStatus::Pending->value)->count(),
             'pendingChangeRequests' => EmployeeChangeRequest::query()->pending()->count(),
-            // Neither written out nor uploaded: nobody has said what this
-            // person is accountable for.
-            'missingJobDescription' => Employee::query()
-                ->whereNull('job_description')
-                ->whereNull('job_description_path')
-                ->count(),
-            // Asked to declare their 201 file and still have not.
-            'awaitingDeclaration' => Employee::query()
-                ->where('declaration_required', true)
-                ->whereNull('file_submitted_at')
-                ->count(),
-            'notOnboarded' => Employee::query()
-                ->whereHas('user', fn ($query) => $query->whereNull('onboarded_at'))
-                ->count(),
+            // Scoped on the model rather than spelled out here, because each
+            // of these links to a page that filters by the same scope. A count
+            // that disagrees with the list it opens is worse than no count.
+            'missingJobDescription' => Employee::query()->missingJobDescription()->count(),
+            'awaitingDeclaration' => Employee::query()->awaitingDeclaration()->count(),
+            'notOnboarded' => Employee::query()->notOnboarded()->count(),
         ];
     }
 

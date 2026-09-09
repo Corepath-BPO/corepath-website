@@ -52,14 +52,30 @@ type Staff = {
     employment_status: string;
     leave_balance: number;
     onboarded: boolean;
+    awaiting_declaration: boolean;
 };
 
-defineProps<{
+const props = defineProps<{
     staff: Staff[];
     departments: { id: number; name: string }[];
     positions: { id: number; title: string; department_id: number | null }[];
     supervisors: { id: number; name: string }[];
+    /** Set when the dashboard sent the reader here to see one queue. */
+    filter: 'awaiting-declaration' | 'not-onboarded' | null;
 }>();
+
+/** What the list is narrowed to, said plainly at the top of the page. */
+const activeFilter = computed<string | null>(() => {
+    if (props.filter === 'awaiting-declaration') {
+        return 'staff who have been asked to declare their 201 file and have not';
+    }
+
+    if (props.filter === 'not-onboarded') {
+        return 'staff whose account was created but never signed in';
+    }
+
+    return null;
+});
 
 const dialogOpen = ref(false);
 const editingId = ref<number | null>(null);
@@ -188,12 +204,29 @@ defineOptions({
             </template>
         </PageHeader>
 
+        <div
+            v-if="activeFilter"
+            class="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm"
+        >
+            <p>
+                Showing
+                <span class="font-semibold">{{ staff.length }}</span>
+                {{ activeFilter }}.
+            </p>
+            <Button as-child variant="outline" size="sm">
+                <Link :href="adminStaff.index().url">Show all staff</Link>
+            </Button>
+        </div>
+
         <EmptyState
             v-if="staff.length === 0"
             :icon="IdCard"
-            title="No staff yet"
+            :title="activeFilter ? 'Nobody in this queue' : 'No staff yet'"
         >
-            <Button type="button" @click="openCreate">
+            <Button v-if="activeFilter" as-child variant="outline">
+                <Link :href="adminStaff.index().url">Show all staff</Link>
+            </Button>
+            <Button v-else type="button" @click="openCreate">
                 <Plus class="h-4 w-4" />
                 Add Staff
             </Button>
@@ -246,6 +279,13 @@ defineOptions({
                                         class="bg-sky-500/10 text-sky-600"
                                     >
                                         Onboarding
+                                    </Badge>
+                                    <Badge
+                                        v-if="member.awaiting_declaration"
+                                        variant="secondary"
+                                        class="bg-amber-500/10 text-amber-600"
+                                    >
+                                        Awaiting declaration
                                     </Badge>
                                 </template>
                             </StaffIdentity>
