@@ -19,6 +19,7 @@ use App\Models\TimeEntry;
 use App\Support\AnnouncementFeed;
 use App\Support\AwardFeed;
 use App\Support\LeaveApproval;
+use App\Support\OvertimeApproval;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -83,6 +84,7 @@ class HandleInertiaRequests extends Middleware
                 ? CashAdvance::query()->awaitingDecision()->count()
                 : 0,
             'leaveApprovalsAwaitingMe' => fn () => $this->leaveApprovalsAwaitingMe($request),
+            'overtimeApprovalsAwaitingMe' => fn () => $this->overtimeApprovalsAwaitingMe($request),
             'hrApprovals' => fn () => $this->hrApprovals($request),
             'pendingAgreements' => fn () => $this->pendingAgreements($request),
             'pendingAssetRequests' => fn () => $this->pendingAssetRequests($request),
@@ -144,6 +146,23 @@ class HandleInertiaRequests extends Middleware
         }
 
         return LeaveApproval::pendingCountFor($user);
+    }
+
+    /**
+     * Overtime filed by this account's own reports and still waiting on them.
+     *
+     * Drives the badge only: the sidebar entry itself follows supervisesStaff,
+     * so a supervisor with an empty queue still has somewhere to look.
+     */
+    private function overtimeApprovalsAwaitingMe(Request $request): int
+    {
+        $user = $request->user();
+
+        if ($user === null || ! $user->supervisesAnyone()) {
+            return 0;
+        }
+
+        return OvertimeApproval::pendingCountFor($user);
     }
 
     /**

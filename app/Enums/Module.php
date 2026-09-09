@@ -30,7 +30,7 @@ enum Module: string
     public function routeGroups(): array
     {
         return match ($this) {
-            self::Hr => ['hr', 'staff', 'job-descriptions', 'change-requests', 'leave-requests', 'leave-monetizations', 'attendance', 'attendance-requests', 'announcements', 'awards', 'departments', 'positions', 'kpi-reviews', 'competencies', 'performance-evaluations'],
+            self::Hr => ['hr', 'staff', 'job-descriptions', 'change-requests', 'leave-requests', 'leave-monetizations', 'attendance', 'attendance-requests', 'overtime-requests', 'announcements', 'awards', 'departments', 'positions', 'kpi-reviews', 'competencies', 'performance-evaluations'],
             self::Recruitment => ['recruitment', 'careers', 'applications'],
             self::Company => ['company', 'company-policies', 'wall-of-fame', 'consultations', 'testimonials', 'partner-logos', 'trust', 'tool-usage', 'users', 'posts', 'post-categories', 'post-images', 'gallery'],
             self::Inventory => ['inventory', 'assets', 'accounts', 'issuances', 'requests'],

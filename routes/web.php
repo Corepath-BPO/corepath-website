@@ -32,6 +32,7 @@ use App\Http\Controllers\Admin\KpiReviewController as AdminKpiReviewController;
 use App\Http\Controllers\Admin\LeaveController;
 use App\Http\Controllers\Admin\LeaveCreditController;
 use App\Http\Controllers\Admin\LeaveMonetizationController as AdminLeaveMonetizationController;
+use App\Http\Controllers\Admin\OvertimeRequestController as AdminOvertimeRequestController;
 use App\Http\Controllers\Admin\PartnerLogoController;
 use App\Http\Controllers\Admin\PerformanceEvaluationController as AdminPerformanceEvaluationController;
 use App\Http\Controllers\Admin\PositionController;
@@ -88,6 +89,8 @@ use App\Http\Controllers\MyAssetsController;
 use App\Http\Controllers\MyAttendanceReportController;
 use App\Http\Controllers\MyTimeController;
 use App\Http\Controllers\OnboardingController;
+use App\Http\Controllers\OvertimeApprovalController;
+use App\Http\Controllers\OvertimeRequestController;
 use App\Http\Controllers\PerformanceEvaluationController;
 use App\Http\Controllers\PricingController;
 use App\Http\Controllers\ReadinessAssessmentController;
@@ -243,6 +246,15 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('my/approvals', [LeaveApprovalController::class, 'index'])->name('leave-approvals.index');
         Route::post('my/approvals/{leaveRequest}/approve', [LeaveApprovalController::class, 'approve'])->name('leave-approvals.approve');
         Route::post('my/approvals/{leaveRequest}/reject', [LeaveApprovalController::class, 'reject'])->name('leave-approvals.reject');
+        // Overtime. Filed either ahead of the hours or against a shift already
+        // worked; routed to the same supervisor who decides the person's leave.
+        Route::get('my/overtime', [OvertimeRequestController::class, 'index'])->name('overtime.index');
+        Route::post('my/overtime', [OvertimeRequestController::class, 'store'])->name('overtime.store');
+        Route::delete('my/overtime/{overtimeRequest}', [OvertimeRequestController::class, 'destroy'])->name('overtime.destroy');
+        Route::get('my/overtime-approvals', [OvertimeApprovalController::class, 'index'])->name('overtime-approvals.index');
+        Route::post('my/overtime-approvals/{overtimeRequest}/approve', [OvertimeApprovalController::class, 'approve'])->name('overtime-approvals.approve');
+        Route::post('my/overtime-approvals/{overtimeRequest}/reject', [OvertimeApprovalController::class, 'reject'])->name('overtime-approvals.reject');
+
         // Cash advances. Staff ask here; the queue that answers them is gated
         // by config, not by admin -- see EnsureCashAdvanceApprover.
         Route::get('my/cash-advances', [CashAdvanceController::class, 'index'])->name('cash-advances.index');
@@ -586,6 +598,13 @@ Route::middleware(['auth', 'verified'])->group(function () {
             // punches onto the shift; declining leaves it as it stands.
             Route::get('attendance-requests', [AdminAttendanceChangeRequestController::class, 'index'])->name('attendance-requests.index');
             Route::put('attendance-requests/{attendanceChangeRequest}', [AdminAttendanceChangeRequestController::class, 'update'])->name('attendance-requests.update');
+
+            // Overtime across the company: HR's override on anything a
+            // supervisor has left sitting, and the payroll tick-off.
+            Route::get('overtime-requests', [AdminOvertimeRequestController::class, 'index'])->name('overtime-requests.index');
+            Route::post('overtime-requests/{overtimeRequest}/approve', [AdminOvertimeRequestController::class, 'approve'])->name('overtime-requests.approve');
+            Route::post('overtime-requests/{overtimeRequest}/reject', [AdminOvertimeRequestController::class, 'reject'])->name('overtime-requests.reject');
+            Route::post('overtime-requests/{overtimeRequest}/process', [AdminOvertimeRequestController::class, 'process'])->name('overtime-requests.process');
 
             // Wall of Fame. HR writes an award and says whether it is public;
             // the site managers can take one down under wall-of-fame below.
