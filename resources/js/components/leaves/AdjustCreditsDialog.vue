@@ -69,14 +69,20 @@ const projected = computed<number | null>(() => {
     }
 
     if (isCorrection.value) {
-        return Math.max(0, entered);
+        return entered;
     }
 
-    return Math.max(
-        0,
-        form.type === 'deduction' ? current - entered : current + entered,
-    );
+    // A deduction is allowed to take the balance below zero: leave advanced
+    // against credits not yet earned is owed back, and clamping the preview at
+    // zero would promise an outcome the ledger will not produce. A grant only
+    // ever adds.
+    return form.type === 'deduction' ? current - entered : current + entered;
 });
+
+/** Whether this adjustment leaves the employee owing leave. */
+const goesNegative = computed<boolean>(
+    () => projected.value !== null && projected.value < 0,
+);
 
 const daysLabel = computed(() =>
     isCorrection.value ? 'Set balance to (days)' : 'Days',
@@ -101,10 +107,15 @@ const submit = (): void => {
                 <DialogTitle>Adjust Leave Credits</DialogTitle>
                 <DialogDescription>
                     {{ employee?.name }} currently has
-                    <span class="font-semibold text-foreground">
-                        {{
-                            formatCredits(employee?.leave_balance ?? 0)
-                        }}
+                    <span
+                        class="font-semibold"
+                        :class="
+                            (employee?.leave_balance ?? 0) < 0
+                                ? 'text-destructive'
+                                : 'text-foreground'
+                        "
+                    >
+                        {{ formatCredits(employee?.leave_balance ?? 0) }}
                         days </span
                     >. Every adjustment is recorded in their credit history.
                 </DialogDescription>
@@ -137,15 +148,26 @@ const submit = (): void => {
                         v-model="form.days"
                         type="number"
                         step="0.01"
-                        min="0"
+                        :min="isCorrection ? -999 : 0"
                         max="999"
                         placeholder="0.00"
                     />
                     <p class="text-xs text-muted-foreground">
                         <template v-if="projected !== null">
                             New balance:
-                            <span class="font-semibold text-foreground">
+                            <span
+                                class="font-semibold"
+                                :class="
+                                    goesNegative
+                                        ? 'text-destructive'
+                                        : 'text-foreground'
+                                "
+                            >
                                 {{ formatCredits(projected) }} days
+                            </span>
+                            <span v-if="goesNegative" class="text-destructive">
+                                — owed back, and paid off by the monthly
+                                accrual.
                             </span>
                         </template>
                         <template v-else>

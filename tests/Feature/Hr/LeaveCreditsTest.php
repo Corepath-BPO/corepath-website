@@ -6,6 +6,7 @@ use App\Models\Employee;
 use App\Models\LeaveCredit;
 use App\Models\LeaveRequest;
 use App\Models\User;
+use App\Support\LeaveAccrual;
 use App\Support\LeaveCreditPayload;
 use App\Support\LeaveLedger;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -52,7 +53,7 @@ test('an admin can deduct leave credits by hand', function () {
     expect((float) $credit->days)->toBe(-1.83);
 });
 
-test('a manual deduction never drives the balance below zero', function () {
+test('a manual deduction may leave the employee owing leave', function () {
     $admin = User::factory()->admin()->create();
     $employee = Employee::factory()->create(['leave_balance' => 2]);
 
@@ -60,11 +61,61 @@ test('a manual deduction never drives the balance below zero', function () {
         ->post(route('admin.leave-credits.store', $employee), [
             'type' => 'deduction',
             'days' => 5,
+            'note' => 'Leave taken in advance',
         ]);
 
-    expect($employee->fresh()->leave_balance)->toBe(0.0);
-    // The row records what was actually applied, not what was asked for.
-    expect((float) LeaveCredit::query()->latest('id')->first()->days)->toBe(-2.0);
+    // HR deciding somebody owes leave is the one thing allowed past the
+    // ledger's floor, so the full five days are posted rather than clipped
+    // to the two that were there.
+    expect($employee->fresh()->leave_balance)->toBe(-3.0);
+    expect((float) LeaveCredit::query()->latest('id')->first()->days)->toBe(-5.0);
+});
+
+test('an admin can correct a balance to a negative figure', function () {
+    $admin = User::factory()->admin()->create();
+    $employee = Employee::factory()->create(['leave_balance' => 1]);
+
+    $this->actingAs($admin)
+        ->post(route('admin.leave-credits.store', $employee), [
+            'type' => 'correction',
+            'days' => -2.5,
+            'note' => 'Advanced against next year',
+        ])
+        ->assertSessionHasNoErrors();
+
+    expect($employee->fresh()->leave_balance)->toBe(-2.5);
+    expect((float) LeaveCredit::query()->latest('id')->first()->days)->toBe(-3.5);
+});
+
+test('the monthly accrual pays a negative balance down rather than wiping it', function () {
+    $employee = Employee::factory()->create([
+        'leave_balance' => -2.0,
+        'leave_accrued_ytd' => 0,
+        'leave_accrual_year' => 2026,
+    ]);
+
+    LeaveAccrual::accrue($employee, 2026, 7);
+
+    // 0.83 off the debt, not a jump back to zero: the employee still owes the
+    // rest and earns it back a month at a time.
+    expect($employee->fresh()->leave_balance)->toBe(-1.17);
+});
+
+test('a paid leave approved while already owing does not hand credits back', function () {
+    $admin = User::factory()->admin()->create();
+    $employee = Employee::factory()->create(['leave_balance' => -2]);
+    $leave = LeaveRequest::factory()->create([
+        'user_id' => $employee->user_id,
+        'days' => 1,
+    ]);
+
+    $this->actingAs($admin)->post(route('admin.leave-requests.approve', $leave), [
+        'pay_status' => 'with_pay',
+    ]);
+
+    // A floor written as a flat zero would have *raised* this balance to zero
+    // and posted the leave taken as if it were two days granted.
+    expect($employee->fresh()->leave_balance)->toBe(-2.0);
 });
 
 test('an admin can correct a balance to an exact figure', function () {

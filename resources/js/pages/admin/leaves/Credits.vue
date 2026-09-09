@@ -218,6 +218,11 @@ const accruedThisYear = computed(() =>
                                 </td>
                                 <td
                                     class="px-5 py-3 text-right font-semibold tabular-nums"
+                                    :class="
+                                        row.leave_balance < 0
+                                            ? 'text-destructive'
+                                            : ''
+                                    "
                                 >
                                     {{ formatCredits(row.leave_balance) }}
                                 </td>

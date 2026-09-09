@@ -25,15 +25,25 @@ class AdjustLeaveCreditsRequest extends FormRequest
             'type' => ['required', Rule::in($this->manualTypes())],
             // A grant or a deduction is a movement, so zero means nothing
             // happened; a correction is a target, and zero is a legitimate
-            // one -- wiping a balance out is a real thing HR does.
+            // one -- wiping a balance out is a real thing HR does. So is a
+            // negative one: an employee who took leave they had not yet
+            // earned owes it back, and the target says so.
             'days' => [
                 'required',
                 'numeric',
                 'max:999',
-                $this->input('type') === LeaveCreditType::Correction->value ? 'min:0' : 'min:0.01',
+                $this->isCorrection() ? 'min:-999' : 'min:0.01',
             ],
             'note' => ['nullable', 'string', 'max:255'],
         ];
+    }
+
+    /**
+     * Whether the figure being sent is a target balance rather than a movement.
+     */
+    private function isCorrection(): bool
+    {
+        return $this->input('type') === LeaveCreditType::Correction->value;
     }
 
     /**

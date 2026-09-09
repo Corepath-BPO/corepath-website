@@ -260,11 +260,20 @@ defineOptions({
                     </div>
                     <div>
                         <p class="text-sm font-medium">Your Leave Credits</p>
-                        <p class="text-2xl font-bold tracking-tight">
+                        <p
+                            class="text-2xl font-bold tracking-tight"
+                            :class="
+                                availableCredits < 0 ? 'text-destructive' : ''
+                            "
+                        >
                             {{ formatCredits(availableCredits)
                             }}<span
                                 class="ml-1 text-sm font-normal text-muted-foreground"
-                                >days available</span
+                                >{{
+                                    availableCredits < 0
+                                        ? 'days owed'
+                                        : 'days available'
+                                }}</span
                             >
                         </p>
                         <p class="text-xs text-muted-foreground">

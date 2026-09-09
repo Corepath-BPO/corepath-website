@@ -66,14 +66,19 @@ class LeaveCreditController extends Controller
         $note = $request->validated('note');
         $admin = $request->user()->id;
 
+        // A deduction or a correction typed in here is HR deciding the
+        // employee owes leave -- taken in advance, or reconciled against
+        // payroll -- so these are the two paths allowed past the ledger's
+        // floor. A grant only ever adds, and needs no such licence.
         $credit = $type === LeaveCreditType::Correction
-            ? LeaveLedger::setBalance($employee, $days, $note, $admin)
+            ? LeaveLedger::setBalance($employee, $days, $note, $admin, allowNegative: true)
             : LeaveLedger::post(
                 $employee,
                 $type,
                 $type === LeaveCreditType::Deduction ? -$days : $days,
                 $note,
                 recordedBy: $admin,
+                allowNegative: $type === LeaveCreditType::Deduction,
             );
 
         Inertia::flash('toast', $credit === null
