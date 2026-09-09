@@ -33,6 +33,7 @@ import {
     ShieldAlert,
     ShieldCheck,
     Target,
+    Timer,
     Trophy,
     UserPlus,
     UserRound,
@@ -84,6 +85,7 @@ import * as adminKpiReviews from '@/routes/admin/kpi-reviews';
 import * as adminLeaveCredits from '@/routes/admin/leave-credits';
 import * as adminLeaveMonetizations from '@/routes/admin/leave-monetizations';
 import * as adminLeaveRequests from '@/routes/admin/leave-requests';
+import * as adminOvertimeRequests from '@/routes/admin/overtime-requests';
 import * as adminPartnerLogos from '@/routes/admin/partner-logos';
 import * as adminPerformanceEvaluations from '@/routes/admin/performance-evaluations';
 import * as adminPositions from '@/routes/admin/positions';
@@ -97,13 +99,15 @@ import * as adminTrust from '@/routes/admin/trust';
 import * as adminUsers from '@/routes/admin/users';
 import * as adminWallOfFame from '@/routes/admin/wall-of-fame';
 import * as announcementRoutes from '@/routes/announcements';
+import * as cashAdvances from '@/routes/cash-advances';
+import * as cashAdvanceApprovals from '@/routes/cash-advances/approvals';
 import * as companyPolicies from '@/routes/company-policies';
 import * as disciplinaryRecords from '@/routes/disciplinary-records';
 import * as kpiReviews from '@/routes/kpi-reviews';
-import * as cashAdvanceApprovals from '@/routes/cash-advances/approvals';
-import * as cashAdvances from '@/routes/cash-advances';
 import * as leaveApprovals from '@/routes/leave-approvals';
 import * as leaves from '@/routes/leaves';
+import * as overtime from '@/routes/overtime';
+import * as overtimeApprovals from '@/routes/overtime-approvals';
 import * as performanceEvaluations from '@/routes/performance-evaluations';
 import type { NavItem } from '@/types';
 
@@ -146,6 +150,10 @@ const leaveApprovalsAwaitingMe = computed<number>(
 
 const reviewsCashAdvances = computed<boolean>(
     () => (page.props.reviewsCashAdvances as boolean | undefined) ?? false,
+);
+
+const overtimeApprovalsAwaitingMe = computed<number>(
+    () => (page.props.overtimeApprovalsAwaitingMe as number | undefined) ?? 0,
 );
 
 const cashAdvancesAwaitingMe = computed<number>(
@@ -255,14 +263,50 @@ const personalNavGroups = computed<{ label: string; items: NavItem[] }[]>(
             });
         }
 
-        // A supervisor is usually not an admin, so their approvals queue lives
+        // Overtime is asked for by everybody, admins included: an admin files
+        // their own hours here rather than from the HR queue, which is where
+        // they answer somebody else's.
+        timeAndLeave.push({
+            title: 'Overtime',
+            href: overtime.index(),
+            icon: Timer,
+        });
+
+        // A supervisor is usually not an admin, so their approvals queues live
         // here beside their own leave rather than in the HR workspace.
         if (supervisesStaff.value) {
+            timeAndLeave.push(
+                {
+                    title: 'Leave Approvals',
+                    href: leaveApprovals.index(),
+                    icon: ClipboardCheck,
+                    badge: leaveApprovalsAwaitingMe.value || undefined,
+                },
+                {
+                    title: 'Overtime Approvals',
+                    href: overtimeApprovals.index(),
+                    icon: ClipboardCheck,
+                    badge: overtimeApprovalsAwaitingMe.value || undefined,
+                },
+            );
+        }
+
+        // Cash advance is asked for against hours already worked, so for a
+        // staff member it belongs with time and leave rather than in a group
+        // of its own. The approvals queue is offered only to the named
+        // approvers: see User::isCashAdvanceApprover().
+        timeAndLeave.push({
+            title: 'Cash Advance',
+            href: cashAdvances.index(),
+            icon: Banknote,
+        });
+
+        if (reviewsCashAdvances.value) {
             timeAndLeave.push({
-                title: 'Leave Approvals',
-                href: leaveApprovals.index(),
+                title: 'Cash Advance Approvals',
+                href: cashAdvanceApprovals.index(),
                 icon: ClipboardCheck,
-                badge: leaveApprovalsAwaitingMe.value || undefined,
+                badge: cashAdvancesAwaitingMe.value || undefined,
             });
         }
 
@@ -364,6 +408,11 @@ const hrNavGroups: { label: string; items: NavItem[] }[] = [
                 title: 'Leave Requests',
                 href: adminLeaveRequests.index(),
                 icon: ClipboardCheck,
+            },
+            {
+                title: 'Overtime Requests',
+                href: adminOvertimeRequests.index(),
+                icon: Timer,
             },
             {
                 title: 'Cash-Out Requests',
@@ -522,6 +571,11 @@ const websiteNavGroups: { label: string; items: NavItem[] }[] = [
  * otherwise have to leave the workspace they work in to find it. The
  * approvals queue is offered only to the named approvers, and being an
  * administrator has no bearing on that: see User::isCashAdvanceApprover().
+ *
+ * Kept as its own group for admins only. A staff member gets these same two
+ * links inside Time & Leave, but Recruitment and Inventory have no such group
+ * to fold them into, and folding them into HR's would hide them from everyone
+ * standing in another workspace.
  */
 const cashAdvanceNavGroup = computed<{ label: string; items: NavItem[] }>(
     () => {
@@ -558,10 +612,9 @@ const adminNavGroups = computed<{ label: string; items: NavItem[] }[]>(() => [
 /**
  * What a staff member sees, who has no workspace switcher.
  */
-const staffNavGroups = computed<{ label: string; items: NavItem[] }[]>(() => [
-    ...personalNavGroups.value,
-    cashAdvanceNavGroup.value,
-]);
+const staffNavGroups = computed<{ label: string; items: NavItem[] }[]>(
+    () => personalNavGroups.value,
+);
 
 const workspaceNavGroups = computed<{ label: string; items: NavItem[] }[]>(
     () => {
