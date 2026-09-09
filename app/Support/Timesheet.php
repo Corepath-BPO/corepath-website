@@ -74,7 +74,8 @@ class Timesheet
             'grand_total_hours' => self::decimalHours($netSeconds),
             'itemized' => $itemized,
             'itemized_totals' => [
-                'label' => 'Regular Hours',
+                'label' => 'Regular Hours · '.count($itemized).' '.(count($itemized) === 1 ? 'shift' : 'shifts'),
+                'break' => self::duration((int) collect($itemized)->sum('break_seconds')),
                 'duration' => self::duration((int) collect($itemized)->sum('seconds')),
                 'hours' => self::decimalHours((int) collect($itemized)->sum('seconds'), 2),
             ],
@@ -198,11 +199,14 @@ class Timesheet
     }
 
     /**
-     * Worked time split into unbroken stretches.
+     * One line per shift, in the shape the Recent Attendance table reads in.
      *
-     * A shift with a break is two lines -- in to break, break back to out --
-     * because the break is not worked time and the itemised total has to
-     * reconcile with net hours.
+     * This used to be one line per unbroken worked stretch, which repeated the
+     * date on every day that had a break and left a "Type" column reading
+     * "Regular Hours" all the way down. Anyone reconciling this report against
+     * the attendance screen counts days, not stretches, so a day keeps one line
+     * and the break is docked in a column of its own -- the net figure then
+     * still adds up to the grand total.
      *
      * @param  Collection<int, TimeEntry>  $shifts
      * @return list<array<string, mixed>>
@@ -210,28 +214,44 @@ class Timesheet
     private static function itemized(Collection $shifts): array
     {
         return $shifts
-            ->flatMap(function (TimeEntry $e): array {
-                if ($e->clock_in_at === null || $e->clock_out_at === null) {
-                    return [];
-                }
+            ->map(function (TimeEntry $e): array {
+                $isOpen = $e->clock_in_at === null || $e->clock_out_at === null;
+                $seconds = $isOpen ? 0 : ($e->workedSeconds() ?? 0);
+                $breakSeconds = $e->breakSeconds();
 
-                $segments = $e->meal_break_start_at !== null && $e->meal_break_end_at !== null
-                    ? [[$e->clock_in_at, $e->meal_break_start_at], [$e->meal_break_end_at, $e->clock_out_at]]
-                    : [[$e->clock_in_at, $e->clock_out_at]];
-
-                return collect($segments)
-                    ->map(fn (array $segment): array => [
-                        'date' => $segment[0]->format('D M-d-y'),
-                        'start' => $segment[0]->format('h:i:sA'),
-                        'end' => $segment[1]->format('h:i:sA'),
-                        'seconds' => $seconds = (int) round($segment[0]->diffInSeconds($segment[1])),
-                        'duration' => self::duration($seconds),
-                        'type' => 'Regular Hours',
-                    ])
-                    ->all();
+                return [
+                    'date' => $e->work_date->format('D M-d-y'),
+                    'in' => $e->clock_in_at?->format('g:i A') ?? '—',
+                    'out' => self::punchOut($e),
+                    'break' => $breakSeconds > 0 ? self::duration($breakSeconds) : '—',
+                    'break_seconds' => $breakSeconds,
+                    'seconds' => $seconds,
+                    // An open shift is shown rather than dropped -- a day the
+                    // employee was present but never punched out of is exactly
+                    // what the reader is looking for -- but it contributes no
+                    // hours, so it carries dashes instead of a false zero.
+                    'duration' => $isOpen ? '—' : self::duration($seconds),
+                    'hours' => $isOpen ? '—' : self::decimalHours($seconds, 2),
+                ];
             })
             ->values()
             ->all();
+    }
+
+    /**
+     * The punch-out time, tagged with its date when the shift crossed midnight.
+     *
+     * "6:00 AM (Jul-15)" on a night shift: without the date the row reads as
+     * eight hours worked backwards.
+     */
+    private static function punchOut(TimeEntry $entry): string
+    {
+        if ($entry->clock_out_at === null) {
+            return '—';
+        }
+
+        return $entry->clock_out_at->format('g:i A')
+            .($entry->endDate() !== null ? ' ('.$entry->clock_out_at->format('M-d').')' : '');
     }
 
     /**

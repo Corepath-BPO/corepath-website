@@ -137,29 +137,32 @@
         <thead>
             <tr>
                 <th>Date</th>
-                <th>Start Time</th>
-                <th>End Time</th>
-                <th class="num">Duration</th>
-                <th>Type</th>
+                <th>In</th>
+                <th>Out</th>
+                <th class="num">Break</th>
+                <th class="num">Worked</th>
+                <th class="num">Hours</th>
             </tr>
         </thead>
         <tbody>
             @forelse ($sheet['itemized'] as $row)
                 <tr>
                     <td>{{ $row['date'] }}</td>
-                    <td>{{ $row['start'] }}</td>
-                    <td>{{ $row['end'] }}</td>
+                    <td>{{ $row['in'] }}</td>
+                    <td>{{ $row['out'] }}</td>
+                    <td class="num">{{ $row['break'] }}</td>
                     <td class="num">{{ $row['duration'] }}</td>
-                    <td>{{ $row['type'] }}</td>
+                    <td class="num">{{ $row['hours'] }}</td>
                 </tr>
             @empty
-                <tr><td colspan="5" class="empty">No itemized hours for this period.</td></tr>
+                <tr><td colspan="6" class="empty">No itemized hours for this period.</td></tr>
             @endforelse
             @if (count($sheet['itemized']) > 0)
                 <tr class="totals">
                     <td colspan="3">{{ $sheet['itemized_totals']['label'] }}</td>
+                    <td class="num">{{ $sheet['itemized_totals']['break'] }}</td>
                     <td class="num">{{ $sheet['itemized_totals']['duration'] }}</td>
-                    <td>{{ $sheet['itemized_totals']['hours'] }}</td>
+                    <td class="num">{{ $sheet['itemized_totals']['hours'] }}</td>
                 </tr>
             @endif
         </tbody>

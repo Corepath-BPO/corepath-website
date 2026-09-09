@@ -69,19 +69,68 @@ it('drops zero units from a duration', function (): void {
         ->and($sheet['weeks'][0]['shifts'][0]['net_hours'])->toBe('8.001hrs');
 });
 
-it('splits a broken shift into two itemized rows', function (): void {
+it('itemizes a broken shift as one row with the break docked', function (): void {
     $user = User::factory()->staff()->create();
     shift($user, '2026-07-14', '09:21:47', '17:03:07', '12:09:33', '13:04:01');
 
     $sheet = Timesheet::forUser($user, Carbon::parse('2026-07-12'), Carbon::parse('2026-07-25'));
 
-    expect($sheet['itemized'])->toHaveCount(2)
-        ->and($sheet['itemized'][0]['start'])->toBe('09:21:47AM')
-        ->and($sheet['itemized'][0]['end'])->toBe('12:09:33PM')
-        ->and($sheet['itemized'][0]['duration'])->toBe('2h 47m 46s')
-        ->and($sheet['itemized'][1]['start'])->toBe('01:04:01PM')
-        ->and($sheet['itemized'][1]['end'])->toBe('05:03:07PM')
-        ->and($sheet['itemized'][1]['duration'])->toBe('3h 59m 6s');
+    expect($sheet['itemized'])->toHaveCount(1)
+        ->and($sheet['itemized'][0]['date'])->toBe('Tue Jul-14-26')
+        ->and($sheet['itemized'][0]['in'])->toBe('9:21 AM')
+        ->and($sheet['itemized'][0]['out'])->toBe('5:03 PM')
+        ->and($sheet['itemized'][0]['break'])->toBe('54m 28s')
+        ->and($sheet['itemized'][0]['duration'])->toBe('6h 46m 52s')
+        ->and($sheet['itemized'][0]['hours'])->toBe('6.78hrs');
+});
+
+it('totals the itemized rows to the grand total', function (): void {
+    $user = User::factory()->staff()->create();
+    shift($user, '2026-07-13', '08:15:24', '16:17:25');
+    shift($user, '2026-07-14', '09:21:47', '17:03:07', '12:09:33', '13:04:01');
+
+    $sheet = Timesheet::forUser($user, Carbon::parse('2026-07-12'), Carbon::parse('2026-07-25'));
+
+    expect($sheet['itemized_totals']['label'])->toBe('Regular Hours · 2 shifts')
+        ->and($sheet['itemized_totals']['break'])->toBe('54m 28s')
+        ->and($sheet['itemized_totals']['duration'])->toBe($sheet['grand_total'])
+        ->and($sheet['itemized_totals']['duration'])->toBe('14h 48m 53s');
+});
+
+it('itemizes a day that was never punched out of, without crediting hours', function (): void {
+    $user = User::factory()->staff()->create();
+    TimeEntry::factory()->for($user)->create([
+        'work_date' => '2026-07-13',
+        'clock_in_at' => '2026-07-13 08:15:24',
+        'meal_break_start_at' => null,
+        'meal_break_end_at' => null,
+        'clock_out_at' => null,
+    ]);
+
+    $sheet = Timesheet::forUser($user, Carbon::parse('2026-07-12'), Carbon::parse('2026-07-25'));
+
+    expect($sheet['itemized'])->toHaveCount(1)
+        ->and($sheet['itemized'][0]['in'])->toBe('8:15 AM')
+        ->and($sheet['itemized'][0]['out'])->toBe('—')
+        ->and($sheet['itemized'][0]['duration'])->toBe('—')
+        ->and($sheet['itemized'][0]['hours'])->toBe('—')
+        ->and($sheet['itemized_totals']['duration'])->toBe('0m');
+});
+
+it('dates the punch out of a shift that ran past midnight', function (): void {
+    $user = User::factory()->staff()->create();
+    TimeEntry::factory()->for($user)->create([
+        'work_date' => '2026-07-13',
+        'clock_in_at' => '2026-07-13 22:00:00',
+        'meal_break_start_at' => null,
+        'meal_break_end_at' => null,
+        'clock_out_at' => '2026-07-14 06:00:00',
+    ]);
+
+    $sheet = Timesheet::forUser($user, Carbon::parse('2026-07-12'), Carbon::parse('2026-07-25'));
+
+    expect($sheet['itemized'][0]['out'])->toBe('6:00 AM (Jul-14)')
+        ->and($sheet['itemized'][0]['duration'])->toBe('8h');
 });
 
 it('totals the overview across shifts', function (): void {
