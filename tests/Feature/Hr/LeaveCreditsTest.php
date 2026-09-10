@@ -4,6 +4,7 @@ use App\Enums\LeaveCreditType;
 use App\Enums\LeaveStatus;
 use App\Models\Employee;
 use App\Models\LeaveCredit;
+use App\Models\LeaveMonetization;
 use App\Models\LeaveRequest;
 use App\Models\User;
 use App\Support\LeaveAccrual;
@@ -101,7 +102,7 @@ test('the monthly accrual pays a negative balance down rather than wiping it', f
     expect($employee->fresh()->leave_balance)->toBe(-1.17);
 });
 
-test('a paid leave approved while already owing does not hand credits back', function () {
+test('a paid leave approved while already owing deepens the debt', function () {
     $admin = User::factory()->admin()->create();
     $employee = Employee::factory()->create(['leave_balance' => -2]);
     $leave = LeaveRequest::factory()->create([
@@ -113,8 +114,24 @@ test('a paid leave approved while already owing does not hand credits back', fun
         'pay_status' => 'with_pay',
     ]);
 
-    // A floor written as a flat zero would have *raised* this balance to zero
-    // and posted the leave taken as if it were two days granted.
+    expect($employee->fresh()->leave_balance)->toBe(-3.0);
+});
+
+test('a cash-out cannot be paid out of credits that are not there', function () {
+    $admin = User::factory()->admin()->create();
+    $employee = Employee::factory()->create(['leave_balance' => -2]);
+    $monetization = LeaveMonetization::factory()->create([
+        'user_id' => $employee->user_id,
+        'days' => 1,
+        'status' => LeaveStatus::Pending,
+    ]);
+
+    $this->actingAs($admin)
+        ->post(route('admin.leave-monetizations.approve', $monetization));
+
+    // Leave taken is a fact to be recorded; a cash-out is credits being turned
+    // into money, and there are none to turn. The floor holds here, and a flat
+    // zero would have *raised* this balance and paid out two days nobody had.
     expect($employee->fresh()->leave_balance)->toBe(-2.0);
 });
 
@@ -230,7 +247,7 @@ test('approving an unpaid leave does not change the employee balance', function 
     expect(LeaveCredit::query()->count())->toBe(0);
 });
 
-test('a paid leave never drives the balance below zero', function () {
+test('a paid leave beyond the balance leaves the employee owing the rest', function () {
     $admin = User::factory()->admin()->create();
     $employee = Employee::factory()->create(['leave_balance' => 2]);
     $leave = LeaveRequest::factory()->create([
@@ -242,8 +259,65 @@ test('a paid leave never drives the balance below zero', function () {
         'pay_status' => 'with_pay',
     ]);
 
+    // Five days were taken, so five days are deducted. Clipping this to the
+    // two on hand left the record claiming the whole leave was paid from
+    // credits that never existed.
+    expect($employee->fresh()->leave_balance)->toBe(-3.0);
+    expect((float) $leave->fresh()->leave_balance_after)->toBe(-3.0);
+    expect((float) LeaveCredit::query()->latest('id')->first()->days)->toBe(-5.0);
+});
+
+test('a day of paid leave against an empty balance leaves one owed', function () {
+    $admin = User::factory()->admin()->create();
+    $employee = Employee::factory()->create(['leave_balance' => 0]);
+    $leave = LeaveRequest::factory()->create([
+        'user_id' => $employee->user_id,
+        'days' => 1,
+    ]);
+
+    $this->actingAs($admin)->post(route('admin.leave-requests.approve', $leave), [
+        'pay_status' => 'with_pay',
+    ]);
+
+    expect($employee->fresh()->leave_balance)->toBe(-1.0);
+});
+
+test('an unpaid leave is still how a shortfall is settled without debt', function () {
+    $admin = User::factory()->admin()->create();
+    $employee = Employee::factory()->create(['leave_balance' => 0]);
+    $leave = LeaveRequest::factory()->create([
+        'user_id' => $employee->user_id,
+        'days' => 3,
+    ]);
+
+    $this->actingAs($admin)->post(route('admin.leave-requests.approve', $leave), [
+        'pay_status' => 'without_pay',
+    ]);
+
     expect($employee->fresh()->leave_balance)->toBe(0.0);
-    expect((float) $leave->fresh()->leave_balance_after)->toBe(0.0);
+});
+
+test('owed leave is earned back by the monthly accrual', function () {
+    $admin = User::factory()->admin()->create();
+    $employee = Employee::factory()->create([
+        'leave_balance' => 0,
+        'leave_accrued_ytd' => 0,
+        'leave_accrual_year' => 2026,
+    ]);
+    $leave = LeaveRequest::factory()->create([
+        'user_id' => $employee->user_id,
+        'days' => 2,
+    ]);
+
+    $this->actingAs($admin)->post(route('admin.leave-requests.approve', $leave), [
+        'pay_status' => 'with_pay',
+    ]);
+
+    expect($employee->fresh()->leave_balance)->toBe(-2.0);
+
+    LeaveAccrual::accrue($employee->fresh(), 2026, 7);
+
+    expect($employee->fresh()->leave_balance)->toBe(-1.17);
 });
 
 test('the credits page lists every balance and the recent movements', function () {

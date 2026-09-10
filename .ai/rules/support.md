@@ -2,6 +2,7 @@
 paths:
   - 'app/Support/**'
   - app/Support/LeaveAccrual.php
+  - 'app/Support/Leave*.php'
 ---
 
 # Support
@@ -31,3 +32,12 @@ Consequence: a run that is missed is NOT back-paid. Each run grants one period o
 `PolicyBodyRules::DOCUMENT` is `mimes:pdf` + `mimetypes:application/pdf` and must stay that way. Staff cannot download handbook files (see the controllers rule), so a PDF is the only upload they can actually open — a Word or Excel attachment would be a policy nobody could read. `mimetypes` is there so a renamed .docx is rejected on its bytes, not trusted on its name.
 
 `CompanyPolicyAttachment::previewKind()` still returns 'image' for legacy rows uploaded before this narrowed; leave that branch alone.
+
+## Leave balances may go negative — which paths overdraw, which are floored
+`LeaveLedger::post()` floors spending at `min(0, $before)`, never a flat zero. A flat zero would *raise* an already-negative balance on the next deduction and post leave taken as if it were credits granted.
+
+`allowNegative: true` lifts that floor and only three paths pass it: approving a with-pay leave (`LeaveReview::approve`), and HR's manual Deduction and Correction (`Admin\LeaveCreditController::store`). Five days taken against a two-day balance now deducts five and leaves the employee owing three.
+
+Still floored, deliberately: a cash-out (`LeaveCreditType::Monetization`). Leave taken is a fact to be recorded; a cash-out turns credits into money, and there are none to turn.
+
+Nothing special is needed for accrual to repay a debt — a positive movement never meets the floor, so -2.00 + 0.83 lands on -1.17 rather than jumping to zero. Unpaid leave remains the way to settle a shortfall without creating debt.

@@ -682,8 +682,10 @@ defineOptions({
                             ⚠️ You only have
                             {{ formatCredits(availableCredits) }} credits.
                             {{ formatCredits(creditShortfall) }} of these
-                            {{ totalDays }} days may be approved as unpaid
-                            leave.
+                            {{ totalDays }} days may be approved as unpaid leave
+                            — or approved with pay, leaving you owing
+                            {{ formatCredits(creditShortfall) }} days, earned
+                            back from your monthly accrual.
                         </p>
                     </div>
 

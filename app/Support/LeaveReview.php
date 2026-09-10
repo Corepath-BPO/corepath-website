@@ -44,6 +44,12 @@ final class LeaveReview
         if ($deducts) {
             // Posted through the ledger so the deduction is traceable back to
             // this application rather than appearing as an unexplained drop.
+            //
+            // Allowed past the floor: approving five days with pay against a
+            // two-day balance means five days were taken and five days are
+            // owed. Clipping the deduction to the two on hand left the record
+            // claiming the whole leave was paid from credits that never
+            // existed. The employee earns the rest back a month at a time.
             LeaveLedger::post(
                 $employee,
                 LeaveCreditType::LeaveTaken,
@@ -56,6 +62,7 @@ final class LeaveReview
                 source: $leave,
                 recordedBy: $decidedBy->id,
                 effectiveDate: $leave->start_date->toDateString(),
+                allowNegative: true,
             );
 
             $leave->update(['leave_balance_after' => $employee->refresh()->leave_balance]);
