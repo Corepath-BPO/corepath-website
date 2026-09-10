@@ -40,6 +40,10 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useConfirm } from '@/composables/useConfirm';
+import {
+    employmentStatusLabel,
+    employmentStatusTone,
+} from '@/lib/employment-status';
 import { formatCredits } from '@/lib/leave-credits';
 import { dashboard } from '@/routes';
 // KPIs are defined against the position, so the "manage" link leaves the staff
@@ -460,18 +464,6 @@ const requestTone = (status: string) => {
 
     return 'bg-amber-500/10 text-amber-600';
 };
-
-const employmentTone = (status: string) => {
-    if (status === 'active') {
-        return 'bg-emerald-500/10 text-emerald-600';
-    }
-
-    if (status === 'terminated') {
-        return 'bg-destructive/10 text-destructive';
-    }
-
-    return 'bg-amber-500/10 text-amber-600';
-};
 </script>
 
 <template>
@@ -580,12 +572,9 @@ const employmentTone = (status: string) => {
                     </h1>
                     <Badge
                         variant="secondary"
-                        :class="[
-                            'capitalize',
-                            employmentTone(staff.employment_status),
-                        ]"
+                        :class="employmentStatusTone(staff.employment_status)"
                     >
-                        {{ staff.employment_status }}
+                        {{ employmentStatusLabel(staff.employment_status) }}
                     </Badge>
                     <Badge
                         v-if="!staff.onboarded"

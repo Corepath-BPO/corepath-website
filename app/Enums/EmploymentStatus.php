@@ -8,14 +8,24 @@ enum EmploymentStatus: string
     case Inactive = 'inactive';
     case Resigned = 'resigned';
     case Terminated = 'terminated';
+    case EndOfContract = 'end_of_contract';
 
+    /**
+     * Termination is two different endings and the label has to say which.
+     *
+     * Dismissal for just cause and a contract simply running out carry
+     * different consequences for the employee, so "Terminated" alone would
+     * read as the first for both. The stored value of a just-cause dismissal
+     * stays 'terminated': the wording changed, the records did not.
+     */
     public function label(): string
     {
         return match ($this) {
             self::Active => 'Active',
             self::Inactive => 'Inactive',
             self::Resigned => 'Resigned',
-            self::Terminated => 'Terminated',
+            self::Terminated => 'Terminated - Just Cause',
+            self::EndOfContract => 'Terminated - End of Contract',
         };
     }
 

@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\ChangeRequestStatus;
+use App\Enums\EmploymentStatus;
 use App\Enums\UserRole;
 use App\Models\Department;
 use App\Models\Employee;
@@ -8,6 +9,7 @@ use App\Models\EmployeeDocument;
 use App\Models\Position;
 use App\Models\User;
 use App\Notifications\StaffWelcomeNotification;
+use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Route;
@@ -76,6 +78,50 @@ test('admin can update a staff member', function () {
 
     expect($employee->user->fresh()->name)->toBe('Updated Name')
         ->and($employee->fresh()->employment_status->value)->toBe('inactive');
+});
+
+/**
+ * A contract that ran out is not a dismissal for cause, and HR has to be able
+ * to say which of the two ended the employment.
+ */
+test('admin can end someone on end of contract and it dates their departure', function () {
+    Carbon::setTestNow('2026-09-11');
+
+    $admin = User::factory()->admin()->create();
+    $employee = Employee::factory()->create();
+
+    $this->actingAs($admin)
+        ->put(route('admin.staff.update', $employee), [
+            'name' => $employee->user->name,
+            'email' => $employee->user->email,
+            'employment_status' => 'end_of_contract',
+        ])
+        ->assertRedirect(route('admin.staff.index'));
+
+    $employee->refresh();
+
+    expect($employee->employment_status)->toBe(EmploymentStatus::EndOfContract)
+        ->and($employee->employment_status->hasLeft())->toBeTrue()
+        ->and($employee->separated_on->toDateString())->toBe('2026-09-11');
+});
+
+test('the two ways an employment is terminated are labelled apart', function () {
+    expect(EmploymentStatus::Terminated->label())->toBe('Terminated - Just Cause')
+        ->and(EmploymentStatus::EndOfContract->label())->toBe('Terminated - End of Contract');
+});
+
+test('the staff print names which kind of termination ended the employment', function () {
+    $employee = Employee::factory()->create([
+        'employment_status' => EmploymentStatus::EndOfContract,
+    ]);
+
+    $html = view('reports/staff', [
+        'employee' => $employee->load(['user', 'department', 'position']),
+        'logo' => null,
+        'photo' => null,
+    ])->render();
+
+    expect($html)->toContain('Terminated - End of Contract');
 });
 
 /**

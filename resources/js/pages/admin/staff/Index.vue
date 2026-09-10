@@ -30,6 +30,11 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
+import {
+    employmentStatusLabel,
+    employmentStatusOptions,
+    employmentStatusTone,
+} from '@/lib/employment-status';
 import { formatCredits } from '@/lib/leave-credits';
 import { dashboard } from '@/routes';
 import * as adminStaff from '@/routes/admin/staff';
@@ -166,18 +171,6 @@ const submit = () => {
     form.post(store.url(), { preserveScroll: true, onSuccess });
 };
 
-const statusTone = (status: string) => {
-    if (status === 'active') {
-        return 'bg-emerald-500/10 text-emerald-600';
-    }
-
-    if (status === 'terminated') {
-        return 'bg-destructive/10 text-destructive';
-    }
-
-    return 'bg-amber-500/10 text-amber-600';
-};
-
 defineOptions({
     layout: {
         breadcrumbs: [
@@ -310,12 +303,17 @@ defineOptions({
                         <td class="px-5 py-3">
                             <Badge
                                 variant="secondary"
-                                :class="[
-                                    'capitalize',
-                                    statusTone(member.employment_status),
-                                ]"
+                                :class="
+                                    employmentStatusTone(
+                                        member.employment_status,
+                                    )
+                                "
                             >
-                                {{ member.employment_status }}
+                                {{
+                                    employmentStatusLabel(
+                                        member.employment_status,
+                                    )
+                                }}
                             </Badge>
                         </td>
                         <td class="px-5 py-3">
@@ -576,15 +574,12 @@ defineOptions({
                                 <SelectValue />
                             </SelectTrigger>
                             <SelectContent>
-                                <SelectItem value="active">Active</SelectItem>
-                                <SelectItem value="inactive">
-                                    Inactive
-                                </SelectItem>
-                                <SelectItem value="resigned">
-                                    Resigned
-                                </SelectItem>
-                                <SelectItem value="terminated">
-                                    Terminated
+                                <SelectItem
+                                    v-for="option in employmentStatusOptions"
+                                    :key="option.value"
+                                    :value="option.value"
+                                >
+                                    {{ option.label }}
                                 </SelectItem>
                             </SelectContent>
                         </Select>

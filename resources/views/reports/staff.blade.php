@@ -81,7 +81,7 @@
                 <td class="k">Employee ID</td>
                 <td class="v">{{ $employee->employee_number ?? '—' }}</td>
                 <td class="k">Status</td>
-                <td class="v" style="text-transform:capitalize;">{{ $employee->employment_status->value }}</td>
+                <td class="v">{{ $employee->employment_status->label() }}</td>
             </tr>
             <tr>
                 <td class="k">Department</td>
