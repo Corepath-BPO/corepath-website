@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Enums\EmploymentStatus;
 use App\Enums\LeaveStatus;
 use App\Enums\LeaveType;
 use App\Http\Controllers\Controller;
@@ -39,8 +38,12 @@ class HrDashboardController extends Controller
                 ])
                 ->all(),
             'hr' => [
+                // Everyone on file, with the working headcount beside it:
+                // employee rows are never deleted -- leaving is a status --
+                // so this total counts everyone the company ever hired and is
+                // only readable next to the active count.
                 'totalStaff' => Employee::count(),
-                'activeStaff' => Employee::where('employment_status', EmploymentStatus::Active->value)->count(),
+                'activeStaff' => Employee::query()->currentlyEmployed()->count(),
                 // Counts people, not shifts -- someone called back in for
                 // overtime has two rows today and is still one person present.
                 'presentToday' => TimeEntry::whereDate('work_date', $today)
@@ -101,11 +104,16 @@ class HrDashboardController extends Controller
      * The one thing on this page that is not a queue. HR is asked for it
      * constantly and there was nowhere to read it.
      *
+     * Current staff only. This list is acted on -- a greeting is posted, a
+     * cake is bought -- and someone who left in March should not be wished a
+     * happy anniversary in July.
+     *
      * @return array{birthdays: list<array<string, mixed>>, anniversaries: list<array<string, mixed>>}
      */
     private function celebrations(Carbon $today): array
     {
         $birthdays = Employee::query()
+            ->currentlyEmployed()
             ->with('user:id,name,photo_path')
             ->whereNotNull('birthdate')
             ->whereMonth('birthdate', $today->month)
@@ -121,6 +129,7 @@ class HrDashboardController extends Controller
             ->all();
 
         $anniversaries = Employee::query()
+            ->currentlyEmployed()
             ->with('user:id,name,photo_path')
             ->whereNotNull('hire_date')
             ->whereMonth('hire_date', $today->month)
@@ -140,13 +149,19 @@ class HrDashboardController extends Controller
     }
 
     /**
+     * Who HR can file a leave request on behalf of.
+     *
+     * Staff who have left are left out: nothing can be filed for them, and
+     * the picker is long enough without the whole employment history in it.
+     *
      * @return list<array{id: int, name: string}>
      */
     private function staffOptions(): array
     {
         return User::query()
             ->where(function ($query): void {
-                $query->whereHas('employee')->orWhere('is_admin', true);
+                $query->whereHas('employee', fn ($employee) => $employee->currentlyEmployed())
+                    ->orWhere('is_admin', true);
             })
             ->orderBy('name')
             ->get(['id', 'name'])

@@ -3,6 +3,7 @@ paths:
   - 'app/Support/**'
   - app/Support/LeaveAccrual.php
   - 'app/Support/Leave*.php'
+  - app/Support/HrAnalytics.php
 ---
 
 # Support
@@ -41,3 +42,12 @@ Consequence: a run that is missed is NOT back-paid. Each run grants one period o
 Still floored, deliberately: a cash-out (`LeaveCreditType::Monetization`). Leave taken is a fact to be recorded; a cash-out turns credits into money, and there are none to turn.
 
 Nothing special is needed for accrual to repay a debt — a positive movement never meets the floor, so -2.00 + 0.83 lands on -1.17 rather than jumping to zero. Unpaid leave remains the way to settle a shortfall without creating debt.
+
+## HR figures: a snapshot counts who is here, a period counts what happened
+Employee rows are never deleted — leaving is a status — so any `Employee::query()` without `currentlyEmployed()` counts everyone the company has ever hired.
+
+Every figure is one of two kinds and `HrAnalytics::for()` splits the collection for it. Snapshot (pass `$current`): headline headcount and tenure, byDepartment, demographics, tenure bands, leaveBalance, fileCompleteness, absences, pay medians. Period (pass `$employees`): hiringByQuarter, leaveUtilisation, leaveByStatus, and the twelve-month trends — dropping a leaver would rewrite last year every time somebody resigns.
+
+Two traps in the period figures: a salary row is never closed off, so `payProgression` must drop an employee from the month they left or the chart pays them forever; and `headcountTrend` subtracts departures via `hadLeftBy()`, which treats a departure with no `separated_on` as still employed rather than guessing a month to drop them in.
+
+Queues and rosters are current staff too: the three `Employee` queue scopes call `currentlyEmployed()` themselves, and so do the celebrations list and both `staffOptions()` pickers. A queue holding people who left can never be emptied, and stops being read.

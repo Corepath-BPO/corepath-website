@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\EmploymentStatus;
 use App\Models\Employee;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -102,6 +103,90 @@ test('the dashboard lists this month’s birthdays and work anniversaries', func
             ->where('celebrations.anniversaries.0.years', 3)
             ->etc(),
         );
+});
+
+/**
+ * Every queue on this page is work for HR to do, and there is no work left to
+ * do for somebody who has left. A queue that cannot be emptied stops being
+ * read, and these three could never be emptied: the employee row stays on
+ * file forever.
+ */
+test('the needs-attention queues leave out staff who have left', function () {
+    $admin = User::factory()->admin()->create();
+
+    Employee::factory()
+        ->for(User::factory()->staff()->state(['onboarded_at' => null]))
+        ->create([
+            'job_description' => null,
+            'job_description_path' => null,
+            'declaration_required' => true,
+            'file_submitted_at' => null,
+        ]);
+
+    Employee::factory()
+        ->for(User::factory()->staff()->state(['onboarded_at' => null]))
+        ->create([
+            'employment_status' => EmploymentStatus::Resigned,
+            'job_description' => null,
+            'job_description_path' => null,
+            'declaration_required' => true,
+            'file_submitted_at' => null,
+        ]);
+
+    $this->actingAs($admin)
+        ->get(route('admin.hr.dashboard'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('attention.missingJobDescription', 1)
+            ->where('attention.awaitingDeclaration', 1)
+            ->where('attention.notOnboarded', 1)
+            ->etc(),
+        );
+});
+
+test('the month’s celebrations leave out staff who have left', function () {
+    $admin = User::factory()->admin()->create();
+
+    Employee::factory()->create([
+        'birthdate' => now()->subYears(30)->startOfMonth(),
+        'hire_date' => now()->subYears(3)->startOfMonth(),
+    ]);
+    Employee::factory()->create([
+        'employment_status' => EmploymentStatus::EndOfContract,
+        'birthdate' => now()->subYears(41)->startOfMonth(),
+        'hire_date' => now()->subYears(5)->startOfMonth(),
+    ]);
+
+    $this->actingAs($admin)
+        ->get(route('admin.hr.dashboard'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->has('celebrations.birthdays', 1)
+            ->has('celebrations.anniversaries', 1)
+            ->etc(),
+        );
+});
+
+test('leave cannot be filed on behalf of someone who has left', function () {
+    $admin = User::factory()->admin()->create();
+
+    $staying = User::factory()->staff()->create();
+    Employee::factory()->for($staying)->create();
+
+    $gone = User::factory()->staff()->create();
+    Employee::factory()->for($gone)->create([
+        'employment_status' => EmploymentStatus::Resigned,
+    ]);
+
+    $this->actingAs($admin)
+        ->get(route('admin.hr.dashboard'))
+        ->assertOk()
+        ->assertInertia(function (Assert $page) use ($staying, $gone) {
+            $ids = collect($page->toArray()['props']['staffOptions'])->pluck('id');
+
+            expect($ids)->toContain($staying->id)
+                ->and($ids)->not->toContain($gone->id);
+        });
 });
 
 /*

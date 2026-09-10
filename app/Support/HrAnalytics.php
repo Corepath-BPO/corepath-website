@@ -3,7 +3,6 @@
 namespace App\Support;
 
 use App\Enums\EducationLevel;
-use App\Enums\EmploymentStatus;
 use App\Enums\LeaveStatus;
 use App\Models\Department;
 use App\Models\Employee;
@@ -36,6 +35,17 @@ class HrAnalytics
             ->with('user:id,name')
             ->get();
 
+        // Every figure here is one of two kinds, and mixing them is how a
+        // dashboard starts lying. A snapshot -- headcount, demographics,
+        // tenure, credits owed, pay -- describes the people who work here
+        // now, and must not count anyone who has left. A period figure --
+        // hiring and departures, leave taken this year, the twelve-month
+        // trends -- counts what happened while it was happening, and must
+        // still include the people who have since gone.
+        $current = $employees->filter(
+            fn (Employee $employee): bool => ! $employee->employment_status->hasLeft()
+        );
+
         return [
             'scope' => [
                 'departmentId' => $departmentId,
@@ -43,26 +53,26 @@ class HrAnalytics
                     ? Department::find($departmentId)?->name
                     : null,
             ],
-            'headline' => self::headline($employees),
+            'headline' => self::headline($current),
             'byDepartment' => self::byDepartment($departmentId),
             'demographics' => [
-                'ageBands' => self::ageBands($employees),
-                'gender' => self::countBy($employees, 'gender', 'Not recorded'),
-                'civilStatus' => self::countBy($employees, 'civil_status', 'Not recorded'),
-                'education' => self::education($employees),
+                'ageBands' => self::ageBands($current),
+                'gender' => self::countBy($current, 'gender', 'Not recorded'),
+                'civilStatus' => self::countBy($current, 'civil_status', 'Not recorded'),
+                'education' => self::education($current),
             ],
-            'tenure' => self::tenureBands($employees),
+            'tenure' => self::tenureBands($current),
             'leave' => self::leaveUtilisation($employees),
-            'leaveBalance' => self::leaveBalance($employees),
+            'leaveBalance' => self::leaveBalance($current),
             'leaveStatus' => self::leaveByStatus($employees),
             'hiringByQuarter' => self::hiringByQuarter($employees),
-            'absences' => self::absences($employees),
-            'fileCompleteness' => self::fileCompleteness($employees),
+            'absences' => self::absences($current),
+            'fileCompleteness' => self::fileCompleteness($current),
             'trends' => [
                 'headcount' => self::headcountTrend($employees),
                 'leaveByMonth' => self::leaveByMonth($employees),
             ],
-            'pay' => self::pay($employees),
+            'pay' => self::pay($current, $employees),
         ];
     }
 
@@ -137,8 +147,7 @@ class HrAnalytics
         $today = Carbon::today();
         $start = $today->copy()->subMonths(11)->startOfMonth();
 
-        $staff = $employees->filter(fn (Employee $e): bool => $e->hire_date !== null
-            && $e->employment_status === EmploymentStatus::Active);
+        $staff = $employees->filter(fn (Employee $e): bool => $e->hire_date !== null);
 
         if ($staff->isEmpty()) {
             return ['rows' => self::emptyMonths(), 'total' => 0];
@@ -325,16 +334,22 @@ class HrAnalytics
      * is. Every figure states how many people it covers, because a "gap"
      * between groups of two and three is noise.
      *
-     * @param  Collection<int, Employee>  $employees
+     * What the company pays today covers current staff only. A departed
+     * employee's last salary row stays in force forever -- nothing supersedes
+     * it -- so counting them would hold the median at what the company paid
+     * whoever last left.
+     *
+     * @param  Collection<int, Employee>  $current  Staff employed now
+     * @param  Collection<int, Employee>  $everyone  Including those who left, for the trend
      * @return array<string, mixed>
      */
-    private static function pay(Collection $employees): array
+    private static function pay(Collection $current, Collection $everyone): array
     {
         // One query for every employee's history, then resolved in memory.
         // Calling currentSalary() per employee is a query each, which on a
         // dashboard is a query per head every page load.
         $latest = EmployeeSalary::query()
-            ->whereIn('employee_id', $employees->pluck('id'))
+            ->whereIn('employee_id', $current->pluck('id'))
             ->whereDate('effective_date', '<=', now())
             ->orderBy('effective_date')
             ->orderBy('id')
@@ -343,7 +358,7 @@ class HrAnalytics
             // Last wins: ordered ascending, so the newest in-force row.
             ->map(fn (Collection $rows): float => (float) $rows->last()->amount);
 
-        $current = $employees
+        $paid = $current
             ->filter(fn (Employee $e): bool => $latest->has($e->id))
             ->map(fn (Employee $e): array => [
                 'employee' => $e,
@@ -352,18 +367,22 @@ class HrAnalytics
             ->values();
 
         return [
-            'covered' => $current->count(),
-            'total' => $employees->count(),
-            'median' => self::median($current->pluck('amount')),
-            'byGender' => self::medianBy($current, 'gender'),
-            'byDepartmentName' => self::medianByDepartment($current),
-            'progression' => self::payProgression($employees),
+            'covered' => $paid->count(),
+            'total' => $current->count(),
+            'median' => self::median($paid->pluck('amount')),
+            'byGender' => self::medianBy($paid, 'gender'),
+            'byDepartmentName' => self::medianByDepartment($paid),
+            'progression' => self::payProgression($everyone),
         ];
     }
 
     /**
-     * Median salary per month over the last twelve, across everyone who had a
-     * salary on record at that point.
+     * Median salary per month over the last twelve, across everyone on the
+     * payroll at that point.
+     *
+     * Staff who left are in the earlier months and drop out from the month
+     * they went -- a salary row is never closed off, so without that they
+     * would be paid by this chart forever.
      *
      * @param  Collection<int, Employee>  $employees
      * @return list<array{label: string, value: int}>
@@ -375,13 +394,17 @@ class HrAnalytics
             ->orderBy('effective_date')
             ->get();
 
+        $byId = $employees->keyBy('id');
+
         return collect(range(11, 0))
-            ->map(function (int $monthsAgo) use ($salaries): array {
+            ->map(function (int $monthsAgo) use ($salaries, $byId): array {
                 $end = Carbon::today()->subMonths($monthsAgo)->endOfMonth();
 
                 // The salary in force for each employee at that month's end.
                 $inForce = $salaries
-                    ->filter(fn (EmployeeSalary $s): bool => $s->effective_date->lessThanOrEqualTo($end))
+                    ->filter(fn (EmployeeSalary $s): bool => $s->effective_date->lessThanOrEqualTo($end)
+                        && $byId->has($s->employee_id)
+                        && ! self::hadLeftBy($byId[$s->employee_id], $end))
                     ->groupBy('employee_id')
                     ->map(fn (Collection $rows): float => (float) $rows->last()->amount);
 
@@ -454,9 +477,15 @@ class HrAnalytics
     /**
      * Headcount at the end of each of the last twelve months.
      *
-     * Cumulative from hire dates, so it is a growth curve rather than a count
-     * of joiners. It cannot fall: departures are not recorded anywhere, which
-     * is exactly why turnover is not on the dashboard.
+     * Hired on or before that month's end and not yet gone, so the line falls
+     * when people leave. It used to be cumulative from hire dates alone and
+     * could only ever rise, which read as growth in a month the company
+     * shrank.
+     *
+     * Someone marked inactive before departures were dated has no
+     * separated_on and is counted as still employed throughout. Guessing a
+     * date would invent a fall in whichever month was guessed;
+     * hiringByQuarter reports how many of them there are.
      *
      * @param  Collection<int, Employee>  $employees
      * @return list<array{label: string, value: int}>
@@ -474,12 +503,27 @@ class HrAnalytics
                 return [
                     'label' => $end->format('M'),
                     'value' => $hired
-                        ->filter(fn (Employee $e): bool => $e->hire_date->lessThanOrEqualTo($end))
+                        ->filter(fn (Employee $e): bool => $e->hire_date->lessThanOrEqualTo($end)
+                            && ! self::hadLeftBy($e, $end))
                         ->count(),
                 ];
             })
             ->values()
             ->all();
+    }
+
+    /**
+     * Whether an employee had already left by the given date.
+     *
+     * False for anyone still employed and for a departure with no date on
+     * file: an undated leaver is held in the count rather than dropped out of
+     * it at an arbitrary point.
+     */
+    private static function hadLeftBy(Employee $employee, CarbonInterface $date): bool
+    {
+        return $employee->employment_status->hasLeft()
+            && $employee->separated_on !== null
+            && $employee->separated_on->lessThanOrEqualTo($date);
     }
 
     /**
@@ -546,6 +590,7 @@ class HrAnalytics
     private static function byDepartment(?int $departmentId): array
     {
         $counts = Employee::query()
+            ->currentlyEmployed()
             ->selectRaw('department_id, count(*) as total')
             ->groupBy('department_id')
             ->pluck('total', 'department_id');

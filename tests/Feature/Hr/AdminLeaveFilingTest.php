@@ -1,10 +1,12 @@
 <?php
 
+use App\Enums\EmploymentStatus;
 use App\Enums\LeaveStatus;
 use App\Models\Employee;
 use App\Models\LeaveRequest;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Inertia\Testing\AssertableInertia as Assert;
 
 uses(RefreshDatabase::class);
 
@@ -41,6 +43,28 @@ test('an admin can file a leave request for themselves', function () {
         ->assertRedirect(route('admin.leave-requests.index'));
 
     expect(LeaveRequest::where('user_id', $admin->id)->count())->toBe(1);
+});
+
+test('the admin leave form does not offer staff who have left', function () {
+    $admin = User::factory()->admin()->create();
+
+    $staying = User::factory()->staff()->create();
+    Employee::factory()->for($staying)->create();
+
+    $gone = User::factory()->staff()->create();
+    Employee::factory()->for($gone)->create([
+        'employment_status' => EmploymentStatus::EndOfContract,
+    ]);
+
+    $this->actingAs($admin)
+        ->get(route('admin.leave-requests.index'))
+        ->assertOk()
+        ->assertInertia(function (Assert $page) use ($staying, $gone) {
+            $ids = collect($page->toArray()['props']['staffOptions'])->pluck('id');
+
+            expect($ids)->toContain($staying->id)
+                ->and($ids)->not->toContain($gone->id);
+        });
 });
 
 test('staff cannot file leave through the admin endpoint', function () {

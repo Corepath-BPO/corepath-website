@@ -432,17 +432,37 @@ class Employee extends Model
     }
 
     /**
+     * The people who work here now.
+     *
+     * Every headcount, queue and roster is about them. An employee row is
+     * never deleted -- a resignation is a status, not a removal -- so a query
+     * that forgets this counts everyone the company has ever hired.
+     *
+     * @param  Builder<$this>  $query
+     */
+    public function scopeCurrentlyEmployed(Builder $query): void
+    {
+        $query->where('employment_status', EmploymentStatus::Active->value);
+    }
+
+    /**
      * Nobody has said what this person is accountable for.
      *
      * Neither written out nor uploaded. Defined once here because the HR
      * dashboard counts these and the job descriptions page lists them: a count
      * that disagrees with the list it links to is worse than no count.
      *
+     * Scoped to current staff, as all three queues below are: a job
+     * description for someone who left is work nobody will ever do, and a
+     * queue that cannot be emptied stops being read.
+     *
      * @param  Builder<$this>  $query
      */
     public function scopeMissingJobDescription(Builder $query): void
     {
-        $query->whereNull('job_description')->whereNull('job_description_path');
+        $query->currentlyEmployed()
+            ->whereNull('job_description')
+            ->whereNull('job_description_path');
     }
 
     /**
@@ -452,7 +472,9 @@ class Employee extends Model
      */
     public function scopeAwaitingDeclaration(Builder $query): void
     {
-        $query->where('declaration_required', true)->whereNull('file_submitted_at');
+        $query->currentlyEmployed()
+            ->where('declaration_required', true)
+            ->whereNull('file_submitted_at');
     }
 
     /**
@@ -462,7 +484,8 @@ class Employee extends Model
      */
     public function scopeNotOnboarded(Builder $query): void
     {
-        $query->whereHas('user', fn (Builder $user) => $user->whereNull('onboarded_at'));
+        $query->currentlyEmployed()
+            ->whereHas('user', fn (Builder $user) => $user->whereNull('onboarded_at'));
     }
 
     /**

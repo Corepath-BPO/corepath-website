@@ -37,6 +37,7 @@ class EmployeeJobDescriptionController extends Controller
 
         return Inertia::render('admin/job-descriptions/Index', [
             'employees' => Employee::query()
+                ->currentlyEmployed()
                 ->with(['user:id,name,photo_path', 'department:id,name', 'position:id,title,job_description'])
                 ->when($search !== '', fn ($query) => $query->whereHas(
                     'user',
@@ -60,9 +61,14 @@ class EmployeeJobDescriptionController extends Controller
                     'updated_at' => $employee->updated_at?->diffForHumans(),
                 ]),
             'filters' => ['search' => $search, 'missing' => $missingOnly],
+            // Current staff throughout, matching the list and the dashboard
+            // tile. A job description is written for someone who holds the
+            // job; counting the people who used to would leave the page
+            // permanently short of a total it can never reach.
             'counts' => [
-                'total' => Employee::query()->count(),
+                'total' => Employee::query()->currentlyEmployed()->count(),
                 'documented' => Employee::query()
+                    ->currentlyEmployed()
                     ->where(fn ($query) => $query
                         ->whereNotNull('job_description')
                         ->orWhereNotNull('job_description_path'))

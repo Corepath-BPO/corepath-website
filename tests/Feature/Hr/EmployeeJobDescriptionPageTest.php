@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\EmploymentStatus;
 use App\Models\Employee;
 use App\Models\Position;
 use App\Models\User;
@@ -30,6 +31,24 @@ test('HR can pick a member of staff to write a job description for', function ()
             ->where('employees.data.0.has_file', false)
             ->where('counts.total', 1)
             ->where('counts.documented', 0)
+        );
+});
+
+test('the job description picker leaves out staff who have left', function () {
+    $working = Employee::factory()->create();
+    Employee::factory()->create(['employment_status' => EmploymentStatus::Resigned]);
+
+    $this
+        ->actingAs(hrAdmin())
+        ->get(route('admin.job-descriptions.index'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->has('employees.data', 1)
+            ->where('employees.data.0.id', $working->id)
+            // The total is what the page can actually reach. Counting a
+            // leaver leaves it one short of complete forever.
+            ->where('counts.total', 1)
+            ->etc()
         );
 });
 

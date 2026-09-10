@@ -39,13 +39,17 @@ class LeaveController extends Controller
     /**
      * Staff members (and the current admin) who a leave can be filed for.
      *
+     * Staff who have left are left out: nothing can be filed for them, and
+     * the picker is long enough without the whole employment history in it.
+     *
      * @return list<array{id: int, name: string}>
      */
     private function staffOptions(): array
     {
         return User::query()
             ->where(function ($query): void {
-                $query->whereHas('employee')->orWhere('is_admin', true);
+                $query->whereHas('employee', fn ($employee) => $employee->currentlyEmployed())
+                    ->orWhere('is_admin', true);
             })
             ->orderBy('name')
             ->get(['id', 'name'])

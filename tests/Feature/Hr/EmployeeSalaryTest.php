@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\EmploymentStatus;
 use App\Enums\SalaryChangeType;
 use App\Models\Department;
 use App\Models\Employee;
@@ -138,6 +139,52 @@ it('tracks median pay month by month', function (): void {
         ->and($progression->last()['value'])->toBe(50000)
         // Before the first record there is nothing in force.
         ->and($progression->first()['value'])->toBe(0);
+});
+
+/**
+ * A salary row is never closed off -- the last one an employee had stays in
+ * force forever -- so pay figures that count staff who have left keep paying
+ * them. The median then answers what the company used to pay rather than what
+ * it pays.
+ */
+it('leaves staff who have gone out of the current pay figures', function (): void {
+    Carbon::setTestNow('2026-07-01');
+
+    $staying = Employee::factory()->create();
+    EmployeeSalary::factory()->for($staying)->create(['effective_date' => '2026-01-01', 'amount' => 30000]);
+
+    $gone = Employee::factory()->create([
+        'employment_status' => EmploymentStatus::Resigned,
+        'separated_on' => '2026-04-30',
+    ]);
+    EmployeeSalary::factory()->for($gone)->create(['effective_date' => '2026-01-01', 'amount' => 90000]);
+
+    $pay = HrAnalytics::for()['pay'];
+
+    expect($pay['median'])->toBe(30000)
+        ->and($pay['covered'])->toBe(1)
+        ->and($pay['total'])->toBe(1);
+});
+
+it('drops a departed employee from the pay trend at the month they left', function (): void {
+    Carbon::setTestNow('2026-07-15');
+
+    $staying = Employee::factory()->create();
+    EmployeeSalary::factory()->for($staying)->create(['effective_date' => '2025-01-01', 'amount' => 30000]);
+
+    $gone = Employee::factory()->create([
+        'employment_status' => EmploymentStatus::Resigned,
+        'separated_on' => '2026-04-30',
+    ]);
+    EmployeeSalary::factory()->for($gone)->create(['effective_date' => '2025-01-01', 'amount' => 50000]);
+
+    $progression = collect(HrAnalytics::for()['pay']['progression']);
+
+    // March: both on the payroll, so the median of 30k and 50k.
+    expect($progression[7]['value'])->toBe(40000)
+        // Gone by the end of April, so only one salary is in force from then.
+        ->and($progression[8]['value'])->toBe(30000)
+        ->and($progression->last()['value'])->toBe(30000);
 });
 
 it('refuses a salary id belonging to another employee', function (): void {

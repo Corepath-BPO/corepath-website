@@ -197,9 +197,118 @@ it('builds a cumulative headcount trend over twelve months', function (): void {
         ->and($trend->last()['value'])->toBe(2)
         // The window opens at the end of Aug 2025, before either hire.
         ->and($trend->first()['value'])->toBe(0)
-        // Rises once and then again, and never falls -- departures are not
-        // recorded, which is why turnover is absent from the dashboard.
+        // Rises once and then again; nobody left, so it never falls here.
         ->and($trend->pluck('value')->unique()->values()->all())->toBe([0, 1, 2]);
+});
+
+/*
+|--------------------------------------------------------------------------
+| Snapshots count who is here; period figures count what happened
+|--------------------------------------------------------------------------
+|
+| An employee row is never deleted -- resigning is a status -- so every
+| figure on this dashboard has to say which of the two it is. Headcount,
+| demographics, tenure, credits owed and pay describe the people who work
+| here now. Hiring, departures and the twelve-month trends describe a
+| stretch of time and must keep the people who have since left.
+*/
+
+it('leaves staff who have gone out of headcount and the demographic bands', function (): void {
+    Carbon::setTestNow('2026-07-01');
+
+    Employee::factory()->create([
+        'hire_date' => '2024-07-01',
+        'gender' => 'Female',
+        'birthdate' => '1996-01-01',
+    ]);
+    Employee::factory()->create([
+        'employment_status' => EmploymentStatus::Resigned,
+        'separated_on' => '2026-06-30',
+        'hire_date' => '2020-07-01',
+        'gender' => 'Male',
+        'birthdate' => '1980-01-01',
+    ]);
+
+    $a = HrAnalytics::for();
+
+    expect($a['headline']['headcount'])->toBe(1)
+        // Tenure averaged over the leaver too read as a longer-served
+        // workforce than the company actually has.
+        ->and($a['headline']['averageTenureMonths'])->toBe(24)
+        ->and(collect($a['demographics']['gender'])->firstWhere('label', 'Male'))->toBeNull()
+        ->and(collect($a['tenure'])->sum('value'))->toBe(1)
+        ->and($a['fileCompleteness']['total'])->toBe(1)
+        ->and(collect($a['byDepartment'])->sum('value'))->toBe(1);
+});
+
+it('leaves the credits of someone who has gone out of the balance figures', function (): void {
+    Employee::factory()->create(['leave_balance' => 6]);
+    Employee::factory()->create([
+        'employment_status' => EmploymentStatus::Terminated,
+        'leave_balance' => 12,
+    ]);
+
+    $balance = HrAnalytics::for()['leaveBalance'];
+
+    // Credits the company no longer owes anyone must not sit in the total.
+    expect($balance['totalBalance'])->toBe(6.0)
+        ->and(collect($balance['rows'])->sum('value'))->toBe(1);
+});
+
+it('keeps the leave a departed employee took this year', function (): void {
+    Carbon::setTestNow('2026-07-15');
+
+    $gone = User::factory()->staff()->create();
+    Employee::factory()->for($gone)->create([
+        'employment_status' => EmploymentStatus::Resigned,
+        'separated_on' => '2026-05-31',
+    ]);
+
+    LeaveRequest::factory()->create([
+        'user_id' => $gone->id,
+        'status' => LeaveStatus::Approved->value,
+        'start_date' => '2026-03-02', 'end_date' => '2026-03-04', 'days' => 3,
+    ]);
+
+    $a = HrAnalytics::for();
+
+    // Those days were taken and paid for. Dropping them would rewrite the
+    // year every time somebody resigns.
+    expect($a['leave']['totalDays'])->toBe(3)
+        ->and($a['leaveStatus']['total'])->toBe(1);
+});
+
+it('lets the headcount trend fall in the month somebody left', function (): void {
+    Carbon::setTestNow('2026-07-15');
+
+    Employee::factory()->create(['hire_date' => '2025-09-10']);
+    Employee::factory()->create([
+        'hire_date' => '2025-09-10',
+        'employment_status' => EmploymentStatus::Resigned,
+        'separated_on' => '2026-05-20',
+    ]);
+
+    $trend = collect(HrAnalytics::for()['trends']['headcount']);
+
+    expect($trend->first()['value'])->toBe(0)
+        // Both on the payroll in April, one of them gone by the end of May.
+        ->and($trend[8]['value'])->toBe(2)
+        ->and($trend[9]['value'])->toBe(1)
+        ->and($trend->last()['value'])->toBe(1);
+});
+
+it('holds an undated departure in the trend rather than guessing when they went', function (): void {
+    Carbon::setTestNow('2026-07-15');
+
+    Employee::factory()->create([
+        'hire_date' => '2025-09-10',
+        'employment_status' => EmploymentStatus::Inactive,
+        'separated_on' => null,
+    ]);
+
+    $trend = collect(HrAnalytics::for()['trends']['headcount']);
+
+    expect($trend->last()['value'])->toBe(1);
 });
 
 it('reports approved leave days per month', function (): void {
