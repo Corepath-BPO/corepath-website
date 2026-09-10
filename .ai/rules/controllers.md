@@ -22,3 +22,10 @@ Pattern (see `CompanyPolicyController::preview` and `CompanyPolicyAttachment::pr
 Company policy files must never be downloadable by staff — the handbook is the company's document and a saved copy can be passed on. `CompanyPolicyController` has `preview()` (inline, PDFs/images only) and deliberately no `attachment()`/download counterpart; do not re-add one. The single download route is `admin.company-policies.attachments.show` (`Admin\CompanyPolicyAttachmentController::show`), behind the Company module gate, so the publisher can check what they uploaded.
 
 Consequence to keep in mind: a Word/Excel/PowerPoint attachment has no inline view and is therefore unreadable by staff. The reader shows "Ask HR to view" on those rows. Policies meant to be read should be attached as PDF.
+
+## Approving a correction must land on the day's existing shift, never beside it
+Approving an `AttendanceChangeRequest` with a null `time_entry_id` creates a shift, so an unbound request against a day that already has one files the corrected times as a *second* shift and the day is counted twice — the wrong hours stay on the timesheet with the right ones underneath, and no screen flags it.
+
+Two guards, keep both: `StoreAttendanceChangeRequestRequest::prepareForValidation()` binds a day-level request (the MyTime header button posts a date with no shift id) to the day's sole shift, and rejects the ask when the day holds several — only the employee knows which one the times describe. `AttendanceChangeRequestController::apply()` looks again at approval time, because a shift may have been punched between the ask and the ruling, and `update()` refuses to approve when the day has grown more than one.
+
+The unique key on `(user_id, work_date)` was dropped in 2026_07_28_223710 for genuine multi-shift days, so nothing at the DB level stops a duplicate. Overlapping shifts for one user are the signature of this bug in existing data.

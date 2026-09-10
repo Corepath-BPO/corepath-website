@@ -44,6 +44,9 @@ type CorrectionRequest = {
     hasEntry: boolean;
     current: Punches;
     requested: Punches;
+    /** What the correction replaced. Null until it has been applied. */
+    previous: Punches | null;
+    createdTheShift: boolean;
     reason: string;
     status: string;
     statusLabel: string;
@@ -121,9 +124,21 @@ const punchRows = [
     { key: 'clock_out', label: 'Time Out' },
 ] as const;
 
+/**
+ * The column the requested times are read against: the shift as it stands
+ * while nobody has ruled yet, and afterwards the punches the approval
+ * replaced -- because the live shift by then reads back the approved times
+ * and would compare against itself.
+ */
+const baseline = (request: CorrectionRequest) =>
+    request.previous ?? request.current;
+
+const baselineLabel = (request: CorrectionRequest) =>
+    request.previous ? 'Was' : 'On record';
+
 /** Only the punches the request would actually move are worth highlighting. */
 const changed = (request: CorrectionRequest, key: keyof Punches) =>
-    request.current[key] !== request.requested[key];
+    baseline(request)[key] !== request.requested[key];
 
 defineOptions({
     layout: {
@@ -218,8 +233,16 @@ defineOptions({
                         <thead>
                             <tr class="text-left text-xs text-muted-foreground">
                                 <th class="pb-1 font-medium">Punch</th>
-                                <th class="pb-1 font-medium">On record</th>
-                                <th class="pb-1 font-medium">Requested</th>
+                                <th class="pb-1 font-medium">
+                                    {{ baselineLabel(request) }}
+                                </th>
+                                <th class="pb-1 font-medium">
+                                    {{
+                                        request.previous
+                                            ? 'Applied'
+                                            : 'Requested'
+                                    }}
+                                </th>
                             </tr>
                         </thead>
                         <tbody>
@@ -228,7 +251,7 @@ defineOptions({
                                     {{ row.label }}
                                 </td>
                                 <td class="py-1 tabular-nums">
-                                    {{ request.current[row.key] ?? '—' }}
+                                    {{ baseline(request)[row.key] ?? '—' }}
                                 </td>
                                 <td
                                     class="py-1 tabular-nums"
@@ -246,7 +269,7 @@ defineOptions({
                                     Hours
                                 </td>
                                 <td class="pt-1 font-medium tabular-nums">
-                                    {{ dur(request.current.worked_minutes) }}
+                                    {{ dur(baseline(request).worked_minutes) }}
                                 </td>
                                 <td class="pt-1 font-bold tabular-nums">
                                     {{ dur(request.requested.worked_minutes) }}
@@ -256,8 +279,26 @@ defineOptions({
                     </table>
                 </div>
 
+                <!--
+                    Decided before the punches were kept: the two columns are
+                    then the same times twice, and saying so is better than
+                    letting them read as a before and after.
+                -->
                 <p
-                    v-if="!request.hasEntry"
+                    v-if="request.status === 'approved' && !request.previous"
+                    class="text-xs text-muted-foreground"
+                >
+                    What this shift said before the correction was not kept.
+                </p>
+                <p
+                    v-else-if="request.createdTheShift"
+                    class="text-xs text-muted-foreground"
+                >
+                    No shift had been recorded for this day. This correction
+                    created it.
+                </p>
+                <p
+                    v-else-if="!request.hasEntry"
                     class="text-xs text-muted-foreground"
                 >
                     No shift was recorded for this day. Approving creates one.

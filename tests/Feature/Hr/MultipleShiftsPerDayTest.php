@@ -16,9 +16,15 @@ uses(RefreshDatabase::class);
  */
 function twoShiftsOn(User $staff, string $date): void
 {
+    // No meal break on either: four hours is too short to take one, and the
+    // factory's default 12-1 break would otherwise sit outside the morning
+    // shift and before the evening one, making both durations disagree with
+    // the punches they are built from.
     TimeEntry::factory()->for($staff)->create([
         'work_date' => $date,
         'clock_in_at' => "{$date} 08:00:00",
+        'meal_break_start_at' => null,
+        'meal_break_end_at' => null,
         'clock_out_at' => "{$date} 12:00:00",
         'worked_minutes' => 240,
     ]);
@@ -26,6 +32,8 @@ function twoShiftsOn(User $staff, string $date): void
     TimeEntry::factory()->for($staff)->create([
         'work_date' => $date,
         'clock_in_at' => "{$date} 18:00:00",
+        'meal_break_start_at' => null,
+        'meal_break_end_at' => null,
         'clock_out_at' => "{$date} 22:00:00",
         'worked_minutes' => 240,
     ]);

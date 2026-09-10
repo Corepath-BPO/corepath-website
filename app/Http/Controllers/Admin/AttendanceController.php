@@ -227,7 +227,6 @@ class AttendanceController extends Controller
             ->groupBy('user_id')
             ->map(function (Collection $entries): array {
                 $user = $entries->first()->user;
-                $worked = (int) $entries->sum(fn (TimeEntry $e): int => $e->worked_minutes ?? $e->calculateWorkedMinutes());
                 // Distinct dates rather than rows. A day worked twice is still
                 // one day present, and counting rows would also drag the
                 // per-day average down to a per-shift average.
@@ -238,6 +237,13 @@ class AttendanceController extends Controller
                     ->count();
 
                 $punches = PunchSummary::forEntries($entries);
+                // The headline hours are the punch detail's own total, not a
+                // second reckoning from worked_minutes. The two sat on the
+                // same row disagreeing whenever a shift was still open: a
+                // stored worked_minutes is null until the punch-out, while
+                // the segment worked before the meal break has already
+                // finished and is counted below.
+                $worked = (int) round($punches['totals']['seconds'] / 60);
 
                 return [
                     'employee_name' => $user->name,

@@ -19,6 +19,12 @@ use Illuminate\Support\Carbon;
     'requested_meal_break_start_at',
     'requested_meal_break_end_at',
     'requested_clock_out_at',
+    'previous_clock_in_at',
+    'previous_meal_break_start_at',
+    'previous_meal_break_end_at',
+    'previous_clock_out_at',
+    'previous_worked_minutes',
+    'previous_captured_at',
     'reason',
     'status',
     'reviewed_by',
@@ -41,6 +47,12 @@ class AttendanceChangeRequest extends Model
             'requested_meal_break_start_at' => 'datetime',
             'requested_meal_break_end_at' => 'datetime',
             'requested_clock_out_at' => 'datetime',
+            'previous_clock_in_at' => 'datetime',
+            'previous_meal_break_start_at' => 'datetime',
+            'previous_meal_break_end_at' => 'datetime',
+            'previous_clock_out_at' => 'datetime',
+            'previous_worked_minutes' => 'integer',
+            'previous_captured_at' => 'datetime',
             'status' => AttendanceRequestStatus::class,
             'reviewed_at' => 'datetime',
         ];
@@ -93,5 +105,32 @@ class AttendanceChangeRequest extends Model
             $this->requested_meal_break_end_at,
             $this->requested_clock_out_at,
         ];
+    }
+
+    /**
+     * The punches this correction replaced, in the order they were worked.
+     *
+     * Only meaningful once `previous_captured_at` is set: four nulls are a
+     * shift that did not exist before approval, and a request decided before
+     * the columns existed has nothing to say either way.
+     *
+     * @return array<int, Carbon|null>
+     */
+    public function previousPunches(): array
+    {
+        return [
+            $this->previous_clock_in_at,
+            $this->previous_meal_break_start_at,
+            $this->previous_meal_break_end_at,
+            $this->previous_clock_out_at,
+        ];
+    }
+
+    /**
+     * Whether what the shift said before this correction was kept.
+     */
+    public function keptPreviousPunches(): bool
+    {
+        return $this->previous_captured_at !== null;
     }
 }

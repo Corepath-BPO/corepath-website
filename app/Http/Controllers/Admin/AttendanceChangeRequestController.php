@@ -6,6 +6,7 @@ use App\Enums\AttendanceRequestStatus;
 use App\Http\Controllers\Controller;
 use App\Models\AttendanceChangeRequest;
 use App\Models\TimeEntry;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -75,6 +76,22 @@ class AttendanceChangeRequestController extends Controller
                 'clock_out' => $changeRequest->requested_clock_out_at?->format('g:i A'),
                 'worked_minutes' => $this->requestedWorkedMinutes($changeRequest),
             ],
+            // What the correction replaced, once it has replaced it. Null
+            // while a request is still pending -- there is nothing to compare
+            // against yet, and 'current' is the live shift -- and null too on
+            // anything decided before the punches were kept, so the card can
+            // say so rather than pass the approved times off as the originals.
+            'previous' => $changeRequest->keptPreviousPunches() ? [
+                'clock_in' => $changeRequest->previous_clock_in_at?->format('g:i A'),
+                'meal_break_start' => $changeRequest->previous_meal_break_start_at?->format('g:i A'),
+                'meal_break_end' => $changeRequest->previous_meal_break_end_at?->format('g:i A'),
+                'clock_out' => $changeRequest->previous_clock_out_at?->format('g:i A'),
+                'worked_minutes' => $changeRequest->previous_worked_minutes,
+            ] : null,
+            // A correction that created the shift replaced no punches at all,
+            // which is a different statement from not knowing what it replaced.
+            'createdTheShift' => $changeRequest->keptPreviousPunches()
+                && $changeRequest->previous_clock_in_at === null,
             'reason' => $changeRequest->reason,
             'status' => $changeRequest->status->value,
             'statusLabel' => $changeRequest->status->label(),
@@ -130,13 +147,30 @@ class AttendanceChangeRequestController extends Controller
 
         $status = AttendanceRequestStatus::from($validated['status']);
 
+        // An unbound request approved against a day that has since collected
+        // several shifts cannot be placed: approving would create yet another
+        // one and the day would be counted twice over. Which shift the times
+        // belong to is a question for a person, in the attendance editor.
+        if ($status === AttendanceRequestStatus::Approved
+            && $attendanceChangeRequest->timeEntry === null
+            && $this->shiftsOn($attendanceChangeRequest)->count() > 1) {
+            Inertia::flash('toast', [
+                'type' => 'error',
+                'message' => __('That day already has more than one shift. Correct the right one in the attendance editor.'),
+            ]);
+
+            return back();
+        }
+
+        // Approving is what moves the punches; the shift it comes back with is
+        // the one the correction landed on, which for a missed punch-in is one
+        // that did not exist a moment ago.
+        $entry = $status === AttendanceRequestStatus::Approved
+            ? $this->apply($attendanceChangeRequest)
+            : null;
+
         $attendanceChangeRequest->update([
-            // Approving is what moves the punches; the id it comes back with
-            // is the shift the correction landed on, which for a missed
-            // punch-in is one that did not exist a moment ago.
-            'time_entry_id' => $status === AttendanceRequestStatus::Approved
-                ? $this->apply($attendanceChangeRequest)->id
-                : $attendanceChangeRequest->time_entry_id,
+            'time_entry_id' => $entry?->id ?? $attendanceChangeRequest->time_entry_id,
             'status' => $status,
             'review_note' => $validated['review_note'] ?? null,
             'reviewed_by' => $request->user()->id,
@@ -158,15 +192,29 @@ class AttendanceChangeRequestController extends Controller
      *
      * A request against a day that was never punched has no entry to correct,
      * so approving creates one -- that is the whole point of a missed
-     * punch-in. The request keeps the id either way, so the queue can show
-     * afterwards which shift it moved.
+     * punch-in. It has to look again first, though: a shift punched between
+     * the ask and the ruling is the shift the correction is about, and a new
+     * one written beside it leaves the wrong times on the timesheet with the
+     * right ones underneath, counting the day twice. update() has already
+     * refused the ambiguous case, so at most one shift is found here. The
+     * request keeps the id either way, so the queue can show afterwards which
+     * shift it moved.
+     *
+     * What the shift said first is copied onto the request before anything is
+     * written, because writing is what destroys it: the queue reads "on
+     * record" live from the entry, so without this the approved times become
+     * their own before-and-after the moment they land.
      */
     private function apply(AttendanceChangeRequest $changeRequest): TimeEntry
     {
-        $entry = $changeRequest->timeEntry ?? new TimeEntry([
-            'user_id' => $changeRequest->user_id,
-            'work_date' => $changeRequest->work_date->toDateString(),
-        ]);
+        $entry = $changeRequest->timeEntry
+            ?? $this->shiftsOn($changeRequest)->first()
+            ?? new TimeEntry([
+                'user_id' => $changeRequest->user_id,
+                'work_date' => $changeRequest->work_date->toDateString(),
+            ]);
+
+        $changeRequest->fill($this->snapshotOf($entry));
 
         $this->applyTo($entry, $changeRequest);
 
@@ -176,5 +224,40 @@ class AttendanceChangeRequestController extends Controller
         $entry->save();
 
         return $entry;
+    }
+
+    /**
+     * The shift as it reads now, in the shape the request stores it.
+     *
+     * A shift about to be created has nothing on it and snapshots as four
+     * nulls; `previous_captured_at` is what says those nulls were looked at
+     * rather than never recorded.
+     *
+     * @return array<string, mixed>
+     */
+    private function snapshotOf(TimeEntry $entry): array
+    {
+        return [
+            'previous_clock_in_at' => $entry->clock_in_at,
+            'previous_meal_break_start_at' => $entry->meal_break_start_at,
+            'previous_meal_break_end_at' => $entry->meal_break_end_at,
+            'previous_clock_out_at' => $entry->clock_out_at,
+            'previous_worked_minutes' => $entry->worked_minutes,
+            'previous_captured_at' => now(),
+        ];
+    }
+
+    /**
+     * The shifts already standing on the day a request is about.
+     *
+     * @return Collection<int, TimeEntry>
+     */
+    private function shiftsOn(AttendanceChangeRequest $changeRequest): Collection
+    {
+        return TimeEntry::query()
+            ->where('user_id', $changeRequest->user_id)
+            ->whereDate('work_date', $changeRequest->work_date)
+            ->orderBy('clock_in_at')
+            ->get();
     }
 }

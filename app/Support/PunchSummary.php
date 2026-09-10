@@ -18,7 +18,7 @@ class PunchSummary
 {
     /**
      * @param  Collection<int, TimeEntry>  $entries
-     * @return array{rows: list<array<string, mixed>>, totals: array{duration: string, hours: string}}
+     * @return array{rows: list<array<string, mixed>>, totals: array{seconds: int, duration: string, hours: string}}
      */
     public static function forEntries(Collection $entries): array
     {
@@ -32,6 +32,10 @@ class PunchSummary
         return [
             'rows' => $rows->all(),
             'totals' => [
+                // Kept alongside the formatted pair so a caller summarising
+                // the same punches reports the same figure rather than a
+                // second one worked out its own way.
+                'seconds' => $seconds,
                 'duration' => self::clock($seconds),
                 'hours' => self::hours($seconds),
             ],
