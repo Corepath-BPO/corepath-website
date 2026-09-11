@@ -11,6 +11,7 @@ import PageHeader from '@/components/PageHeader.vue';
 import { Badge } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { formatDays } from '@/lib/leave-credits';
 import {
     calendar as hrCalendar,
     dashboard as hrDashboard,
@@ -22,6 +23,7 @@ type LeaveEvent = {
     leave_type_label: string;
     start_date: string;
     end_date: string;
+    day_portion_label: string;
     days: number;
     status: string;
     status_label: string;
@@ -264,8 +266,10 @@ const initials = (name: string) =>
                                             leave.end_date,
                                         )
                                     }}
-                                    · {{ leave.days }}
-                                    {{ leave.days === 1 ? 'day' : 'days' }}
+                                    · {{ formatDays(leave.days) }}
+                                    <template v-if="leave.days === 0.5">
+                                        ({{ leave.day_portion_label }})
+                                    </template>
                                 </p>
                             </div>
                             <Badge variant="secondary" :class="chipTone(leave)">
@@ -320,8 +324,10 @@ const initials = (name: string) =>
                                             leave.end_date,
                                         )
                                     }}
-                                    · {{ leave.days }}
-                                    {{ leave.days === 1 ? 'day' : 'days' }}
+                                    · {{ formatDays(leave.days) }}
+                                    <template v-if="leave.days === 0.5">
+                                        ({{ leave.day_portion_label }})
+                                    </template>
                                 </p>
                             </div>
                             <Badge variant="secondary" :class="chipTone(leave)">

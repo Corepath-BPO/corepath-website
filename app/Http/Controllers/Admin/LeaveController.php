@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Enums\LeaveDayPortion;
 use App\Enums\LeavePayStatus;
 use App\Enums\LeaveStatus;
 use App\Enums\LeaveType;
@@ -12,6 +13,7 @@ use App\Models\LeaveRequest;
 use App\Models\User;
 use App\Notifications\LeaveRequestSubmitted;
 use App\Support\LeaveApproval;
+use App\Support\LeaveDuration;
 use App\Support\LeaveReview;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -76,13 +78,16 @@ class LeaveController extends Controller
         $start = Carbon::parse($request->validated('start_date'));
         $end = Carbon::parse($request->validated('end_date'));
 
+        $portion = LeaveDayPortion::from($request->validated('day_portion'));
+
         $leave = LeaveRequest::create([
             'user_id' => $request->validated('user_id'),
             'leave_type' => $request->validated('leave_type'),
             'leave_type_other' => $request->validated('leave_type_other'),
             'start_date' => $start->toDateString(),
             'end_date' => $end->toDateString(),
-            'days' => (int) $start->diffInDays($end) + 1,
+            'day_portion' => $portion,
+            'days' => LeaveDuration::days($start, $end, $portion),
             'reason' => $request->validated('reason'),
             'work_covered_by' => $request->validated('work_covered_by'),
             'status' => LeaveStatus::Pending,
@@ -106,11 +111,15 @@ class LeaveController extends Controller
         // leave -- with two ledger rows both blaming the same application.
         abort_unless($leaveRequest->status === LeaveStatus::Pending, 403);
 
+        // HR may charge fewer days than were filed -- a holiday inside the
+        // range, a day the employee worked anyway. The filed days stay as
+        // filed; what was charged is recorded beside them.
         LeaveReview::approve(
             $leaveRequest,
             $request->user(),
             LeavePayStatus::from($request->validated('pay_status')),
             $request->validated('review_note'),
+            $request->chargedDays(),
         );
 
         Inertia::flash('toast', [
@@ -160,7 +169,10 @@ class LeaveController extends Controller
             'leave_type_other' => $leave->leave_type_other,
             'start_date' => $leave->start_date->toDateString(),
             'end_date' => $leave->end_date->toDateString(),
+            'day_portion' => $leave->day_portion->value,
+            'day_portion_label' => $leave->day_portion->label(),
             'days' => $leave->days,
+            'charged_days' => $leave->charged_days,
             'reason' => $leave->reason,
             'work_covered_by' => $leave->work_covered_by,
             'status' => $leave->status->value,

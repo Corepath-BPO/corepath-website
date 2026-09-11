@@ -9,5 +9,5 @@ Before planning or editing, find the row whose globs match the file's path and r
 | app/Http/Controllers/**/Attendance*.php, app/Http/Controllers/** | .ai/rules/controllers.md |
 | app/Enums/EmploymentStatus.php | .ai/rules/enums.md |
 | app/Models/AttendanceChangeRequest.php | .ai/rules/models.md |
-| app/Http/Requests/StoreAttendanceChangeRequestRequest.php | .ai/rules/requests.md |
+| app/Http/Requests/StoreAttendanceChangeRequestRequest.php, app/Http/Requests/StoreLeaveRequest.php | .ai/rules/requests.md |
 | app/Support/**, app/Support/LeaveAccrual.php, app/Support/Leave*.php, app/Support/HrAnalytics.php | .ai/rules/support.md |

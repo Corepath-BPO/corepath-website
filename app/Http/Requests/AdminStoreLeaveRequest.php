@@ -2,12 +2,18 @@
 
 namespace App\Http\Requests;
 
-use App\Enums\LeaveType;
 use Illuminate\Contracts\Validation\ValidationRule;
-use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Validation\Rules\Enum;
 
-class AdminStoreLeaveRequest extends FormRequest
+/**
+ * HR filing a leave on someone else's behalf.
+ *
+ * The same application as the staff form, with a subject bolted on -- so it
+ * extends it rather than restating it. The half-day rules in particular have
+ * to hold identically on both screens: a portion that means half a day when
+ * staff file it and a whole day when HR does would charge two different
+ * balances for the same leave.
+ */
+class AdminStoreLeaveRequest extends StoreLeaveRequest
 {
     public function authorize(): bool
     {
@@ -21,12 +27,7 @@ class AdminStoreLeaveRequest extends FormRequest
     {
         return [
             'user_id' => ['required', 'integer', 'exists:users,id'],
-            'leave_type' => ['required', new Enum(LeaveType::class)],
-            'leave_type_other' => ['nullable', 'required_if:leave_type,others', 'string', 'max:255'],
-            'start_date' => ['required', 'date'],
-            'end_date' => ['required', 'date', 'after_or_equal:start_date'],
-            'reason' => ['required', 'string', 'max:2000'],
-            'work_covered_by' => ['nullable', 'string', 'max:255'],
+            ...parent::rules(),
         ];
     }
 }

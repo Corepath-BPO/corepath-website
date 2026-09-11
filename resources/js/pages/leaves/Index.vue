@@ -9,7 +9,7 @@ import {
     Trash2,
     Wallet,
 } from 'lucide-vue-next';
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 import {
     destroy as monetizeDestroy,
     store as monetizeStore,
@@ -40,7 +40,7 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 import { useConfirm } from '@/composables/useConfirm';
-import { formatCredits } from '@/lib/leave-credits';
+import { formatCredits, formatDays } from '@/lib/leave-credits';
 import { dashboard } from '@/routes';
 import * as leaveMonetizations from '@/routes/leave-monetizations';
 import * as leaves from '@/routes/leaves';
@@ -55,7 +55,10 @@ type LeaveRequest = {
     leave_type_other: string | null;
     start_date: string;
     end_date: string;
+    day_portion: string;
+    day_portion_label: string;
     days: number;
+    charged_days: number | null;
     reason: string;
     work_covered_by: string | null;
     status: string;
@@ -83,6 +86,7 @@ type Monetization = {
 const props = defineProps<{
     leaveRequests: LeaveRequest[];
     leaveTypes: { value: string; label: string }[];
+    dayPortions: { value: string; label: string; day_value: number }[];
     leaveBalance: number | null;
     monetizations: Monetization[];
     leaveCredits: LeaveCredit[];
@@ -101,11 +105,13 @@ const form = useForm({
     leave_type_other: '',
     start_date: '',
     end_date: '',
+    day_portion: 'whole_day',
     reason: '',
     work_covered_by: '',
 });
 
-const totalDays = computed(() => {
+/** Whole days between the two dates, inclusive; 0 while the range is unusable. */
+const wholeDays = computed(() => {
     if (!form.start_date || !form.end_date) {
         return 0;
     }
@@ -120,6 +126,34 @@ const totalDays = computed(() => {
     return Math.round((end.getTime() - start.getTime()) / 86400000) + 1;
 });
 
+/**
+ * A half day is anchored to one date, so the portion is only offered while
+ * the range is a single day -- and reset the moment it stops being one, or a
+ * range silently carries a morning-only portion the server will reject.
+ */
+const isSingleDay = computed(() => wholeDays.value === 1);
+
+watch(isSingleDay, (single) => {
+    if (!single) {
+        form.day_portion = 'whole_day';
+    }
+});
+
+const totalDays = computed(() => {
+    if (wholeDays.value === 0) {
+        return 0;
+    }
+
+    if (!isSingleDay.value) {
+        return wholeDays.value;
+    }
+
+    return (
+        props.dayPortions.find((portion) => portion.value === form.day_portion)
+            ?.day_value ?? 1
+    );
+});
+
 const availableCredits = computed(() => props.leaveBalance ?? 0);
 
 const creditShortfall = computed(() =>
@@ -129,6 +163,7 @@ const creditShortfall = computed(() =>
 const openCreate = () => {
     form.reset();
     form.leave_type = 'vacation';
+    form.day_portion = 'whole_day';
     dialogOpen.value = true;
 };
 
@@ -136,6 +171,7 @@ const closeDialog = () => {
     dialogOpen.value = false;
     form.reset();
     form.leave_type = 'vacation';
+    form.day_portion = 'whole_day';
 };
 
 const submit = () => {
@@ -354,12 +390,22 @@ defineOptions({
                             </span>
                         </div>
                         <p class="mt-1 text-sm text-muted-foreground">
-                            {{ formatDate(leave.start_date) }} –
-                            {{ formatDate(leave.end_date) }} ·
-                            <span class="font-medium text-foreground"
-                                >{{ leave.days }}
-                                {{ leave.days === 1 ? 'day' : 'days' }}</span
+                            <template
+                                v-if="leave.start_date === leave.end_date"
                             >
+                                {{ formatDate(leave.start_date) }}
+                            </template>
+                            <template v-else>
+                                {{ formatDate(leave.start_date) }} –
+                                {{ formatDate(leave.end_date) }}
+                            </template>
+                            ·
+                            <span class="font-medium text-foreground">{{
+                                formatDays(leave.days)
+                            }}</span>
+                            <template v-if="leave.day_portion !== 'whole_day'">
+                                · {{ leave.day_portion_label }}
+                            </template>
                         </p>
                     </div>
 
@@ -398,6 +444,18 @@ defineOptions({
                             >Work covered by:</span
                         >
                         {{ leave.work_covered_by }}
+                    </p>
+                    <p
+                        v-if="
+                            leave.charged_days !== null &&
+                            leave.charged_days !== leave.days
+                        "
+                    >
+                        <span class="text-muted-foreground"
+                            >Charged to credits:</span
+                        >
+                        {{ formatDays(leave.charged_days) }} of the
+                        {{ formatDays(leave.days) }} filed
                     </p>
                     <p v-if="leave.review_note">
                         <span class="text-muted-foreground">HR remarks:</span>
@@ -649,6 +707,40 @@ defineOptions({
                         </div>
                     </div>
 
+                    <div>
+                        <label class="text-sm font-medium" for="day_portion">
+                            Duration
+                        </label>
+                        <Select
+                            v-model="form.day_portion"
+                            :disabled="!isSingleDay"
+                        >
+                            <SelectTrigger id="day_portion" class="mt-2 w-full">
+                                <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                                <SelectItem
+                                    v-for="portion in dayPortions"
+                                    :key="portion.value"
+                                    :value="portion.value"
+                                >
+                                    {{ portion.label }}
+                                </SelectItem>
+                            </SelectContent>
+                        </Select>
+                        <p class="mt-2 text-xs text-muted-foreground">
+                            {{
+                                isSingleDay
+                                    ? 'A half day costs half a leave credit.'
+                                    : 'Half days cover a single date — set the same From and To date to take one.'
+                            }}
+                        </p>
+                        <InputError
+                            class="mt-2"
+                            :message="form.errors.day_portion"
+                        />
+                    </div>
+
                     <div
                         class="rounded-md border border-sidebar-border/70 bg-muted/40 px-3 py-2 text-sm dark:border-sidebar-border"
                     >
@@ -670,10 +762,9 @@ defineOptions({
                             <span class="text-muted-foreground"
                                 >This request</span
                             >
-                            <span class="font-semibold"
-                                >{{ totalDays }}
-                                {{ totalDays === 1 ? 'day' : 'days' }}</span
-                            >
+                            <span class="font-semibold">{{
+                                formatDays(totalDays)
+                            }}</span>
                         </div>
                         <p
                             v-if="totalDays > 0 && creditShortfall > 0"
@@ -682,10 +773,10 @@ defineOptions({
                             ⚠️ You only have
                             {{ formatCredits(availableCredits) }} credits.
                             {{ formatCredits(creditShortfall) }} of these
-                            {{ totalDays }} days may be approved as unpaid leave
-                            — or approved with pay, leaving you owing
-                            {{ formatCredits(creditShortfall) }} days, earned
-                            back from your monthly accrual.
+                            {{ formatDays(totalDays) }} may be approved as
+                            unpaid leave — or approved with pay, leaving you
+                            owing {{ formatCredits(creditShortfall) }} days,
+                            earned back from your monthly accrual.
                         </p>
                     </div>
 

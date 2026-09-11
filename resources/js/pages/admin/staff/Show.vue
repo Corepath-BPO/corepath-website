@@ -44,7 +44,7 @@ import {
     employmentStatusLabel,
     employmentStatusTone,
 } from '@/lib/employment-status';
-import { formatCredits } from '@/lib/leave-credits';
+import { formatCredits, formatDays } from '@/lib/leave-credits';
 import { dashboard } from '@/routes';
 // KPIs are defined against the position, so the "manage" link leaves the staff
 // record for the role.
@@ -1227,8 +1227,7 @@ const requestTone = (status: string) => {
                                 </p>
                                 <p class="text-xs text-muted-foreground">
                                     {{ formatDate(leave.start_date) }} ·
-                                    {{ leave.days }}
-                                    {{ leave.days === 1 ? 'day' : 'days' }}
+                                    {{ formatDays(leave.days) }}
                                 </p>
                             </div>
                             <Badge

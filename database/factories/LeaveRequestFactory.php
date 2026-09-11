@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Enums\LeaveDayPortion;
 use App\Enums\LeaveStatus;
 use App\Enums\LeaveType;
 use App\Models\LeaveRequest;
@@ -30,11 +31,29 @@ class LeaveRequestFactory extends Factory
             'leave_type_other' => null,
             'start_date' => $start->toDateString(),
             'end_date' => $end->toDateString(),
+            'day_portion' => LeaveDayPortion::WholeDay,
             'days' => $start->diffInDays($end) + 1,
             'reason' => fake()->sentence(),
             'work_covered_by' => fake()->name(),
             'status' => LeaveStatus::Pending,
         ];
+    }
+
+    /**
+     * A half day, which is only ever a single date.
+     */
+    public function halfDay(LeaveDayPortion $portion = LeaveDayPortion::Morning): static
+    {
+        return $this->state(function (array $attributes) use ($portion): array {
+            $date = Carbon::parse($attributes['start_date'])->toDateString();
+
+            return [
+                'start_date' => $date,
+                'end_date' => $date,
+                'day_portion' => $portion,
+                'days' => $portion->dayValue(),
+            ];
+        });
     }
 
     public function approved(): static

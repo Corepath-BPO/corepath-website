@@ -15,7 +15,7 @@ import {
     UserPlus,
     Users,
 } from 'lucide-vue-next';
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 import HrAnalyticsPanel from '@/components/analytics/HrAnalyticsPanel.vue';
 import type { Analytics } from '@/components/analytics/HrAnalyticsPanel.vue';
 import InputError from '@/components/InputError.vue';
@@ -85,6 +85,7 @@ const props = defineProps<{
     upcomingHolidays: { date: string; name: string; country: string }[];
     staffOptions: { id: number; name: string }[];
     leaveTypes: { value: string; label: string }[];
+    dayPortions: { value: string; label: string; day_value: number }[];
 }>();
 
 defineOptions({
@@ -197,13 +198,32 @@ const leaveForm = useForm({
     leave_type_other: '',
     start_date: '',
     end_date: '',
+    day_portion: 'whole_day',
     reason: '',
     work_covered_by: '',
+});
+
+/**
+ * A half day is anchored to one date, so the portion is only offered while
+ * the range is a single day -- and reset the moment it stops being one, or a
+ * range silently carries a morning-only portion the server will reject.
+ */
+const leaveIsSingleDay = computed(
+    () =>
+        leaveForm.start_date !== '' &&
+        leaveForm.start_date === leaveForm.end_date,
+);
+
+watch(leaveIsSingleDay, (single) => {
+    if (!single) {
+        leaveForm.day_portion = 'whole_day';
+    }
 });
 
 const openLeaveDialog = () => {
     leaveForm.reset();
     leaveForm.leave_type = 'vacation';
+    leaveForm.day_portion = 'whole_day';
     leaveForm.user_id = adminId.value ?? '';
     leaveDialogOpen.value = true;
 };
@@ -211,6 +231,7 @@ const openLeaveDialog = () => {
 const closeLeaveDialog = () => {
     leaveDialogOpen.value = false;
     leaveForm.reset();
+    leaveForm.day_portion = 'whole_day';
 };
 
 const submitLeave = () => {
@@ -730,6 +751,46 @@ const submitLeave = () => {
                                         :message="leaveForm.errors.end_date"
                                     />
                                 </div>
+                            </div>
+
+                            <div>
+                                <label
+                                    class="text-sm font-medium"
+                                    for="leave_portion"
+                                >
+                                    Duration
+                                </label>
+                                <Select
+                                    v-model="leaveForm.day_portion"
+                                    :disabled="!leaveIsSingleDay"
+                                >
+                                    <SelectTrigger
+                                        id="leave_portion"
+                                        class="mt-2 w-full"
+                                    >
+                                        <SelectValue />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem
+                                            v-for="portion in dayPortions"
+                                            :key="portion.value"
+                                            :value="portion.value"
+                                        >
+                                            {{ portion.label }}
+                                        </SelectItem>
+                                    </SelectContent>
+                                </Select>
+                                <p
+                                    v-if="!leaveIsSingleDay"
+                                    class="mt-2 text-xs text-muted-foreground"
+                                >
+                                    Half days cover a single date — set the same
+                                    From and To date to file one.
+                                </p>
+                                <InputError
+                                    class="mt-2"
+                                    :message="leaveForm.errors.day_portion"
+                                />
                             </div>
 
                             <div>

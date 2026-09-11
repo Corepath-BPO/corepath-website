@@ -1,6 +1,7 @@
 ---
 paths:
   - app/Http/Requests/StoreAttendanceChangeRequestRequest.php
+  - app/Http/Requests/StoreLeaveRequest.php
 ---
 
 # Requests
@@ -11,3 +12,12 @@ Shifts here are a night roster (9 PM–6 AM) and `work_date` is the date the shi
 `shiftsOnWorkDate()` therefore matches shifts that started on the chosen date first, and only when there are none falls back to the shift that *ended* on it. The fallback must stay a fallback: on a night roster every date is the morning after something, and a shift already begun that evening is what "today" means.
 
 Once a shift is resolved, `Employee\AttendanceChangeRequestController::store()` re-anchors both the request's `work_date` and the punches to that shift's `work_date`. `PunchSequence::build()` builds forward from the date it is given, so anchoring a day late puts every requested punch a day late — silently, since the times still look right.
+
+## A half day covers one date, and both filing screens enforce it identically
+`LeaveDayPortion` is Whole Day / Morning / Afternoon, and a half-day portion is only valid when start and end are the same date — half of a range has no day to halve. `StoreLeaveRequest::after()` rejects the combination; `AdminStoreLeaveRequest` extends it rather than restating the rules, so HR filing on someone's behalf is held to the same test. A portion that meant half a day on one screen and a whole day on the other would charge two different balances for the same leave.
+
+`prepareForValidation()` defaults a missing portion to whole_day: every leave filed before half days existed is one, and so is any request that has not learned about the field.
+
+`LeaveDuration::days()` is the single place the figure is computed — never `diffInDays() + 1` inline again.
+
+`leave_requests.days` is decimal(6,2), cast `float` not `decimal:2` (which casts to a string, and these are arithmetic everywhere). It was an unsigned smallint, which stored 0.5 as 0 — a leave that deducted nothing. Anything summing leave days must round rather than `(int)` cast, or a half day truncates to zero.

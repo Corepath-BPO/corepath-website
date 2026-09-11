@@ -189,8 +189,14 @@
                 <td class="k">To</td>
                 <td class="v">{{ $leave->end_date->format('M d, Y') }}</td>
                 <td class="k" style="width:70px;">Total Days</td>
-                <td class="v" style="font-weight:bold;">{{ $leave->days }}</td>
+                <td class="v" style="font-weight:bold;">{{ $leave->formattedDays() }}</td>
             </tr>
+            @if ($leave->day_portion->isHalfDay())
+                <tr>
+                    <td class="k">Duration</td>
+                    <td class="v" colspan="5">{{ $leave->day_portion->label() }}</td>
+                </tr>
+            @endif
         </table>
 
         <div class="k" style="margin:10px 0 4px;">Reason for Leave</div>
@@ -233,6 +239,17 @@
             </tr>
         </table>
         <table class="kv" style="margin-top:6px;">
+            @if ($leave->charged_days !== null)
+                <tr>
+                    <td class="k">Days Charged to Credits</td>
+                    <td class="v" colspan="3">
+                        {{ number_format($leave->charged_days, 2) }}
+                        @if ($leave->charged_days != $leave->days)
+                            <span style="color:#5b6672;">of the {{ $leave->formattedDays() }} filed</span>
+                        @endif
+                    </td>
+                </tr>
+            @endif
             <tr>
                 <td class="k">Leave Balance Before</td>
                 <td class="v">{{ $leave->leave_balance_before ?? '—' }}</td>

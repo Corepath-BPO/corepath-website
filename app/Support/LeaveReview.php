@@ -19,13 +19,24 @@ use App\Notifications\LeaveReviewed;
  */
 final class LeaveReview
 {
+    /**
+     * $chargedDays is what HR decided to draw from the balance, which is not
+     * always what was filed: a holiday inside the range, or a day the
+     * employee ended up working, is a day the leave should not cost them.
+     * Null charges the filed days. The filed days are never rewritten -- the
+     * application keeps saying what was asked for, and `charged_days` says
+     * what it cost.
+     */
     public static function approve(
         LeaveRequest $leave,
         User $decidedBy,
         LeavePayStatus $payStatus,
         ?string $note = null,
+        ?float $chargedDays = null,
     ): void {
         $employee = $leave->user->employee;
+
+        $charged = round($chargedDays ?? $leave->days, 2);
 
         // Paid leave draws down the employee's leave balance; unpaid leave does not.
         $deducts = $payStatus === LeavePayStatus::WithPay && $employee !== null;
@@ -34,6 +45,11 @@ final class LeaveReview
         $leave->update([
             'status' => LeaveStatus::Approved,
             'pay_status' => $payStatus,
+            // Recorded on every paid approval, not only the overridden ones,
+            // so "what did this leave cost?" is answerable from the row
+            // rather than by knowing which rule was in force that month.
+            // Unpaid leave charges nothing and says so with a null.
+            'charged_days' => $payStatus === LeavePayStatus::WithPay ? $charged : null,
             'review_note' => $note,
             'leave_balance_before' => $balanceBefore,
             'leave_balance_after' => $balanceBefore,
@@ -53,12 +69,8 @@ final class LeaveReview
             LeaveLedger::post(
                 $employee,
                 LeaveCreditType::LeaveTaken,
-                -$leave->days,
-                note: __(':type, :start to :end', [
-                    'type' => $leave->leave_type->label(),
-                    'start' => $leave->start_date->toFormattedDateString(),
-                    'end' => $leave->end_date->toFormattedDateString(),
-                ]),
+                -$charged,
+                note: self::ledgerNote($leave, $charged),
                 source: $leave,
                 recordedBy: $decidedBy->id,
                 effectiveDate: $leave->start_date->toDateString(),
@@ -69,6 +81,32 @@ final class LeaveReview
         }
 
         $leave->user->notify(new LeaveReviewed($leave));
+    }
+
+    /**
+     * What the ledger row says this movement was.
+     *
+     * When HR charged fewer days than were filed, the note has to carry the
+     * difference: a five-day leave sitting against a four-day deduction reads
+     * as a bug in the ledger otherwise, and the reason lives in the remarks
+     * on a screen the ledger does not link to.
+     */
+    private static function ledgerNote(LeaveRequest $leave, float $charged): string
+    {
+        $note = __(':type, :start to :end', [
+            'type' => $leave->leave_type->label(),
+            'start' => $leave->start_date->toFormattedDateString(),
+            'end' => $leave->end_date->toFormattedDateString(),
+        ]);
+
+        if (round($charged, 2) === round($leave->days, 2)) {
+            return $note;
+        }
+
+        return $note.' '.__('(charged :charged of :filed days filed)', [
+            'charged' => number_format($charged, 2),
+            'filed' => $leave->formattedDays(),
+        ]);
     }
 
     public static function reject(LeaveRequest $leave, User $decidedBy, ?string $note = null): void

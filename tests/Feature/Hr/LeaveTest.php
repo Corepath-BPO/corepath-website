@@ -24,7 +24,7 @@ test('a staff member can submit a leave application with computed days', functio
 
     $leave = LeaveRequest::where('user_id', $staff->id)->firstOrFail();
 
-    expect($leave->days)->toBe(3)
+    expect($leave->days)->toBe(3.0)
         ->and($leave->status)->toBe(LeaveStatus::Pending);
 });
 

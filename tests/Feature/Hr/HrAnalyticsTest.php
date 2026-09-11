@@ -131,7 +131,7 @@ it('counts approved leave days only, for this year', function (): void {
     ]);
 
     // Pending is not utilisation; last year is not this year.
-    expect(HrAnalytics::for()['leave']['totalDays'])->toBe(3);
+    expect(HrAnalytics::for()['leave']['totalDays'])->toBe(3.0);
 });
 
 it('reports file completeness as a share of the scope', function (): void {
@@ -274,7 +274,7 @@ it('keeps the leave a departed employee took this year', function (): void {
 
     // Those days were taken and paid for. Dropping them would rewrite the
     // year every time somebody resigns.
-    expect($a['leave']['totalDays'])->toBe(3)
+    expect($a['leave']['totalDays'])->toBe(3.0)
         ->and($a['leaveStatus']['total'])->toBe(1);
 });
 
@@ -326,8 +326,8 @@ it('reports approved leave days per month', function (): void {
     $months = collect(HrAnalytics::for()['trends']['leaveByMonth']);
 
     expect($months)->toHaveCount(12)
-        ->and($months->last()['value'])->toBe(3)
-        ->and($months->sum('value'))->toBe(3);
+        ->and($months->last()['value'])->toBe(3.0)
+        ->and($months->sum('value'))->toBe(3.0);
 });
 
 it('counts hires per quarter over the last eight', function (): void {

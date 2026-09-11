@@ -529,8 +529,12 @@ class HrAnalytics
     /**
      * Approved leave days per month over the last twelve months.
      *
+     * Rounded rather than cast to int: a half day truncates to zero, and a
+     * month whose only leave was a half day would chart as a month nobody
+     * took leave in.
+     *
      * @param  Collection<int, Employee>  $employees
-     * @return list<array{label: string, value: int}>
+     * @return list<array{label: string, value: float}>
      */
     private static function leaveByMonth(Collection $employees): array
     {
@@ -542,7 +546,7 @@ class HrAnalytics
             ->whereDate('start_date', '>=', $start)
             ->get()
             ->groupBy(fn (LeaveRequest $leave): string => $leave->start_date->format('Y-m'))
-            ->map(fn (Collection $group): int => (int) $group->sum('days'));
+            ->map(fn (Collection $group): float => round((float) $group->sum('days'), 2));
 
         return collect(range(11, 0))
             ->map(function (int $monthsAgo) use ($days): array {
@@ -550,7 +554,7 @@ class HrAnalytics
 
                 return [
                     'label' => $month->format('M'),
-                    'value' => (int) ($days[$month->format('Y-m')] ?? 0),
+                    'value' => (float) ($days[$month->format('Y-m')] ?? 0),
                 ];
             })
             ->values()
@@ -736,8 +740,13 @@ class HrAnalytics
      *
      * Approved only: pending and rejected requests are not utilisation.
      *
+     * Days are filed days, not days charged to credits: this is how much
+     * leave the workforce actually took, which stands whether or not HR
+     * charged a holiday inside it. What it cost the balances is the credit
+     * ledger's figure, not this one's.
+     *
      * @param  Collection<int, Employee>  $employees
-     * @return array{rows: list<array{label: string, value: int}>, totalDays: int}
+     * @return array{rows: list<array{label: string, value: float}>, totalDays: float}
      */
     private static function leaveUtilisation(Collection $employees): array
     {
@@ -747,15 +756,15 @@ class HrAnalytics
             ->whereYear('start_date', Carbon::today()->year)
             ->get()
             ->groupBy(fn (LeaveRequest $leave): string => $leave->leave_type->label())
-            ->map(fn (Collection $group): int => (int) $group->sum('days'))
+            ->map(fn (Collection $group): float => round((float) $group->sum('days'), 2))
             ->sortDesc();
 
         return [
             'rows' => $rows
-                ->map(fn (int $value, string $label): array => ['label' => $label, 'value' => $value])
+                ->map(fn (float $value, string $label): array => ['label' => $label, 'value' => $value])
                 ->values()
                 ->all(),
-            'totalDays' => (int) $rows->sum(),
+            'totalDays' => round((float) $rows->sum(), 2),
         ];
     }
 

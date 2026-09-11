@@ -25,7 +25,7 @@ test('an admin can file a leave request for a staff member', function () {
         ->assertRedirect(route('admin.leave-requests.index'));
 
     $leave = LeaveRequest::where('user_id', $employee->user_id)->firstOrFail();
-    expect($leave->days)->toBe(2)
+    expect($leave->days)->toBe(2.0)
         ->and($leave->status)->toBe(LeaveStatus::Pending);
 });
 

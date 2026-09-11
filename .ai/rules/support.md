@@ -51,3 +51,12 @@ Every figure is one of two kinds and `HrAnalytics::for()` splits the collection 
 Two traps in the period figures: a salary row is never closed off, so `payProgression` must drop an employee from the month they left or the chart pays them forever; and `headcountTrend` subtracts departures via `hadLeftBy()`, which treats a departure with no `separated_on` as still employed rather than guessing a month to drop them in.
 
 Queues and rosters are current staff too: the three `Employee` queue scopes call `currentlyEmployed()` themselves, and so do the celebrations list and both `staffOptions()` pickers. A queue holding people who left can never be emptied, and stops being read.
+
+## A leave keeps the days it was filed for; charged_days says what it cost
+`leave_requests.days` is what the employee filed and is never rewritten. `charged_days` is what HR decided to draw from the balance at approval — fewer when a holiday fell inside the range, or a day was worked anyway. `LeaveReview::approve()` takes `?float $chargedDays` and posts that to the ledger, not `days`.
+
+Set on every with-pay approval, not only the overridden ones, so "what did this leave cost?" is answerable from the row. Null means nothing was charged: pending, disapproved, or approved without pay — never a zero, which reads as "HR waived it". A real zero is a leave entirely covered by holidays; LeaveLedger writes no row for it.
+
+`LeaveReview::ledgerNote()` appends "(charged X of Y days filed)" only when the two differ — a five-day leave against a four-day deduction reads as a ledger bug otherwise, and the reason lives in remarks the ledger does not link to.
+
+Analytics sum filed `days`, not `charged_days`: leaveUtilisation is how much leave the workforce took, which stands whether or not HR charged a holiday inside it.

@@ -18,3 +18,18 @@ export const formatLedgerDate = (iso: string): string =>
         day: 'numeric',
         year: 'numeric',
     });
+
+/**
+ * A leave duration, with its unit.
+ *
+ * Not formatCredits: that is for balances, where a column of figures has to
+ * line up and "5" must not read as exact. A duration is only ever a whole
+ * number of days or a half, so "3 days" is the honest rendering and "3.00
+ * days" is noise — but a half day must never round away to "1 day".
+ */
+export const formatDays = (days: number): string => {
+    const value = Number(days ?? 0);
+    const printed = Number.isInteger(value) ? String(value) : value.toFixed(2);
+
+    return `${printed} ${value === 1 ? 'day' : 'days'}`;
+};

@@ -106,6 +106,7 @@ class HrCalendarController extends Controller
             'leave_type_label' => $leave->leave_type->label(),
             'start_date' => $leave->start_date->toDateString(),
             'end_date' => $leave->end_date->toDateString(),
+            'day_portion_label' => $leave->day_portion->label(),
             'days' => $leave->days,
             'status' => $leave->status->value,
             'status_label' => $leave->status->label(),

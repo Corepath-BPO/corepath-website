@@ -35,7 +35,30 @@ class ApproveLeaveRequest extends FormRequest
     {
         return [
             'pay_status' => ['required', new Enum(LeavePayStatus::class)],
+            // Left out, or left as filed, means charge what was filed. Zero is
+            // a real answer: a leave entirely covered by holidays is approved
+            // with pay and costs the employee nothing.
+            'charged_days' => ['nullable', 'numeric', 'min:0', 'max:365', 'decimal:0,2'],
             'review_note' => ['nullable', 'string', 'max:2000'],
         ];
+    }
+
+    /**
+     * The days HR decided to draw from the balance, or null to draw the filed days.
+     *
+     * Only an admin's decision carries one. The supervisor queue offers pay
+     * status and remarks and nothing else, so a `charged_days` arriving from
+     * a supervisor is a hand-built request rather than a screen -- ignored
+     * here so neither approval controller has to remember to.
+     */
+    public function chargedDays(): ?float
+    {
+        if ($this->user()?->is_admin !== true) {
+            return null;
+        }
+
+        $days = $this->validated('charged_days');
+
+        return $days === null ? null : (float) $days;
     }
 }

@@ -47,7 +47,10 @@ class LeaveApprovalController extends Controller
                     'leave_type_other' => $leave->leave_type_other,
                     'start_date' => $leave->start_date->toDateString(),
                     'end_date' => $leave->end_date->toDateString(),
+                    'day_portion' => $leave->day_portion->value,
+                    'day_portion_label' => $leave->day_portion->label(),
                     'days' => $leave->days,
+                    'charged_days' => $leave->charged_days,
                     'reason' => $leave->reason,
                     'work_covered_by' => $leave->work_covered_by,
                     'status' => $leave->status->value,
@@ -97,7 +100,10 @@ class LeaveApprovalController extends Controller
      *
      * Deliberately narrower than LeaveApproval::canDecide(), which also lets
      * HR through: an HR admin acting on someone else's report does it from the
-     * admin queue, where the whole picture is in front of them.
+     * admin queue, where the whole picture is in front of them -- and where
+     * the days charged can be changed, which is HR's call and not this one's.
+     * ApproveLeaveRequest::chargedDays() drops the field for a non-admin, so
+     * approving from here always charges the days as filed.
      *
      * Already-decided applications are refused for the same reason as the
      * admin queue -- approving twice draws the balance down twice.

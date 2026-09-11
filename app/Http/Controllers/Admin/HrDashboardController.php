@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Enums\LeaveDayPortion;
 use App\Enums\LeaveStatus;
 use App\Enums\LeaveType;
 use App\Http\Controllers\Controller;
@@ -72,6 +73,7 @@ class HrDashboardController extends Controller
             'upcomingHolidays' => HolidayService::upcoming(5),
             'staffOptions' => $this->staffOptions(),
             'leaveTypes' => $this->leaveTypeOptions(),
+            'dayPortions' => $this->dayPortionOptions(),
         ]);
     }
 
@@ -177,6 +179,21 @@ class HrDashboardController extends Controller
         return array_map(
             fn (LeaveType $type): array => ['value' => $type->value, 'label' => $type->label()],
             LeaveType::cases(),
+        );
+    }
+
+    /**
+     * @return list<array{value: string, label: string, day_value: float}>
+     */
+    private function dayPortionOptions(): array
+    {
+        return array_map(
+            fn (LeaveDayPortion $portion): array => [
+                'value' => $portion->value,
+                'label' => $portion->label(),
+                'day_value' => $portion->dayValue(),
+            ],
+            LeaveDayPortion::cases(),
         );
     }
 }

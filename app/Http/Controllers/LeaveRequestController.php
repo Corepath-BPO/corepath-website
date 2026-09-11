@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\LeaveDayPortion;
 use App\Enums\LeaveStatus;
 use App\Enums\LeaveType;
 use App\Http\Requests\StoreLeaveRequest;
@@ -11,6 +12,7 @@ use App\Notifications\LeaveRequestSubmitted;
 use App\Support\LeaveAccrual;
 use App\Support\LeaveApproval;
 use App\Support\LeaveCreditPayload;
+use App\Support\LeaveDuration;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -34,7 +36,10 @@ class LeaveRequestController extends Controller
                     'leave_type_other' => $leave->leave_type_other,
                     'start_date' => $leave->start_date->toDateString(),
                     'end_date' => $leave->end_date->toDateString(),
+                    'day_portion' => $leave->day_portion->value,
+                    'day_portion_label' => $leave->day_portion->label(),
                     'days' => $leave->days,
+                    'charged_days' => $leave->charged_days,
                     'reason' => $leave->reason,
                     'work_covered_by' => $leave->work_covered_by,
                     'status' => $leave->status->value,
@@ -46,6 +51,7 @@ class LeaveRequestController extends Controller
                     'filed_at' => $leave->created_at?->toDateString(),
                 ]),
             'leaveTypes' => $this->leaveTypeOptions(),
+            'dayPortions' => $this->dayPortionOptions(),
             'leaveBalance' => (float) ($request->user()->employee?->leave_balance ?? 0),
             'leaveCredits' => LeaveCreditPayload::forEmployee($request->user()->employee),
             'leavePolicy' => [
@@ -78,12 +84,15 @@ class LeaveRequestController extends Controller
         $start = Carbon::parse($request->validated('start_date'));
         $end = Carbon::parse($request->validated('end_date'));
 
+        $portion = LeaveDayPortion::from($request->validated('day_portion'));
+
         $leave = $request->user()->leaveRequests()->create([
             'leave_type' => $request->validated('leave_type'),
             'leave_type_other' => $request->validated('leave_type_other'),
             'start_date' => $start->toDateString(),
             'end_date' => $end->toDateString(),
-            'days' => (int) $start->diffInDays($end) + 1,
+            'day_portion' => $portion,
+            'days' => LeaveDuration::days($start, $end, $portion),
             'reason' => $request->validated('reason'),
             'work_covered_by' => $request->validated('work_covered_by'),
             'status' => LeaveStatus::Pending,
@@ -134,6 +143,21 @@ class LeaveRequestController extends Controller
         return array_map(
             fn (LeaveType $type): array => ['value' => $type->value, 'label' => $type->label()],
             LeaveType::cases(),
+        );
+    }
+
+    /**
+     * @return list<array{value: string, label: string, day_value: float}>
+     */
+    private function dayPortionOptions(): array
+    {
+        return array_map(
+            fn (LeaveDayPortion $portion): array => [
+                'value' => $portion->value,
+                'label' => $portion->label(),
+                'day_value' => $portion->dayValue(),
+            ],
+            LeaveDayPortion::cases(),
         );
     }
 }

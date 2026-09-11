@@ -19,6 +19,7 @@ import {
     DialogHeader,
     DialogTitle,
 } from '@/components/ui/dialog';
+import { formatDays } from '@/lib/leave-credits';
 import { dashboard, wallOfFame } from '@/routes';
 import * as announcementRoutes from '@/routes/announcements';
 import * as leaves from '@/routes/leaves';
@@ -240,8 +241,7 @@ const statusBadgeTone = (status: string) => {
                                     </p>
                                     <p class="text-xs text-muted-foreground">
                                         {{ formatDate(leave.start_date) }} ·
-                                        {{ leave.days }}
-                                        {{ leave.days === 1 ? 'day' : 'days' }}
+                                        {{ formatDays(leave.days) }}
                                     </p>
                                 </div>
                                 <Badge

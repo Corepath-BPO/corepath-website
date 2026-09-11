@@ -29,7 +29,7 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
-import { formatCredits } from '@/lib/leave-credits';
+import { formatCredits, formatDays } from '@/lib/leave-credits';
 import { dashboard } from '@/routes';
 import * as leaveApprovals from '@/routes/leave-approvals';
 
@@ -43,7 +43,10 @@ type LeaveRequest = {
     leave_type_other: string | null;
     start_date: string;
     end_date: string;
+    day_portion: string;
+    day_portion_label: string;
     days: number;
+    charged_days: number | null;
     reason: string;
     work_covered_by: string | null;
     status: string;
@@ -102,12 +105,15 @@ const creditPreview = computed(() => {
         return null;
     }
 
-    const before = leave.employee_leave_balance;
+    const before = Number(leave.employee_leave_balance);
     const deducts = form.pay_status === 'with_pay';
 
     return {
         before,
-        after: deducts ? Math.max(0, before - leave.days) : before,
+        // Not floored at zero: approving with pay against too small a balance
+        // leaves the employee owing, and the preview has to say so rather than
+        // promise a zero the ledger will not write.
+        after: deducts ? Math.round((before - leave.days) * 100) / 100 : before,
         deducts,
     };
 });
@@ -274,11 +280,13 @@ defineOptions({
                                 >
                                 · {{ formatDate(leave.start_date) }} –
                                 {{ formatDate(leave.end_date) }} ·
-                                <span class="font-medium text-foreground"
-                                    >{{ leave.days }}
-                                    {{
-                                        leave.days === 1 ? 'day' : 'days'
-                                    }}</span
+                                <span class="font-medium text-foreground">{{
+                                    formatDays(leave.days)
+                                }}</span
+                                ><template
+                                    v-if="leave.day_portion !== 'whole_day'"
+                                >
+                                    · {{ leave.day_portion_label }}</template
                                 >
                             </p>
                         </div>
@@ -368,8 +376,12 @@ defineOptions({
                         <DialogTitle>{{ dialogTitle }}</DialogTitle>
                         <DialogDescription v-if="current">
                             {{ current.employee_name }} ·
-                            {{ current.leave_type_label }} ({{ current.days }}
-                            {{ current.days === 1 ? 'day' : 'days' }})
+                            {{ current.leave_type_label }} ({{
+                                formatDays(current.days)
+                            }}<template
+                                v-if="current.day_portion !== 'whole_day'"
+                                >, {{ current.day_portion_label }}</template
+                            >)
                         </DialogDescription>
                     </DialogHeader>
 
@@ -401,17 +413,22 @@ defineOptions({
                         >
                             <template v-if="creditPreview.deducts">
                                 Paid leave deducts
-                                <span class="font-semibold"
-                                    >{{ current?.days }}
-                                    {{
-                                        current?.days === 1 ? 'day' : 'days'
-                                    }}</span
-                                >
+                                <span class="font-semibold">{{
+                                    formatDays(current?.days ?? 0)
+                                }}</span>
                                 — balance
                                 {{ formatCredits(creditPreview.before) }} →
-                                <span class="font-semibold">{{
-                                    formatCredits(creditPreview.after)
-                                }}</span>
+                                <span
+                                    class="font-semibold"
+                                    :class="
+                                        creditPreview.after < 0
+                                            ? 'text-amber-600 dark:text-amber-400'
+                                            : ''
+                                    "
+                                    >{{
+                                        formatCredits(creditPreview.after)
+                                    }}</span
+                                >
                             </template>
                             <template v-else>
                                 Unpaid leave leaves the balance at

@@ -36,7 +36,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
-import { formatCredits } from '@/lib/leave-credits';
+import { formatCredits, formatDays } from '@/lib/leave-credits';
 import { dashboard } from '@/routes';
 import * as adminLeaveMonetizations from '@/routes/admin/leave-monetizations';
 import * as adminLeaveRequests from '@/routes/admin/leave-requests';
@@ -52,7 +52,10 @@ type LeaveRequest = {
     leave_type_other: string | null;
     start_date: string;
     end_date: string;
+    day_portion: string;
+    day_portion_label: string;
     days: number;
+    charged_days: number | null;
     reason: string;
     work_covered_by: string | null;
     status: string;
@@ -92,11 +95,33 @@ const current = ref<LeaveRequest | null>(null);
 
 const form = useForm({
     pay_status: 'with_pay',
+    charged_days: '' as number | '',
     review_note: '',
 });
 
 const dialogTitle = computed(() =>
     mode.value === 'approve' ? 'Approve Leave' : 'Disapprove Leave',
+);
+
+/**
+ * The days this approval will draw from the balance.
+ *
+ * The field starts on the days filed and is usually left there; HR lowers it
+ * when the leave should not cost the employee the whole of it -- a holiday
+ * inside the range, a day they came in anyway. A blank field means "as filed"
+ * rather than zero, which is what the server does with a missing value too.
+ */
+const chargedDays = computed(() => {
+    if (form.charged_days === '' || form.charged_days === null) {
+        return current.value?.days ?? 0;
+    }
+
+    return Number(form.charged_days);
+});
+
+/** Whether HR has moved the figure off the days as filed. */
+const chargeAdjusted = computed(
+    () => current.value !== null && chargedDays.value !== current.value.days,
 );
 
 const creditPreview = computed(() => {
@@ -106,9 +131,14 @@ const creditPreview = computed(() => {
         return null;
     }
 
-    const before = leave.employee_leave_balance;
+    const before = Number(leave.employee_leave_balance);
     const deducts = form.pay_status === 'with_pay';
-    const after = deducts ? Math.max(0, before - leave.days) : before;
+    // Not floored at zero: approving with pay against too small a balance
+    // leaves the employee owing, and the preview has to say so rather than
+    // promise a zero the ledger will not write.
+    const after = deducts
+        ? Math.round((before - chargedDays.value) * 100) / 100
+        : before;
 
     return { before, after, deducts };
 });
@@ -118,6 +148,7 @@ const openApprove = (leave: LeaveRequest) => {
     mode.value = 'approve';
     form.reset();
     form.pay_status = 'with_pay';
+    form.charged_days = leave.days;
     dialogOpen.value = true;
 };
 
@@ -289,11 +320,13 @@ defineOptions({
                                 >
                                 · {{ formatDate(leave.start_date) }} –
                                 {{ formatDate(leave.end_date) }} ·
-                                <span class="font-medium text-foreground"
-                                    >{{ leave.days }}
-                                    {{
-                                        leave.days === 1 ? 'day' : 'days'
-                                    }}</span
+                                <span class="font-medium text-foreground">{{
+                                    formatDays(leave.days)
+                                }}</span
+                                ><template
+                                    v-if="leave.day_portion !== 'whole_day'"
+                                >
+                                    · {{ leave.day_portion_label }}</template
                                 >
                             </p>
                         </div>
@@ -372,6 +405,20 @@ defineOptions({
                             >
                         </dd>
                     </div>
+                    <div v-if="leave.charged_days !== null">
+                        <dt class="text-xs font-medium text-muted-foreground">
+                            Charged to Credits
+                        </dt>
+                        <dd class="mt-0.5">
+                            {{ formatDays(leave.charged_days) }}
+                            <span
+                                v-if="leave.charged_days !== leave.days"
+                                class="text-muted-foreground"
+                            >
+                                of the {{ formatDays(leave.days) }} filed
+                            </span>
+                        </dd>
+                    </div>
                     <div
                         v-if="
                             leave.leave_balance_before !== null ||
@@ -406,8 +453,12 @@ defineOptions({
                         <DialogTitle>{{ dialogTitle }}</DialogTitle>
                         <DialogDescription v-if="current">
                             {{ current.employee_name }} ·
-                            {{ current.leave_type_label }} ({{ current.days }}
-                            {{ current.days === 1 ? 'day' : 'days' }})
+                            {{ current.leave_type_label }} ({{
+                                formatDays(current.days)
+                            }}<template
+                                v-if="current.day_portion !== 'whole_day'"
+                                >, {{ current.day_portion_label }}</template
+                            >)
                         </DialogDescription>
                     </DialogHeader>
 
@@ -438,27 +489,76 @@ defineOptions({
                             />
                         </div>
 
+                        <div v-if="form.pay_status === 'with_pay'">
+                            <label
+                                class="text-sm font-medium"
+                                for="charged_days"
+                            >
+                                Days to Charge
+                            </label>
+                            <Input
+                                id="charged_days"
+                                v-model="form.charged_days"
+                                type="number"
+                                min="0"
+                                step="0.5"
+                                class="mt-2"
+                                :placeholder="String(current?.days ?? '')"
+                            />
+                            <p class="mt-2 text-xs text-muted-foreground">
+                                Defaults to the
+                                {{ formatDays(current?.days ?? 0) }} filed.
+                                Lower it when part of the leave should not cost
+                                credits — a holiday inside the range, a day
+                                worked anyway. The application keeps saying what
+                                was filed.
+                            </p>
+                            <InputError
+                                class="mt-2"
+                                :message="form.errors.charged_days"
+                            />
+                        </div>
+
                         <div
                             v-if="creditPreview"
                             class="rounded-md border border-sidebar-border/70 bg-muted/40 px-3 py-2 text-sm dark:border-sidebar-border"
                         >
                             <template v-if="creditPreview.deducts">
                                 Paid leave will deduct
-                                <span class="font-semibold"
-                                    >{{ current?.days }}
-                                    {{
-                                        current?.days === 1 ? 'day' : 'days'
-                                    }}</span
-                                >
+                                <span class="font-semibold">{{
+                                    formatDays(chargedDays)
+                                }}</span>
+                                <template v-if="chargeAdjusted">
+                                    of the
+                                    {{ formatDays(current?.days ?? 0) }} filed
+                                </template>
                                 — balance
                                 <span class="font-semibold">{{
                                     formatCredits(creditPreview.before)
                                 }}</span>
                                 →
-                                <span class="font-semibold text-primary">{{
-                                    formatCredits(creditPreview.after)
-                                }}</span>
+                                <span
+                                    class="font-semibold"
+                                    :class="
+                                        creditPreview.after < 0
+                                            ? 'text-amber-600 dark:text-amber-400'
+                                            : 'text-primary'
+                                    "
+                                    >{{
+                                        formatCredits(creditPreview.after)
+                                    }}</span
+                                >
                                 days.
+                                <span
+                                    v-if="creditPreview.after < 0"
+                                    class="mt-1 block text-xs font-medium text-amber-700 dark:text-amber-400"
+                                >
+                                    ⚠️ This overdraws the balance. The employee
+                                    will owe
+                                    {{ formatCredits(-creditPreview.after) }}
+                                    days, earned back from their monthly
+                                    accrual.
+                                </span>
                             </template>
                             <template v-else>
                                 Unpaid leave — credit balance
