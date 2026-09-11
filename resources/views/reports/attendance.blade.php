@@ -97,6 +97,11 @@
                 <th class="num">Days Present</th>
                 <th class="num">Total Hours</th>
                 <th class="num">Avg / Day</th>
+                {{-- Three columns, never one: lateness, an over-long break
+                     and an early punch-out are three different findings. --}}
+                <th class="num">Late</th>
+                <th class="num">Over Break</th>
+                <th class="num">Undertime</th>
             </tr>
         </thead>
         <tbody>
@@ -107,9 +112,15 @@
                     <td class="num">{{ $row['days_present'] }}</td>
                     <td class="num">{{ $fmt($row['total_minutes']) }}</td>
                     <td class="num">{{ $fmt($row['avg_minutes']) }}</td>
+                    {{-- A dash, not a zero, where no shift was assigned: the
+                         question could not be asked, so it was not answered
+                         perfectly. --}}
+                    <td class="num">{{ $row['scheduled_days'] > 0 ? $row['late_minutes'].'m' : '—' }}</td>
+                    <td class="num">{{ $row['scheduled_days'] > 0 ? $row['over_break_minutes'].'m' : '—' }}</td>
+                    <td class="num">{{ $row['scheduled_days'] > 0 ? $row['undertime_minutes'].'m' : '—' }}</td>
                 </tr>
             @empty
-                <tr><td colspan="5" style="text-align:center;color:#6b7a8d;">No attendance records for this period.</td></tr>
+                <tr><td colspan="8" style="text-align:center;color:#6b7a8d;">No attendance records for this period.</td></tr>
             @endforelse
             @if (count($rows) > 0)
                 <tr class="totals">
@@ -117,6 +128,9 @@
                     <td class="num">{{ $totals['days_present'] }}</td>
                     <td class="num">{{ $fmt($totals['total_minutes']) }}</td>
                     <td class="num"></td>
+                    <td class="num">{{ $totals['late_minutes'] }}m</td>
+                    <td class="num">{{ $totals['over_break_minutes'] }}m</td>
+                    <td class="num">{{ $totals['undertime_minutes'] }}m</td>
                 </tr>
             @endif
         </tbody>

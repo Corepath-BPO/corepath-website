@@ -25,6 +25,12 @@ type Row = {
     days_present: number;
     total_minutes: number;
     avg_minutes: number;
+    /** Days in the range that had a shift to be judged against. */
+    scheduled_days: number;
+    late_minutes: number;
+    over_break_minutes: number;
+    undertime_minutes: number;
+    days_late: number;
     punches: Punch[];
     punch_totals: { duration: string; hours: string };
 };
@@ -33,8 +39,39 @@ const props = defineProps<{
     from: string;
     to: string;
     rows: Row[];
-    totals: { employees: number; days_present: number; total_minutes: number };
+    totals: {
+        employees: number;
+        days_present: number;
+        total_minutes: number;
+        scheduled_days: number;
+        late_minutes: number;
+        over_break_minutes: number;
+        undertime_minutes: number;
+        days_late: number;
+    };
 }>();
+
+/** "0m", "45m", "3h 20m" -- minutes stay minutes until there is an hour. */
+const minutes = (value: number): string => {
+    if (value < 60) {
+        return `${value}m`;
+    }
+
+    const rest = value % 60;
+
+    return rest === 0
+        ? `${Math.floor(value / 60)}h`
+        : `${Math.floor(value / 60)}h ${rest}m`;
+};
+
+/**
+ * A variance figure, or a dash when nothing was scheduled.
+ *
+ * A zero against no shift would read as a perfect record; it means the
+ * question could not be asked.
+ */
+const variance = (row: Row, value: number): string =>
+    row.scheduled_days === 0 ? '—' : minutes(value);
 
 const from = ref(props.from);
 const to = ref(props.to);
@@ -157,6 +194,70 @@ defineOptions({
             </Card>
         </div>
 
+        <!--
+            Three figures, never one. A total that folded lateness, over-break
+            and undertime together would answer "how much time was lost" and
+            lose the only question asked next -- which of the three it was.
+        -->
+        <div class="grid gap-4 sm:grid-cols-3">
+            <Card class="gap-0 p-5">
+                <p
+                    class="text-xs font-bold tracking-wider text-muted-foreground uppercase"
+                >
+                    Late
+                </p>
+                <p class="mt-2 text-3xl font-black">
+                    {{ minutes(totals.late_minutes) }}
+                </p>
+                <p class="mt-1 text-xs text-muted-foreground">
+                    on {{ totals.days_late }} of
+                    {{ totals.scheduled_days }} scheduled shifts
+                </p>
+            </Card>
+            <Card class="gap-0 p-5">
+                <p
+                    class="text-xs font-bold tracking-wider text-muted-foreground uppercase"
+                >
+                    Over Break
+                </p>
+                <p class="mt-2 text-3xl font-black">
+                    {{ minutes(totals.over_break_minutes) }}
+                </p>
+                <p class="mt-1 text-xs text-muted-foreground">
+                    beyond the break each shift allows
+                </p>
+            </Card>
+            <Card class="gap-0 p-5">
+                <p
+                    class="text-xs font-bold tracking-wider text-muted-foreground uppercase"
+                >
+                    Undertime
+                </p>
+                <p class="mt-2 text-3xl font-black">
+                    {{ minutes(totals.undertime_minutes) }}
+                </p>
+                <p class="mt-1 text-xs text-muted-foreground">
+                    punched out before the shift ended
+                </p>
+            </Card>
+        </div>
+
+        <!--
+            Stated rather than left to be inferred from a zero: nothing was
+            late because nothing was scheduled, which is a different answer.
+        -->
+        <Card v-if="totals.scheduled_days === 0" class="gap-0 p-5">
+            <p class="text-sm font-semibold">
+                No shifts assigned in this period
+            </p>
+            <p class="mt-1 text-xs text-muted-foreground">
+                Lateness, over-break and undertime are measured against an
+                employee's shift. Until one is assigned on their record, these
+                three figures read zero because there was nothing to measure,
+                not because nothing was lost.
+            </p>
+        </Card>
+
         <Card class="gap-0 overflow-x-auto py-0">
             <table class="w-full text-sm">
                 <thead class="border-b border-sidebar-border/60 bg-muted/30">
@@ -176,12 +277,19 @@ defineOptions({
                         <th class="px-5 py-3 text-right font-semibold">
                             Avg / Day
                         </th>
+                        <th class="px-5 py-3 text-right font-semibold">Late</th>
+                        <th class="px-5 py-3 text-right font-semibold">
+                            Over Break
+                        </th>
+                        <th class="px-5 py-3 text-right font-semibold">
+                            Undertime
+                        </th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-sidebar-border/60">
                     <tr v-if="rows.length === 0">
                         <td
-                            colspan="5"
+                            colspan="8"
                             class="px-5 py-10 text-center text-sm text-muted-foreground"
                         >
                             No attendance records for this period.
@@ -221,11 +329,41 @@ defineOptions({
                             <td class="px-5 py-3 text-right tabular-nums">
                                 {{ fmt(row.avg_minutes) }}
                             </td>
+                            <td
+                                class="px-5 py-3 text-right tabular-nums"
+                                :class="
+                                    row.late_minutes > 0
+                                        ? 'text-amber-600 dark:text-amber-400'
+                                        : ''
+                                "
+                            >
+                                {{ variance(row, row.late_minutes) }}
+                            </td>
+                            <td
+                                class="px-5 py-3 text-right tabular-nums"
+                                :class="
+                                    row.over_break_minutes > 0
+                                        ? 'text-amber-600 dark:text-amber-400'
+                                        : ''
+                                "
+                            >
+                                {{ variance(row, row.over_break_minutes) }}
+                            </td>
+                            <td
+                                class="px-5 py-3 text-right tabular-nums"
+                                :class="
+                                    row.undertime_minutes > 0
+                                        ? 'text-amber-600 dark:text-amber-400'
+                                        : ''
+                                "
+                            >
+                                {{ variance(row, row.undertime_minutes) }}
+                            </td>
                         </tr>
 
                         <!-- Punch detail: one row per worked stretch. -->
                         <tr v-if="expanded.has(rowKey(row))">
-                            <td colspan="5" class="bg-muted/20 px-5 py-4">
+                            <td colspan="8" class="bg-muted/20 px-5 py-4">
                                 <p
                                     v-if="row.punches.length === 0"
                                     class="text-sm text-muted-foreground"

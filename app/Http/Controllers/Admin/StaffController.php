@@ -34,6 +34,8 @@ use App\Models\PerformanceEvaluation;
 use App\Models\Position;
 use App\Models\TimeEntry;
 use App\Models\User;
+use App\Models\WorkShift;
+use App\Models\WorkShiftAssignment;
 use App\Notifications\StaffWelcomeNotification;
 use App\Support\Employee201Pdf;
 use App\Support\EmployeeFilePayload;
@@ -325,6 +327,26 @@ class StaffController extends Controller
                     'status_label' => $award->statusLabel(),
                     'is_published' => $award->is_published,
                 ]),
+            // The schedule history, newest change first. Dated rows rather
+            // than one editable field: the old row is what every day already
+            // worked was judged against.
+            'shiftAssignments' => $employee->shiftAssignments()->with('workShift')->get()
+                ->map(fn (WorkShiftAssignment $assignment): array => [
+                    'id' => $assignment->id,
+                    'effective_from' => $assignment->effective_from->toDateString(),
+                    'shift_name' => $assignment->workShift?->name,
+                    'shift_window' => $assignment->workShift?->window(),
+                    'break_minutes' => $assignment->workShift?->break_minutes,
+                    'is_active' => $assignment->workShift?->is_active ?? false,
+                ]),
+            // Live shifts only: a retired one stays resolvable for the days
+            // it already judged, but nobody new is put on it.
+            'shiftOptions' => WorkShift::query()->active()->orderBy('starts_at')->orderBy('name')->get()
+                ->map(fn (WorkShift $shift): array => [
+                    'value' => (string) $shift->id,
+                    'label' => $shift->name.' · '.$shift->window(),
+                ])
+                ->all(),
             'salaries' => $employee->salaries()->with('recordedBy:id,name')->get()
                 ->map(fn (EmployeeSalary $salary): array => [
                     'id' => $salary->id,

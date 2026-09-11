@@ -89,6 +89,7 @@ import * as adminOvertimeRequests from '@/routes/admin/overtime-requests';
 import * as adminPartnerLogos from '@/routes/admin/partner-logos';
 import * as adminPerformanceEvaluations from '@/routes/admin/performance-evaluations';
 import * as adminPositions from '@/routes/admin/positions';
+import * as adminShifts from '@/routes/admin/shifts';
 import * as adminPostCategories from '@/routes/admin/post-categories';
 import * as adminPosts from '@/routes/admin/posts';
 import * as adminRequests from '@/routes/admin/requests';
@@ -463,6 +464,11 @@ const hrNavGroups: { label: string; items: NavItem[] }[] = [
                 title: 'Positions',
                 href: adminPositions.index(),
                 icon: Briefcase,
+            },
+            {
+                title: 'Shifts',
+                href: adminShifts.index(),
+                icon: Clock,
             },
             {
                 title: 'Announcements',

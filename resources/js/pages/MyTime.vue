@@ -4,6 +4,8 @@ import { ChevronDown, FileDown, PencilLine } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 import AttendanceCorrectionDialog from '@/components/AttendanceCorrectionDialog.vue';
 import AttendanceDayDetail from '@/components/AttendanceDayDetail.vue';
+import ScheduleVariance from '@/components/attendance/ScheduleVariance.vue';
+import type { Schedule } from '@/components/attendance/ScheduleVariance.vue';
 import PageHeader from '@/components/PageHeader.vue';
 import TimeClockCard from '@/components/TimeClockCard.vue';
 import { Badge } from '@/components/ui/badge';
@@ -25,6 +27,11 @@ type Punch = { label: string; date: string; at: string };
 
 /** One shift — a time-in/time-out pair. A date may hold more than one. */
 type Day = {
+    /**
+     * Null on a day with no shift assigned, and on the extra shifts of a day
+     * that already has one. Staff see their own figures the moment HR does.
+     */
+    schedule: Schedule | null;
     id: number;
     work_date: string;
     end_date: string | null;
@@ -279,6 +286,11 @@ const reportUrl = computed(
                             {{ day.clock_in_at ?? '—' }} –
                             {{ day.clock_out_at ?? '—' }}
                         </span>
+                        <ScheduleVariance
+                            class="hidden sm:flex"
+                            :schedule="day.schedule"
+                            compact
+                        />
                         <span class="font-bold tabular-nums">
                             {{ dur(day.worked_minutes) }}
                         </span>
@@ -290,6 +302,20 @@ const reportUrl = computed(
                     v-if="expanded.has(day.id)"
                     class="border-t border-sidebar-border/60 px-5 pt-4 pb-5"
                 >
+                    <!--
+                        Repeated inside the detail with the shift named: the
+                        badge above says how much, and this says what it was
+                        measured against.
+                    -->
+                    <div
+                        class="mb-4 flex flex-wrap items-center gap-2 rounded-lg border bg-muted/30 px-4 py-3 text-sm"
+                    >
+                        <span class="text-xs text-muted-foreground">
+                            Against schedule
+                        </span>
+                        <ScheduleVariance :schedule="day.schedule" />
+                    </div>
+
                     <AttendanceDayDetail :day="day" />
 
                     <!--
@@ -329,7 +355,9 @@ const reportUrl = computed(
                     :key="correction.id"
                     class="rounded-xl border border-sidebar-border/70 bg-card px-5 py-4 dark:border-sidebar-border"
                 >
-                    <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div
+                        class="flex flex-wrap items-center justify-between gap-2"
+                    >
                         <span class="font-semibold">
                             {{ formatDay(correction.work_date) }}
                         </span>
@@ -338,7 +366,7 @@ const reportUrl = computed(
                         </Badge>
                     </div>
 
-                    <p class="mt-1 text-sm tabular-nums text-muted-foreground">
+                    <p class="mt-1 text-sm text-muted-foreground tabular-nums">
                         {{ correctionTimes(correction) }}
                     </p>
 

@@ -276,6 +276,33 @@ class Employee extends Model
     }
 
     /**
+     * The schedules this employee has been on, newest change first.
+     *
+     * @return HasMany<WorkShiftAssignment, $this>
+     */
+    public function shiftAssignments(): HasMany
+    {
+        return $this->hasMany(WorkShiftAssignment::class)->orderByDesc('effective_from')->orderByDesc('id');
+    }
+
+    /**
+     * The shift in force on the given date, or null if none was yet assigned.
+     *
+     * The latest assignment dated on or before the day -- never the current
+     * one. An employee moved from a 9 PM to a 10 PM shift in November was
+     * still due at 9 PM every day in October, and a report that says
+     * otherwise rewrites lateness that has already been acted on.
+     */
+    public function shiftOn(string $date): ?WorkShift
+    {
+        return $this->shiftAssignments
+            ->filter(fn (WorkShiftAssignment $assignment): bool => $assignment->effective_from->toDateString() <= $date)
+            ->sortByDesc(fn (WorkShiftAssignment $assignment): string => $assignment->effective_from->toDateString())
+            ->first()
+            ?->workShift;
+    }
+
+    /**
      * Salary history, newest first.
      *
      * @return HasMany<EmployeeSalary, $this>

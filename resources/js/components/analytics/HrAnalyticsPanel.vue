@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { router } from '@inertiajs/vue3';
+import { Link, router } from '@inertiajs/vue3';
 import {
     CalendarDays,
     ClipboardList,
@@ -10,6 +10,7 @@ import {
 } from 'lucide-vue-next';
 import { computed } from 'vue';
 import BarChart from '@/components/analytics/BarChart.vue';
+import ChartCard from '@/components/analytics/ChartCard.vue';
 import DonutChart from '@/components/analytics/DonutChart.vue';
 import GroupedBarChart from '@/components/analytics/GroupedBarChart.vue';
 import PayGapList from '@/components/analytics/PayGapList.vue';
@@ -23,9 +24,20 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
+import * as adminAttendance from '@/routes/admin/attendance';
 import * as adminHr from '@/routes/admin/hr';
+import * as adminShifts from '@/routes/admin/shifts';
 
-type Row = { label: string; value: number; highlighted?: boolean };
+/**
+ * Every row carries the key its slice is known by, so a chart can link to the
+ * exact records behind it without the label having to survive a round trip.
+ */
+type Row = {
+    key: string;
+    label: string;
+    value: number;
+    highlighted?: boolean;
+};
 
 export type Analytics = {
     scope: { departmentId: number | null; departmentName: string | null };
@@ -52,7 +64,7 @@ export type Analytics = {
     };
     leaveStatus: { rows: Row[]; total: number };
     hiringByQuarter: {
-        rows: { label: string; hired: number; left: number }[];
+        rows: { key: string; label: string; hired: number; left: number }[];
         undatedDepartures: number;
     };
     absences: { rows: Row[]; total: number };
@@ -100,14 +112,47 @@ const selected = computed({
     },
 });
 
+/**
+ * The page listing the records behind one figure.
+ *
+ * The department filter travels with the link so a slice opens the same
+ * population it was drawn from. `scoped: false` is for the department chart
+ * alone, which plots every department whatever the dashboard is filtered to —
+ * there the department is the slice, not the scope.
+ */
+const breakdown = (metric: string, bucket?: string, scoped = true): string =>
+    adminHr.breakdown(metric, {
+        query: {
+            ...(bucket === undefined ? {} : { bucket }),
+            ...(scoped && props.analytics.scope.departmentId !== null
+                ? { department: String(props.analytics.scope.departmentId) }
+                : {}),
+        },
+    }).url;
+
+/** Chart rows with each slice pointing at its own records. */
+const linked = <T extends { key: string }>(
+    rows: T[],
+    metric: string,
+    scoped = true,
+): (T & { href: string })[] =>
+    rows.map((row) => ({ ...row, href: breakdown(metric, row.key, scoped) }));
+
 /** The grouped chart takes neutral a/b keys, so it is not leave-specific. */
 const hiringRows = computed(() =>
     props.analytics.hiringByQuarter.rows.map((row) => ({
         label: row.label,
         a: row.hired,
         b: row.left,
+        href: breakdown('hiring', row.key),
     })),
 );
+
+const open = (row: { href?: string | null }): void => {
+    if (row.href) {
+        router.visit(row.href);
+    }
+};
 
 const scopeLabel = computed(
     () => props.analytics.scope.departmentName ?? 'All departments',
@@ -190,148 +235,181 @@ const tenureHint = computed(() => {
             v-if="section === 'workforce'"
             class="grid gap-4 md:grid-cols-2 xl:grid-cols-3"
         >
-            <Card class="gap-0 p-5">
-                <h3 class="text-sm font-semibold">Headcount by Department</h3>
-                <p class="mb-4 text-xs text-muted-foreground">
-                    All departments, so the filtered one can be compared against
-                    the rest.
-                </p>
-                <DonutChart :rows="analytics.byDepartment" />
-            </Card>
-
-            <Card class="gap-0 p-5">
-                <h3 class="text-sm font-semibold">Length of Service</h3>
-                <p class="mb-4 text-xs text-muted-foreground">
-                    Staff per tenure band · {{ scopeLabel }}
-                </p>
-                <DonutChart :rows="analytics.tenure" />
-            </Card>
-
-            <Card class="gap-0 p-5">
-                <h3 class="text-sm font-semibold">Age Distribution</h3>
-                <p class="mb-4 text-xs text-muted-foreground">
-                    From recorded birthdates · {{ scopeLabel }}
-                </p>
+            <ChartCard
+                title="Headcount by Department"
+                hint="All departments, so the filtered one can be compared against the rest."
+                :href="breakdown('department', undefined, false)"
+            >
                 <DonutChart
-                    :rows="analytics.demographics.ageBands"
+                    :rows="linked(analytics.byDepartment, 'department', false)"
+                />
+            </ChartCard>
+
+            <ChartCard
+                title="Length of Service"
+                :hint="`Staff per tenure band · ${scopeLabel}`"
+                :href="breakdown('tenure')"
+            >
+                <DonutChart :rows="linked(analytics.tenure, 'tenure')" />
+            </ChartCard>
+
+            <ChartCard
+                title="Age Distribution"
+                :hint="`From recorded birthdates · ${scopeLabel}`"
+                :href="breakdown('age')"
+            >
+                <DonutChart
+                    :rows="linked(analytics.demographics.ageBands, 'age')"
                     empty-label="No birthdates recorded yet"
                 />
-            </Card>
+            </ChartCard>
 
-            <Card class="gap-0 p-5">
-                <h3 class="text-sm font-semibold">Educational Attainment</h3>
-                <p class="mb-4 text-xs text-muted-foreground">
-                    Highest level per employee · {{ scopeLabel }}
-                </p>
+            <ChartCard
+                title="Educational Attainment"
+                :hint="`Highest level per employee · ${scopeLabel}`"
+                :href="breakdown('education')"
+            >
                 <DonutChart
-                    :rows="analytics.demographics.education"
+                    :rows="
+                        linked(analytics.demographics.education, 'education')
+                    "
                     empty-label="No education records yet"
                 />
-            </Card>
+            </ChartCard>
 
-            <Card class="gap-0 p-5">
-                <h3 class="text-sm font-semibold">Gender</h3>
-                <p class="mb-4 text-xs text-muted-foreground">
-                    {{ scopeLabel }}
-                </p>
-                <DonutChart :rows="analytics.demographics.gender" />
-            </Card>
+            <ChartCard
+                title="Gender"
+                :hint="scopeLabel"
+                :href="breakdown('gender')"
+            >
+                <DonutChart
+                    :rows="linked(analytics.demographics.gender, 'gender')"
+                />
+            </ChartCard>
 
-            <Card class="gap-0 p-5">
-                <h3 class="text-sm font-semibold">Civil Status</h3>
-                <p class="mb-4 text-xs text-muted-foreground">
-                    {{ scopeLabel }}
-                </p>
-                <DonutChart :rows="analytics.demographics.civilStatus" />
-            </Card>
+            <ChartCard
+                title="Civil Status"
+                :hint="scopeLabel"
+                :href="breakdown('civil-status')"
+            >
+                <DonutChart
+                    :rows="
+                        linked(
+                            analytics.demographics.civilStatus,
+                            'civil-status',
+                        )
+                    "
+                />
+            </ChartCard>
 
-            <Card class="gap-0 p-5 md:col-span-2 xl:col-span-3">
-                <h3 class="text-sm font-semibold">
-                    Hired vs Resigned by Quarter
-                </h3>
-                <p class="mb-4 text-xs text-muted-foreground">
-                    Joiners and departures per quarter, last 8 quarters ·
-                    {{ scopeLabel }}
-                </p>
+            <ChartCard
+                class="md:col-span-2 xl:col-span-3"
+                title="Hired vs Resigned by Quarter"
+                :hint="`Joiners and departures per quarter, last 8 quarters · ${scopeLabel}`"
+                :href="breakdown('hiring')"
+            >
                 <GroupedBarChart
                     :rows="hiringRows"
                     series-a-label="Hired"
                     series-b-label="Resigned"
                     empty-label="No hires or departures recorded yet"
                     :height="240"
+                    @select="open"
                 />
-                <!--
-                    Said out loud rather than left to look like zero: staff
-                    marked inactive before departures were dated have no
-                    quarter to sit in.
-                -->
-                <p
-                    v-if="analytics.hiringByQuarter.undatedDepartures > 0"
-                    class="mt-4 text-xs text-muted-foreground"
-                >
-                    {{ analytics.hiringByQuarter.undatedDepartures }} former
-                    {{
-                        analytics.hiringByQuarter.undatedDepartures === 1
-                            ? 'employee has'
-                            : 'employees have'
-                    }}
-                    no recorded leaving date and
-                    {{
-                        analytics.hiringByQuarter.undatedDepartures === 1
-                            ? 'is'
-                            : 'are'
-                    }}
-                    not charted. Departures are dated from the point a staff
-                    member's status is changed away from Active.
-                </p>
-            </Card>
+
+                <template #footnote>
+                    <!--
+                        Said out loud rather than left to look like zero: staff
+                        marked inactive before departures were dated have no
+                        quarter to sit in.
+                    -->
+                    <p
+                        v-if="analytics.hiringByQuarter.undatedDepartures > 0"
+                        class="mt-4 text-xs text-muted-foreground"
+                    >
+                        {{ analytics.hiringByQuarter.undatedDepartures }} former
+                        {{
+                            analytics.hiringByQuarter.undatedDepartures === 1
+                                ? 'employee has'
+                                : 'employees have'
+                        }}
+                        no recorded leaving date and
+                        {{
+                            analytics.hiringByQuarter.undatedDepartures === 1
+                                ? 'is'
+                                : 'are'
+                        }}
+                        not charted. Departures are dated from the point a staff
+                        member's status is changed away from Active.
+                    </p>
+                </template>
+            </ChartCard>
 
             <!-- Wide: twelve months of x-axis are unreadable in a third of a row. -->
-            <Card class="gap-0 p-5 md:col-span-2 xl:col-span-3">
-                <h3 class="text-sm font-semibold">Headcount Growth</h3>
-                <p class="mb-4 text-xs text-muted-foreground">
-                    Cumulative from hire dates, last 12 months ·
-                    {{ scopeLabel }}
-                </p>
+            <ChartCard
+                class="md:col-span-2 xl:col-span-3"
+                title="Headcount Growth"
+                :hint="`Cumulative from hire dates, last 12 months · ${scopeLabel}`"
+                :href="breakdown('headcount')"
+            >
                 <TrendAreaChart
                     :rows="analytics.trends.headcount"
                     series-label="Staff"
                     empty-label="No hire dates recorded yet"
                     :height="300"
                 />
-            </Card>
+            </ChartCard>
         </div>
 
         <!-- ATTENDANCE -->
         <div v-if="section === 'attendance'" class="grid gap-4">
-            <Card class="gap-0 p-5">
-                <h3 class="text-sm font-semibold">Absences by Month</h3>
-                <p class="mb-4 text-xs text-muted-foreground">
-                    Working days with no punch and no approved leave, last 12
-                    months · {{ scopeLabel }}
-                </p>
+            <ChartCard
+                title="Absences by Month"
+                :hint="`Working days with no punch and no approved leave, last 12 months · ${scopeLabel}`"
+                :href="breakdown('absences')"
+            >
                 <BarChart
-                    :rows="analytics.absences.rows"
+                    :rows="linked(analytics.absences.rows, 'absences')"
                     series-label="Absences"
                     empty-label="No absences recorded in the last 12 months"
                     :height="280"
+                    @select="open"
                 />
-                <p class="mt-4 text-xs text-muted-foreground">
-                    There is no roster in the system, so a working day is taken
-                    to be Monday to Friday excluding holidays. Days before an
-                    employee's hire date are not counted, and approved leave
-                    never counts as an absence.
-                </p>
-            </Card>
 
+                <template #footnote>
+                    <p class="mt-4 text-xs text-muted-foreground">
+                        There is no roster in the system, so a working day is
+                        taken to be Monday to Friday excluding holidays. Days
+                        before an employee's hire date are not counted, and
+                        approved leave never counts as an absence.
+                    </p>
+                </template>
+            </ChartCard>
+
+            <!--
+                Lateness, over-break and undertime are now measured, but per
+                shift rather than as a chart: the figure HR acts on is one
+                person on one day, and a monthly total says nothing about who.
+                Pointed at rather than duplicated here.
+            -->
             <Card class="gap-0 p-5">
-                <h3 class="text-sm font-semibold">Not yet available</h3>
+                <h3 class="text-sm font-semibold">
+                    Lateness, over-break and undertime
+                </h3>
                 <p class="mt-1 text-xs text-muted-foreground">
-                    Lateness needs a shift schedule to be measured against, and
-                    nothing in the system defines when a shift is meant to start
-                    — every shift is unscheduled. Undertime and overtime have
-                    the same gap. They are absent rather than shown against a
-                    guessed start time.
+                    Measured against each employee's assigned shift, and
+                    reported per person on the
+                    <Link
+                        :href="adminAttendance.report()"
+                        class="font-medium text-primary underline-offset-4 hover:underline"
+                        >attendance report</Link
+                    >. A day with no shift assigned is reported as unscheduled
+                    rather than as worked perfectly — assign shifts under
+                    <Link
+                        :href="adminShifts.index()"
+                        class="font-medium text-primary underline-offset-4 hover:underline"
+                        >Shifts</Link
+                    >.
                 </p>
             </Card>
         </div>
@@ -370,51 +448,56 @@ const tenureHint = computed(() => {
             </div>
 
             <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-                <Card class="gap-0 p-5">
-                    <h3 class="text-sm font-semibold">Leave Utilisation</h3>
-                    <p class="mb-4 text-xs text-muted-foreground">
-                        Approved days this year, by type · {{ scopeLabel }}
-                    </p>
+                <ChartCard
+                    title="Leave Utilisation"
+                    :hint="`Approved days this year, by type · ${scopeLabel}`"
+                    :href="breakdown('leave-type')"
+                >
                     <DonutChart
-                        :rows="analytics.leave.rows"
+                        :rows="linked(analytics.leave.rows, 'leave-type')"
                         empty-label="No approved leave this year"
                     />
-                </Card>
+                </ChartCard>
 
-                <Card class="gap-0 p-5">
-                    <h3 class="text-sm font-semibold">Request Outcomes</h3>
-                    <p class="mb-4 text-xs text-muted-foreground">
-                        Requests this year, by decision · {{ scopeLabel }}
-                    </p>
+                <ChartCard
+                    title="Request Outcomes"
+                    :hint="`Requests this year, by decision · ${scopeLabel}`"
+                    :href="breakdown('leave-outcome')"
+                >
                     <DonutChart
-                        :rows="analytics.leaveStatus.rows"
+                        :rows="
+                            linked(analytics.leaveStatus.rows, 'leave-outcome')
+                        "
                         empty-label="No leave requests this year"
                     />
-                </Card>
+                </ChartCard>
 
-                <Card class="gap-0 p-5">
-                    <h3 class="text-sm font-semibold">Leave Balances</h3>
-                    <p class="mb-4 text-xs text-muted-foreground">
-                        Staff per remaining-credit band · {{ scopeLabel }}
-                    </p>
+                <ChartCard
+                    title="Leave Balances"
+                    :hint="`Staff per remaining-credit band · ${scopeLabel}`"
+                    :href="breakdown('leave-balance')"
+                >
                     <DonutChart
-                        :rows="analytics.leaveBalance.rows"
+                        :rows="
+                            linked(analytics.leaveBalance.rows, 'leave-balance')
+                        "
                         empty-label="No staff on record"
                     />
-                </Card>
+                </ChartCard>
 
-                <Card class="gap-0 p-5 md:col-span-2 xl:col-span-3">
-                    <h3 class="text-sm font-semibold">Leave Days by Month</h3>
-                    <p class="mb-4 text-xs text-muted-foreground">
-                        Approved days, last 12 months · {{ scopeLabel }}
-                    </p>
+                <ChartCard
+                    class="md:col-span-2 xl:col-span-3"
+                    title="Leave Days by Month"
+                    :hint="`Approved days, last 12 months · ${scopeLabel}`"
+                    :href="breakdown('leave-month')"
+                >
                     <TrendAreaChart
                         :rows="analytics.trends.leaveByMonth"
                         series-label="Days"
                         empty-label="No approved leave in the last 12 months"
                         :height="280"
                     />
-                </Card>
+                </ChartCard>
             </div>
         </div>
 
@@ -427,34 +510,39 @@ const tenureHint = computed(() => {
             v-if="section === 'pay'"
             class="grid gap-4 md:grid-cols-2 xl:grid-cols-3"
         >
-            <Card class="gap-0 p-5">
-                <h3 class="text-sm font-semibold">Median Pay by Gender</h3>
-                <p class="mb-4 text-xs text-muted-foreground">
-                    Current salary · {{ analytics.pay.covered }} of
-                    {{ analytics.pay.total }} staff on record
-                </p>
-                <PayGapList :rows="analytics.pay.byGender" />
-            </Card>
+            <ChartCard
+                title="Median Pay by Gender"
+                :hint="`Current salary · ${analytics.pay.covered} of ${analytics.pay.total} staff on record`"
+                :href="breakdown('pay-gender')"
+            >
+                <PayGapList
+                    :rows="linked(analytics.pay.byGender, 'pay-gender')"
+                />
+            </ChartCard>
 
-            <Card class="gap-0 p-5">
-                <h3 class="text-sm font-semibold">Median Pay by Department</h3>
-                <p class="mb-4 text-xs text-muted-foreground">
-                    Current salary · {{ scopeLabel }}
-                </p>
-                <PayGapList :rows="analytics.pay.byDepartmentName" />
-            </Card>
+            <ChartCard
+                title="Median Pay by Department"
+                :hint="`Current salary · ${scopeLabel}`"
+                :href="breakdown('pay-department')"
+            >
+                <PayGapList
+                    :rows="
+                        linked(analytics.pay.byDepartmentName, 'pay-department')
+                    "
+                />
+            </ChartCard>
 
-            <Card class="gap-0 p-5">
-                <h3 class="text-sm font-semibold">Salary Progression</h3>
-                <p class="mb-4 text-xs text-muted-foreground">
-                    Median monthly pay, last 12 months · {{ scopeLabel }}
-                </p>
+            <ChartCard
+                title="Salary Progression"
+                :hint="`Median monthly pay, last 12 months · ${scopeLabel}`"
+                :href="breakdown('pay-month')"
+            >
                 <TrendAreaChart
                     :rows="analytics.pay.progression"
                     series-label="Median"
                     empty-label="No salary records yet"
                 />
-            </Card>
+            </ChartCard>
         </div>
 
         <!--

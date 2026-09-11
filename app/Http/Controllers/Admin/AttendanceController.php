@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Models\TimeEntry;
 use App\Support\PunchSequence;
 use App\Support\PunchSummary;
+use App\Support\ShiftSchedule;
+use App\Support\ShiftVariance;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -33,7 +35,7 @@ class AttendanceController extends Controller
         // top reads as a broken sort rather than as a deliberate pin.
         $onFirstPage = $request->query('cursor') === null;
 
-        $open = $onFirstPage
+        $openEntries = $onFirstPage
             ? TimeEntry::query()
                 ->with(['user:id,name', 'user.employee:id,user_id,employee_number'])
                 ->when($date, fn ($query) => $query->whereDate('work_date', $date))
@@ -42,9 +44,16 @@ class AttendanceController extends Controller
                 ->orderByDesc('work_date')
                 ->orderByDesc('id')
                 ->get()
-                ->map(fn (TimeEntry $entry): array => $this->row($entry))
-                ->all()
-            : [];
+            : collect();
+
+        // Resolved for the whole page at once: a lookup per row would be a
+        // query per row, and the schedule in force depends on the work date
+        // rather than on what the employee is on today.
+        $openVariance = ShiftSchedule::varianceFor($openEntries);
+
+        $open = $openEntries
+            ->map(fn (TimeEntry $entry): array => $this->row($entry, $openVariance[$entry->id] ?? null))
+            ->all();
 
         $entries = TimeEntry::query()
             ->with(['user:id,name', 'user.employee:id,user_id,employee_number'])
@@ -61,8 +70,11 @@ class AttendanceController extends Controller
             ->orderByDesc('work_date')
             ->orderByDesc('id')
             ->cursorPaginate(50)
-            ->withQueryString()
-            ->through(fn (TimeEntry $entry): array => $this->row($entry));
+            ->withQueryString();
+
+        $variance = ShiftSchedule::varianceFor(collect($entries->items()));
+
+        $entries->through(fn (TimeEntry $entry): array => $this->row($entry, $variance[$entry->id] ?? null));
 
         return Inertia::render('admin/attendance/Index', [
             'date' => $date?->toDateString() ?? '',
@@ -81,11 +93,17 @@ class AttendanceController extends Controller
     /**
      * One attendance row as the table renders it.
      *
+     * The variance is null on a day with no shift assigned, and on the extra
+     * shifts of a day that already has one -- see ShiftSchedule. The UI must
+     * say so rather than print zeros: an unscheduled day is not a day worked
+     * perfectly.
+     *
      * @return array<string, mixed>
      */
-    private function row(TimeEntry $entry): array
+    private function row(TimeEntry $entry, ?ShiftVariance $variance = null): array
     {
         return [
+            'schedule' => $variance?->toArray(),
             'id' => $entry->id,
             'employee_name' => $entry->user->name,
             'employee_number' => $entry->user->employee?->employee_number,
@@ -219,13 +237,17 @@ class AttendanceController extends Controller
      */
     private function reportRows(Carbon $from, Carbon $to): Collection
     {
-        return TimeEntry::query()
+        $all = TimeEntry::query()
             ->with(['user:id,name', 'user.employee:id,user_id,employee_number'])
             ->whereDate('work_date', '>=', $from)
             ->whereDate('work_date', '<=', $to)
-            ->get()
+            ->get();
+
+        $variance = ShiftSchedule::varianceFor($all);
+
+        return $all
             ->groupBy('user_id')
-            ->map(function (Collection $entries): array {
+            ->map(function (Collection $entries) use ($variance): array {
                 $user = $entries->first()->user;
                 // Distinct dates rather than rows. A day worked twice is still
                 // one day present, and counting rows would also drag the
@@ -245,11 +267,24 @@ class AttendanceController extends Controller
                 // finished and is counted below.
                 $worked = (int) round($punches['totals']['seconds'] / 60);
 
+                // Only the days that had a shift to be judged against are
+                // counted here, and the count is stated beside the totals --
+                // a zero over four scheduled days and a zero over none are
+                // different answers.
+                $judged = $entries
+                    ->map(fn (TimeEntry $entry): ?ShiftVariance => $variance[$entry->id] ?? null)
+                    ->filter();
+
                 return [
                     'employee_name' => $user->name,
                     'employee_number' => $user->employee?->employee_number,
                     'days_present' => $daysPresent,
                     'total_minutes' => $worked,
+                    'scheduled_days' => $judged->count(),
+                    'late_minutes' => (int) $judged->sum(fn (ShiftVariance $v): int => $v->lateMinutes),
+                    'over_break_minutes' => (int) $judged->sum(fn (ShiftVariance $v): int => $v->overBreakMinutes ?? 0),
+                    'undertime_minutes' => (int) $judged->sum(fn (ShiftVariance $v): int => $v->undertimeMinutes ?? 0),
+                    'days_late' => $judged->filter(fn (ShiftVariance $v): bool => $v->lateMinutes > 0)->count(),
                     'avg_minutes' => $daysPresent > 0 ? (int) round($worked / $daysPresent) : 0,
                     // Expanded on demand in the UI, so the summary reads as a
                     // summary until someone asks for the punches behind it.
@@ -263,7 +298,7 @@ class AttendanceController extends Controller
 
     /**
      * @param  Collection<int, array<string, mixed>>  $rows
-     * @return array{employees: int, days_present: int, total_minutes: int}
+     * @return array<string, int>
      */
     private function reportTotals(Collection $rows): array
     {
@@ -271,6 +306,11 @@ class AttendanceController extends Controller
             'employees' => $rows->count(),
             'days_present' => (int) $rows->sum('days_present'),
             'total_minutes' => (int) $rows->sum('total_minutes'),
+            'scheduled_days' => (int) $rows->sum('scheduled_days'),
+            'late_minutes' => (int) $rows->sum('late_minutes'),
+            'over_break_minutes' => (int) $rows->sum('over_break_minutes'),
+            'undertime_minutes' => (int) $rows->sum('undertime_minutes'),
+            'days_late' => (int) $rows->sum('days_late'),
         ];
     }
 }

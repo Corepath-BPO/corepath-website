@@ -20,8 +20,10 @@ use App\Http\Controllers\Admin\DisciplinaryRecordController as AdminDisciplinary
 use App\Http\Controllers\Admin\EmployeeChangeRequestController as AdminEmployeeChangeRequestController;
 use App\Http\Controllers\Admin\EmployeeJobDescriptionController;
 use App\Http\Controllers\Admin\EmployeeSalaryController;
+use App\Http\Controllers\Admin\EmployeeShiftController;
 use App\Http\Controllers\Admin\GalleryAlbumController;
 use App\Http\Controllers\Admin\GalleryImageController;
+use App\Http\Controllers\Admin\HrBreakdownController;
 use App\Http\Controllers\Admin\HrCalendarController;
 use App\Http\Controllers\Admin\HrDashboardController;
 use App\Http\Controllers\Admin\InventoryDashboardController;
@@ -47,6 +49,7 @@ use App\Http\Controllers\Admin\TrustController;
 use App\Http\Controllers\Admin\TrustSectionController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\WallOfFameController as AdminWallOfFameController;
+use App\Http\Controllers\Admin\WorkShiftController;
 use App\Http\Controllers\AnnouncementController;
 use App\Http\Controllers\ArticleChecklistController;
 use App\Http\Controllers\AssetRequestController;
@@ -350,6 +353,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::prefix('admin')->name('admin.')->middleware(['admin', 'module'])->group(function () {
             // One dashboard per workspace; the sidebar switcher lands here.
             Route::get('hr', HrDashboardController::class)->name('hr.dashboard');
+            // The names behind a figure on the dashboard. Every chart slice
+            // links here, so HR reads a count and can then read the people.
+            Route::get('hr/breakdown/{metric}', HrBreakdownController::class)->name('hr.breakdown');
             Route::get('hr/calendar', HrCalendarController::class)->name('hr.calendar');
 
             // 201 File correction requests. Staff cannot edit a declared file,
@@ -467,6 +473,13 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::put('departments/{department}', [DepartmentController::class, 'update'])->name('departments.update');
             Route::delete('departments/{department}', [DepartmentController::class, 'destroy'])->name('departments.destroy');
 
+            // The schedules attendance is measured against. Without one, a
+            // punch has no start time to be late against.
+            Route::get('shifts', [WorkShiftController::class, 'index'])->name('shifts.index');
+            Route::post('shifts', [WorkShiftController::class, 'store'])->name('shifts.store');
+            Route::put('shifts/{workShift}', [WorkShiftController::class, 'update'])->name('shifts.update');
+            Route::delete('shifts/{workShift}', [WorkShiftController::class, 'destroy'])->name('shifts.destroy');
+
             Route::get('positions', [PositionController::class, 'index'])->name('positions.index');
             Route::get('positions/{position}/job-description', [PositionController::class, 'editJobDescription'])->name('positions.job-description.edit');
             Route::put('positions/{position}/job-description', [PositionController::class, 'updateJobDescription'])->name('positions.job-description.update');
@@ -538,6 +551,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::delete('staff/{employee}/disciplinary-records/{record}', [AdminDisciplinaryRecordController::class, 'destroy'])->name('staff.disciplinary-records.destroy');
             Route::post('staff/{employee}/disciplinary-records/{record}/attachments', [DisciplinaryRecordAttachmentController::class, 'store'])->name('staff.disciplinary-records.attachments.store');
             Route::delete('staff/{employee}/disciplinary-records/{record}/attachments/{attachment}', [DisciplinaryRecordAttachmentController::class, 'destroy'])->name('staff.disciplinary-records.attachments.destroy');
+
+            // A shift change is a new dated row, never an edit to the one
+            // before it -- the old row is what days already worked were
+            // judged against, so there is no update route here.
+            Route::post('staff/{employee}/shifts', [EmployeeShiftController::class, 'store'])->name('staff.shifts.store');
+            Route::delete('staff/{employee}/shifts/{assignment}', [EmployeeShiftController::class, 'destroy'])->name('staff.shifts.destroy');
 
             Route::post('staff/{employee}/salaries', [EmployeeSalaryController::class, 'store'])->name('staff.salaries.store');
             Route::put('staff/{employee}/salaries/{salary}', [EmployeeSalaryController::class, 'update'])->name('staff.salaries.update');

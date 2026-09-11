@@ -10,4 +10,4 @@ Before planning or editing, find the row whose globs match the file's path and r
 | app/Enums/EmploymentStatus.php | .ai/rules/enums.md |
 | app/Models/AttendanceChangeRequest.php | .ai/rules/models.md |
 | app/Http/Requests/StoreAttendanceChangeRequestRequest.php, app/Http/Requests/StoreLeaveRequest.php | .ai/rules/requests.md |
-| app/Support/**, app/Support/LeaveAccrual.php, app/Support/Leave*.php, app/Support/HrAnalytics.php | .ai/rules/support.md |
+| app/Support/**, app/Support/LeaveAccrual.php, app/Support/Leave*.php, app/Support/HrAnalytics.php, app/Support/HrBreakdown.php, app/Support/ShiftVariance.php | .ai/rules/support.md |

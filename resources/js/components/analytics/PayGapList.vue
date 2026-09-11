@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Link } from '@inertiajs/vue3';
 import { computed } from 'vue';
 
 /**
@@ -10,7 +11,13 @@ import { computed } from 'vue';
  */
 const props = withDefaults(
     defineProps<{
-        rows: { label: string; value: number; count: number }[];
+        rows: {
+            label: string;
+            value: number;
+            count: number;
+            /** Where this group's own salaries live, when there is a page. */
+            href?: string | null;
+        }[];
         /** Below this, a gap is labelled as too small a sample to read. */
         minimumGroup?: number;
     }>(),
@@ -40,7 +47,16 @@ const gap = (value: number): number =>
     </p>
 
     <div v-else class="flex flex-col gap-2.5">
-        <div v-for="row in rows" :key="row.label">
+        <component
+            :is="row.href ? Link : 'div'"
+            v-for="row in rows"
+            :key="row.label"
+            :href="row.href ?? undefined"
+            :class="[
+                'block',
+                row.href ? 'cursor-pointer rounded-sm hover:opacity-80' : '',
+            ]"
+        >
             <div class="mb-1 flex items-baseline justify-between gap-3">
                 <span class="truncate text-xs text-muted-foreground">
                     {{ row.label }}
@@ -80,6 +96,6 @@ const gap = (value: number): number =>
             >
                 Too few people to read as a gap.
             </p>
-        </div>
+        </component>
     </div>
 </template>

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Link } from '@inertiajs/vue3';
 import { Donut } from '@unovis/ts';
 import { VisDonut, VisSingleContainer, VisTooltip } from '@unovis/vue';
 import { computed } from 'vue';
@@ -14,9 +15,16 @@ import type { ChartConfig } from '@/components/ui/chart';
  * the same colour with nothing to tell them apart; dropping the tail silently
  * would make the shares add up to less than the whole.
  */
+type Row = {
+    label: string;
+    value: number;
+    /** Where this slice's own records live, when there is a page for them. */
+    href?: string | null;
+};
+
 const props = withDefaults(
     defineProps<{
-        rows: { label: string; value: number }[];
+        rows: Row[];
         emptyLabel?: string;
     }>(),
     { emptyLabel: 'Nothing recorded yet' },
@@ -51,6 +59,9 @@ const slices = computed(() => {
         {
             label: `Other (${rest.length})`,
             value: rest.reduce((sum, row) => sum + row.value, 0),
+            // Deliberately unlinked: it is several categories at once, and
+            // there is no single slice to open.
+            href: null,
         },
     ];
 });
@@ -143,26 +154,37 @@ const triggers = computed(() => ({
             count and share, so identity never rests on colour alone.
         -->
         <ul class="flex w-full min-w-0 flex-col gap-1.5">
-            <li
-                v-for="(row, i) in slices"
-                :key="row.label"
-                class="flex items-center gap-2 text-xs"
-            >
-                <span
-                    class="size-2.5 shrink-0 rounded-sm"
-                    :style="{
-                        backgroundColor: slot(i),
-                    }"
-                />
-                <span class="truncate text-muted-foreground">{{
-                    row.label
-                }}</span>
-                <span class="ml-auto shrink-0 font-semibold tabular-nums">
-                    {{ row.value }}
-                    <span class="font-normal text-muted-foreground">
-                        · {{ share(row.value) }}
+            <!--
+                The legend is where a slice is clicked, not the arc: a two
+                degree segment is not a target anyone can hit. The link is a
+                real anchor filling the row, so it can be tabbed to and opened
+                in a new tab like any other.
+            -->
+            <li v-for="(row, i) in slices" :key="row.label">
+                <component
+                    :is="row.href ? Link : 'span'"
+                    :href="row.href ?? undefined"
+                    :class="[
+                        'flex items-center gap-2 rounded-sm text-xs',
+                        row.href ? 'hover:bg-muted/60' : '',
+                    ]"
+                >
+                    <span
+                        class="size-2.5 shrink-0 rounded-sm"
+                        :style="{
+                            backgroundColor: slot(i),
+                        }"
+                    />
+                    <span class="truncate text-muted-foreground">{{
+                        row.label
+                    }}</span>
+                    <span class="ml-auto shrink-0 font-semibold tabular-nums">
+                        {{ row.value }}
+                        <span class="font-normal text-muted-foreground">
+                            · {{ share(row.value) }}
+                        </span>
                     </span>
-                </span>
+                </component>
             </li>
         </ul>
     </div>

@@ -11,6 +11,8 @@ import {
 } from 'lucide-vue-next';
 import { computed, ref, watch } from 'vue';
 import AttendanceDayDetail from '@/components/AttendanceDayDetail.vue';
+import ScheduleVariance from '@/components/attendance/ScheduleVariance.vue';
+import type { Schedule } from '@/components/attendance/ScheduleVariance.vue';
 import EmptyState from '@/components/EmptyState.vue';
 import PageHeader from '@/components/PageHeader.vue';
 import { Badge } from '@/components/ui/badge';
@@ -44,6 +46,11 @@ type Detail = {
 };
 
 type Entry = {
+    /**
+     * Null on a day with no shift assigned, and on the extra shifts of a day
+     * that already has one -- a call-back-in is not a second late arrival.
+     */
+    schedule: Schedule | null;
     id: number;
     employee_name: string;
     employee_number: string | null;
@@ -258,6 +265,9 @@ defineOptions({
                         <th class="px-5 py-3 text-left font-semibold">Out</th>
                         <th class="px-5 py-3 text-left font-semibold">Hours</th>
                         <th class="px-5 py-3 text-left font-semibold">
+                            Against Schedule
+                        </th>
+                        <th class="px-5 py-3 text-left font-semibold">
                             Status
                         </th>
                         <th class="px-5 py-3 text-right font-semibold">
@@ -309,6 +319,9 @@ defineOptions({
                             </td>
                             <td class="px-5 py-3 font-medium tabular-nums">
                                 {{ formatHours(entry.worked_minutes) }}
+                            </td>
+                            <td class="px-5 py-3">
+                                <ScheduleVariance :schedule="entry.schedule" />
                             </td>
                             <td class="px-5 py-3">
                                 <Badge

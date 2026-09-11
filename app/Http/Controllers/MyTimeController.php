@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\AttendanceChangeRequest;
 use App\Models\TimeEntry;
+use App\Support\ShiftSchedule;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Inertia\Inertia;
@@ -27,6 +28,16 @@ class MyTimeController extends Controller
             'work_date' => Carbon::today(),
         ]);
 
+        $days = $user->timeEntries()
+            // Several shifts can share a work_date now, so order by the
+            // punch itself to keep them in the order they were worked.
+            ->orderByDesc('work_date')
+            ->orderByDesc('clock_in_at')
+            ->limit(14)
+            ->get();
+
+        $variance = ShiftSchedule::varianceFor($days);
+
         return Inertia::render('MyTime', [
             'today' => [
                 'status' => $entry->status(),
@@ -36,14 +47,13 @@ class MyTimeController extends Controller
                 'clock_out_at' => $entry->clock_out_at?->format('g:i A'),
                 'worked_minutes' => $entry->worked_minutes,
             ],
-            'days' => $user->timeEntries()
-                // Several shifts can share a work_date now, so order by the
-                // punch itself to keep them in the order they were worked.
-                ->orderByDesc('work_date')
-                ->orderByDesc('clock_in_at')
-                ->limit(14)
-                ->get()
+            'days' => $days
                 ->map(fn (TimeEntry $e): array => [
+                    // Null on a day with no shift assigned, and on the extra
+                    // shifts of a day that already has one. Staff see their
+                    // own lateness the moment HR does -- a figure somebody is
+                    // measured by should not be one they have to ask for.
+                    'schedule' => ($variance[$e->id] ?? null)?->toArray(),
                     // Identifies the shift. A date can hold several now, so it
                     // can no longer be the list key.
                     'id' => $e->id,

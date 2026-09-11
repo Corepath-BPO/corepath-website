@@ -18,7 +18,18 @@ import type { ChartConfig } from '@/components/ui/chart';
  * trend. Every bar keeps its own tick label, since the categories are the
  * point rather than a dense time axis.
  */
-type Row = { label: string; value: number };
+type Row = {
+    label: string;
+    value: number;
+    /** Where this bar's own records live, when there is a page for them. */
+    href?: string | null;
+};
+
+/**
+ * Pressing a bar opens the records behind it. Emitted rather than navigated
+ * here so the chart stays a chart and the page decides what a click means.
+ */
+const emit = defineEmits<{ select: [row: Row] }>();
 
 const props = withDefaults(
     defineProps<{
@@ -90,6 +101,23 @@ const barTooltip = (datum: BarDatum | undefined): string => {
 const triggers = computed(() => ({
     [StackedBar.selectors.bar]: barTooltip,
 }));
+
+/**
+ * Unovis unwraps its own datum before calling an events handler, so the row
+ * arrives here directly -- unlike a tooltip trigger, which gets the wrapper.
+ */
+const events = computed(() => ({
+    [StackedBar.selectors.bar]: {
+        click: (row: Row) => {
+            if (row?.href) {
+                emit('select', row);
+            }
+        },
+    },
+}));
+
+/** Only offer the affordance where at least one bar leads somewhere. */
+const clickable = computed(() => props.rows.some((row) => row.href));
 </script>
 
 <template>
@@ -117,6 +145,8 @@ const triggers = computed(() => ({
                 color="var(--chart-1)"
                 :rounded-corners="4"
                 :bar-padding="0.25"
+                :events="events"
+                :class="clickable ? '[&_rect]:cursor-pointer' : ''"
             />
             <VisTooltip :triggers="triggers" />
             <VisAxis type="x" :tick-format="tickFormat" :grid-line="false" />

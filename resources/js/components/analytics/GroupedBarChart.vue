@@ -10,7 +10,19 @@ import { computed } from 'vue';
 import { ChartContainer } from '@/components/ui/chart';
 import type { ChartConfig } from '@/components/ui/chart';
 
-type Row = { label: string; a: number; b: number };
+type Row = {
+    label: string;
+    a: number;
+    b: number;
+    /** Where this period's own records live, when there is a page for them. */
+    href?: string | null;
+};
+
+/**
+ * Pressing either bar opens the period behind it -- both series at once,
+ * since the question a quarter answers is what happened in it.
+ */
+const emit = defineEmits<{ select: [row: Row] }>();
 
 /**
  * Two counted series compared period by period.
@@ -77,6 +89,19 @@ const barTooltip = (datum: Row | undefined): string => {
 const triggers = computed(() => ({
     [GroupedBar.selectors.bar]: barTooltip,
 }));
+
+const events = computed(() => ({
+    [GroupedBar.selectors.bar]: {
+        click: (row: Row) => {
+            if (row?.href) {
+                emit('select', row);
+            }
+        },
+    },
+}));
+
+/** Only offer the affordance where at least one bar leads somewhere. */
+const clickable = computed(() => props.rows.some((row) => row.href));
 </script>
 
 <template>
@@ -104,6 +129,8 @@ const triggers = computed(() => ({
                     :color="[COLOR_A, COLOR_B]"
                     :rounded-corners="3"
                     :group-padding="0.2"
+                    :events="events"
+                    :class="clickable ? '[&_rect]:cursor-pointer' : ''"
                 />
                 <VisTooltip :triggers="triggers" />
                 <VisAxis

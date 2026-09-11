@@ -4,6 +4,7 @@ namespace App\Support;
 
 use App\Enums\EducationLevel;
 use App\Enums\LeaveStatus;
+use App\Enums\LeaveType;
 use App\Models\Department;
 use App\Models\Employee;
 use App\Models\EmployeeDocument;
@@ -25,6 +26,65 @@ use Illuminate\Support\Collection;
  */
 class HrAnalytics
 {
+    /**
+     * The key every chart uses for the slice holding the people a figure
+     * could not be worked out for. Shared so the breakdown page can resolve
+     * a link back to the same group.
+     */
+    public const NOT_RECORDED = 'not-recorded';
+
+    /** The key for staff with no department on file. */
+    public const UNASSIGNED = 'unassigned';
+
+    /**
+     * Age distribution bands.
+     *
+     * Keyed by a slug rather than by the label: a slice links to its own
+     * breakdown by key, so a URL already written down survives the label
+     * being re-worded, and an en dash never has to survive a round trip
+     * through a query string.
+     *
+     * The last band is open-ended and the first starts at zero, so every
+     * recorded birthdate lands somewhere.
+     *
+     * @var array<string, array{label: string, min: int|float, max: int|float}>
+     */
+    public const AGE_BANDS = [
+        'under-25' => ['label' => 'Under 25', 'min' => 0, 'max' => 24],
+        '25-34' => ['label' => '25–34', 'min' => 25, 'max' => 34],
+        '35-44' => ['label' => '35–44', 'min' => 35, 'max' => 44],
+        '45-54' => ['label' => '45–54', 'min' => 45, 'max' => 54],
+        '55-and-over' => ['label' => '55 and over', 'min' => 55, 'max' => PHP_INT_MAX],
+    ];
+
+    /**
+     * Length-of-service bands, in whole months.
+     *
+     * @var array<string, array{label: string, min: int|float, max: int|float}>
+     */
+    public const TENURE_BANDS = [
+        'under-1-year' => ['label' => 'Under 1 year', 'min' => 0, 'max' => 11],
+        '1-2-years' => ['label' => '1–2 years', 'min' => 12, 'max' => 35],
+        '3-5-years' => ['label' => '3–5 years', 'min' => 36, 'max' => 71],
+        '5-plus-years' => ['label' => '5+ years', 'min' => 72, 'max' => PHP_INT_MAX],
+    ];
+
+    /**
+     * Remaining-credit bands.
+     *
+     * Bounds sit one hundredth either side of the break because balances are
+     * stored to two decimal places. At one hundredth, a 4.95 balance fell
+     * through the gap between bands and was counted nowhere.
+     *
+     * @var array<string, array{label: string, min: int|float, max: int|float}>
+     */
+    public const LEAVE_BALANCE_BANDS = [
+        'none-left' => ['label' => 'None left', 'min' => 0.0, 'max' => 0.0],
+        'under-5-days' => ['label' => 'Under 5 days', 'min' => 0.01, 'max' => 4.99],
+        '5-10-days' => ['label' => '5–10 days', 'min' => 5.0, 'max' => 10.0],
+        'over-10-days' => ['label' => 'Over 10 days', 'min' => 10.01, 'max' => PHP_INT_MAX],
+    ];
+
     /**
      * @return array<string, mixed>
      */
@@ -113,6 +173,7 @@ class HrAnalytics
                 $key = $quarter->year.'-'.$quarter->quarter;
 
                 return [
+                    'key' => $key,
                     'label' => 'Q'.$quarter->quarter.' '.$quarter->format('y'),
                     'hired' => (int) ($hired[$key] ?? 0),
                     'left' => (int) ($left[$key] ?? 0),
@@ -147,10 +208,42 @@ class HrAnalytics
         $today = Carbon::today();
         $start = $today->copy()->subMonths(11)->startOfMonth();
 
+        $counts = collect(self::absenceDays($employees, $start, $today))
+            ->countBy(fn (array $absence): string => substr($absence['date'], 0, 7));
+
+        $rows = collect(range(11, 0))
+            ->map(function (int $monthsAgo) use ($counts): array {
+                $month = Carbon::today()->subMonths($monthsAgo);
+
+                return [
+                    'key' => $month->format('Y-m'),
+                    'label' => $month->format('M'),
+                    'value' => (int) ($counts[$month->format('Y-m')] ?? 0),
+                ];
+            })
+            ->values()
+            ->all();
+
+        return ['rows' => $rows, 'total' => (int) $counts->sum()];
+    }
+
+    /**
+     * Every working day in the range an employee neither punched nor had
+     * approved leave for.
+     *
+     * The one definition of an absence in this application. The chart counts
+     * these by month and the breakdown page lists them by name; two walks of
+     * the calendar would drift the moment either was touched.
+     *
+     * @param  Collection<int, Employee>  $employees
+     * @return list<array{employee: Employee, date: string}>
+     */
+    public static function absenceDays(Collection $employees, CarbonInterface $start, CarbonInterface $end): array
+    {
         $staff = $employees->filter(fn (Employee $e): bool => $e->hire_date !== null);
 
         if ($staff->isEmpty()) {
-            return ['rows' => self::emptyMonths(), 'total' => 0];
+            return [];
         }
 
         $userIds = $staff->pluck('user_id');
@@ -158,6 +251,7 @@ class HrAnalytics
         $worked = TimeEntry::query()
             ->whereIn('user_id', $userIds)
             ->whereDate('work_date', '>=', $start)
+            ->whereDate('work_date', '<=', $end)
             ->get(['user_id', 'work_date'])
             ->map(fn (TimeEntry $entry): string => $entry->user_id.'|'.$entry->work_date->toDateString())
             ->flip();
@@ -168,7 +262,7 @@ class HrAnalytics
             ->whereDate('end_date', '>=', $start)
             ->get(['user_id', 'start_date', 'end_date']);
 
-        $holidays = collect(HolidayService::forRange($start, $today))
+        $holidays = collect(HolidayService::forRange($start, $end))
             ->pluck('date')
             ->flip();
 
@@ -176,7 +270,7 @@ class HrAnalytics
         // runs on CarbonImmutable, where a `$cursor->addDay()` in a loop
         // condition never advances the cursor and hangs the request; string
         // dates make that mistake impossible and compare correctly anyway.
-        $lastDate = $today->toDateString();
+        $lastDate = $end->toDateString();
 
         // The expected working days, resolved once rather than per employee.
         $workdays = [];
@@ -199,7 +293,7 @@ class HrAnalytics
             }
         }
 
-        $counts = [];
+        $absences = [];
 
         foreach ($staff as $employee) {
             $hiredOn = $employee->hire_date->toDateString();
@@ -215,24 +309,11 @@ class HrAnalytics
                     continue;
                 }
 
-                $month = substr($date, 0, 7);
-                $counts[$month] = ($counts[$month] ?? 0) + 1;
+                $absences[] = ['employee' => $employee, 'date' => $date];
             }
         }
 
-        $rows = collect(range(11, 0))
-            ->map(function (int $monthsAgo) use ($counts): array {
-                $month = Carbon::today()->subMonths($monthsAgo);
-
-                return [
-                    'label' => $month->format('M'),
-                    'value' => (int) ($counts[$month->format('Y-m')] ?? 0),
-                ];
-            })
-            ->values()
-            ->all();
-
-        return ['rows' => $rows, 'total' => array_sum($counts)];
+        return $absences;
     }
 
     /**
@@ -241,22 +322,6 @@ class HrAnalytics
     private static function nextDay(string $date): string
     {
         return date('Y-m-d', strtotime($date.' +1 day'));
-    }
-
-    /**
-     * Twelve empty months, so a chart with no staff still renders its axis.
-     *
-     * @return list<array{label: string, value: int}>
-     */
-    private static function emptyMonths(): array
-    {
-        return collect(range(11, 0))
-            ->map(fn (int $monthsAgo): array => [
-                'label' => Carbon::today()->subMonths($monthsAgo)->format('M'),
-                'value' => 0,
-            ])
-            ->values()
-            ->all();
     }
 
     /**
@@ -271,32 +336,34 @@ class HrAnalytics
      */
     private static function leaveBalance(Collection $employees): array
     {
-        // Bounds sit one hundredth either side of the break because balances
-        // are stored to two decimal places. At one hundredth, a 4.95 balance
-        // fell through the gap between bands and was counted nowhere.
-        $bands = [
-            'None left' => [0.0, 0.0],
-            'Under 5 days' => [0.01, 4.99],
-            '5–10 days' => [5.0, 10.0],
-            'Over 10 days' => [10.01, PHP_INT_MAX],
-        ];
-
         $balances = $employees->map(fn (Employee $e): float => (float) $e->leave_balance);
 
-        $rows = collect($bands)
-            ->map(fn (array $range): int => $balances
-                ->filter(fn (float $balance): bool => $balance >= $range[0] && $balance <= $range[1])
-                ->count())
-            ->map(fn (int $value, string $label): array => ['label' => $label, 'value' => $value])
-            ->values()
-            ->all();
+        $counts = collect(self::LEAVE_BALANCE_BANDS)
+            ->map(fn (array $band): int => $balances
+                ->filter(fn (float $balance): bool => $balance >= $band['min'] && $balance <= $band['max'])
+                ->count());
 
         return [
-            'rows' => $rows,
+            // No unrecorded tail: every employee has a balance, even if it is
+            // zero. A negative one falls outside every band and is charted
+            // nowhere -- see the leaveBalanceBandKey() note.
+            'rows' => self::bandRows(self::LEAVE_BALANCE_BANDS, $counts, 0),
             'totalBalance' => round((float) $balances->sum(), 2),
             'averageBalance' => $balances->isEmpty() ? 0.0 : round((float) $balances->avg(), 2),
             'accruedThisYear' => round((float) $employees->sum(fn (Employee $e): float => (float) $e->leave_accrued_ytd), 2),
         ];
+    }
+
+    /**
+     * The credit band a balance falls in, or null when it falls outside them.
+     *
+     * A negative balance is outside every band: balances may be overdrawn
+     * (see LeaveLedger), and folding a debt into "None left" would report
+     * somebody who owes three days as somebody who has simply run out.
+     */
+    public static function leaveBalanceBandKey(Employee $employee): ?string
+    {
+        return self::bandKeyFor(self::LEAVE_BALANCE_BANDS, (float) $employee->leave_balance);
     }
 
     /**
@@ -314,11 +381,15 @@ class HrAnalytics
             ->whereIn('user_id', $employees->pluck('user_id'))
             ->whereYear('start_date', Carbon::today()->year)
             ->get()
-            ->countBy(fn (LeaveRequest $leave): string => $leave->status->label());
+            ->countBy(fn (LeaveRequest $leave): string => $leave->status->value);
 
         return [
             'rows' => $counts
-                ->map(fn (int $value, string $label): array => ['label' => $label, 'value' => $value])
+                ->map(fn (int $value, string $status): array => [
+                    'key' => $status,
+                    'label' => LeaveStatus::from($status)->label(),
+                    'value' => $value,
+                ])
                 ->sortByDesc('value')
                 ->values()
                 ->all(),
@@ -409,6 +480,7 @@ class HrAnalytics
                     ->map(fn (Collection $rows): float => (float) $rows->last()->amount);
 
                 return [
+                    'key' => $end->format('Y-m'),
                     'label' => $end->format('M'),
                     'value' => self::median($inForce->values()),
                 ];
@@ -428,6 +500,7 @@ class HrAnalytics
                 ? (string) $row['employee']->{$field}
                 : 'Not recorded')
             ->map(fn (Collection $group, string $label): array => [
+                'key' => $label === 'Not recorded' ? self::NOT_RECORDED : $label,
                 'label' => $label,
                 'value' => self::median($group->pluck('amount')),
                 'count' => $group->count(),
@@ -439,16 +512,17 @@ class HrAnalytics
 
     /**
      * @param  Collection<int, array{employee: Employee, amount: float}>  $current
-     * @return list<array{label: string, value: int, count: int}>
+     * @return list<array{key: string, label: string, value: int, count: int}>
      */
     private static function medianByDepartment(Collection $current): array
     {
         $names = Department::query()->pluck('name', 'id');
 
         return $current
-            ->groupBy(fn (array $row): string => $names[$row['employee']->department_id] ?? 'Unassigned')
-            ->map(fn (Collection $group, string $label): array => [
-                'label' => $label,
+            ->groupBy(fn (array $row): string => (string) ($row['employee']->department_id ?? self::UNASSIGNED))
+            ->map(fn (Collection $group, string $key): array => [
+                'key' => $key,
+                'label' => $names[(int) $key] ?? 'Unassigned',
                 'value' => self::median($group->pluck('amount')),
                 'count' => $group->count(),
             ])
@@ -501,6 +575,7 @@ class HrAnalytics
                 $end = Carbon::today()->subMonths($monthsAgo)->endOfMonth();
 
                 return [
+                    'key' => $end->format('Y-m'),
                     'label' => $end->format('M'),
                     'value' => $hired
                         ->filter(fn (Employee $e): bool => $e->hire_date->lessThanOrEqualTo($end)
@@ -553,6 +628,7 @@ class HrAnalytics
                 $month = Carbon::today()->subMonths($monthsAgo);
 
                 return [
+                    'key' => $month->format('Y-m'),
                     'label' => $month->format('M'),
                     'value' => (float) ($days[$month->format('Y-m')] ?? 0),
                 ];
@@ -603,6 +679,7 @@ class HrAnalytics
             ->orderBy('name')
             ->get()
             ->map(fn (Department $department): array => [
+                'key' => (string) $department->id,
                 'label' => $department->name,
                 'value' => (int) ($counts[$department->id] ?? 0),
                 'highlighted' => $department->id === $departmentId,
@@ -629,32 +706,68 @@ class HrAnalytics
      */
     private static function ageBands(Collection $employees): array
     {
-        $bands = [
-            'Under 25' => [0, 24],
-            '25–34' => [25, 34],
-            '35–44' => [35, 44],
-            '45–54' => [45, 54],
-            '55 and over' => [55, PHP_INT_MAX],
-        ];
-
         $ages = $employees
             ->filter(fn (Employee $e): bool => $e->birthdate !== null)
             ->map(fn (Employee $e): int => (int) $e->birthdate->age);
 
-        $counts = collect($bands)->map(fn (array $range): int => $ages
-            ->filter(fn (int $age): bool => $age >= $range[0] && $age <= $range[1])
+        $counts = collect(self::AGE_BANDS)->map(fn (array $band): int => $ages
+            ->filter(fn (int $age): bool => $age >= $band['min'] && $age <= $band['max'])
             ->count());
 
-        $unknown = $employees->count() - $ages->count();
+        return self::bandRows(self::AGE_BANDS, $counts, $employees->count() - $ages->count());
+    }
 
-        if ($unknown > 0) {
-            $counts = $counts->put('Not recorded', $unknown);
+    /**
+     * The age band a recorded birthdate falls in, or null when there is none.
+     */
+    public static function ageBandKey(Employee $employee): ?string
+    {
+        if ($employee->birthdate === null) {
+            return null;
         }
 
-        return $counts
-            ->map(fn (int $value, string $label): array => ['label' => $label, 'value' => $value])
+        return self::bandKeyFor(self::AGE_BANDS, (int) $employee->birthdate->age);
+    }
+
+    /**
+     * The band a value falls in, or null when it falls outside every band.
+     *
+     * @param  array<string, array{label: string, min: int|float, max: int|float}>  $bands
+     */
+    private static function bandKeyFor(array $bands, int|float $value): ?string
+    {
+        foreach ($bands as $key => $band) {
+            if ($value >= $band['min'] && $value <= $band['max']) {
+                return $key;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Band counts as chart rows, with the unrecorded tail appended.
+     *
+     * @param  array<string, array{label: string, min: int|float, max: int|float}>  $bands
+     * @param  Collection<string, int>  $counts
+     * @return list<array{key: string, label: string, value: int}>
+     */
+    private static function bandRows(array $bands, Collection $counts, int $unrecorded): array
+    {
+        $rows = $counts
+            ->map(fn (int $value, string $key): array => [
+                'key' => $key,
+                'label' => $bands[$key]['label'],
+                'value' => $value,
+            ])
             ->values()
             ->all();
+
+        if ($unrecorded > 0) {
+            $rows[] = ['key' => self::NOT_RECORDED, 'label' => 'Not recorded', 'value' => $unrecorded];
+        }
+
+        return $rows;
     }
 
     /**
@@ -681,21 +794,47 @@ class HrAnalytics
                 ->sortByDesc(fn (string $level): int => (int) array_search($level, $order, true))
                 ->first());
 
-        $counts = collect(EducationLevel::cases())
-            ->mapWithKeys(fn (EducationLevel $level): array => [
-                $level->label() => $highest->filter(fn (?string $v): bool => $v === $level->value)->count(),
-            ]);
+        $rows = collect(EducationLevel::cases())
+            ->map(fn (EducationLevel $level): array => [
+                'key' => $level->value,
+                'label' => $level->label(),
+                'value' => $highest->filter(fn (?string $v): bool => $v === $level->value)->count(),
+            ])
+            ->values()
+            ->all();
 
         $none = $employees->count() - $highest->filter()->count();
 
         if ($none > 0) {
-            $counts = $counts->put('Not recorded', $none);
+            $rows[] = ['key' => self::NOT_RECORDED, 'label' => 'Not recorded', 'value' => $none];
         }
 
-        return $counts
-            ->map(fn (int $value, string $label): array => ['label' => $label, 'value' => $value])
-            ->values()
-            ->all();
+        return $rows;
+    }
+
+    /**
+     * The highest education level on file per employee id, as enum values.
+     *
+     * Exposed because the breakdown page has to name the same level the chart
+     * counted, and "highest" is a ranking this class already owns.
+     *
+     * @param  Collection<int, Employee>  $employees
+     * @return Collection<int, ?string>
+     */
+    public static function highestEducationByEmployee(Collection $employees): Collection
+    {
+        $order = array_column(EducationLevel::cases(), 'value');
+
+        return EmployeeEducation::query()
+            ->whereIn('employee_id', $employees->pluck('id'))
+            ->get()
+            ->groupBy('employee_id')
+            ->map(fn (Collection $rows): ?string => $rows
+                ->pluck('level')
+                ->filter()
+                ->map(fn ($level): string => is_string($level) ? $level : $level->value)
+                ->sortByDesc(fn (string $level): int => (int) array_search($level, $order, true))
+                ->first());
     }
 
     /**
@@ -704,35 +843,26 @@ class HrAnalytics
      */
     private static function tenureBands(Collection $employees): array
     {
-        $bands = [
-            'Under 1 year' => [0, 11],
-            '1–2 years' => [12, 35],
-            '3–5 years' => [36, 71],
-            '5+ years' => [72, PHP_INT_MAX],
-        ];
-
-        $counts = collect($bands)->map(fn (array $range): int => $employees
-            ->filter(function (Employee $e) use ($range): bool {
-                if ($e->hire_date === null) {
-                    return false;
-                }
-
-                $months = $e->hire_date->diffInMonths(now());
-
-                return $months >= $range[0] && $months <= $range[1];
-            })
-            ->count());
+        $counts = collect(self::TENURE_BANDS)
+            ->map(fn (array $band, string $key): int => $employees
+                ->filter(fn (Employee $e): bool => self::tenureBandKey($e) === $key)
+                ->count());
 
         $unknown = $employees->filter(fn (Employee $e): bool => $e->hire_date === null)->count();
 
-        if ($unknown > 0) {
-            $counts = $counts->put('Not recorded', $unknown);
+        return self::bandRows(self::TENURE_BANDS, $counts, $unknown);
+    }
+
+    /**
+     * The tenure band an employee falls in, or null with no hire date on file.
+     */
+    public static function tenureBandKey(Employee $employee): ?string
+    {
+        if ($employee->hire_date === null) {
+            return null;
         }
 
-        return $counts
-            ->map(fn (int $value, string $label): array => ['label' => $label, 'value' => $value])
-            ->values()
-            ->all();
+        return self::bandKeyFor(self::TENURE_BANDS, $employee->hire_date->diffInMonths(now()));
     }
 
     /**
@@ -755,13 +885,17 @@ class HrAnalytics
             ->where('status', LeaveStatus::Approved->value)
             ->whereYear('start_date', Carbon::today()->year)
             ->get()
-            ->groupBy(fn (LeaveRequest $leave): string => $leave->leave_type->label())
+            ->groupBy(fn (LeaveRequest $leave): string => $leave->leave_type->value)
             ->map(fn (Collection $group): float => round((float) $group->sum('days'), 2))
             ->sortDesc();
 
         return [
             'rows' => $rows
-                ->map(fn (float $value, string $label): array => ['label' => $label, 'value' => $value])
+                ->map(fn (float $value, string $type): array => [
+                    'key' => $type,
+                    'label' => LeaveType::from($type)->label(),
+                    'value' => $value,
+                ])
                 ->values()
                 ->all(),
             'totalDays' => round((float) $rows->sum(), 2),
@@ -808,7 +942,11 @@ class HrAnalytics
             ->map(fn (Employee $e): string => filled($e->{$field}) ? (string) $e->{$field} : $emptyLabel)
             ->countBy()
             ->sortDesc()
-            ->map(fn (int $value, string $label): array => ['label' => $label, 'value' => $value])
+            ->map(fn (int $value, string $label): array => [
+                'key' => $label === $emptyLabel ? self::NOT_RECORDED : $label,
+                'label' => $label,
+                'value' => $value,
+            ])
             ->values()
             ->all();
     }

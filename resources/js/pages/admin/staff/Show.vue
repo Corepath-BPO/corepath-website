@@ -25,6 +25,7 @@ import LeaveCreditHistory from '@/components/leaves/LeaveCreditHistory.vue';
 import DisciplinaryRecords from '@/components/staff/DisciplinaryRecords.vue';
 import type { DisciplinaryRecordRow } from '@/components/staff/DisciplinaryRecords.vue';
 import SalaryHistory from '@/components/staff/SalaryHistory.vue';
+import ShiftHistory from '@/components/staff/ShiftHistory.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -59,6 +60,7 @@ import * as adminStaffEmployment from '@/routes/admin/staff/employment';
 import * as adminStaffDisciplinaryRecords from '@/routes/admin/staff/disciplinary-records';
 import * as staffPhoto from '@/routes/admin/staff/photo';
 import * as adminStaffSalaries from '@/routes/admin/staff/salaries';
+import * as adminStaffShifts from '@/routes/admin/staff/shifts';
 import type { LeaveCredit, LeavePolicy } from '@/types/leave-credits';
 // photo has no leaf route of its own, so Wayfinder emits it as a submodule
 // rather than a named export on the staff index.
@@ -180,6 +182,15 @@ type File201 = {
 };
 
 const props = defineProps<{
+    shiftAssignments: {
+        id: number;
+        effective_from: string;
+        shift_name: string | null;
+        shift_window: string | null;
+        break_minutes: number | null;
+        is_active: boolean;
+    }[];
+    shiftOptions: { value: string; label: string }[];
     salaries: {
         id: number;
         effective_date: string;
@@ -764,6 +775,24 @@ const requestTone = (status: string) => {
                                     </Button>
                                 </div>
                             </div>
+                        </section>
+
+                        <section
+                            id="shift-schedule"
+                            class="scroll-mt-4 rounded-xl border bg-card p-5"
+                        >
+                            <ShiftHistory
+                                :assignments="shiftAssignments"
+                                :options="shiftOptions"
+                                :store-url="
+                                    adminStaffShifts.store(staff.id).url
+                                "
+                                :destroy-url="
+                                    (id) =>
+                                        adminStaffShifts.destroy([staff.id, id])
+                                            .url
+                                "
+                            />
                         </section>
 
                         <section

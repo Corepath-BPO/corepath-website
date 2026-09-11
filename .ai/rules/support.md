@@ -4,6 +4,8 @@ paths:
   - app/Support/LeaveAccrual.php
   - 'app/Support/Leave*.php'
   - app/Support/HrAnalytics.php
+  - app/Support/HrBreakdown.php
+  - app/Support/ShiftVariance.php
 ---
 
 # Support
@@ -60,3 +62,25 @@ Set on every with-pay approval, not only the overridden ones, so "what did this 
 `LeaveReview::ledgerNote()` appends "(charged X of Y days filed)" only when the two differ — a five-day leave against a four-day deduction reads as a ledger bug otherwise, and the reason lives in remarks the ledger does not link to.
 
 Analytics sum filed `days`, not `charged_days`: leaveUtilisation is how much leave the workforce took, which stands whether or not HR charged a holiday inside it.
+
+## A chart slice and the list it opens must be one definition
+Every HR chart slice links to `admin.hr.breakdown` — the records behind the figure. The list and the count must never be worked out twice.
+
+`HrAnalytics` owns the definitions and `HrBreakdown` asks it: `AGE_BANDS`/`TENURE_BANDS`/`LEAVE_BALANCE_BANDS` plus `ageBandKey()`, `tenureBandKey()`, `leaveBalanceBandKey()`, `absenceDays()`, `highestEducationByEmployee()`. Add a band or change a bound in one place only.
+
+Every chart row carries a `key` as well as a `label` — the key is what the URL names, so a label can be re-worded without breaking links already written down. `HrMetric::rowsPath()` says where each chart's rows live in the analytics payload, and the breakdown page builds its filter chips from those same rows, counts included.
+
+The snapshot/period split carries over from the dashboard: a snapshot lists current staff, a period keeps the people who have since left. `HrBreakdownTest` asserts band-for-band that the list totals equal the chart's counts — keep that test passing when adding a metric.
+
+One exception, deliberate: the `department` metric ignores the department filter, because its chart always plots every department. There the department is the slice, not the scope.
+
+## A punch is judged against the shift in force on its work date
+`WorkShift` is the schedule (TimeEntry already calls one punched period a "shift"). `work_shift_assignments` is dated and append-only: a change is a new row from a date, never an edit, because the old row is what days already worked were judged against. Editing one in place rewrites lateness already reported — that is the whole reason the DST switch (9PM→10PM shift) is a second shift plus a new assignment, not an edit.
+
+`ShiftVariance::for()` returns three separate figures and never one total: `lateMinutes`, `overBreakMinutes`, `undertimeMinutes`. Folding them together loses the only question asked next. No grace period — 9:05 PM against 9:00 is 5 minutes late — and every figure floors seconds, so 9:05:59 is still 5. A short break earns nothing back; work past the scheduled end is neither undertime nor credit (overtime is filed, not inferred).
+
+Null is load-bearing throughout: null variance = no shift assigned (or an extra shift on a day that already has one), null `overBreakMinutes` = still on break, null `undertimeMinutes` = not punched out. The UI must render these as "Unscheduled"/"—", never as zeros — a day nothing was measured on is not a day worked perfectly.
+
+`ShiftSchedule::varianceFor()` is the only entry point callers should use: it resolves schedules in one pass and judges only the day's first punch-in, reading the whole day from the database rather than the rows in view (a paginated page can hold a day's second punch without its first). `ShiftVarianceTest` pins all of this.
+
+An overnight shift is `ends_at <= starts_at`, with no separate flag — the times say so themselves, and `endOn()` rolls to the next day. Mirror `PunchSequence::build()`'s reasoning; both must agree or hours and lateness disagree on the same row.
