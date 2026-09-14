@@ -8,6 +8,7 @@ import {
     Trophy,
 } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
+import CelebrationBanner from '@/components/CelebrationBanner.vue';
 import StaffAvatar from '@/components/StaffAvatar.vue';
 import TimeClockCard from '@/components/TimeClockCard.vue';
 import { Badge } from '@/components/ui/badge';
@@ -59,6 +60,8 @@ const props = defineProps<{
         created_at: string;
         posted_on: string | null;
     }[];
+    /** Set only on the signed-in person's own birthday or work anniversary. */
+    celebration: { birthday: boolean; anniversaryYears: number | null } | null;
     honoree: {
         name: string;
         role: string | null;
@@ -131,7 +134,19 @@ const statusBadgeTone = (status: string) => {
     <Head title="My Dashboard" />
 
     <div class="flex flex-1 flex-col gap-6 p-4">
+        <!--
+            The greeting replaces the usual welcome rather than stacking on
+            top of it: two banners at the top of the page make the day look
+            like an alert, and the ordinary one says nothing this one doesn't.
+        -->
+        <CelebrationBanner
+            v-if="celebration"
+            :celebration="celebration"
+            :name="firstName"
+        />
+
         <div
+            v-else
             class="overflow-hidden rounded-xl bg-gradient-to-r from-primary to-emerald-600 p-6 text-white shadow-sm"
         >
             <h1 class="text-2xl font-bold tracking-tight">

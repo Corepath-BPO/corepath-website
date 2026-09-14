@@ -6,8 +6,10 @@ use App\Enums\LeaveStatus;
 use App\Models\Award;
 use App\Models\LeaveRequest;
 use App\Models\TimeEntry;
+use App\Models\User;
 use App\Support\AnnouncementFeed;
 use App\Support\HolidayService;
+use Carbon\CarbonInterface;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Inertia\Inertia;
@@ -72,11 +74,78 @@ class DashboardController extends Controller
                     'worked_minutes' => $entry->worked_minutes,
                 ]),
             'announcements' => AnnouncementFeed::latest($user),
+            // Theirs alone: the greeting is read off their own record, on
+            // their own dashboard.
+            'celebration' => $this->celebration($user, $today),
             // The current honoree. Recognition belongs where staff already
             // look, not only on a page a visitor might find.
             'honoree' => $this->honoree(),
             'upcomingHolidays' => HolidayService::upcoming(5),
         ]);
+    }
+
+    /**
+     * The signed-in person's own birthday or work anniversary, if today is one.
+     *
+     * Private on purpose. HR's dashboard lists the month's celebrations for
+     * the people who plan them; this greets the one person it is about, on
+     * the page only they can see, so nobody is announced to the company
+     * without having asked to be.
+     *
+     * Both can fall on the same day -- somebody hired on their birthday --
+     * so the two are reported side by side rather than one winning.
+     *
+     * Somebody who has left is not greeted: their account can outlive their
+     * employment, and a work anniversary they are not working for reads as
+     * the system not knowing they are gone.
+     *
+     * @return array{birthday: bool, anniversaryYears: int|null}|null
+     */
+    private function celebration(User $user, Carbon $today): ?array
+    {
+        $employee = $user->employee;
+
+        if ($employee === null || $employee->employment_status->hasLeft()) {
+            return null;
+        }
+
+        $birthday = $employee->birthdate !== null
+            && $this->fallsToday($employee->birthdate, $today);
+
+        $anniversaryYears = null;
+
+        if ($employee->hire_date !== null && $this->fallsToday($employee->hire_date, $today)) {
+            $years = (int) $employee->hire_date->diffInYears($today);
+
+            // The hire date itself is a first day, not an anniversary.
+            $anniversaryYears = $years >= 1 ? $years : null;
+        }
+
+        if (! $birthday && $anniversaryYears === null) {
+            return null;
+        }
+
+        return [
+            'birthday' => $birthday,
+            'anniversaryYears' => $anniversaryYears,
+        ];
+    }
+
+    /**
+     * Whether a past date's month and day land on today.
+     *
+     * 29 February exists one year in four, and the alternative to greeting
+     * those staff on the 28th is never greeting them at all.
+     */
+    private function fallsToday(CarbonInterface $date, Carbon $today): bool
+    {
+        if ($date->month === $today->month && $date->day === $today->day) {
+            return true;
+        }
+
+        return $date->month === 2 && $date->day === 29
+            && $today->month === 2 && $today->day === 28
+            && ! $today->isLeapYear();
     }
 
     /**
