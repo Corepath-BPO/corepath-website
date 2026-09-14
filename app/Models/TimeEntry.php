@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Carbon\CarbonInterface;
 use Database\Factories\TimeEntryFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -71,6 +72,19 @@ class TimeEntry extends Model
             ->whereNull('clock_out_at')
             ->orderByDesc('clock_in_at')
             ->first();
+    }
+
+    /**
+     * The most recent punch recorded on this shift, or null before punch-in.
+     */
+    public function lastPunchAt(): ?CarbonInterface
+    {
+        return collect([
+            $this->clock_in_at,
+            $this->meal_break_start_at,
+            $this->meal_break_end_at,
+            $this->clock_out_at,
+        ])->filter()->max();
     }
 
     /**

@@ -6,7 +6,7 @@ Before planning or editing, find the row whose globs match the file's path and r
 | --- | --- |
 | app/Http/Controllers/Admin/AttendanceController.php, app/Http/Controllers/Admin/StaffController.php | .ai/rules/admin.md |
 | resources/js/pages/company-policies/** | .ai/rules/company-policies.md |
-| app/Http/Controllers/**/Attendance*.php, app/Http/Controllers/** | .ai/rules/controllers.md |
+| app/Http/Controllers/**/Attendance*.php, app/Http/Controllers/**, app/Http/Controllers/TimeClockController.php | .ai/rules/controllers.md |
 | app/Enums/EmploymentStatus.php | .ai/rules/enums.md |
 | app/Models/AttendanceChangeRequest.php | .ai/rules/models.md |
 | app/Http/Requests/StoreAttendanceChangeRequestRequest.php, app/Http/Requests/StoreLeaveRequest.php | .ai/rules/requests.md |

@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { router } from '@inertiajs/vue3';
 import { Clock, Coffee, LogIn, LogOut, Utensils } from 'lucide-vue-next';
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { Button } from '@/components/ui/button';
+import { Spinner } from '@/components/ui/spinner';
+import { usePunch } from '@/composables/usePunch';
 import * as timeClock from '@/routes/time-clock';
 
 type TimeClockStatus = 'not_started' | 'working' | 'on_break' | 'completed';
@@ -74,9 +75,7 @@ const statusMeta = computed(() => {
     }
 });
 
-const punch = (url: string) => {
-    router.post(url, {}, { preserveScroll: true });
-};
+const { punching, punch } = usePunch();
 
 const formatHours = (minutes: number | null) => {
     if (!minutes) {
@@ -127,9 +126,11 @@ const formatHours = (minutes: number | null) => {
             <Button
                 v-if="today.status === 'not_started'"
                 size="lg"
+                :disabled="punching"
                 @click="punch(timeClock.punchIn().url)"
             >
-                <LogIn class="h-4 w-4" />
+                <Spinner v-if="punching" />
+                <LogIn v-else class="h-4 w-4" />
                 Punch In
             </Button>
 
@@ -138,17 +139,21 @@ const formatHours = (minutes: number | null) => {
                     v-if="!today.meal_break_start_at"
                     size="lg"
                     variant="outline"
+                    :disabled="punching"
                     @click="punch(timeClock.breakStart().url)"
                 >
-                    <Utensils class="h-4 w-4" />
+                    <Spinner v-if="punching" />
+                    <Utensils v-else class="h-4 w-4" />
                     Start Meal Break
                 </Button>
                 <Button
                     size="lg"
                     variant="destructive"
+                    :disabled="punching"
                     @click="punch(timeClock.punchOut().url)"
                 >
-                    <LogOut class="h-4 w-4" />
+                    <Spinner v-if="punching" />
+                    <LogOut v-else class="h-4 w-4" />
                     Punch Out
                 </Button>
             </template>
@@ -156,9 +161,11 @@ const formatHours = (minutes: number | null) => {
             <Button
                 v-else-if="today.status === 'on_break'"
                 size="lg"
+                :disabled="punching"
                 @click="punch(timeClock.breakEnd().url)"
             >
-                <Coffee class="h-4 w-4" />
+                <Spinner v-if="punching" />
+                <Coffee v-else class="h-4 w-4" />
                 End Meal Break
             </Button>
 

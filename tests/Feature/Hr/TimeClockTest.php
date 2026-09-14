@@ -216,3 +216,81 @@ test('punching out auto-closes an open meal break', function () {
     expect($entry->meal_break_end_at)->not->toBeNull()
         ->and($entry->clock_out_at)->not->toBeNull();
 });
+
+test('a double-click on start meal break does not end the break it just started', function () {
+    $staff = User::factory()->staff()->create();
+
+    Carbon::setTestNow('2026-07-10 08:00:00');
+    $this->actingAs($staff)->post(route('time-clock.punch-in'));
+
+    // The button swaps to End Meal Break under the pointer, so the second
+    // click of the double-click posts to break-end a second later.
+    Carbon::setTestNow('2026-07-10 12:00:00');
+    $this->actingAs($staff)->post(route('time-clock.break-start'));
+    Carbon::setTestNow('2026-07-10 12:00:01');
+    $this->actingAs($staff)->post(route('time-clock.break-end'))
+        ->assertInertiaFlash('toast.type', 'info');
+
+    $entry = TimeEntry::where('user_id', $staff->id)->firstOrFail();
+
+    expect($entry->meal_break_start_at->format('H:i:s'))->toBe('12:00:00')
+        ->and($entry->meal_break_end_at)->toBeNull()
+        ->and($entry->status())->toBe('on_break');
+});
+
+test('a double-click on end meal break does not punch out', function () {
+    $staff = User::factory()->staff()->create();
+
+    Carbon::setTestNow('2026-07-10 08:00:00');
+    $this->actingAs($staff)->post(route('time-clock.punch-in'));
+    Carbon::setTestNow('2026-07-10 12:00:00');
+    $this->actingAs($staff)->post(route('time-clock.break-start'));
+
+    Carbon::setTestNow('2026-07-10 13:00:00');
+    $this->actingAs($staff)->post(route('time-clock.break-end'));
+    Carbon::setTestNow('2026-07-10 13:00:01');
+    $this->actingAs($staff)->post(route('time-clock.punch-out'));
+
+    expect(TimeEntry::openShiftFor($staff)?->status())->toBe('working');
+});
+
+test('a double-click on punch in does not start a meal break or punch out', function (string $secondClick) {
+    $staff = User::factory()->staff()->create();
+
+    Carbon::setTestNow('2026-07-10 08:00:00');
+    $this->actingAs($staff)->post(route('time-clock.punch-in'));
+    Carbon::setTestNow('2026-07-10 08:00:01');
+    $this->actingAs($staff)->post(route($secondClick));
+
+    $entry = TimeEntry::where('user_id', $staff->id)->sole();
+
+    expect($entry->meal_break_start_at)->toBeNull()
+        ->and($entry->clock_out_at)->toBeNull();
+})->with(['time-clock.break-start', 'time-clock.punch-out']);
+
+test('a double-click on punch out does not open another shift', function () {
+    $staff = User::factory()->staff()->create();
+
+    Carbon::setTestNow('2026-07-10 08:00:00');
+    $this->actingAs($staff)->post(route('time-clock.punch-in'));
+    Carbon::setTestNow('2026-07-10 17:00:00');
+    $this->actingAs($staff)->post(route('time-clock.punch-out'));
+    Carbon::setTestNow('2026-07-10 17:00:01');
+    $this->actingAs($staff)->post(route('time-clock.punch-in'));
+
+    expect(TimeEntry::where('user_id', $staff->id)->count())->toBe(1)
+        ->and(TimeEntry::openShiftFor($staff))->toBeNull();
+});
+
+test('a punch a minute after the last one is recorded', function () {
+    $staff = User::factory()->staff()->create();
+
+    Carbon::setTestNow('2026-07-10 08:00:00');
+    $this->actingAs($staff)->post(route('time-clock.punch-in'));
+    Carbon::setTestNow('2026-07-10 12:00:00');
+    $this->actingAs($staff)->post(route('time-clock.break-start'));
+    Carbon::setTestNow('2026-07-10 12:01:00');
+    $this->actingAs($staff)->post(route('time-clock.break-end'));
+
+    expect(TimeEntry::openShiftFor($staff)?->meal_break_end_at?->format('H:i:s'))->toBe('12:01:00');
+});

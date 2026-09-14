@@ -2,6 +2,7 @@
 paths:
   - 'app/Http/Controllers/**/Attendance*.php'
   - 'app/Http/Controllers/**'
+  - app/Http/Controllers/TimeClockController.php
 ---
 
 # Controllers
@@ -29,3 +30,10 @@ Approving an `AttendanceChangeRequest` with a null `time_entry_id` creates a shi
 Two guards, keep both: `StoreAttendanceChangeRequestRequest::prepareForValidation()` binds a day-level request (the MyTime header button posts a date with no shift id) to the day's sole shift, and rejects the ask when the day holds several — only the employee knows which one the times describe. `AttendanceChangeRequestController::apply()` looks again at approval time, because a shift may have been punched between the ask and the ruling, and `update()` refuses to approve when the day has grown more than one.
 
 The unique key on `(user_id, work_date)` was dropped in 2026_07_28_223710 for genuine multi-shift days, so nothing at the DB level stops a duplicate. Overlapping shifts for one user are the signature of this bug in existing data.
+
+## A punch right after the last one is a repeated tap, not a punch
+The time clock card swaps its buttons the moment a punch lands, so the second click of a double-click hits the button that replaced the first: Start Meal Break → End Meal Break (a 1-second break), End Meal Break → Punch Out, Punch Out → Punch In.
+
+TimeClockController ignores any punch within REPEAT_WINDOW_SECONDS (60) of the shift's last punch (`TimeEntry::lastPunchAt()`), or of the user's last punch-out for punch-in, and flashes an info toast rather than an error. Every action runs inside `oneAtATime()`, which locks the user row, because both clicks of a double-click reach the server together and would otherwise each read the shift before the other writes it.
+
+TimeClockCard and TimeClockToggle punch through `usePunch()`, which disables the buttons (with a spinner) while a punch is in flight and for 1.5s after it lands — disabling only in flight is not enough, since a fast response is back before the second click arrives. The client lock is for the person clicking; the server guard is the one that holds (mobile shell, slow taps, two tabs). Keep both, and give any new punch action the same repeat check.

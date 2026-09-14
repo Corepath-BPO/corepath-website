@@ -1,7 +1,9 @@
 <script setup lang="ts">
-import { router, usePage } from '@inertiajs/vue3';
+import { usePage } from '@inertiajs/vue3';
 import { Check, Play, Square } from 'lucide-vue-next';
 import { computed } from 'vue';
+import { Spinner } from '@/components/ui/spinner';
+import { usePunch } from '@/composables/usePunch';
 import * as timeClock from '@/routes/time-clock';
 
 const page = usePage();
@@ -11,9 +13,7 @@ const isClockedIn = computed(
     () => status.value === 'working' || status.value === 'on_break',
 );
 
-const punch = (url: string) => {
-    router.post(url, {}, { preserveScroll: true });
-};
+const { punching, punch } = usePunch();
 </script>
 
 <template>
@@ -31,11 +31,13 @@ const punch = (url: string) => {
     <button
         v-else-if="isClockedIn"
         type="button"
-        class="inline-flex items-center gap-1.5 rounded-full bg-destructive/10 px-3 py-1.5 text-xs font-semibold text-destructive transition hover:bg-destructive/20"
+        class="inline-flex items-center gap-1.5 rounded-full bg-destructive/10 px-3 py-1.5 text-xs font-semibold text-destructive transition hover:bg-destructive/20 disabled:opacity-50"
         title="Punch out"
+        :disabled="punching"
         @click="punch(timeClock.punchOut().url)"
     >
-        <Square class="h-3.5 w-3.5 fill-current" />
+        <Spinner v-if="punching" class="size-3.5" />
+        <Square v-else class="h-3.5 w-3.5 fill-current" />
         Punch Out
     </button>
 
@@ -43,11 +45,13 @@ const punch = (url: string) => {
     <button
         v-else
         type="button"
-        class="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1.5 text-xs font-semibold text-primary transition hover:bg-primary/20"
+        class="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1.5 text-xs font-semibold text-primary transition hover:bg-primary/20 disabled:opacity-50"
         title="Punch in"
+        :disabled="punching"
         @click="punch(timeClock.punchIn().url)"
     >
-        <Play class="h-3.5 w-3.5 fill-current" />
+        <Spinner v-if="punching" class="size-3.5" />
+        <Play v-else class="h-3.5 w-3.5 fill-current" />
         Punch In
     </button>
 </template>
