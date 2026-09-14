@@ -304,14 +304,14 @@ const tenureHint = computed(() => {
 
             <ChartCard
                 class="md:col-span-2 xl:col-span-3"
-                title="Hired vs Resigned by Quarter"
+                title="Hired vs Departed by Quarter"
                 :hint="`Joiners and departures per quarter, last 8 quarters · ${scopeLabel}`"
                 :href="breakdown('hiring')"
             >
                 <GroupedBarChart
                     :rows="hiringRows"
                     series-a-label="Hired"
-                    series-b-label="Resigned"
+                    series-b-label="Departed"
                     empty-label="No hires or departures recorded yet"
                     :height="240"
                     @select="open"
@@ -339,8 +339,14 @@ const tenureHint = computed(() => {
                                 ? 'is'
                                 : 'are'
                         }}
-                        not charted. Departures are dated from the point a staff
-                        member's status is changed away from Active.
+                        not charted. Set their last day of employment on the
+                        staff record to place
+                        {{
+                            analytics.hiringByQuarter.undatedDepartures === 1
+                                ? 'them'
+                                : 'each of them'
+                        }}
+                        in a quarter.
                     </p>
                 </template>
             </ChartCard>

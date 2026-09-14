@@ -139,10 +139,15 @@ class HrAnalytics
     /**
      * Hires and departures per quarter over the last eight.
      *
-     * Departures are counted from separated_on, which is stamped when an
-     * employee's status leaves Active. Anyone marked inactive before that
-     * column existed has no date and is charted nowhere rather than being
-     * assigned a quarter they did not leave in.
+     * Departures are counted from separated_on -- the last day of
+     * employment HR records, falling back to the day the status was changed
+     * away from Active. Anyone marked inactive before that column existed has
+     * no date and is charted nowhere rather than being assigned a quarter
+     * they did not leave in.
+     *
+     * A departure is any ending, not only a resignation: the label on the
+     * chart says "Departed" because hasLeft() covers termination and a
+     * contract running out too.
      *
      * @param  Collection<int, Employee>  $employees
      * @return array{rows: list<array{label: string, hired: int, left: int}>, undatedDepartures: int}

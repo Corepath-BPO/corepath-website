@@ -105,6 +105,96 @@ test('admin can end someone on end of contract and it dates their departure', fu
         ->and($employee->separated_on->toDateString())->toBe('2026-09-11');
 });
 
+/**
+ * The last day worked and the day HR updates the record are rarely the same,
+ * and turnover is charted by quarter from the first of those two.
+ */
+test('admin can date a departure from the last day worked, not the day it was recorded', function () {
+    Carbon::setTestNow('2026-09-11');
+
+    $admin = User::factory()->admin()->create();
+    $employee = Employee::factory()->create(['hire_date' => '2024-01-05']);
+
+    $this->actingAs($admin)
+        ->put(route('admin.staff.update', $employee), [
+            'name' => $employee->user->name,
+            'email' => $employee->user->email,
+            'hire_date' => '2024-01-05',
+            'employment_status' => 'resigned',
+            'separated_on' => '2026-06-30',
+        ])
+        ->assertRedirect(route('admin.staff.index'));
+
+    expect($employee->fresh()->separated_on->toDateString())->toBe('2026-06-30');
+});
+
+test('a recorded last day can be corrected afterwards', function () {
+    Carbon::setTestNow('2026-09-11');
+
+    $admin = User::factory()->admin()->create();
+    $employee = Employee::factory()->create([
+        'hire_date' => '2024-01-05',
+        'employment_status' => EmploymentStatus::Resigned,
+        'separated_on' => '2026-09-11',
+    ]);
+
+    $this->actingAs($admin)
+        ->put(route('admin.staff.update', $employee), [
+            'name' => $employee->user->name,
+            'email' => $employee->user->email,
+            'hire_date' => '2024-01-05',
+            'employment_status' => 'resigned',
+            'separated_on' => '2026-06-30',
+        ])
+        ->assertRedirect(route('admin.staff.index'));
+
+    // The stamped date is a fallback, not a decision -- what HR types wins.
+    expect($employee->fresh()->separated_on->toDateString())->toBe('2026-06-30');
+});
+
+test('reinstating someone clears the last day even when one is posted', function () {
+    $admin = User::factory()->admin()->create();
+    $employee = Employee::factory()->create([
+        'hire_date' => '2024-01-05',
+        'employment_status' => EmploymentStatus::Resigned,
+        'separated_on' => '2026-06-30',
+    ]);
+
+    $this->actingAs($admin)
+        ->put(route('admin.staff.update', $employee), [
+            'name' => $employee->user->name,
+            'email' => $employee->user->email,
+            'hire_date' => '2024-01-05',
+            'employment_status' => 'active',
+            'separated_on' => '2026-06-30',
+        ])
+        ->assertRedirect(route('admin.staff.index'));
+
+    expect($employee->fresh()->separated_on)->toBeNull();
+});
+
+test('a last day cannot be in the future or before the hire date', function (string $separatedOn) {
+    Carbon::setTestNow('2026-09-11');
+
+    $admin = User::factory()->admin()->create();
+    $employee = Employee::factory()->create(['hire_date' => '2024-01-05']);
+
+    $this->actingAs($admin)
+        ->put(route('admin.staff.update', $employee), [
+            'name' => $employee->user->name,
+            'email' => $employee->user->email,
+            'hire_date' => '2024-01-05',
+            'employment_status' => 'resigned',
+            'separated_on' => $separatedOn,
+        ])
+        ->assertSessionHasErrors('separated_on');
+
+    expect($employee->fresh()->separated_on)->toBeNull();
+})->with([
+    'after today' => '2026-12-01',
+    'before they were hired' => '2023-11-30',
+]);
+
 test('the two ways an employment is terminated are labelled apart', function () {
     expect(EmploymentStatus::Terminated->label())->toBe('Terminated - Just Cause')
         ->and(EmploymentStatus::EndOfContract->label())->toBe('Terminated - End of Contract');

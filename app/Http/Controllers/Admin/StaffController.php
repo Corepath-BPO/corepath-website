@@ -109,6 +109,7 @@ class StaffController extends Controller
                     'hire_date' => $employee->hire_date?->toDateString(),
                     'birthdate' => $employee->birthdate?->toDateString(),
                     'employment_status' => $employee->employment_status->value,
+                    'separated_on' => $employee->separated_on?->toDateString(),
                     'leave_balance' => $employee->leave_balance,
                     'onboarded' => $employee->user->onboarded_at !== null,
                     'awaiting_declaration' => $employee->declaration_required
@@ -578,7 +579,11 @@ class StaffController extends Controller
                 'birthdate' => $request->validated('birthdate'),
                 'phone' => $request->validated('phone'),
                 'employment_status' => $status,
-                'separated_on' => $this->separationDate($employee, $status),
+                'separated_on' => $this->separationDate(
+                    $employee,
+                    $status,
+                    $request->validated('separated_on'),
+                ),
             ]);
         });
 
@@ -593,19 +598,32 @@ class StaffController extends Controller
     /**
      * When a staff member's departure should be dated.
      *
-     * Stamped the first time they leave Active and cleared if they are
-     * reinstated. An existing date is never overwritten -- editing an
-     * inactive employee's phone number would otherwise move their departure
-     * to today and silently rewrite the turnover chart.
+     * What HR types wins, because the last day worked and the day the record
+     * was updated are rarely the same: a departure entered a fortnight late
+     * would otherwise be charted in the quarter the form was submitted, and
+     * the turnover chart would date departures by HR's admin, not by the
+     * employee's last day.
+     *
+     * Left blank, it falls back to the date already on file and then to
+     * today, so nothing that submits no date -- an older form, a status
+     * changed in passing -- loses the stamp it used to get. An existing date
+     * is still never overwritten by that fallback: editing an inactive
+     * employee's phone number must not move their departure to today.
+     *
+     * Cleared if they are reinstated.
      *
      * Typed against CarbonInterface: the app runs on CarbonImmutable, so the
      * already-separated branch hands back the cast attribute rather than a
      * mutable Carbon.
      */
-    private function separationDate(Employee $employee, EmploymentStatus $status): ?CarbonInterface
+    private function separationDate(Employee $employee, EmploymentStatus $status, ?string $separatedOn): ?CarbonInterface
     {
         if ($status === EmploymentStatus::Active) {
             return null;
+        }
+
+        if ($separatedOn !== null) {
+            return CarbonImmutable::parse($separatedOn)->startOfDay();
         }
 
         return $employee->separated_on ?? CarbonImmutable::today();

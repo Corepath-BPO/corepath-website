@@ -55,6 +55,7 @@ type Staff = {
     hire_date: string | null;
     birthdate: string | null;
     employment_status: string;
+    separated_on: string | null;
     leave_balance: number;
     onboarded: boolean;
     awaiting_declaration: boolean;
@@ -96,7 +97,24 @@ const form = useForm({
     birthdate: '',
     phone: '',
     employment_status: 'active',
+    separated_on: '',
     leave_balance: '' as number | '',
+});
+
+/** Only a departure has a leaving date, so only a departure asks for one. */
+const hasLeft = computed(() => form.employment_status !== 'active');
+
+const statusValue = computed({
+    get: () => form.employment_status,
+    set: (value: string) => {
+        form.employment_status = value;
+
+        // Reinstated: the date is cleared with the status rather than being
+        // left in a hidden field to be posted back on the next save.
+        if (value === 'active') {
+            form.separated_on = '';
+        }
+    },
 });
 
 const departmentValue = computed({
@@ -147,6 +165,7 @@ const openEdit = (member: Staff) => {
     form.birthdate = member.birthdate ?? '';
     form.phone = member.phone ?? '';
     form.employment_status = member.employment_status;
+    form.separated_on = member.separated_on ?? '';
     dialogOpen.value = true;
 };
 
@@ -569,7 +588,7 @@ defineOptions({
                         <label class="text-sm font-medium" for="status">
                             Employment Status
                         </label>
-                        <Select v-model="form.employment_status">
+                        <Select v-model="statusValue">
                             <SelectTrigger id="status" class="mt-2 w-full">
                                 <SelectValue />
                             </SelectTrigger>
@@ -583,6 +602,33 @@ defineOptions({
                                 </SelectItem>
                             </SelectContent>
                         </Select>
+                    </div>
+
+                    <!--
+                        The date the employment ended, not the date HR got
+                        round to recording it: turnover is charted by quarter
+                        from this field, so a departure entered late would sit
+                        in the wrong quarter if the form stamped today.
+                    -->
+                    <div v-if="editingId !== null && hasLeft">
+                        <label class="text-sm font-medium" for="separated_on">
+                            Last Day of Employment
+                        </label>
+                        <Input
+                            id="separated_on"
+                            v-model="form.separated_on"
+                            type="date"
+                            class="mt-2"
+                        />
+                        <p class="mt-1 text-xs text-muted-foreground">
+                            Their actual last day — the date the turnover chart
+                            counts this departure in. Left blank on a new
+                            departure, today is used.
+                        </p>
+                        <InputError
+                            class="mt-2"
+                            :message="form.errors.separated_on"
+                        />
                     </div>
 
                     <DialogFooter>

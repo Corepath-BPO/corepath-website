@@ -22,6 +22,15 @@ class UpdateStaffRequest extends FormRequest
     {
         $employee = $this->route('employee');
 
+        // Only compared against a hire date that was actually sent: the rule
+        // resolves the other field's value, and a null one would be read as
+        // the literal string "hire_date" and fail every submission.
+        $separatedOn = ['nullable', 'date', 'before_or_equal:today'];
+
+        if ($this->filled('hire_date')) {
+            $separatedOn[] = 'after_or_equal:hire_date';
+        }
+
         return [
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', Rule::unique('users', 'email')->ignore($employee?->user_id)],
@@ -34,6 +43,7 @@ class UpdateStaffRequest extends FormRequest
             'birthdate' => ['nullable', 'date', 'before:today'],
             'phone' => ['nullable', 'string', 'max:50'],
             'employment_status' => ['required', new Enum(EmploymentStatus::class)],
+            'separated_on' => $separatedOn,
         ];
     }
 }

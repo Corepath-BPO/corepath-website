@@ -372,6 +372,35 @@ it('counts departures per quarter from the date they left', function (): void {
         ->and($hiring['undatedDepartures'])->toBe(0);
 });
 
+/**
+ * The whole point of letting HR type the date: a departure recorded weeks
+ * later belongs to the quarter the employee left, not the quarter the form
+ * was submitted.
+ */
+it('charts a late-recorded departure in the quarter the employee actually left', function (): void {
+    Carbon::setTestNow('2026-07-15'); // Q3 2026, recording a Q2 departure
+
+    $admin = User::factory()->admin()->create();
+    $employee = Employee::factory()->create(['hire_date' => '2024-01-05']);
+
+    $this->actingAs($admin)
+        ->put(route('admin.staff.update', $employee), [
+            'name' => $employee->user->name,
+            'email' => $employee->user->email,
+            'hire_date' => '2024-01-05',
+            'employment_status' => 'resigned',
+            'separated_on' => '2026-05-31',
+        ])
+        ->assertRedirect();
+
+    $quarters = collect(HrAnalytics::for()['hiringByQuarter']['rows']);
+
+    expect($quarters->last()['label'])->toBe('Q3 26')
+        ->and($quarters->last()['left'])->toBe(0)
+        ->and($quarters[6]['label'])->toBe('Q2 26')
+        ->and($quarters[6]['left'])->toBe(1);
+});
+
 it('reports former staff with no leaving date rather than charting them', function (): void {
     Carbon::setTestNow('2026-07-15');
 
