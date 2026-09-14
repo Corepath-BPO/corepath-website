@@ -232,3 +232,47 @@ it('judges a day whose second punch alone is in view', function (): void {
 
     expect(ShiftSchedule::varianceFor(collect([$second])))->toBeEmpty();
 });
+
+/**
+ * The printed reports colour lateness red and the other two marks amber, so
+ * they need the parts rather than the sentence. Keep the kinds in step with
+ * the words: the blades key their colours off them.
+ */
+it('reports its marks separately from the phrase it prints', function (): void {
+    $shift = WorkShift::factory()->create([
+        'starts_at' => '21:00:00',
+        'ends_at' => '06:00:00',
+        'break_minutes' => 60,
+    ]);
+    $user = User::factory()->staff()->create();
+
+    $late = ShiftVariance::for(
+        punch($user, '2026-07-06', '21:06', '01:00', '02:20', '06:00'),
+        $shift,
+    );
+
+    expect($late->marks())->toBe([
+        ['kind' => 'late', 'text' => '6m late'],
+        ['kind' => 'over break', 'text' => '20m over break'],
+    ])
+        ->and($late->summary())->toBe('6m late · 20m over break');
+
+    $onTime = ShiftVariance::for(
+        punch($user, '2026-07-07', '21:00', '01:00', '02:00', '06:00'),
+        $shift,
+    );
+
+    // Nothing to mark is not the same as nothing to measure: the phrase says
+    // "On time", and a day with no shift has no ShiftVariance at all.
+    expect($onTime->marks())->toBe([])
+        ->and($onTime->summary())->toBe('On time');
+});
+
+it('says hours once the minutes reach one', function (): void {
+    $shift = WorkShift::factory()->create(['starts_at' => '21:00:00', 'ends_at' => '06:00:00']);
+    $user = User::factory()->staff()->create();
+
+    $variance = ShiftVariance::for(punch($user, '2026-07-06', '22:12'), $shift);
+
+    expect($variance->summary())->toBe('1h 12m late');
+});

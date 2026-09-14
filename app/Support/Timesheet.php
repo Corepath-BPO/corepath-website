@@ -152,6 +152,7 @@ class Timesheet
             // The three figures as a phrase, the same wording the attendance
             // screen's badges and the period report use.
             'against_schedule' => $variance?->summary() ?? 'Unscheduled',
+            'against_schedule_marks' => $variance?->marks() ?? [],
             'punches' => self::punches($entry),
             'shift' => self::duration($shiftSeconds),
             'break' => self::duration($entry->breakSeconds()),
@@ -270,6 +271,7 @@ class Timesheet
                     // for the night someone came in late should not have to
                     // cross-reference the shift blocks above it.
                     'against_schedule' => ($variance[$e->id] ?? null)?->summary() ?? 'Unscheduled',
+                    'against_schedule_marks' => ($variance[$e->id] ?? null)?->marks() ?? [],
                 ];
             })
             ->values()

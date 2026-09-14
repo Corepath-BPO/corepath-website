@@ -50,6 +50,15 @@
         table.data th.num { text-align: right; }
         .totals td { font-weight: bold; border-top: 2px solid #0b2545; background: #fff !important; }
         /*
+           Lateness is the figure HR acts on first, so it is the one that has
+           to be findable on a printed page without reading every row. The
+           other two marks stay amber -- three reds and none of them stands
+           out.
+        */
+        .late { color: #b91c1c; font-weight: bold; }
+        .mark { color: #b45309; }
+        .ok { color: #6b7a8d; }
+        /*
            Deliberately no page-break-inside: avoid. An employee with a full
            period of punches is taller than a page, which makes "avoid"
            unhonourable and costs a page of whitespace before it splits anyway.
@@ -115,7 +124,7 @@
                     {{-- A dash, not a zero, where no shift was assigned: the
                          question could not be asked, so it was not answered
                          perfectly. --}}
-                    <td class="num">{{ $row['scheduled_days'] > 0 ? $row['late_minutes'].'m' : '—' }}</td>
+                    <td class="num @if ($row['scheduled_days'] > 0 && $row['late_minutes'] > 0) late @endif">{{ $row['scheduled_days'] > 0 ? $row['late_minutes'].'m' : '—' }}</td>
                     <td class="num">{{ $row['scheduled_days'] > 0 ? $row['over_break_minutes'].'m' : '—' }}</td>
                     <td class="num">{{ $row['scheduled_days'] > 0 ? $row['undertime_minutes'].'m' : '—' }}</td>
                 </tr>
@@ -128,7 +137,7 @@
                     <td class="num">{{ $totals['days_present'] }}</td>
                     <td class="num">{{ $fmt($totals['total_minutes']) }}</td>
                     <td class="num"></td>
-                    <td class="num">{{ $totals['late_minutes'] }}m</td>
+                    <td class="num @if ($totals['late_minutes'] > 0) late @endif">{{ $totals['late_minutes'] }}m</td>
                     <td class="num">{{ $totals['over_break_minutes'] }}m</td>
                     <td class="num">{{ $totals['undertime_minutes'] }}m</td>
                 </tr>
@@ -169,7 +178,16 @@
                             <td class="num">{{ $punch['duration'] }}</td>
                             <td class="num">{{ $punch['hours'] }}</td>
                             {{-- Blank on the row after a meal break: it is the same shift continuing. --}}
-                            <td>{{ $punch['schedule_label'] ?? '' }}</td>
+                            <td>
+                                @if ($punch['schedule_label'] === null)
+                                @elseif (count($punch['schedule_marks']) === 0)
+                                    <span class="ok">{{ $punch['schedule_label'] }}</span>
+                                @else
+                                    @foreach ($punch['schedule_marks'] as $i => $mark)
+                                        @if ($i > 0) &middot; @endif<span class="{{ $mark['kind'] === 'late' ? 'late' : 'mark' }}">{{ $mark['text'] }}</span>
+                                    @endforeach
+                                @endif
+                            </td>
                             <td>{{ $punch['clock'] }}</td>
                         </tr>
                     @endforeach

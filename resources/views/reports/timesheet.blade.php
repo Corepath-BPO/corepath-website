@@ -56,6 +56,14 @@
         .stats { width: 100%; border-collapse: collapse; }
         .stats > tbody > tr > td { width: 50%; vertical-align: top; padding-right: 16px; }
         .empty { text-align: center; color: #6b7a8d; padding: 20px 0; }
+        /*
+           Lateness in red, the other two marks amber: three reds and none of
+           them stands out. Matches reports/attendance.blade.php, which prints
+           the same figures for a whole period.
+        */
+        .late { color: #b91c1c; font-weight: bold; }
+        .mark { color: #b45309; }
+        .ok { color: #6b7a8d; }
         .footer { margin-top: 20px; color: #9aa7b5; font-size: 8px; text-align: center; }
     </style>
 </head>
@@ -112,7 +120,18 @@
                     <tr><td>Shift Duration</td><td class="v">{{ $shift['shift'] }}</td></tr>
                     <tr><td>Break Duration</td><td class="v">{{ $shift['break'] }}</td></tr>
                     <tr><td>Scheduled Duration</td><td class="v">{{ $shift['scheduled'] }}</td></tr>
-                    <tr><td>Against Schedule</td><td class="v">{{ $shift['against_schedule'] }}</td></tr>
+                    <tr>
+                        <td>Against Schedule</td>
+                        <td class="v">
+                            @if (count($shift['against_schedule_marks']) === 0)
+                                <span class="ok">{{ $shift['against_schedule'] }}</span>
+                            @else
+                                @foreach ($shift['against_schedule_marks'] as $i => $mark)
+                                    @if ($i > 0) &middot; @endif<span class="{{ $mark['kind'] === 'late' ? 'late' : 'mark' }}">{{ $mark['text'] }}</span>
+                                @endforeach
+                            @endif
+                        </td>
+                    </tr>
                     <tr><td>Net Duration</td><td class="v">{{ $shift['net'] }} ( {{ $shift['net_hours'] }} )</td></tr>
                     <tr><td>Punch Integrity</td><td class="v">{{ $shift['punch_integrity'] }}</td></tr>
                     @if ($shift['device_in'])
@@ -155,7 +174,15 @@
                     <td class="num">{{ $row['break'] }}</td>
                     <td class="num">{{ $row['duration'] }}</td>
                     <td class="num">{{ $row['hours'] }}</td>
-                    <td>{{ $row['against_schedule'] }}</td>
+                    <td>
+                        @if (count($row['against_schedule_marks']) === 0)
+                            <span class="ok">{{ $row['against_schedule'] }}</span>
+                        @else
+                            @foreach ($row['against_schedule_marks'] as $i => $mark)
+                                @if ($i > 0) &middot; @endif<span class="{{ $mark['kind'] === 'late' ? 'late' : 'mark' }}">{{ $mark['text'] }}</span>
+                            @endforeach
+                        @endif
+                    </td>
                 </tr>
             @empty
                 <tr><td colspan="7" class="empty">No itemized hours for this period.</td></tr>

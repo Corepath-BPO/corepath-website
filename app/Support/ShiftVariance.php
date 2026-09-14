@@ -127,15 +127,36 @@ final class ShiftVariance
      */
     public function summary(): string
     {
-        $marks = collect([
+        $marks = collect($this->marks())->pluck('text');
+
+        return $marks->isEmpty() ? 'On time' : $marks->implode(' · ');
+    }
+
+    /**
+     * The figures that are worth reporting, each with what kind it is.
+     *
+     * Kept apart from the phrase so a printed report can colour lateness
+     * without parsing a sentence back into its parts. Empty means nothing to
+     * report, which is not the same as no schedule to report against.
+     *
+     * @return list<array{kind: string, text: string}>
+     */
+    public function marks(): array
+    {
+        return collect([
             ['late', $this->lateMinutes],
             ['over break', $this->overBreakMinutes],
             ['short', $this->undertimeMinutes],
         ])
             ->filter(fn (array $mark): bool => $mark[1] !== null && $mark[1] > 0)
-            ->map(fn (array $mark): string => self::duration((int) $mark[1]).' '.$mark[0]);
-
-        return $marks->isEmpty() ? 'On time' : $marks->implode(' · ');
+            ->map(fn (array $mark): array => [
+                // 'late', 'over break', 'short' -- the same three words the
+                // attendance badges use.
+                'kind' => $mark[0],
+                'text' => self::duration((int) $mark[1]).' '.$mark[0],
+            ])
+            ->values()
+            ->all();
     }
 
     /**

@@ -319,7 +319,7 @@ class AttendanceController extends Controller
         return collect($rows)
             ->map(function (array $row) use ($variance): array {
                 if ($row['starts_shift'] !== true) {
-                    return [...$row, 'schedule' => null, 'schedule_label' => null];
+                    return [...$row, 'schedule' => null, 'schedule_label' => null, 'schedule_marks' => []];
                 }
 
                 $shift = $variance[$row['entry_id']] ?? null;
@@ -328,6 +328,10 @@ class AttendanceController extends Controller
                     ...$row,
                     'schedule' => $shift?->toArray(),
                     'schedule_label' => $shift?->summary() ?? 'Unscheduled',
+                    // The parts as well as the phrase: the printed report
+                    // colours lateness, and should not have to read the
+                    // sentence back to find it.
+                    'schedule_marks' => $shift?->marks() ?? [],
                 ];
             })
             ->all();
