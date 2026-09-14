@@ -112,6 +112,7 @@
                     <tr><td>Shift Duration</td><td class="v">{{ $shift['shift'] }}</td></tr>
                     <tr><td>Break Duration</td><td class="v">{{ $shift['break'] }}</td></tr>
                     <tr><td>Scheduled Duration</td><td class="v">{{ $shift['scheduled'] }}</td></tr>
+                    <tr><td>Against Schedule</td><td class="v">{{ $shift['against_schedule'] }}</td></tr>
                     <tr><td>Net Duration</td><td class="v">{{ $shift['net'] }} ( {{ $shift['net_hours'] }} )</td></tr>
                     <tr><td>Punch Integrity</td><td class="v">{{ $shift['punch_integrity'] }}</td></tr>
                     @if ($shift['device_in'])
@@ -142,6 +143,7 @@
                 <th class="num">Break</th>
                 <th class="num">Worked</th>
                 <th class="num">Hours</th>
+                <th>Against Schedule</th>
             </tr>
         </thead>
         <tbody>
@@ -153,9 +155,10 @@
                     <td class="num">{{ $row['break'] }}</td>
                     <td class="num">{{ $row['duration'] }}</td>
                     <td class="num">{{ $row['hours'] }}</td>
+                    <td>{{ $row['against_schedule'] }}</td>
                 </tr>
             @empty
-                <tr><td colspan="6" class="empty">No itemized hours for this period.</td></tr>
+                <tr><td colspan="7" class="empty">No itemized hours for this period.</td></tr>
             @endforelse
             @if (count($sheet['itemized']) > 0)
                 <tr class="totals">
@@ -163,6 +166,7 @@
                     <td class="num">{{ $sheet['itemized_totals']['break'] }}</td>
                     <td class="num">{{ $sheet['itemized_totals']['duration'] }}</td>
                     <td class="num">{{ $sheet['itemized_totals']['hours'] }}</td>
+                    <td></td>
                 </tr>
             @endif
         </tbody>

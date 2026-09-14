@@ -84,3 +84,10 @@ Null is load-bearing throughout: null variance = no shift assigned (or an extra 
 `ShiftSchedule::varianceFor()` is the only entry point callers should use: it resolves schedules in one pass and judges only the day's first punch-in, reading the whole day from the database rather than the rows in view (a paginated page can hold a day's second punch without its first). `ShiftVarianceTest` pins all of this.
 
 An overnight shift is `ends_at <= starts_at`, with no separate flag — the times say so themselves, and `endOn()` rolls to the next day. Mirror `PunchSequence::build()`'s reasoning; both must agree or hours and lateness disagree on the same row.
+
+## Against Schedule reads the same on four screens
+Lateness, over-break and undertime are shown in four places: the attendance list, the period report (Report.vue + reports/attendance.blade.php), the staff Attendance tab, and the per-employee timesheet PDF. All four read ShiftSchedule::varianceFor() — resolved once per page, never per row — so one person's six minutes cannot read three ways.
+
+Wording lives in two places that must stay in step: ShiftVariance::summary() for anything printed ("6m late · 20m over break", "On time") and ScheduleVariance.vue for the badges. Same three words: late / over break / short. Still three figures, never a total.
+
+In the report's punch detail only the segment that opened the shift carries a verdict (PunchSummary sets starts_shift); the row after a meal break is the same shift continuing, and repeating the figures reads as a second late arrival. An unscheduled shift says "Unscheduled" — a blank cell there means "continuation", and the two must not look alike.

@@ -70,10 +70,19 @@ class PunchSummary
             ]);
 
         return collect($segments)
-            ->map(function (array $segment) use ($entry): array {
+            // Keys survive array_filter above, so they are reset before the
+            // index is used to tell the opening segment from the rest.
+            ->values()
+            ->map(function (array $segment, int $index) use ($entry): array {
                 $seconds = (int) round($segment[0]->diffInSeconds($segment[1]));
 
                 return [
+                    // Which shift this segment came from, and whether it is
+                    // the one that opened it: a shift is judged against its
+                    // schedule once, at the punch-in, and the segment after
+                    // the meal break is the same shift continuing.
+                    'entry_id' => $entry->id,
+                    'starts_shift' => $index === 0,
                     'punch_in' => $segment[0]->format('Y-m-d h:iA'),
                     'punch_out' => $segment[1]->format('Y-m-d h:iA'),
                     'type' => $segment[2],

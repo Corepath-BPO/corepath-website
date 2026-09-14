@@ -44,6 +44,7 @@ use App\Support\KpiPayload;
 use App\Support\LeaveAccrual;
 use App\Support\LeaveCreditPayload;
 use App\Support\LeaveLedger;
+use App\Support\ShiftSchedule;
 use App\Support\Timesheet;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\CarbonImmutable;
@@ -165,6 +166,18 @@ class StaffController extends Controller
         $attendanceWindow = $this->historyWindow($request, 'attendance');
         $leaveWindow = $this->historyWindow($request, 'leaves');
 
+        $attendance = $user->timeEntries()
+            ->orderByDesc('work_date')
+            ->orderByDesc('id')
+            ->limit($attendanceWindow)
+            ->get();
+
+        // Resolved for the page in one pass rather than per row, and read
+        // from the schedule in force on each work date -- the same reckoning
+        // the attendance screen and the report use, so one employee's
+        // lateness cannot be three different numbers on three screens.
+        $attendanceVariance = ShiftSchedule::varianceFor($attendance);
+
         return Inertia::render('admin/staff/Show', [
             'staff' => [
                 'id' => $employee->id,
@@ -205,11 +218,7 @@ class StaffController extends Controller
             // Read from the position, not the person: everyone in a role is
             // measured the same way. Empty for someone between roles.
             'kpis' => KpiPayload::forPosition($employee->position),
-            'recentAttendance' => $user->timeEntries()
-                ->orderByDesc('work_date')
-                ->orderByDesc('id')
-                ->limit($attendanceWindow)
-                ->get()
+            'recentAttendance' => $attendance
                 ->map(fn (TimeEntry $e): array => [
                     // Keyed on in the list. A second shift on the same day is
                     // its own row, so the date alone is not unique.
@@ -218,6 +227,9 @@ class StaffController extends Controller
                     'clock_in_at' => $e->clock_in_at?->format('g:i A'),
                     'clock_out_at' => $e->clock_out_at?->format('g:i A'),
                     'worked_minutes' => $e->worked_minutes,
+                    // Null on a day with no shift assigned, which the table
+                    // says out loud rather than printing zeros.
+                    'schedule' => ($attendanceVariance[$e->id] ?? null)?->toArray(),
                 ]),
             'attendanceTotal' => $user->timeEntries()->count(),
             'leaveRequests' => $user->leaveRequests()

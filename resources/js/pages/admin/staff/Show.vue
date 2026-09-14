@@ -12,6 +12,8 @@ import {
 } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 import { pds201Pdf } from '@/actions/App/Http/Controllers/Admin/StaffController';
+import ScheduleVariance from '@/components/attendance/ScheduleVariance.vue';
+import type { Schedule } from '@/components/attendance/ScheduleVariance.vue';
 import Employee201Form from '@/components/employee-201/Employee201Form.vue';
 import FileHistory from '@/components/employee-201/FileHistory.vue';
 import EvaluationHistory from '@/components/evaluations/EvaluationHistory.vue';
@@ -246,6 +248,8 @@ const props = defineProps<{
         clock_in_at: string | null;
         clock_out_at: string | null;
         worked_minutes: number | null;
+        /** Null on a day with no shift assigned -- not a day worked perfectly. */
+        schedule: Schedule | null;
     }[];
     /** Every entry on record, not just the window sent above. */
     attendanceTotal: number;
@@ -1122,6 +1126,9 @@ const requestTone = (status: string) => {
                                 <th class="pb-2 text-right font-medium">
                                     Hours
                                 </th>
+                                <th class="pb-2 pl-4 text-left font-medium">
+                                    Against Schedule
+                                </th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-sidebar-border/60">
@@ -1137,6 +1144,18 @@ const requestTone = (status: string) => {
                                     class="py-2 text-right font-medium tabular-nums"
                                 >
                                     {{ formatHours(e.worked_minutes) }}
+                                </td>
+                                <!--
+                                    The same badges as the attendance screen
+                                    and the report, off the same figures: one
+                                    person's lateness must not read three ways
+                                    on three pages.
+                                -->
+                                <td class="py-2 pl-4">
+                                    <ScheduleVariance
+                                        :schedule="e.schedule"
+                                        compact
+                                    />
                                 </td>
                             </tr>
                         </tbody>

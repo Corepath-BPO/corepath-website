@@ -115,6 +115,46 @@ final class ShiftVariance
     }
 
     /**
+     * The same three figures as a phrase, for a report that is read rather
+     * than filtered: "10m late &middot; 6m over break".
+     *
+     * Still three, never a total -- the words are the ones the attendance
+     * screen's badges use, and the two must stay in step (see
+     * resources/js/components/attendance/ScheduleVariance.vue).
+     *
+     * "On time" rather than an empty cell: on a printed page, blank is
+     * indistinguishable from a column nobody filled in.
+     */
+    public function summary(): string
+    {
+        $marks = collect([
+            ['late', $this->lateMinutes],
+            ['over break', $this->overBreakMinutes],
+            ['short', $this->undertimeMinutes],
+        ])
+            ->filter(fn (array $mark): bool => $mark[1] !== null && $mark[1] > 0)
+            ->map(fn (array $mark): string => self::duration((int) $mark[1]).' '.$mark[0]);
+
+        return $marks->isEmpty() ? 'On time' : $marks->implode(' · ');
+    }
+
+    /**
+     * "5m", "1h 12m" -- minutes stay minutes until there is an hour of them.
+     */
+    private static function duration(int $minutes): string
+    {
+        if ($minutes < 60) {
+            return $minutes.'m';
+        }
+
+        $rest = $minutes % 60;
+
+        return $rest === 0
+            ? intdiv($minutes, 60).'h'
+            : intdiv($minutes, 60).'h '.$rest.'m';
+    }
+
+    /**
      * @return array<string, mixed>
      */
     public function toArray(): array

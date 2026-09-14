@@ -10,10 +10,14 @@ use Illuminate\Support\Collection;
 /**
  * A full timesheet for one employee over a pay period.
  *
- * Everything here is derived from the punches already on record. Scheduling is
- * reported as zero throughout because there is no roster to compare against --
- * every shift is unscheduled by definition. Geolocation is not captured at all,
- * so no geo figure is produced rather than a fabricated one.
+ * Everything here is derived from the punches already on record, judged
+ * against the shift in force on each work date. A day with no assignment
+ * still reads "Unscheduled" and reports no scheduled duration -- that was
+ * once true of every day here, and is now a fact about that day rather than
+ * about the system.
+ *
+ * Geolocation is not captured at all, so no geo figure is produced rather
+ * than a fabricated one.
  */
 class Timesheet
 {
@@ -40,13 +44,26 @@ class Timesheet
             ->orderBy('clock_in_at')
             ->get();
 
-        $weeks = self::weeks($shifts);
+        // One pass for the whole period: the schedule depends on the work
+        // date, so a lookup per shift would be a query per shift.
+        $variance = ShiftSchedule::varianceFor($shifts);
+
+        $weeks = self::weeks($shifts, $variance);
+
+        // Scheduled time is the shift's own span, counted only on the days
+        // that had one. Zero across a period nobody was rostered for is the
+        // honest figure; zero beside a named shift would not be.
+        $scheduledSeconds = $shifts->sum(
+            fn (TimeEntry $e): int => isset($variance[$e->id])
+                ? $variance[$e->id]->shift->spanMinutes($e->work_date->toDateString()) * 60
+                : 0,
+        );
 
         $workedSeconds = (int) $shifts->sum(fn (TimeEntry $e): int => $e->shiftSeconds() ?? 0);
         $breakSeconds = (int) $shifts->sum(fn (TimeEntry $e): int => $e->breakSeconds());
         $netSeconds = (int) $shifts->sum(fn (TimeEntry $e): int => $e->workedSeconds() ?? 0);
 
-        $itemized = self::itemized($shifts);
+        $itemized = self::itemized($shifts, $variance);
 
         return [
             'employee' => [
@@ -62,7 +79,7 @@ class Timesheet
             'overview' => [
                 'worked' => self::duration($workedSeconds),
                 'break' => self::duration($breakSeconds),
-                'scheduled' => self::duration(0),
+                'scheduled' => self::duration((int) $scheduledSeconds),
                 'net' => self::duration($netSeconds),
                 'net_hours' => self::decimalHours($netSeconds),
                 'punch_integrity' => self::percent(
@@ -92,17 +109,21 @@ class Timesheet
      * than every seven shifts.
      *
      * @param  Collection<int, TimeEntry>  $shifts
+     * @param  array<int, ShiftVariance>  $variance
      * @return list<array<string, mixed>>
      */
-    private static function weeks(Collection $shifts): array
+    private static function weeks(Collection $shifts, array $variance): array
     {
         return $shifts
             ->groupBy(fn (TimeEntry $e): string => $e->work_date->copy()->startOfWeek()->toDateString())
-            ->map(function (Collection $weekShifts): array {
+            ->map(function (Collection $weekShifts) use ($variance): array {
                 $net = (int) $weekShifts->sum(fn (TimeEntry $e): int => $e->workedSeconds() ?? 0);
 
                 return [
-                    'shifts' => $weekShifts->map(fn (TimeEntry $e): array => self::shift($e))->values()->all(),
+                    'shifts' => $weekShifts
+                        ->map(fn (TimeEntry $e): array => self::shift($e, $variance[$e->id] ?? null))
+                        ->values()
+                        ->all(),
                     'total' => self::duration($net),
                     'total_hours' => self::decimalHours($net),
                 ];
@@ -112,19 +133,31 @@ class Timesheet
     }
 
     /**
+     * One shift, and what it cost against the schedule it was meant to keep.
+     *
      * @return array<string, mixed>
      */
-    private static function shift(TimeEntry $entry): array
+    private static function shift(TimeEntry $entry, ?ShiftVariance $variance): array
     {
         $shiftSeconds = $entry->shiftSeconds() ?? 0;
         $netSeconds = $entry->workedSeconds() ?? 0;
+        $workDate = $entry->work_date->toDateString();
 
         return [
-            'heading' => $entry->work_date->format('D M-d-Y').' - Unscheduled Shift',
+            'heading' => $entry->work_date->format('D M-d-Y').' - '.(
+                $variance === null
+                    ? 'Unscheduled Shift'
+                    : $variance->shift->name.' ('.$variance->shift->window().')'
+            ),
+            // The three figures as a phrase, the same wording the attendance
+            // screen's badges and the period report use.
+            'against_schedule' => $variance?->summary() ?? 'Unscheduled',
             'punches' => self::punches($entry),
             'shift' => self::duration($shiftSeconds),
             'break' => self::duration($entry->breakSeconds()),
-            'scheduled' => self::duration(0),
+            'scheduled' => self::duration(
+                $variance === null ? 0 : $variance->shift->spanMinutes($workDate) * 60
+            ),
             'net' => self::duration($netSeconds),
             'net_hours' => self::decimalHours($netSeconds),
             'punch_integrity' => self::percent(collect([$entry->punchIntegrity()])),
@@ -209,12 +242,13 @@ class Timesheet
      * still adds up to the grand total.
      *
      * @param  Collection<int, TimeEntry>  $shifts
+     * @param  array<int, ShiftVariance>  $variance
      * @return list<array<string, mixed>>
      */
-    private static function itemized(Collection $shifts): array
+    private static function itemized(Collection $shifts, array $variance): array
     {
         return $shifts
-            ->map(function (TimeEntry $e): array {
+            ->map(function (TimeEntry $e) use ($variance): array {
                 $isOpen = $e->clock_in_at === null || $e->clock_out_at === null;
                 $seconds = $isOpen ? 0 : ($e->workedSeconds() ?? 0);
                 $breakSeconds = $e->breakSeconds();
@@ -232,6 +266,10 @@ class Timesheet
                     // hours, so it carries dashes instead of a false zero.
                     'duration' => $isOpen ? '—' : self::duration($seconds),
                     'hours' => $isOpen ? '—' : self::decimalHours($seconds, 2),
+                    // Said out loud on every row: a reader scanning this table
+                    // for the night someone came in late should not have to
+                    // cross-reference the shift blocks above it.
+                    'against_schedule' => ($variance[$e->id] ?? null)?->summary() ?? 'Unscheduled',
                 ];
             })
             ->values()

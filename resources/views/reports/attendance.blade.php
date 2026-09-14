@@ -156,6 +156,7 @@
                         <th>Punch Out Type</th>
                         <th class="num">Punch Duration</th>
                         <th class="num">Hour Duration</th>
+                        <th>Against Schedule</th>
                         <th>Punch Clock</th>
                     </tr>
                 </thead>
@@ -167,6 +168,8 @@
                             <td>{{ $punch['type'] }}</td>
                             <td class="num">{{ $punch['duration'] }}</td>
                             <td class="num">{{ $punch['hours'] }}</td>
+                            {{-- Blank on the row after a meal break: it is the same shift continuing. --}}
+                            <td>{{ $punch['schedule_label'] ?? '' }}</td>
                             <td>{{ $punch['clock'] }}</td>
                         </tr>
                     @endforeach
@@ -174,6 +177,7 @@
                         <td colspan="3">Employee Totals</td>
                         <td class="num">{{ $row['punch_totals']['duration'] }}</td>
                         <td class="num">{{ $row['punch_totals']['hours'] }}</td>
+                        <td></td>
                         <td></td>
                     </tr>
                 </tbody>

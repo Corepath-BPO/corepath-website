@@ -1,7 +1,10 @@
 <?php
 
+use App\Models\Employee;
 use App\Models\TimeEntry;
 use App\Models\User;
+use App\Models\WorkShift;
+use App\Models\WorkShiftAssignment;
 use App\Support\Timesheet;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
@@ -192,4 +195,62 @@ it('streams a timesheet pdf containing the new sections', function (): void {
 
     $response->assertOk()->assertHeader('content-type', 'application/pdf');
     expect(strlen($response->getContent()))->toBeGreaterThan(1000);
+});
+
+/**
+ * This report predates the roster and used to call every shift unscheduled and
+ * report 0:00 scheduled, whoever was working. Now that a shift can be in force
+ * on the work date, it says which one and what the punches cost against it.
+ */
+it('names the shift in force and judges the punches against it', function (): void {
+    $user = User::factory()->staff()->create();
+    $employee = Employee::factory()->create(['user_id' => $user->id]);
+
+    $nightShift = WorkShift::factory()->create([
+        'name' => '1st Shift',
+        'starts_at' => '21:00:00',
+        'ends_at' => '06:00:00',
+        'break_minutes' => 60,
+    ]);
+    WorkShiftAssignment::factory()->create([
+        'employee_id' => $employee->id,
+        'work_shift_id' => $nightShift->id,
+        'effective_from' => '2026-07-01',
+    ]);
+
+    // In six minutes late, and eighty minutes of a sixty minute break.
+    $entry = shift($user, '2026-07-13', '21:06:00', '21:06:00');
+    $entry->update([
+        'meal_break_start_at' => '2026-07-14 01:00:00',
+        'meal_break_end_at' => '2026-07-14 02:20:00',
+        'clock_out_at' => '2026-07-14 06:00:00',
+    ]);
+
+    $sheet = Timesheet::forUser($user, Carbon::parse('2026-07-12'), Carbon::parse('2026-07-25'));
+    $s = $sheet['weeks'][0]['shifts'][0];
+
+    expect($s['heading'])->toBe('Mon Jul-13-2026 - 1st Shift (9:00 PM – 6:00 AM)')
+        ->and($s['against_schedule'])->toBe('6m late · 20m over break')
+        // Nine hours rostered, break included, instead of the old flat zero.
+        ->and($s['scheduled'])->toBe('9h')
+        ->and($sheet['overview']['scheduled'])->toBe('9h')
+        // The same verdict on the itemized line, so the table that lists every
+        // day can be read on its own.
+        ->and($sheet['itemized'][0]['against_schedule'])->toBe('6m late · 20m over break');
+});
+
+it('still calls a day with no assignment unscheduled', function (): void {
+    $user = User::factory()->staff()->create();
+    Employee::factory()->create(['user_id' => $user->id]);
+
+    shift($user, '2026-07-13', '08:15:24', '16:17:25');
+
+    $sheet = Timesheet::forUser($user, Carbon::parse('2026-07-12'), Carbon::parse('2026-07-25'));
+
+    expect($sheet['weeks'][0]['shifts'][0]['heading'])
+        ->toBe('Mon Jul-13-2026 - Unscheduled Shift')
+        ->and($sheet['weeks'][0]['shifts'][0]['against_schedule'])->toBe('Unscheduled')
+        ->and($sheet['itemized'][0]['against_schedule'])->toBe('Unscheduled')
+        // No roster, no scheduled time -- not a day worked perfectly.
+        ->and($sheet['overview']['scheduled'])->toBe('0m');
 });

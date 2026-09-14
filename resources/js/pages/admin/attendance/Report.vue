@@ -2,6 +2,8 @@
 import { Head, router } from '@inertiajs/vue3';
 import { ChevronDown, FileDown } from 'lucide-vue-next';
 import { ref, watch } from 'vue';
+import type { Schedule } from '@/components/attendance/ScheduleVariance.vue';
+import ScheduleVariance from '@/components/attendance/ScheduleVariance.vue';
 import PageHeader from '@/components/PageHeader.vue';
 import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -17,6 +19,10 @@ type Punch = {
     duration: string;
     hours: string;
     clock: string;
+    /** True on the segment that opened the shift -- the one judged. */
+    starts_shift: boolean;
+    /** Null on a continuation row, and on a shift with no schedule. */
+    schedule: Schedule | null;
 };
 
 type Row = {
@@ -401,6 +407,11 @@ defineOptions({
                                                 Hour Duration
                                             </th>
                                             <th
+                                                class="py-2 pr-4 text-left font-semibold"
+                                            >
+                                                Against Schedule
+                                            </th>
+                                            <th
                                                 class="py-2 text-left font-semibold"
                                             >
                                                 Punch Clock
@@ -437,6 +448,24 @@ defineOptions({
                                             >
                                                 {{ punch.hours }}
                                             </td>
+                                            <!--
+                                                Only the segment that opened
+                                                the shift is judged; the row
+                                                after a meal break is the same
+                                                shift continuing.
+                                            -->
+                                            <td class="py-2 pr-4">
+                                                <ScheduleVariance
+                                                    v-if="punch.starts_shift"
+                                                    :schedule="punch.schedule"
+                                                    compact
+                                                />
+                                                <span
+                                                    v-else
+                                                    class="text-muted-foreground"
+                                                    >—</span
+                                                >
+                                            </td>
                                             <td
                                                 class="py-2 text-muted-foreground"
                                             >
@@ -457,6 +486,7 @@ defineOptions({
                                             >
                                                 {{ row.punch_totals.hours }}
                                             </td>
+                                            <td class="py-2"></td>
                                             <td></td>
                                         </tr>
                                     </tbody>

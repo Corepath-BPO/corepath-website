@@ -288,12 +288,49 @@ class AttendanceController extends Controller
                     'avg_minutes' => $daysPresent > 0 ? (int) round($worked / $daysPresent) : 0,
                     // Expanded on demand in the UI, so the summary reads as a
                     // summary until someone asks for the punches behind it.
-                    'punches' => $punches['rows'],
+                    // Each shift carries its own verdict here: the totals
+                    // above say six minutes were lost somewhere in a
+                    // fortnight, and only these rows say which night.
+                    'punches' => $this->punchesWithSchedule($punches['rows'], $variance),
                     'punch_totals' => $punches['totals'],
                 ];
             })
             ->sortBy('employee_name')
             ->values();
+    }
+
+    /**
+     * The punch detail with each shift judged against its own schedule.
+     *
+     * Only the segment that opened the shift carries the verdict. The rows
+     * either side of a meal break are one shift, and repeating "10m late" on
+     * the second would read as a second late arrival.
+     *
+     * A shift with no schedule says so rather than showing nothing: on this
+     * report a blank cell is the continuation of the shift above it, and the
+     * two must not look alike.
+     *
+     * @param  list<array<string, mixed>>  $rows
+     * @param  array<int, ShiftVariance>  $variance
+     * @return list<array<string, mixed>>
+     */
+    private function punchesWithSchedule(array $rows, array $variance): array
+    {
+        return collect($rows)
+            ->map(function (array $row) use ($variance): array {
+                if ($row['starts_shift'] !== true) {
+                    return [...$row, 'schedule' => null, 'schedule_label' => null];
+                }
+
+                $shift = $variance[$row['entry_id']] ?? null;
+
+                return [
+                    ...$row,
+                    'schedule' => $shift?->toArray(),
+                    'schedule_label' => $shift?->summary() ?? 'Unscheduled',
+                ];
+            })
+            ->all();
     }
 
     /**
