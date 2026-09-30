@@ -123,7 +123,7 @@ controller replaces the set in one transaction.
   access manage it, matching its place in the HR sidebar.
 - **Index `admin/learning`:** every material, drafts included, grouped by
   category, showing a published switch (`toggle`), file and link counts, the
-  last updated date, and drag reordering within a category (`reorder`, as in
+  last updated date, and up/down reordering within a category (`reorder`, as in
   Company Policies).
 - **Create / Edit** (shared `LearningMaterialForm.vue`):
   - Title; category (`Input` bound to a native `<datalist>` of
