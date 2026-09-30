@@ -31,6 +31,8 @@ use App\Http\Controllers\Admin\IssuanceController;
 use App\Http\Controllers\Admin\JobApplicationController;
 use App\Http\Controllers\Admin\KpiController;
 use App\Http\Controllers\Admin\KpiReviewController as AdminKpiReviewController;
+use App\Http\Controllers\Admin\LearningMaterialAttachmentController as AdminLearningMaterialAttachmentController;
+use App\Http\Controllers\Admin\LearningMaterialController as AdminLearningMaterialController;
 use App\Http\Controllers\Admin\LeaveController;
 use App\Http\Controllers\Admin\LeaveCreditController;
 use App\Http\Controllers\Admin\LeaveMonetizationController as AdminLeaveMonetizationController;
@@ -384,6 +386,20 @@ Route::middleware(['auth', 'verified'])->group(function () {
             // have no inline view.
             Route::get('company-policies/{companyPolicy}/attachments/{attachment}', [CompanyPolicyAttachmentController::class, 'show'])->name('company-policies.attachments.show');
             Route::delete('company-policies/{companyPolicy}/attachments/{attachment}', [CompanyPolicyAttachmentController::class, 'destroy'])->name('company-policies.attachments.destroy');
+
+            // Learning & Development. HR's library of training material --
+            // text, files and links -- that every staff member can browse.
+            Route::get('learning', [AdminLearningMaterialController::class, 'index'])->name('learning.index');
+            Route::post('learning/reorder', [AdminLearningMaterialController::class, 'reorder'])->name('learning.reorder');
+            Route::get('learning/create', [AdminLearningMaterialController::class, 'create'])->name('learning.create');
+            Route::post('learning', [AdminLearningMaterialController::class, 'store'])->name('learning.store');
+            Route::get('learning/{learningMaterial}/edit', [AdminLearningMaterialController::class, 'edit'])->name('learning.edit');
+            Route::put('learning/{learningMaterial}', [AdminLearningMaterialController::class, 'update'])->name('learning.update');
+            Route::post('learning/{learningMaterial}/toggle', [AdminLearningMaterialController::class, 'toggle'])->name('learning.toggle');
+            Route::delete('learning/{learningMaterial}', [AdminLearningMaterialController::class, 'destroy'])->name('learning.destroy');
+            Route::post('learning/{learningMaterial}/files', [AdminLearningMaterialAttachmentController::class, 'store'])->name('learning.files.store');
+            Route::get('learning/{learningMaterial}/files/{attachment}', [AdminLearningMaterialAttachmentController::class, 'show'])->name('learning.files.show');
+            Route::delete('learning/{learningMaterial}/files/{attachment}', [AdminLearningMaterialAttachmentController::class, 'destroy'])->name('learning.files.destroy');
 
             // The publishing gate for HR's awards: what reaches the public
             // Wall of Fame, and nothing about what an award says.
