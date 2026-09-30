@@ -1,6 +1,7 @@
 ---
 paths:
   - app/Models/AttendanceChangeRequest.php
+  - app/Models/Employee.php
 ---
 
 # Models
@@ -13,3 +14,6 @@ Approving writes the requested punches straight onto the shift, and the queue's 
 `previous_captured_at` is the flag, not the punches. Four nulls mean "this correction created the shift"; no `previous_captured_at` means "decided before any of it was kept" — use `keptPreviousPunches()` and don't read the nulls on their own.
 
 Direct admin edits (`Admin\AttendanceController::update`) still overwrite punches with no record of the previous values. A shared `time_entry_revisions` table would close that; nothing does today.
+
+## HR lists print names as SURNAME, FIRST MIDDLE JR/SR, A→Z
+Employees, Attendance (list, report, report PDF), Job Descriptions, the staff profile PDF and the timesheet PDF show `Employee::displayName()`: uppercase, from the Personal Data Sheet (surname, first, full middle, name_extension), falling back to the uppercased users.name when surname or first name is blank. Sort with `Employee::displayNameQuery()` in SQL (it works with cursorPaginate) so the order matches the printed name. Eager-load `pds:id,employee_id,surname,first_name,middle_name,name_extension` and set the employee's `user` relation to avoid N+1. users.name is still the editable account name. Other screens (leaves, overtime, approvals, notifications) deliberately still show users.name.

@@ -6,6 +6,7 @@ use App\Models\TimeEntry;
 use App\Models\User;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Str;
 
 /**
  * A full timesheet for one employee over a pay period.
@@ -65,9 +66,12 @@ class Timesheet
 
         $itemized = self::itemized($shifts, $variance);
 
+        $user->loadMissing('employee.pds');
+        $user->employee?->setRelation('user', $user);
+
         return [
             'employee' => [
-                'name' => $user->name,
+                'name' => $user->employee?->displayName() ?? Str::upper($user->name),
                 'number' => $user->employee?->employee_number,
             ],
             'period' => [

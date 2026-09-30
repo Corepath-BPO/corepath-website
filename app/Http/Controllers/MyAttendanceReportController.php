@@ -26,11 +26,13 @@ class MyAttendanceReportController extends Controller
             ? 'data:image/png;base64,'.base64_encode((string) file_get_contents($logoPath))
             : null;
 
+        $sheet = Timesheet::forUser($user, $from, $to);
+
         $pdf = Pdf::loadView('reports/timesheet', [
-            'sheet' => Timesheet::forUser($user, $from, $to),
+            'sheet' => $sheet,
             'logo' => $logo,
         ])->setPaper('a4');
 
-        return $pdf->stream('Timesheet-'.Str::slug($user->name).'.pdf');
+        return $pdf->stream('Timesheet-'.Str::slug($sheet['employee']['name']).'.pdf');
     }
 }

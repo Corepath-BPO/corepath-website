@@ -196,7 +196,7 @@ it('reports late, over-break and undertime on the attendance report', function (
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
             ->component('admin/attendance/Report')
-            ->where('rows.0.employee_name', 'Night Owl')
+            ->where('rows.0.employee_name', 'NIGHT OWL')
             ->where('rows.0.late_minutes', 5)
             ->where('rows.0.over_break_minutes', 12)
             ->where('rows.0.undertime_minutes', 2)

@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Employee;
 use App\Models\TimeEntry;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -7,11 +8,34 @@ use Inertia\Testing\AssertableInertia as Assert;
 
 uses(RefreshDatabase::class);
 
-it('lists the most recent attendance first', function (): void {
+it('keeps legal name order across forward and backward cursor pages', function () {
+    $admin = User::factory()->admin()->create();
+    foreach (['Zamora', 'Abad', 'de la Cruz'] as $surname) {
+        $employee = Employee::factory()->create();
+        $employee->pds()->create(['surname' => $surname, 'first_name' => 'Ana', 'middle_name' => 'Reyes']);
+        TimeEntry::factory()->for($employee->user)->count(21)->create(['work_date' => '2026-07-10']);
+    }
+
+    $first = $this->actingAs($admin)->get(route('admin.attendance.index'))->assertSuccessful()->viewData('page')['props'];
+    expect(array_column($first['entries'], 'employee_name'))->toBe([
+        ...array_fill(0, 21, 'ABAD, ANA REYES'),
+        ...array_fill(0, 21, 'DE LA CRUZ, ANA REYES'),
+        ...array_fill(0, 8, 'ZAMORA, ANA REYES'),
+    ]);
+
+    $second = $this->get($first['cursors']['next'])->assertSuccessful()->viewData('page')['props'];
+    expect($second['entries'])->toHaveCount(13)
+        ->and(array_unique(array_column($second['entries'], 'employee_name')))->toBe(['ZAMORA, ANA REYES'])
+        ->and(array_intersect(array_column($first['entries'], 'id'), array_column($second['entries'], 'id')))->toBe([]);
+
+    $previous = $this->get($second['cursors']['prev'])->assertSuccessful()->viewData('page')['props'];
+    expect(array_column($previous['entries'], 'id'))->toBe(array_column($first['entries'], 'id'));
+});
+
+it('lists attendance alphabetically then newest first for each employee', function (): void {
     $admin = User::factory()->admin()->create();
 
-    // Deliberately alphabetical against chronological: sorting used to put
-    // Abad's older punch above Zamora's newer one on the same date.
+    // Names take precedence over the time and date of the punch.
     $zamora = User::factory()->staff()->create(['name' => 'Zamora, Ana']);
     $abad = User::factory()->staff()->create(['name' => 'Abad, Ben']);
 
@@ -32,10 +56,10 @@ it('lists the most recent attendance first', function (): void {
         ->get(route('admin.attendance.index'))
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
-            ->where('entries.0.id', $latest->id)
+            ->where('entries.0.employee_name', 'ABAD, BEN')
             ->where('entries.0.work_date', '2026-07-10')
-            // Oldest date last.
-            ->where('entries.2.work_date', '2026-07-01')
+            ->where('entries.1.work_date', '2026-07-01')
+            ->where('entries.2.id', $latest->id)
         );
 });
 

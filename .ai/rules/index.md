@@ -8,6 +8,6 @@ Before planning or editing, find the row whose globs match the file's path and r
 | resources/js/pages/company-policies/** | .ai/rules/company-policies.md |
 | app/Http/Controllers/**/Attendance*.php, app/Http/Controllers/**, app/Http/Controllers/TimeClockController.php | .ai/rules/controllers.md |
 | app/Enums/EmploymentStatus.php | .ai/rules/enums.md |
-| app/Models/AttendanceChangeRequest.php | .ai/rules/models.md |
+| app/Models/AttendanceChangeRequest.php, app/Models/Employee.php | .ai/rules/models.md |
 | app/Http/Requests/StoreAttendanceChangeRequestRequest.php, app/Http/Requests/StoreLeaveRequest.php | .ai/rules/requests.md |
 | app/Support/**, app/Support/LeaveAccrual.php, app/Support/Leave*.php, app/Support/HrAnalytics.php, app/Support/HrBreakdown.php, app/Support/ShiftVariance.php | .ai/rules/support.md |

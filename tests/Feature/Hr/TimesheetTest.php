@@ -27,6 +27,23 @@ function shift(User $user, string $date, string $in, string $out, ?string $break
     ]);
 }
 
+it('heads the timesheet with the uppercase legal name', function (): void {
+    $employee = Employee::factory()->create();
+    $employee->pds()->create(['surname' => 'Dela Cruz', 'first_name' => 'Juan', 'middle_name' => 'Santos', 'name_extension' => 'Sr']);
+
+    $sheet = Timesheet::forUser($employee->user, Carbon::parse('2026-07-12'), Carbon::parse('2026-07-25'));
+
+    expect($sheet['employee']['name'])->toBe('DELA CRUZ, JUAN SANTOS SR');
+});
+
+it('falls back to the uppercase account name without a legal name on file', function (): void {
+    $user = User::factory()->staff()->create(['name' => 'Ana Reyes']);
+
+    $sheet = Timesheet::forUser($user, Carbon::parse('2026-07-12'), Carbon::parse('2026-07-25'));
+
+    expect($sheet['employee']['name'])->toBe('ANA REYES');
+});
+
 it('formats a shift without a break', function (): void {
     $user = User::factory()->staff()->create();
     shift($user, '2026-07-13', '08:15:24', '16:17:25');

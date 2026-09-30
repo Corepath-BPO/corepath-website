@@ -46,3 +46,15 @@ test('a staff member can download their own attendance report pdf', function () 
     $response->assertOk();
     expect($response->headers->get('content-type'))->toContain('application/pdf');
 });
+
+test('staff pdfs are named by the uppercase legal name', function () {
+    $admin = User::factory()->admin()->create();
+    $employee = Employee::factory()->create();
+    $employee->pds()->create(['surname' => 'Dela Cruz', 'first_name' => 'Juan', 'middle_name' => 'Santos', 'name_extension' => 'Jr']);
+
+    $profile = $this->actingAs($admin)->get(route('admin.staff.pdf', $employee))->assertOk();
+    expect($profile->headers->get('content-disposition'))->toContain('Employee-dela-cruz-juan-santos-jr.pdf');
+
+    $timesheet = $this->get(route('admin.staff.attendance-pdf', $employee))->assertOk();
+    expect($timesheet->headers->get('content-disposition'))->toContain('Timesheet-dela-cruz-juan-santos-jr.pdf');
+});

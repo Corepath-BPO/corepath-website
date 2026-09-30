@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Employee;
 use App\Models\TimeEntry;
 use App\Support\PunchSequence;
 use App\Support\PunchSummary;
@@ -14,6 +15,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Response as HttpResponse;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -37,10 +39,12 @@ class AttendanceController extends Controller
 
         $openEntries = $onFirstPage
             ? TimeEntry::query()
-                ->with(['user:id,name', 'user.employee:id,user_id,employee_number'])
+                ->with(['user:id,name', 'user.employee:id,user_id,employee_number', 'user.employee.pds:id,employee_id,surname,first_name,middle_name,name_extension'])
                 ->when($date, fn ($query) => $query->whereDate('work_date', $date))
                 ->whereNotNull('clock_in_at')
                 ->whereNull('clock_out_at')
+                ->addSelect(['employee_sort_name' => Employee::displayNameQuery((new TimeEntry)->qualifyColumn('user_id'))])
+                ->orderBy('employee_sort_name')
                 ->orderByDesc('work_date')
                 ->orderByDesc('id')
                 ->get()
@@ -56,23 +60,21 @@ class AttendanceController extends Controller
             ->all();
 
         $entries = TimeEntry::query()
-            ->with(['user:id,name', 'user.employee:id,user_id,employee_number'])
+            ->with(['user:id,name', 'user.employee:id,user_id,employee_number', 'user.employee.pds:id,employee_id,surname,first_name,middle_name,name_extension'])
             ->when($date, fn ($query) => $query->whereDate('work_date', $date))
             // Settled shifts only; the open ones are pinned above.
             ->whereNotNull('clock_out_at')
-            // Newest first. Sorting used to happen in PHP with employee name as
-            // the second key, which pushed a late punch below an earlier one
-            // just because the name sorted lower.
-            //
-            // The tiebreaker is id rather than clock_in_at: a row is created at
-            // punch-in, so a higher id is always the later shift, and unlike
-            // clock_in_at it is never null -- which a cursor cannot page past.
+            // Sort before cursor pagination; id breaks ties between shifts.
+            ->addSelect(['employee_sort_name' => Employee::displayNameQuery((new TimeEntry)->qualifyColumn('user_id'))])
+            ->orderBy('employee_sort_name')
             ->orderByDesc('work_date')
             ->orderByDesc('id')
             ->cursorPaginate(50)
             ->withQueryString();
 
         $variance = ShiftSchedule::varianceFor(collect($entries->items()));
+
+        $cursors = ['next' => $entries->nextPageUrl(), 'prev' => $entries->previousPageUrl()];
 
         $entries->through(fn (TimeEntry $entry): array => $this->row($entry, $variance[$entry->id] ?? null));
 
@@ -83,10 +85,7 @@ class AttendanceController extends Controller
             // Cursor rather than page numbers: attendance only grows, and an
             // offset page 40 has to count past every row before it. A cursor
             // also cannot skip or repeat a row when new punches land mid-browse.
-            'cursors' => [
-                'next' => $entries->nextPageUrl(),
-                'prev' => $entries->previousPageUrl(),
-            ],
+            'cursors' => $cursors,
         ]);
     }
 
@@ -102,10 +101,12 @@ class AttendanceController extends Controller
      */
     private function row(TimeEntry $entry, ?ShiftVariance $variance = null): array
     {
+        $entry->user->employee?->setRelation('user', $entry->user);
+
         return [
             'schedule' => $variance?->toArray(),
             'id' => $entry->id,
-            'employee_name' => $entry->user->name,
+            'employee_name' => $entry->user->employee?->displayName() ?? Str::upper($entry->user->name),
             'employee_number' => $entry->user->employee?->employee_number,
             'work_date' => $entry->work_date->toDateString(),
             'end_date' => $entry->endDate(),
@@ -238,7 +239,7 @@ class AttendanceController extends Controller
     private function reportRows(Carbon $from, Carbon $to): Collection
     {
         $all = TimeEntry::query()
-            ->with(['user:id,name', 'user.employee:id,user_id,employee_number'])
+            ->with(['user:id,name', 'user.employee:id,user_id,employee_number', 'user.employee.pds:id,employee_id,surname,first_name,middle_name,name_extension'])
             ->whereDate('work_date', '>=', $from)
             ->whereDate('work_date', '<=', $to)
             ->get();
@@ -249,6 +250,7 @@ class AttendanceController extends Controller
             ->groupBy('user_id')
             ->map(function (Collection $entries) use ($variance): array {
                 $user = $entries->first()->user;
+                $user->employee?->setRelation('user', $user);
                 // Distinct dates rather than rows. A day worked twice is still
                 // one day present, and counting rows would also drag the
                 // per-day average down to a per-shift average.
@@ -276,7 +278,7 @@ class AttendanceController extends Controller
                     ->filter();
 
                 return [
-                    'employee_name' => $user->name,
+                    'employee_name' => $user->employee?->displayName() ?? Str::upper($user->name),
                     'employee_number' => $user->employee?->employee_number,
                     'days_present' => $daysPresent,
                     'total_minutes' => $worked,

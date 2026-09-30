@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Support\Str;
 
 #[Fillable([
     'user_id',
@@ -524,6 +525,47 @@ class Employee extends Model
     public function hasSubmittedFile(): bool
     {
         return $this->file_submitted_at !== null;
+    }
+
+    /**
+     * Use the structured legal name without guessing missing name parts.
+     */
+    public function displayName(): string
+    {
+        $surname = trim((string) $this->pds?->surname);
+        $firstName = trim((string) $this->pds?->first_name);
+
+        if ($surname === '' || $firstName === '') {
+            return Str::upper(Str::squish((string) $this->user?->name));
+        }
+
+        $givenNames = collect([$firstName, $this->pds?->middle_name, $this->pds?->name_extension])
+            ->map(fn (?string $part): string => trim((string) $part))
+            ->filter(fn (string $part): bool => $part !== '')
+            ->implode(' ');
+
+        return Str::upper(Str::squish($surname.', '.$givenNames));
+    }
+
+    /**
+     * A non-null alphabetical key, selected before paginating employee lists.
+     *
+     * @return Builder<User>
+     */
+    public static function displayNameQuery(string $userIdColumn): Builder
+    {
+        return User::query()
+            ->from((new User)->getTable().' as name_user')
+            ->leftJoin((new self)->getTable().' as name_employee', 'name_employee.user_id', '=', 'name_user.id')
+            ->leftJoin((new EmployeePds)->getTable().' as name_pds', 'name_pds.employee_id', '=', 'name_employee.id')
+            ->whereColumn('name_user.id', $userIdColumn)
+            ->selectRaw("UPPER(CASE
+                WHEN COALESCE(TRIM(name_pds.surname), '') = '' OR COALESCE(TRIM(name_pds.first_name), '') = ''
+                THEN TRIM(name_user.name)
+                ELSE CONCAT(TRIM(name_pds.surname), ', ', TRIM(name_pds.first_name),
+                    CASE WHEN COALESCE(TRIM(name_pds.middle_name), '') = '' THEN '' ELSE CONCAT(' ', TRIM(name_pds.middle_name)) END,
+                    CASE WHEN COALESCE(TRIM(name_pds.name_extension), '') = '' THEN '' ELSE CONCAT(' ', TRIM(name_pds.name_extension)) END)
+                END)");
     }
 
     /**

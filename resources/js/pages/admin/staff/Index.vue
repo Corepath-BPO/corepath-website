@@ -42,6 +42,7 @@ import * as adminStaff from '@/routes/admin/staff';
 type Staff = {
     id: number;
     name: string;
+    display_name: string;
     email: string;
     photo: string | null;
     employee_number: string | null;
@@ -279,7 +280,7 @@ defineOptions({
                     >
                         <td class="px-5 py-3">
                             <StaffIdentity
-                                :name="member.name"
+                                :name="member.display_name"
                                 :photo="member.photo"
                                 :secondary="member.email"
                                 :href="adminStaff.show(member.id).url"

@@ -38,20 +38,19 @@ class EmployeeJobDescriptionController extends Controller
         return Inertia::render('admin/job-descriptions/Index', [
             'employees' => Employee::query()
                 ->currentlyEmployed()
-                ->with(['user:id,name,photo_path', 'department:id,name', 'position:id,title,job_description'])
-                ->when($search !== '', fn ($query) => $query->whereHas(
-                    'user',
-                    fn ($user) => $user->where('name', 'like', "%{$search}%"),
-                ))
+                ->with(['user:id,name,photo_path', 'department:id,name', 'position:id,title,job_description', 'pds:id,employee_id,surname,first_name,middle_name,name_extension'])
+                ->when($search !== '', fn ($query) => $query->where(fn ($names) => $names
+                    ->whereHas('user', fn ($user) => $user->where('name', 'like', "%{$search}%"))
+                    ->orWhere(Employee::displayNameQuery((new Employee)->qualifyColumn('user_id')), 'like', "%{$search}%")))
                 ->when($missingOnly, fn ($query) => $query->missingJobDescription())
-                ->join('users', 'users.id', '=', 'employees.user_id')
-                ->orderBy('users.name')
-                ->select('employees.*')
+                ->addSelect(['employee_sort_name' => Employee::displayNameQuery((new Employee)->qualifyColumn('user_id'))])
+                ->orderBy('employee_sort_name')
+                ->orderBy('id')
                 ->paginate(self::PER_PAGE)
                 ->withQueryString()
                 ->through(fn (Employee $employee): array => [
                     'id' => $employee->id,
-                    'name' => $employee->user?->name,
+                    'name' => $employee->displayName(),
                     'photo_path' => $employee->user?->photo_path,
                     'department' => $employee->department?->name,
                     'position' => $employee->position?->title,
@@ -86,12 +85,13 @@ class EmployeeJobDescriptionController extends Controller
             'user:id,name,email,photo_path',
             'department:id,name',
             'position:id,title,job_description',
+            'pds:id,employee_id,surname,first_name,middle_name,name_extension',
         ]);
 
         return Inertia::render('admin/job-descriptions/Edit', [
             'employee' => [
                 'id' => $employee->id,
-                'name' => $employee->user?->name,
+                'name' => $employee->displayName(),
                 'email' => $employee->user?->email,
                 'photo_path' => $employee->user?->photo_path,
                 'department' => $employee->department?->name,

@@ -16,6 +16,37 @@ function hrAdmin(): User
     return User::factory()->create(['is_admin' => true]);
 }
 
+test('job descriptions use legal names and sort before pagination', function () {
+    foreach (['Zamora', 'de la Cruz'] as $surname) {
+        foreach (range(1, 11) as $number) {
+            $employee = Employee::factory()->create();
+            $employee->pds()->create(['surname' => $surname, 'first_name' => 'Juan', 'middle_name' => 'Santos', 'name_extension' => 'Sr']);
+        }
+    }
+
+    $this->actingAs(hrAdmin())->get(route('admin.job-descriptions.index'))
+        ->assertSuccessful()
+        ->assertInertia(fn (Assert $page) => $page
+            ->has('employees.data', 20)
+            ->where('employees.data.0.name', 'DE LA CRUZ, JUAN SANTOS SR')
+            ->where('employees.data.10.name', 'DE LA CRUZ, JUAN SANTOS SR')
+            ->where('employees.data.11.name', 'ZAMORA, JUAN SANTOS SR'));
+
+    $this->get(route('admin.job-descriptions.index', ['page' => 2]))
+        ->assertInertia(fn (Assert $page) => $page
+            ->has('employees.data', 2)
+            ->where('employees.data.0.name', 'ZAMORA, JUAN SANTOS SR'));
+
+    $this->get(route('admin.job-descriptions.edit', $employee))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('employee.name', 'DE LA CRUZ, JUAN SANTOS SR'));
+
+    $this->get(route('admin.job-descriptions.index', ['search' => 'DE LA CRUZ, JUAN SANTOS']))
+        ->assertInertia(fn (Assert $page) => $page
+            ->has('employees.data', 11)
+            ->where('employees.data.0.name', 'DE LA CRUZ, JUAN SANTOS SR'));
+});
+
 test('HR can pick a member of staff to write a job description for', function () {
     $employee = Employee::factory()->create();
 

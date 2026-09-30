@@ -17,6 +17,39 @@ use Illuminate\Support\Facades\Storage;
 
 uses(RefreshDatabase::class);
 
+test('staff names use uppercase full legal names in alphabetical order without changing account names', function () {
+    $admin = User::factory()->admin()->create();
+
+    foreach ([
+        ['surname' => 'Zamora', 'first_name' => 'Ana', 'middle_name' => null, 'name_extension' => null],
+        ['surname' => 'de la Cruz', 'first_name' => 'Juan', 'middle_name' => 'Santos', 'name_extension' => 'Jr'],
+        ['surname' => 'de la Cruz', 'first_name' => 'Ana Maria', 'middle_name' => 'Reyes', 'name_extension' => 'Sr'],
+    ] as $name) {
+        $employee = Employee::factory()->for(User::factory()->state(['name' => 'Original Account Name']))->create();
+        $employee->pds()->create($name);
+    }
+
+    $this->actingAs($admin)->get(route('admin.staff.index'))
+        ->assertSuccessful()
+        ->assertInertia(fn ($page) => $page
+            ->has('staff', 3)
+            ->where('staff.0.display_name', 'DE LA CRUZ, ANA MARIA REYES SR')
+            ->where('staff.1.display_name', 'DE LA CRUZ, JUAN SANTOS JR')
+            ->where('staff.2.display_name', 'ZAMORA, ANA')
+            ->where('staff.0.name', 'Original Account Name'));
+});
+
+test('staff without complete structured names keep their account name uppercased', function (?array $name) {
+    $employee = Employee::factory()->for(User::factory()->state(['name' => 'José Dela Cruz']))->create();
+
+    if ($name !== null) {
+        $employee->pds()->create($name);
+    }
+
+    expect($employee->displayName())->toBe('JOSÉ DELA CRUZ');
+    expect($employee->user->fresh()->name)->toBe('José Dela Cruz');
+})->with([null, [['surname' => 'Cruz', 'first_name' => ' ']]]);
+
 test('admin can add staff and a welcome email is sent', function () {
     Notification::fake();
 
@@ -212,6 +245,19 @@ test('the staff print names which kind of termination ended the employment', fun
     ])->render();
 
     expect($html)->toContain('Terminated - End of Contract');
+});
+
+test('the staff print heads the page with the uppercase legal name', function () {
+    $employee = Employee::factory()->create();
+    $employee->pds()->create(['surname' => 'Dela Cruz', 'first_name' => 'Juan', 'middle_name' => 'Santos', 'name_extension' => 'Jr']);
+
+    $html = view('reports/staff', [
+        'employee' => $employee->load(['user', 'department', 'position', 'pds']),
+        'logo' => null,
+        'photo' => null,
+    ])->render();
+
+    expect($html)->toContain('<div class="name">DELA CRUZ, JUAN SANTOS JR</div>');
 });
 
 /**

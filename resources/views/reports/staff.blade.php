@@ -61,11 +61,11 @@
                 @if ($photo)
                     <img class="photo" src="{{ $photo }}" alt="photo">
                 @else
-                    <div class="photo-ph">{{ strtoupper(substr($employee->user->name, 0, 1)) }}</div>
+                    <div class="photo-ph">{{ substr($employee->displayName(), 0, 1) }}</div>
                 @endif
             </td>
             <td>
-                <div class="name">{{ $employee->user->name }}</div>
+                <div class="name">{{ $employee->displayName() }}</div>
                 <div class="sub">
                     {{ $employee->position?->title ?? 'No position' }}@if ($employee->department) &middot; {{ $employee->department->name }}@endif
                 </div>

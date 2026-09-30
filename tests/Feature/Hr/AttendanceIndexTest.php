@@ -12,6 +12,30 @@ uses(RefreshDatabase::class);
 
 beforeEach(fn () => $this->withoutVite());
 
+test('attendance names use full uppercase legal names in the list and report', function () {
+    $admin = User::factory()->admin()->create();
+    foreach (['Zamora', 'de la Cruz'] as $surname) {
+        $employee = Employee::factory()->create();
+        $employee->pds()->create(['surname' => $surname, 'first_name' => 'Juan', 'middle_name' => 'Santos', 'name_extension' => 'Jr']);
+        TimeEntry::factory()->for($employee->user)->create(['work_date' => '2026-07-08']);
+        TimeEntry::factory()->for($employee->user)->create(['work_date' => '2026-07-09', 'clock_in_at' => '2026-07-09 08:00:00', 'clock_out_at' => null]);
+    }
+
+    $this->actingAs($admin)->get(route('admin.attendance.index'))
+        ->assertSuccessful()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('open.0.employee_name', 'DE LA CRUZ, JUAN SANTOS JR')
+            ->where('open.1.employee_name', 'ZAMORA, JUAN SANTOS JR')
+            ->where('entries.0.employee_name', 'DE LA CRUZ, JUAN SANTOS JR')
+            ->where('entries.1.employee_name', 'ZAMORA, JUAN SANTOS JR'));
+
+    $this->get(route('admin.attendance.report', ['from' => '2026-07-01', 'to' => '2026-07-31']))
+        ->assertSuccessful()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('rows.0.employee_name', 'DE LA CRUZ, JUAN SANTOS JR')
+            ->where('rows.1.employee_name', 'ZAMORA, JUAN SANTOS JR'));
+});
+
 test('the attendance index does not filter by date by default', function () {
     $admin = User::factory()->admin()->create();
     $staff = User::factory()->staff()->create();

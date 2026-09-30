@@ -88,15 +88,16 @@ class StaffController extends Controller
 
         return Inertia::render('admin/staff/Index', [
             'staff' => Employee::query()
-                ->with(['user:id,name,email,photo_path,onboarded_at', 'department:id,name', 'position:id,title', 'supervisor:id,name'])
+                ->with(['user:id,name,email,photo_path,onboarded_at', 'department:id,name', 'position:id,title', 'supervisor:id,name', 'pds:id,employee_id,surname,first_name,middle_name,name_extension'])
                 ->when($filter === 'awaiting-declaration', fn ($query) => $query->awaitingDeclaration())
                 ->when($filter === 'not-onboarded', fn ($query) => $query->notOnboarded())
                 ->get()
-                ->sortBy(fn (Employee $employee) => $employee->user->name)
+                ->sortBy(fn (Employee $employee): string => $employee->displayName(), SORT_NATURAL)
                 ->values()
                 ->map(fn (Employee $employee): array => [
                     'id' => $employee->id,
                     'name' => $employee->user->name,
+                    'display_name' => $employee->displayName(),
                     'email' => $employee->user->email,
                     'photo' => $employee->user->photo_path,
                     'employee_number' => $employee->employee_number,
@@ -452,7 +453,7 @@ class StaffController extends Controller
 
     public function pdf(Employee $employee): HttpResponse
     {
-        $employee->load(['user:id,name,email,photo_path,created_at', 'department:id,name', 'position:id,title']);
+        $employee->load(['user:id,name,email,photo_path,created_at', 'department:id,name', 'position:id,title', 'pds:id,employee_id,surname,first_name,middle_name,name_extension']);
 
         $pdf = Pdf::loadView('reports/staff', [
             'employee' => $employee,
@@ -460,7 +461,7 @@ class StaffController extends Controller
             'photo' => $this->employeePhoto($employee),
         ])->setPaper('a4');
 
-        return $pdf->stream('Employee-'.Str::slug($employee->user->name).'.pdf');
+        return $pdf->stream('Employee-'.Str::slug($employee->displayName()).'.pdf');
     }
 
     public function pds201Pdf(Employee $employee): HttpResponse
@@ -470,7 +471,7 @@ class StaffController extends Controller
 
     public function attendancePdf(Request $request, Employee $employee): HttpResponse
     {
-        $employee->load(['user:id,name', 'department:id,name', 'position:id,title']);
+        $employee->load(['user:id,name', 'department:id,name', 'position:id,title', 'pds:id,employee_id,surname,first_name,middle_name,name_extension']);
 
         $from = Carbon::parse($request->date('from') ?? now()->startOfMonth())->startOfDay();
         $to = Carbon::parse($request->date('to') ?? now())->endOfDay();
@@ -480,7 +481,7 @@ class StaffController extends Controller
             'logo' => $this->brandLogo(),
         ])->setPaper('a4');
 
-        return $pdf->stream('Timesheet-'.Str::slug($employee->user->name).'.pdf');
+        return $pdf->stream('Timesheet-'.Str::slug($employee->displayName()).'.pdf');
     }
 
     private function brandLogo(): ?string
