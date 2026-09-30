@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Str;
@@ -58,6 +59,34 @@ class LearningMaterial extends Model
     public function scopePublished(Builder $query): void
     {
         $query->where('is_published', true);
+    }
+
+    /**
+     * Published materials this person may open: those for everyone, and those
+     * for their department or for them by name.
+     *
+     * The one audience check -- the library, the material page and its files
+     * all go through it, so they cannot disagree about who sees what.
+     *
+     * @param  Builder<LearningMaterial>  $query
+     */
+    public function scopeVisibleTo(Builder $query, User $user): void
+    {
+        $employee = $user->employee;
+
+        $query->published()->where(function (Builder $audience) use ($employee): void {
+            $audience->where(fn (Builder $everyone) => $everyone->doesntHave('departments')->doesntHave('employees'));
+
+            if ($employee === null) {
+                return;
+            }
+
+            if ($employee->department_id !== null) {
+                $audience->orWhereHas('departments', fn (Builder $departments) => $departments->whereKey($employee->department_id));
+            }
+
+            $audience->orWhereHas('employees', fn (Builder $employees) => $employees->whereKey($employee->id));
+        });
     }
 
     /**
@@ -154,6 +183,22 @@ class LearningMaterial extends Model
     public function author(): BelongsTo
     {
         return $this->belongsTo(User::class, 'user_id');
+    }
+
+    /**
+     * @return BelongsToMany<Department, $this>
+     */
+    public function departments(): BelongsToMany
+    {
+        return $this->belongsToMany(Department::class, 'learning_material_department');
+    }
+
+    /**
+     * @return BelongsToMany<Employee, $this>
+     */
+    public function employees(): BelongsToMany
+    {
+        return $this->belongsToMany(Employee::class, 'learning_material_employee');
     }
 
     /**

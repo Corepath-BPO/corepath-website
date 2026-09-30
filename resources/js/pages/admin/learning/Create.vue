@@ -3,8 +3,13 @@ import { Head } from '@inertiajs/vue3';
 import LearningMaterialForm from '@/components/learning/LearningMaterialForm.vue';
 import { dashboard } from '@/routes';
 import * as adminLearning from '@/routes/admin/learning';
+import type { AudienceOption } from '@/types/learning';
 
-defineProps<{ categories: string[] }>();
+defineProps<{
+    categories: string[];
+    departmentOptions: AudienceOption[];
+    staffOptions: AudienceOption[];
+}>();
 
 defineOptions({
     layout: {
@@ -21,6 +26,10 @@ defineOptions({
     <Head title="New material" />
 
     <div class="flex flex-1 flex-col gap-6 p-4">
-        <LearningMaterialForm :categories="categories" />
+        <LearningMaterialForm
+            :categories="categories"
+            :department-options="departmentOptions"
+            :staff-options="staffOptions"
+        />
     </div>
 </template>

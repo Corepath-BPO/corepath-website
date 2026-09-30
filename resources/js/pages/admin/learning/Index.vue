@@ -12,6 +12,7 @@ import {
     Pencil,
     Plus,
     Trash2,
+    Users,
 } from 'lucide-vue-next';
 import { computed } from 'vue';
 import {
@@ -41,6 +42,8 @@ type Material = {
     is_published: boolean;
     attachments_count: number;
     links_count: number;
+    /** Null when the material is for everyone. */
+    audience_label: string | null;
     author_name: string | null;
     updated_at: string | null;
 };
@@ -204,6 +207,14 @@ defineOptions({
                                     variant="secondary"
                                 >
                                     Draft
+                                </Badge>
+                                <Badge
+                                    v-if="material.audience_label"
+                                    variant="outline"
+                                    class="gap-1"
+                                >
+                                    <Users class="h-3 w-3" />
+                                    {{ material.audience_label }}
                                 </Badge>
                                 <Badge
                                     v-if="material.has_body"

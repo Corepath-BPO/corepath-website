@@ -8,6 +8,7 @@ use App\Support\LearningFileRules;
 use App\Support\PolicyBodyRules;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
 
 class StoreLearningMaterialRequest extends FormRequest
@@ -51,6 +52,13 @@ class StoreLearningMaterialRequest extends FormRequest
             'links' => ['array', 'max:20'],
             'links.*.label' => ['required', 'string', 'max:160'],
             'links.*.url' => ['required', 'string', 'max:2048', 'url:http,https'],
+            // Everyone unless narrowed; a narrowed audience names departments,
+            // people, or both, and anyone in either may open the material.
+            'audience' => ['nullable', Rule::in(['everyone', 'specific'])],
+            'department_ids' => ['array'],
+            'department_ids.*' => ['integer', 'exists:departments,id'],
+            'employee_ids' => ['array'],
+            'employee_ids.*' => ['integer', 'exists:employees,id'],
         ];
     }
 
@@ -69,6 +77,10 @@ class StoreLearningMaterialRequest extends FormRequest
                 if ($this->input('body') === null && ! $hasFiles && $this->input('links') === []) {
                     $validator->errors()->add('body', __('Add some text, a file, or a link.'));
                 }
+
+                if ($this->targetsSpecificPeople() && $this->input('department_ids', []) === [] && $this->input('employee_ids', []) === []) {
+                    $validator->errors()->add('audience', __('Pick at least one department or person, or choose Everyone.'));
+                }
             },
         ];
     }
@@ -84,5 +96,10 @@ class StoreLearningMaterialRequest extends FormRequest
             'links.*.url.required' => __('Add the address this link goes to.'),
             'links.*.label.required' => __('Give this link a name staff will recognise.'),
         ];
+    }
+
+    public function targetsSpecificPeople(): bool
+    {
+        return $this->input('audience') === 'specific';
     }
 }

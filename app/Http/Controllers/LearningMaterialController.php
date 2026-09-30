@@ -21,11 +21,11 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  */
 class LearningMaterialController extends Controller
 {
-    public function index(): Response
+    public function index(Request $request): Response
     {
         /** @var Collection<string, Collection<int, LearningMaterial>> $byCategory */
         $byCategory = LearningMaterial::query()
-            ->published()
+            ->visibleTo($request->user())
             ->withCount(['attachments', 'links'])
             ->inLibraryOrder()
             ->get()
@@ -52,9 +52,9 @@ class LearningMaterialController extends Controller
         ]);
     }
 
-    public function show(LearningMaterial $learningMaterial): Response
+    public function show(Request $request, LearningMaterial $learningMaterial): Response
     {
-        abort_unless($learningMaterial->is_published, 404);
+        $this->ensureVisible($request, $learningMaterial);
 
         $learningMaterial->load(['attachments', 'links']);
 
@@ -92,7 +92,7 @@ class LearningMaterialController extends Controller
      */
     public function file(Request $request, LearningMaterial $learningMaterial, LearningMaterialAttachment $attachment): StreamedResponse
     {
-        abort_unless($learningMaterial->is_published, 404);
+        $this->ensureVisible($request, $learningMaterial);
         abort_unless($attachment->learning_material_id === $learningMaterial->id, 404);
         abort_unless(Storage::disk('local')->exists($attachment->file_path), 404);
 
@@ -106,6 +106,18 @@ class LearningMaterialController extends Controller
             $attachment->file_path,
             $attachment->original_name,
             ['Content-Type' => $attachment->inlineType(), ...$headers],
+        );
+    }
+
+    /**
+     * Not found, rather than forbidden, for a draft or a material meant for
+     * someone else: staff outside the audience need not learn it exists.
+     */
+    private function ensureVisible(Request $request, LearningMaterial $material): void
+    {
+        abort_unless(
+            LearningMaterial::query()->whereKey($material->id)->visibleTo($request->user())->exists(),
+            404,
         );
     }
 }

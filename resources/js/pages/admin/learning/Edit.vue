@@ -3,11 +3,16 @@ import { Head } from '@inertiajs/vue3';
 import LearningMaterialForm from '@/components/learning/LearningMaterialForm.vue';
 import { dashboard } from '@/routes';
 import * as adminLearning from '@/routes/admin/learning';
-import type { LearningMaterialFormData } from '@/types/learning';
+import type {
+    AudienceOption,
+    LearningMaterialFormData,
+} from '@/types/learning';
 
 const props = defineProps<{
     material: LearningMaterialFormData;
     categories: string[];
+    departmentOptions: AudienceOption[];
+    staffOptions: AudienceOption[];
 }>();
 
 defineOptions({
@@ -28,6 +33,8 @@ defineOptions({
             :key="props.material.saved_at ?? props.material.id"
             :material="props.material"
             :categories="categories"
+            :department-options="departmentOptions"
+            :staff-options="staffOptions"
         />
     </div>
 </template>

@@ -12,6 +12,7 @@ import {
     Save,
     Trash2,
     Upload,
+    Users,
 } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 import {
@@ -25,6 +26,7 @@ import {
     update,
 } from '@/actions/App/Http/Controllers/Admin/LearningMaterialController';
 import InputError from '@/components/InputError.vue';
+import AudiencePicker from '@/components/learning/AudiencePicker.vue';
 import RichTextEditor from '@/components/RichTextEditor.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -37,7 +39,11 @@ import { Textarea } from '@/components/ui/textarea';
 import { useConfirm } from '@/composables/useConfirm';
 import { formatSize } from '@/lib/files';
 import * as learning from '@/routes/learning';
-import type { LearningLink, LearningMaterialFormData } from '@/types/learning';
+import type {
+    AudienceOption,
+    LearningLink,
+    LearningMaterialFormData,
+} from '@/types/learning';
 
 const UPLOAD_HELP =
     'Up to 20 MB per file. For larger files such as long videos or big decks, save them to OneDrive or Google Drive, set sharing to your organisation, and add the link under Links.';
@@ -51,6 +57,8 @@ const props = defineProps<{
     /** The material being edited, or null when writing a new one. */
     material?: LearningMaterialFormData | null;
     categories: string[];
+    departmentOptions: AudienceOption[];
+    staffOptions: AudienceOption[];
 }>();
 
 const { confirm } = useConfirm();
@@ -65,6 +73,9 @@ const form = useForm<{
     is_published: boolean;
     files: File[];
     links: LearningLink[];
+    audience: 'everyone' | 'specific';
+    department_ids: number[];
+    employee_ids: number[];
 }>({
     title: props.material?.title ?? '',
     category: props.material?.category ?? '',
@@ -73,6 +84,9 @@ const form = useForm<{
     is_published: props.material?.is_published ?? false,
     files: [],
     links: props.material?.links.map((link) => ({ ...link })) ?? [],
+    audience: props.material?.audience ?? 'everyone',
+    department_ids: [...(props.material?.department_ids ?? [])],
+    employee_ids: [...(props.material?.employee_ids ?? [])],
 });
 
 const filesForm = useForm<{ files: File[] }>({ files: [] });
@@ -438,6 +452,77 @@ async function remove(): Promise<void> {
                     >
                         Last saved {{ material.updated_at }}.
                     </p>
+                </CardContent>
+            </Card>
+
+            <!-- AUDIENCE -->
+            <Card>
+                <CardHeader>
+                    <CardTitle class="flex items-center gap-2 text-base">
+                        <Users class="h-4 w-4" />
+                        Who can see this
+                    </CardTitle>
+                </CardHeader>
+                <CardContent class="space-y-3">
+                    <div class="grid grid-cols-2 gap-2">
+                        <Button
+                            type="button"
+                            :variant="
+                                form.audience === 'everyone'
+                                    ? 'default'
+                                    : 'outline'
+                            "
+                            @click="form.audience = 'everyone'"
+                        >
+                            Everyone
+                        </Button>
+                        <Button
+                            type="button"
+                            :variant="
+                                form.audience === 'specific'
+                                    ? 'default'
+                                    : 'outline'
+                            "
+                            @click="form.audience = 'specific'"
+                        >
+                            Specific
+                        </Button>
+                    </div>
+                    <p
+                        v-if="form.audience === 'everyone'"
+                        class="text-xs text-muted-foreground"
+                    >
+                        Every staff member can open it.
+                    </p>
+                    <template v-else>
+                        <div class="space-y-1.5">
+                            <Label for="audience-departments">
+                                Departments
+                            </Label>
+                            <AudiencePicker
+                                id="audience-departments"
+                                v-model="form.department_ids"
+                                :options="departmentOptions"
+                                placeholder="Pick departments"
+                                search-placeholder="Search departments"
+                            />
+                        </div>
+                        <div class="space-y-1.5">
+                            <Label for="audience-staff">People</Label>
+                            <AudiencePicker
+                                id="audience-staff"
+                                v-model="form.employee_ids"
+                                :options="staffOptions"
+                                placeholder="Pick people"
+                                search-placeholder="Search staff"
+                            />
+                        </div>
+                        <p class="text-xs text-muted-foreground">
+                            Anyone in a chosen department, plus anyone picked by
+                            name, can open it. Nobody else sees it.
+                        </p>
+                    </template>
+                    <InputError :message="form.errors.audience" />
                 </CardContent>
             </Card>
 

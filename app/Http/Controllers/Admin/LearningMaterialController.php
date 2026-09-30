@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreLearningMaterialRequest;
+use App\Models\Department;
+use App\Models\Employee;
 use App\Models\LearningMaterial;
 use App\Models\LearningMaterialAttachment;
 use App\Models\LearningMaterialLink;
@@ -24,8 +26,8 @@ class LearningMaterialController extends Controller
     {
         return Inertia::render('admin/learning/Index', [
             'materials' => LearningMaterial::query()
-                ->with('author:id,name')
-                ->withCount(['attachments', 'links'])
+                ->with(['author:id,name', 'departments:id,name'])
+                ->withCount(['attachments', 'links', 'employees'])
                 ->inLibraryOrder()
                 ->get()
                 ->map(fn (LearningMaterial $material): array => [
@@ -38,6 +40,7 @@ class LearningMaterialController extends Controller
                     'is_published' => $material->is_published,
                     'attachments_count' => $material->attachments_count,
                     'links_count' => $material->links_count,
+                    'audience_label' => $this->audienceLabel($material),
                     'author_name' => $material->author?->name,
                     'updated_at' => $material->updated_at?->diffForHumans(),
                 ]),
@@ -48,6 +51,7 @@ class LearningMaterialController extends Controller
     {
         return Inertia::render('admin/learning/Create', [
             'categories' => LearningMaterial::categories(),
+            ...$this->audienceOptions(),
         ]);
     }
 
@@ -68,6 +72,7 @@ class LearningMaterialController extends Controller
             }
 
             $this->syncLinks($material, $request->validated('links', []));
+            $this->syncAudience($material, $request);
 
             return $material;
         });
@@ -79,10 +84,13 @@ class LearningMaterialController extends Controller
 
     public function edit(LearningMaterial $learningMaterial): Response
     {
-        $learningMaterial->load(['attachments', 'links']);
+        $learningMaterial->load(['attachments', 'links', 'departments:id', 'employees:id']);
+        $departmentIds = $learningMaterial->departments->modelKeys();
+        $employeeIds = $learningMaterial->employees->modelKeys();
 
         return Inertia::render('admin/learning/Edit', [
             'categories' => LearningMaterial::categories(),
+            ...$this->audienceOptions(),
             'material' => [
                 'id' => $learningMaterial->id,
                 'title' => $learningMaterial->title,
@@ -91,6 +99,9 @@ class LearningMaterialController extends Controller
                 'summary' => $learningMaterial->summary,
                 'body' => $learningMaterial->body ?? '',
                 'is_published' => $learningMaterial->is_published,
+                'audience' => $departmentIds === [] && $employeeIds === [] ? 'everyone' : 'specific',
+                'department_ids' => $departmentIds,
+                'employee_ids' => $employeeIds,
                 'updated_at' => $learningMaterial->updated_at?->diffForHumans(),
                 // Exact, for the page to remount the form on: "1 second ago"
                 // reads the same after every save.
@@ -122,6 +133,7 @@ class LearningMaterialController extends Controller
 
             $learningMaterial->update($data);
             $this->syncLinks($learningMaterial, $request->validated('links', []));
+            $this->syncAudience($learningMaterial, $request);
         });
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Material updated.')]);
@@ -205,6 +217,62 @@ class LearningMaterialController extends Controller
                 'sort_order' => $position + 1,
             ]);
         }
+    }
+
+    /**
+     * Everyone clears both lists, so a material switched back to Everyone
+     * does not quietly keep yesterday's audience.
+     */
+    private function syncAudience(LearningMaterial $material, StoreLearningMaterialRequest $request): void
+    {
+        $specific = $request->targetsSpecificPeople();
+
+        $material->departments()->sync($specific ? $request->validated('department_ids', []) : []);
+        $material->employees()->sync($specific ? $request->validated('employee_ids', []) : []);
+    }
+
+    /**
+     * What the audience pickers offer: every department, and current staff
+     * listed by legal name.
+     *
+     * @return array{departmentOptions: list<array{id: int, name: string}>, staffOptions: list<array{id: int, name: string}>}
+     */
+    private function audienceOptions(): array
+    {
+        return [
+            'departmentOptions' => Department::query()
+                ->orderBy('name')
+                ->get(['id', 'name'])
+                ->map(fn (Department $department): array => ['id' => $department->id, 'name' => $department->name])
+                ->all(),
+            'staffOptions' => Employee::query()
+                ->currentlyEmployed()
+                ->with(['user:id,name', 'pds:id,employee_id,surname,first_name,middle_name,name_extension'])
+                ->get()
+                ->sortBy(fn (Employee $employee): string => $employee->displayName(), SORT_NATURAL)
+                ->map(fn (Employee $employee): array => ['id' => $employee->id, 'name' => $employee->displayName()])
+                ->values()
+                ->all(),
+        ];
+    }
+
+    /**
+     * "Accounting, Sales +2 people" -- or null when the material is for
+     * everyone, which the list leaves unlabelled.
+     */
+    private function audienceLabel(LearningMaterial $material): ?string
+    {
+        $departments = $material->departments->pluck('name')->sort()->implode(', ');
+        $people = $material->employees_count === 0
+            ? ''
+            : $material->employees_count.' '.($material->employees_count === 1 ? __('person') : __('people'));
+
+        return match (true) {
+            $departments === '' && $people === '' => null,
+            $departments === '' => $people,
+            $people === '' => $departments,
+            default => $departments.' +'.$people,
+        };
     }
 
     private function nextPosition(string $category): int
