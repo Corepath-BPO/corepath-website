@@ -116,10 +116,21 @@ const hasNotes = computed(() =>
                                 {{ formatCredits(credit.balance_after) }}
                             </span>
                         </TableCell>
-                        <TableCell v-if="hasNotes" class="max-w-xs">
-                            <p v-if="credit.note" class="text-sm">
-                                {{ credit.note }}
-                            </p>
+                        <TableCell v-if="hasNotes" class="max-w-56">
+                            <TooltipProvider v-if="credit.note">
+                                <Tooltip>
+                                    <TooltipTrigger as-child>
+                                        <p
+                                            class="cursor-default truncate text-sm"
+                                        >
+                                            {{ credit.note }}
+                                        </p>
+                                    </TooltipTrigger>
+                                    <TooltipContent class="max-w-xs">
+                                        {{ credit.note }}
+                                    </TooltipContent>
+                                </Tooltip>
+                            </TooltipProvider>
                             <p
                                 v-if="credit.recorded_by"
                                 class="text-xs text-muted-foreground"
