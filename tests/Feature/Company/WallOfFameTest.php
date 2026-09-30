@@ -356,3 +356,21 @@ test('deleting an award removes its photo', function () {
     expect(Award::count())->toBe(0);
     Storage::disk('public')->assertMissing(ltrim(str_replace('/storage/', '', (string) $path), '/'));
 });
+
+test('the recipient picker lists staff by legal name but keeps the everyday name for the award', function () {
+    $hr = User::factory()->withModules(['hr'])->create();
+    $zamora = Employee::factory()->create();
+    $zamora->user->update(['name' => 'Ana Zamora']);
+    $zamora->pds()->create(['surname' => 'Zamora', 'first_name' => 'Ana', 'middle_name' => 'Reyes']);
+    $delaCruz = Employee::factory()->create();
+    $delaCruz->user->update(['name' => 'Juan dela Cruz']);
+    $delaCruz->pds()->create(['surname' => 'Dela Cruz', 'first_name' => 'Juan', 'middle_name' => 'Santos', 'name_extension' => 'Jr']);
+
+    $this->actingAs($hr)
+        ->get(route('admin.awards.index'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('employees.0.display_name', 'DELA CRUZ, JUAN SANTOS JR')
+            ->where('employees.0.name', 'Juan dela Cruz')
+            ->where('employees.1.display_name', 'ZAMORA, ANA REYES'));
+});

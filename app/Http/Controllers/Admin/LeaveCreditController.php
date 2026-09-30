@@ -22,15 +22,15 @@ class LeaveCreditController extends Controller
     public function index(): Response
     {
         $employees = Employee::query()
-            ->with(['user:id,name,photo_path', 'department:id,name'])
+            ->with(['user:id,name,photo_path', 'department:id,name', 'pds:id,employee_id,surname,first_name,middle_name,name_extension'])
             ->get()
-            ->sortBy(fn (Employee $employee): string => (string) $employee->user?->name)
+            ->sortBy(fn (Employee $employee): string => $employee->displayName(), SORT_NATURAL)
             ->values();
 
         return Inertia::render('admin/leaves/Credits', [
             'staff' => $employees->map(fn (Employee $employee): array => [
                 'id' => $employee->id,
-                'name' => $employee->user?->name,
+                'name' => $employee->displayName(),
                 'photo' => $employee->user?->photo_path,
                 'employee_number' => $employee->employee_number,
                 'department_name' => $employee->department?->name,
@@ -41,7 +41,7 @@ class LeaveCreditController extends Controller
             ])->all(),
             'recentActivity' => LeaveCreditPayload::collection(
                 LeaveCredit::query()
-                    ->with(['recordedBy:id,name', 'employee.user:id,name'])
+                    ->with(['recordedBy:id,name', 'employee.user:id,name', 'employee.pds:id,employee_id,surname,first_name,middle_name,name_extension'])
                     ->latest('id')
                     ->limit(50)
                     ->get()

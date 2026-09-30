@@ -151,21 +151,25 @@ class AwardController extends Controller
      * Staff who can be picked as a recipient — active first, since that is who
      * a monthly award usually goes to, but everyone stays selectable.
      *
-     * @return list<array{id: int, name: string, title: ?string, photo: ?string, has_left: bool}>
+     * Listed by legal name so HR can find people, while `name` stays the
+     * everyday name that is copied onto the public award.
+     *
+     * @return list<array{id: int, name: string, display_name: string, title: ?string, photo: ?string, has_left: bool}>
      */
     private function employeeOptions(): array
     {
         return Employee::query()
-            ->with(['user:id,name,photo_path', 'position:id,title'])
+            ->with(['user:id,name,photo_path', 'position:id,title', 'pds:id,employee_id,surname,first_name,middle_name,name_extension'])
             ->whereHas('user')
             ->get()
             ->sortBy([
                 fn (Employee $a, Employee $b): int => (int) $a->employment_status->hasLeft() <=> (int) $b->employment_status->hasLeft(),
-                fn (Employee $a, Employee $b): int => strcmp((string) $a->user?->name, (string) $b->user?->name),
+                fn (Employee $a, Employee $b): int => strnatcmp($a->displayName(), $b->displayName()),
             ])
             ->map(fn (Employee $employee): array => [
                 'id' => $employee->id,
                 'name' => (string) $employee->user?->name,
+                'display_name' => $employee->displayName(),
                 'title' => $employee->position?->title,
                 'photo' => $employee->user?->photo_path,
                 'has_left' => $employee->employment_status->hasLeft(),

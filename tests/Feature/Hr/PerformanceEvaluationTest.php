@@ -546,3 +546,22 @@ it('counts what the employee owes for the sidebar badge', function (): void {
         ->get(route('dashboard'))
         ->assertInertia(fn (Assert $page) => $page->where('evaluationsAwaitingMe', 0));
 });
+
+it('lists and shows employees by uppercase legal name, A to Z', function (): void {
+    $zamora = employeeWithCompetencies();
+    $zamora->pds()->create(['surname' => 'Zamora', 'first_name' => 'Ana', 'middle_name' => 'Reyes']);
+    $delaCruz = employeeWithCompetencies();
+    $delaCruz->pds()->create(['surname' => 'Dela Cruz', 'first_name' => 'Juan', 'middle_name' => 'Santos', 'name_extension' => 'Sr']);
+    $evaluation = openEvaluation($zamora);
+
+    $this->actingAs(appraiser())
+        ->get(route('admin.performance-evaluations.index', ['period' => '2026-1']))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('rows.0.name', 'DELA CRUZ, JUAN SANTOS SR')
+            ->where('rows.1.name', 'ZAMORA, ANA REYES'));
+
+    $this->get(route('admin.performance-evaluations.show', $evaluation))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page->where('employee.name', 'ZAMORA, ANA REYES'));
+});

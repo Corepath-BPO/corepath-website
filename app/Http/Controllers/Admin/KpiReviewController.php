@@ -42,9 +42,9 @@ class KpiReviewController extends Controller
 
         $employees = Employee::query()
             ->where('employment_status', EmploymentStatus::Active)
-            ->with(['user:id,name,photo_path', 'position:id,title'])
+            ->with(['user:id,name,photo_path', 'position:id,title', 'pds:id,employee_id,surname,first_name,middle_name,name_extension'])
             ->get()
-            ->sortBy(fn (Employee $employee): string => (string) $employee->user?->name)
+            ->sortBy(fn (Employee $employee): string => $employee->displayName(), SORT_NATURAL)
             ->values();
 
         return Inertia::render('admin/kpi-reviews/Index', [
@@ -58,7 +58,7 @@ class KpiReviewController extends Controller
 
                     return [
                         'employee_id' => $employee->id,
-                        'name' => $employee->user?->name,
+                        'name' => $employee->displayName(),
                         'photo' => $employee->user?->photo_path,
                         'position_title' => $employee->position?->title,
                         'review' => $review === null
@@ -77,13 +77,13 @@ class KpiReviewController extends Controller
     {
         $this->authorize('view', $review);
 
-        $review->load(['scores', 'employee.user:id,name,photo_path', 'employee.position:id,title']);
+        $review->load(['scores', 'employee.user:id,name,photo_path', 'employee.position:id,title', 'employee.pds:id,employee_id,surname,first_name,middle_name,name_extension']);
 
         return Inertia::render('admin/kpi-reviews/Show', [
             'review' => KpiReviewPayload::for($review, true),
             'employee' => [
                 'id' => $review->employee->id,
-                'name' => $review->employee->user?->name,
+                'name' => $review->employee->displayName(),
                 'photo' => $review->employee->user?->photo_path,
                 'position_title' => $review->employee->position?->title,
             ],

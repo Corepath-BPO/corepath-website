@@ -440,3 +440,20 @@ test('no credit is dated later than the day it was written', function () {
 
     expect($offenders)->toBe(0);
 });
+
+test('the credits page lists staff and recent movements by uppercase legal name, A to Z', function () {
+    $admin = User::factory()->admin()->create();
+    $zamora = Employee::factory()->create();
+    $zamora->pds()->create(['surname' => 'Zamora', 'first_name' => 'Ana', 'middle_name' => 'Reyes']);
+    $delaCruz = Employee::factory()->create();
+    $delaCruz->pds()->create(['surname' => 'Dela Cruz', 'first_name' => 'Juan', 'middle_name' => 'Santos', 'name_extension' => 'Jr']);
+    LeaveLedger::post($zamora, LeaveCreditType::Opening, 1.00);
+
+    $this->actingAs($admin)
+        ->get(route('admin.leave-credits.index'))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->where('staff.0.name', 'DELA CRUZ, JUAN SANTOS JR')
+            ->where('staff.1.name', 'ZAMORA, ANA REYES')
+            ->where('recentActivity.0.employee_name', 'ZAMORA, ANA REYES'));
+});

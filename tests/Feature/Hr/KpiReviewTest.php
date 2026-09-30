@@ -539,3 +539,22 @@ it('counts what the employee owes for the sidebar badge', function (): void {
         ->get(route('dashboard'))
         ->assertInertia(fn (Assert $page) => $page->where('kpiReviewsAwaitingMe', 0));
 });
+
+it('lists and shows employees by uppercase legal name, A to Z', function (): void {
+    [$zamora] = employeeWithKpis();
+    $zamora->pds()->create(['surname' => 'Zamora', 'first_name' => 'Ana', 'middle_name' => 'Reyes']);
+    [$delaCruz] = employeeWithKpis();
+    $delaCruz->pds()->create(['surname' => 'Dela Cruz', 'first_name' => 'Juan', 'middle_name' => 'Santos', 'name_extension' => 'Jr']);
+    $review = openReview($zamora);
+
+    $this->actingAs(reviewOfficer())
+        ->get(route('admin.kpi-reviews.index', ['month' => $review->period->format('Y-m')]))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('rows.0.name', 'DELA CRUZ, JUAN SANTOS JR')
+            ->where('rows.1.name', 'ZAMORA, ANA REYES'));
+
+    $this->get(route('admin.kpi-reviews.show', $review))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page->where('employee.name', 'ZAMORA, ANA REYES'));
+});

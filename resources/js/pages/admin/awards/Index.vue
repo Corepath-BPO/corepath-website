@@ -69,6 +69,7 @@ type Award = {
 type EmployeeOption = {
     id: number;
     name: string;
+    display_name: string;
     title: string | null;
     photo: string | null;
     has_left: boolean;
@@ -441,7 +442,7 @@ defineOptions({
                                     :key="employee.id"
                                     :value="String(employee.id)"
                                 >
-                                    {{ employee.name
+                                    {{ employee.display_name
                                     }}{{ employee.has_left ? ' (former)' : '' }}
                                 </SelectItem>
                             </SelectContent>

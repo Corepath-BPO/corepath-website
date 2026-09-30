@@ -79,7 +79,7 @@ class LeaveCreditPayload
             // sit together. Guarded so a per-employee list does not lazy-load
             // the name it already knows.
             'employee_name' => $credit->relationLoaded('employee')
-                ? $credit->employee?->user?->name
+                ? $credit->employee?->displayName()
                 : null,
             // The moment it was posted, which is not the period it belongs to.
             'created_at' => $credit->created_at?->toDayDateTimeString(),

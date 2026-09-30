@@ -44,9 +44,9 @@ class PerformanceEvaluationController extends Controller
 
         $employees = Employee::query()
             ->where('employment_status', EmploymentStatus::Active)
-            ->with(['user:id,name,photo_path', 'position:id,title'])
+            ->with(['user:id,name,photo_path', 'position:id,title', 'pds:id,employee_id,surname,first_name,middle_name,name_extension'])
             ->get()
-            ->sortBy(fn (Employee $employee): string => (string) $employee->user?->name)
+            ->sortBy(fn (Employee $employee): string => $employee->displayName(), SORT_NATURAL)
             ->values();
 
         return Inertia::render('admin/performance-evaluations/Index', [
@@ -60,7 +60,7 @@ class PerformanceEvaluationController extends Controller
 
                     return [
                         'employee_id' => $employee->id,
-                        'name' => $employee->user?->name,
+                        'name' => $employee->displayName(),
                         'photo' => $employee->user?->photo_path,
                         'position_title' => $employee->position?->title,
                         'evaluation' => $evaluation === null
@@ -83,6 +83,7 @@ class PerformanceEvaluationController extends Controller
             'evaluationCompetencies',
             'employee.user:id,name,photo_path',
             'employee.position:id,title',
+            'employee.pds:id,employee_id,surname,first_name,middle_name,name_extension',
         ]);
 
         // A draft shows the months live, so HR sees what the appraisal will
@@ -101,7 +102,7 @@ class PerformanceEvaluationController extends Controller
             ],
             'employee' => [
                 'id' => $evaluation->employee->id,
-                'name' => $evaluation->employee->user?->name,
+                'name' => $evaluation->employee->displayName(),
                 'photo' => $evaluation->employee->user?->photo_path,
                 'position_title' => $evaluation->employee->position?->title,
             ],
