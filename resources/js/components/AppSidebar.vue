@@ -15,6 +15,7 @@ import {
     FileText,
     FolderTree,
     Gauge,
+    GraduationCap,
     IdCard,
     Image,
     Images,
@@ -82,6 +83,7 @@ import * as adminHr from '@/routes/admin/hr';
 import * as adminIssuances from '@/routes/admin/issuances';
 import * as adminJobDescriptions from '@/routes/admin/job-descriptions';
 import * as adminKpiReviews from '@/routes/admin/kpi-reviews';
+import * as adminLearning from '@/routes/admin/learning';
 import * as adminLeaveCredits from '@/routes/admin/leave-credits';
 import * as adminLeaveMonetizations from '@/routes/admin/leave-monetizations';
 import * as adminLeaveRequests from '@/routes/admin/leave-requests';
@@ -89,10 +91,10 @@ import * as adminOvertimeRequests from '@/routes/admin/overtime-requests';
 import * as adminPartnerLogos from '@/routes/admin/partner-logos';
 import * as adminPerformanceEvaluations from '@/routes/admin/performance-evaluations';
 import * as adminPositions from '@/routes/admin/positions';
-import * as adminShifts from '@/routes/admin/shifts';
 import * as adminPostCategories from '@/routes/admin/post-categories';
 import * as adminPosts from '@/routes/admin/posts';
 import * as adminRequests from '@/routes/admin/requests';
+import * as adminShifts from '@/routes/admin/shifts';
 import * as adminStaff from '@/routes/admin/staff';
 import * as adminTestimonials from '@/routes/admin/testimonials';
 import * as adminToolUsage from '@/routes/admin/tool-usage';
@@ -474,6 +476,11 @@ const hrNavGroups: { label: string; items: NavItem[] }[] = [
                 title: 'Announcements',
                 href: adminAnnouncements.index(),
                 icon: Megaphone,
+            },
+            {
+                title: 'Learning & Development',
+                href: adminLearning.index(),
+                icon: GraduationCap,
             },
         ],
     },
