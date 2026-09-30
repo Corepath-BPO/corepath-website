@@ -84,6 +84,7 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\HowItWorksController;
 use App\Http\Controllers\IndustryStaffingController;
 use App\Http\Controllers\KpiReviewController;
+use App\Http\Controllers\LearningMaterialController;
 use App\Http\Controllers\LeaveApprovalController;
 use App\Http\Controllers\LeaveFormController;
 use App\Http\Controllers\LeaveMonetizationController;
@@ -317,6 +318,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
         // Files are served inline for reading only. Staff have no download
         // route: the handbook is read here, not saved and passed around.
         Route::get('my/company-policies/{companyPolicy}/attachments/{attachment}/preview', [CompanyPolicyController::class, 'preview'])->name('company-policies.attachments.preview');
+
+        // Learning & Development. Read by everyone signed in; unlike the
+        // handbook, files here are meant to be downloaded and used.
+        Route::get('my/learning', [LearningMaterialController::class, 'index'])->name('learning.index');
+        Route::get('my/learning/{learningMaterial}', [LearningMaterialController::class, 'show'])->name('learning.show');
+        Route::get('my/learning/{learningMaterial}/files/{attachment}', [LearningMaterialController::class, 'file'])->name('learning.files.show');
 
         // 201 file — self-service.
         Route::get('my/201-file', [My201FileController::class, 'show'])->name('my.pds.show');
