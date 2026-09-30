@@ -2,6 +2,7 @@
 paths:
   - app/Models/AttendanceChangeRequest.php
   - app/Models/Employee.php
+  - app/Models/LearningMaterial.php
 ---
 
 # Models
@@ -17,3 +18,6 @@ Direct admin edits (`Admin\AttendanceController::update`) still overwrite punche
 
 ## HR lists print names as SURNAME, FIRST MIDDLE JR/SR, A→Z
 Employees, Attendance (list, report, report PDF), Job Descriptions, KPI Reviews and Performance Evaluations (admin list and detail), Leave Credits (balances and the recent-activity feed), the Awards recipient picker, the staff profile PDF and the timesheet PDF show `Employee::displayName()`: uppercase, from the Personal Data Sheet (surname, first, full middle, name_extension), falling back to the uppercased users.name when surname or first name is blank. Sort with `Employee::displayNameQuery()` in SQL (it works with cursorPaginate) so the order matches the printed name. Eager-load `pds:id,employee_id,surname,first_name,middle_name,name_extension` and set the employee's `user` relation to avoid N+1. users.name is still the editable account name. Awards keep `name` (the everyday users.name) for the recipient snapshot because it prints on the public Wall of Fame; only the picker label uses `display_name`. Other screens (leaves, overtime, approvals, notifications, and reviewer/evaluator names) deliberately still show users.name.
+
+## A learning material always has content
+Text, a file, or a link. Enforced on save (`StoreLearningMaterialRequest::after`) and when removing a file (`LearningMaterialAttachmentController::destroy` refuses the last one). Categories are free text; `canonicalCategory()` folds case so 'excel' joins 'Excel'. Admin access is the HR module ('learning' in `Module::Hr->routeGroups()`).

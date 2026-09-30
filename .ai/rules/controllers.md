@@ -3,6 +3,7 @@ paths:
   - 'app/Http/Controllers/**/Attendance*.php'
   - 'app/Http/Controllers/**'
   - app/Http/Controllers/TimeClockController.php
+  - 'app/Http/Controllers/**/LearningMaterial*.php'
 ---
 
 # Controllers
@@ -37,3 +38,6 @@ The time clock card swaps its buttons the moment a punch lands, so the second cl
 TimeClockController ignores any punch within REPEAT_WINDOW_SECONDS (60) of the shift's last punch (`TimeEntry::lastPunchAt()`), or of the user's last punch-out for punch-in, and flashes an info toast rather than an error. Every action runs inside `oneAtATime()`, which locks the user row, because both clicks of a double-click reach the server together and would otherwise each read the shift before the other writes it.
 
 TimeClockCard and TimeClockToggle punch through `usePunch()`, which disables the buttons (with a spinner) while a punch is in flight and for 1.5s after it lands — disabling only in flight is not enough, since a fast response is back before the second click arrives. The client lock is for the person clicking; the server guard is the one that holds (mobile shell, slow taps, two tabs). Keep both, and give any new punch action the same repeat check.
+
+## Learning files: inline only for PDF/images, downloads allowed
+Unlike Company Policies, learning files are meant to be downloaded. `LearningMaterialController::file()` serves inline only when `previewKind()` is pdf or image (SVG excluded), always with nosniff; everything else is forced to download. Uploads are capped at 20 MB (`LearningFileRules`) because production `upload_max_filesize` is 24M; larger content goes on a OneDrive/Google Drive link — the form and the error message both say so.
