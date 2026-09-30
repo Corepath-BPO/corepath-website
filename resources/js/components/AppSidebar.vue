@@ -107,6 +107,7 @@ import * as cashAdvanceApprovals from '@/routes/cash-advances/approvals';
 import * as companyPolicies from '@/routes/company-policies';
 import * as disciplinaryRecords from '@/routes/disciplinary-records';
 import * as kpiReviews from '@/routes/kpi-reviews';
+import * as learning from '@/routes/learning';
 import * as leaveApprovals from '@/routes/leave-approvals';
 import * as leaves from '@/routes/leaves';
 import * as overtime from '@/routes/overtime';
@@ -368,6 +369,11 @@ const personalNavGroups = computed<{ label: string; items: NavItem[] }[]>(
                         title: 'Company Policies',
                         href: companyPolicies.index(),
                         icon: ScrollText,
+                    },
+                    {
+                        title: 'Learning & Development',
+                        href: learning.index(),
+                        icon: GraduationCap,
                     },
                 ],
             },
