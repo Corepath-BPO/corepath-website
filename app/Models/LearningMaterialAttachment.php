@@ -19,6 +19,9 @@ use Illuminate\Support\Facades\Storage;
 ])]
 class LearningMaterialAttachment extends Model
 {
+    /** @var list<string> */
+    private const INLINE_TYPES = ['application/pdf', 'image/png', 'image/jpeg', 'image/webp'];
+
     /** @use HasFactory<LearningMaterialAttachmentFactory> */
     use HasFactory;
 
@@ -47,11 +50,21 @@ class LearningMaterialAttachment extends Model
      */
     public function previewKind(): string
     {
-        return match (true) {
-            $this->mime_type === 'application/pdf' => 'pdf',
-            str_starts_with((string) $this->mime_type, 'image/') && $this->mime_type !== 'image/svg+xml' => 'image',
-            default => 'none',
+        return match ($this->inlineType()) {
+            'application/pdf' => 'pdf',
+            null => 'none',
+            default => 'image',
         };
+    }
+
+    /**
+     * The Content-Type an inline response is sent with: an exact match from a
+     * fixed list, never the stored string itself, so nothing that merely
+     * starts with "image/" can reach the browser as something that runs.
+     */
+    public function inlineType(): ?string
+    {
+        return in_array($this->mime_type, self::INLINE_TYPES, true) ? $this->mime_type : null;
     }
 
     /**

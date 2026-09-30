@@ -64,7 +64,19 @@ test('only pdfs and images have an inline preview', function (string $mime, stri
     ['image/png', 'image'],
     ['video/mp4', 'none'],
     ['application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'none'],
+    ['image/svg+xml', 'none'],
+    ['image/svg+xml;x', 'none'],
+    ['image/x-icon', 'none'],
 ]);
+
+test('the stored type is the one read from the file, not the one the browser claimed', function () {
+    Storage::fake('local');
+    $material = LearningMaterial::factory()->create();
+    $png = UploadedFile::fake()->image('chart.png');
+    $disguised = new UploadedFile($png->getPathname(), 'chart.png', 'image/svg+xml', null, true);
+
+    expect($material->attachUpload($disguised)->mime_type)->toBe('image/png');
+});
 
 test('a link names the site it goes to', function () {
     $link = LearningMaterialLink::factory()->make(['url' => 'https://www.youtube.com/watch?v=abc']);

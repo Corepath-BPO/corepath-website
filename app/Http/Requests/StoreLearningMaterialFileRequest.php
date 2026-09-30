@@ -20,8 +20,8 @@ class StoreLearningMaterialFileRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'files' => ['required', 'array', 'max:10'],
-            'files.*' => LearningFileRules::FILE,
+            'files' => ['required', 'array', 'max:9'],
+            'files.*' => ['file', 'max:20480', LearningFileRules::MIMES],
         ];
     }
 

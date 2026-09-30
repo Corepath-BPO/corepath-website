@@ -229,3 +229,13 @@ test('deleting a material deletes its files', function () {
     expect(LearningMaterial::count())->toBe(0);
     Storage::disk('local')->assertMissing($attachment->file_path);
 });
+
+test('the editor is told exactly when the material was saved, so it reloads after every save', function () {
+    $material = LearningMaterial::factory()->create();
+    $material->forceFill(['updated_at' => '2026-10-01 09:30:15'])->saveQuietly();
+
+    $this->actingAs(learningAdmin())
+        ->get(route('admin.learning.edit', $material))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('material.saved_at', $material->fresh()->updated_at->toISOString()));
+});

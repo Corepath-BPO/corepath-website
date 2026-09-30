@@ -23,6 +23,8 @@ export type LearningMaterialFormData = {
     body: string;
     is_published: boolean;
     updated_at: string | null;
+    /** Exact save time; the edit page remounts the form when it changes. */
+    saved_at: string | null;
     attachments: LearningFile[];
     links: LearningLink[];
 };

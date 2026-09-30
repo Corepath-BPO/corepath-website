@@ -105,7 +105,7 @@ class LearningMaterialController extends Controller
         return Storage::disk('local')->response(
             $attachment->file_path,
             $attachment->original_name,
-            ['Content-Type' => $attachment->mime_type, ...$headers],
+            ['Content-Type' => $attachment->inlineType(), ...$headers],
         );
     }
 }

@@ -11,8 +11,12 @@ namespace App\Support;
  */
 final class LearningFileRules
 {
-    /** @var list<string> */
-    public const FILE = ['file', 'max:20480', 'mimes:pdf,doc,docx,xls,xlsx,ppt,pptx,png,jpg,jpeg,webp,mp4'];
+    /**
+     * The types a material's file may be. The size cap stays written out in
+     * each request's rules, where tests/Feature/UploadLimitsTest can read it
+     * and check it against the server's upload limits.
+     */
+    public const MIMES = 'mimes:pdf,doc,docx,xls,xlsx,ppt,pptx,png,jpg,jpeg,webp,mp4';
 
     /**
      * @return array<string, string>

@@ -92,6 +92,9 @@ class LearningMaterialController extends Controller
                 'body' => $learningMaterial->body ?? '',
                 'is_published' => $learningMaterial->is_published,
                 'updated_at' => $learningMaterial->updated_at?->diffForHumans(),
+                // Exact, for the page to remount the form on: "1 second ago"
+                // reads the same after every save.
+                'saved_at' => $learningMaterial->updated_at?->toISOString(),
                 'attachments' => $learningMaterial->attachments
                     ->map(fn (LearningMaterialAttachment $attachment): array => [
                         'id' => $attachment->id,

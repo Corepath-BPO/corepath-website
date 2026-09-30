@@ -146,8 +146,14 @@ async function removeFile(id: number, name: string): Promise<void> {
     });
 
     if (ok) {
+        removalError.value = null;
         router.delete(destroyFile.url([props.material.slug, id]), {
             preserveScroll: true,
+            // Refused when it is the material's only content; the reason
+            // arrives on the page errors, which neither form sees.
+            onError: (errors) => {
+                removalError.value = errors.file ?? null;
+            },
         });
     }
 }
@@ -172,12 +178,16 @@ function moveLink(index: number, direction: -1 | 1): void {
     form.links = links;
 }
 
+/** Why the last removal was refused, if it was. */
+const removalError = ref<string | null>(null);
+
 /** Errors for the files, whichever request they came back on. */
-const fileErrors = computed(() =>
-    Object.entries({ ...form.errors, ...filesForm.errors })
+const fileErrors = computed(() => [
+    ...Object.entries({ ...form.errors, ...filesForm.errors })
         .filter(([key]) => key.startsWith('files') || key === 'file')
         .map(([, message]) => message),
-);
+    ...(removalError.value ? [removalError.value] : []),
+]);
 
 async function remove(): Promise<void> {
     if (!props.material) {

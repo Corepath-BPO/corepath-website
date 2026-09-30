@@ -25,7 +25,7 @@ defineOptions({
 
     <div class="flex flex-1 flex-col gap-6 p-4">
         <LearningMaterialForm
-            :key="props.material.updated_at ?? props.material.id"
+            :key="props.material.saved_at ?? props.material.id"
             :material="props.material"
             :categories="categories"
         />

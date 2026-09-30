@@ -96,7 +96,9 @@ class LearningMaterial extends Model
         return $this->attachments()->create([
             'file_path' => $file->store('learning-materials', 'local'),
             'original_name' => $file->getClientOriginalName(),
-            'mime_type' => $file->getClientMimeType(),
+            // Read from the bytes, not the browser's claim, which the uploader
+            // controls and which decides whether the file is shown inline.
+            'mime_type' => $file->getMimeType(),
             'size' => $file->getSize(),
             'sort_order' => (int) $this->attachments()->max('sort_order') + 1,
         ]);

@@ -85,3 +85,30 @@ test('a draft file, or a file asked for through another material, is not found',
     $this->get(route('learning.files.show', [$draft, $draftFile]))->assertNotFound();
     $this->get(route('learning.files.show', [$published, $draftFile]))->assertNotFound();
 });
+
+test('an image is served inline under its own fixed type', function () {
+    Storage::fake('local');
+    $material = LearningMaterial::factory()->create();
+    $attachment = $material->attachUpload(UploadedFile::fake()->image('chart.png'));
+    $attachment->update(['mime_type' => 'image/png']);
+
+    $response = $this->actingAs(User::factory()->staff()->create())
+        ->get(route('learning.files.show', [$material, $attachment]))
+        ->assertOk();
+
+    expect($response->headers->get('content-type'))->toBe('image/png')
+        ->and($response->headers->get('content-disposition'))->toStartWith('inline');
+});
+
+test('a file stored with a disguised svg type is only ever downloaded', function () {
+    Storage::fake('local');
+    $material = LearningMaterial::factory()->create();
+    $attachment = $material->attachUpload(UploadedFile::fake()->create('trap.pdf', 10, 'application/pdf'));
+    $attachment->update(['mime_type' => 'image/svg+xml;x']);
+
+    $response = $this->actingAs(User::factory()->staff()->create())
+        ->get(route('learning.files.show', [$material, $attachment]))
+        ->assertOk();
+
+    expect($response->headers->get('content-disposition'))->toStartWith('attachment');
+});
