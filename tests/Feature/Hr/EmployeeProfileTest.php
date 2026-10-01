@@ -5,6 +5,7 @@ use App\Enums\EducationLevel;
 use App\Models\Award;
 use App\Models\CompanyProfile;
 use App\Models\Employee;
+use App\Models\User;
 use App\Support\EmployeeProfile;
 
 it('builds an empty profile for a brand-new employee without failing', function (): void {
@@ -74,4 +75,92 @@ it('collects academic honors and the company core values', function (): void {
 
     expect($profile['core_values'])->toBe('<p>Integrity</p>')
         ->and($profile['honors'][0]['honors'])->toBe('Cum Laude');
+});
+
+function profilePayload(array $overrides = []): array
+{
+    return array_merge([
+        'about_me' => 'Numbers person.',
+        'personal_quote' => 'Keep it simple.',
+        'interests' => ['Travel'],
+        'skills' => [],
+    ], $overrides);
+}
+
+it('lets an owner with a locked 201 file update their profile', function (): void {
+    $employee = Employee::factory()->certified()->create();
+    $skill = $employee->skills()->create(['value' => 'Excel']);
+
+    $this->actingAs($employee->user)
+        ->put(route('my.profile.update'), profilePayload(['skills' => [['id' => $skill->id, 'level' => 4]]]))
+        ->assertRedirect()
+        ->assertSessionHasNoErrors();
+
+    expect($employee->fresh()->about_me)->toBe('Numbers person.')
+        ->and($skill->fresh()->level)->toBe(4)
+        ->and($skill->fresh()->value)->toBe('Excel');
+});
+
+it('lets an admin update any employee profile', function (): void {
+    $employee = Employee::factory()->create();
+    $admin = User::factory()->create(['is_admin' => true]);
+
+    $this->actingAs($admin)
+        ->put(route('admin.staff.profile.update', $employee), profilePayload())
+        ->assertRedirect();
+
+    expect($employee->fresh()->personal_quote)->toBe('Keep it simple.');
+});
+
+it('forbids a stranger from updating another profile', function (): void {
+    $employee = Employee::factory()->create();
+    $stranger = User::factory()->staff()->create();
+
+    $this->actingAs($stranger)
+        ->put(route('admin.staff.profile.update', $employee), profilePayload())
+        ->assertForbidden();
+});
+
+it('refuses to rate a skill that belongs to someone else', function (): void {
+    $employee = Employee::factory()->create();
+    $other = Employee::factory()->create();
+    $foreignSkill = $other->skills()->create(['value' => 'Welding']);
+
+    $this->actingAs($employee->user)
+        ->put(route('my.profile.update'), profilePayload(['skills' => [['id' => $foreignSkill->id, 'level' => 5]]]))
+        ->assertSessionHasErrors(['skills.0.id']);
+
+    expect($foreignSkill->fresh()->level)->toBeNull();
+});
+
+it('validates profile field limits', function (array $overrides, string $field): void {
+    $employee = Employee::factory()->create();
+
+    $this->actingAs($employee->user)
+        ->put(route('my.profile.update'), profilePayload($overrides))
+        ->assertSessionHasErrors([$field]);
+})->with([
+    'about me too long' => [['about_me' => str_repeat('a', 2001)], 'about_me'],
+    'quote too long' => [['personal_quote' => str_repeat('a', 256)], 'personal_quote'],
+    'too many interests' => [['interests' => array_map(fn (int $i): string => "Interest {$i}", range(1, 11))], 'interests'],
+    'interest too long' => [['interests' => [str_repeat('a', 41)]], 'interests.0'],
+]);
+
+it('rejects a skill level outside 1 to 5', function (): void {
+    $employee = Employee::factory()->create();
+    $skill = $employee->skills()->create(['value' => 'Excel']);
+
+    $this->actingAs($employee->user)
+        ->put(route('my.profile.update'), profilePayload(['skills' => [['id' => $skill->id, 'level' => 6]]]))
+        ->assertSessionHasErrors(['skills.0.level']);
+});
+
+it('tidies interests: trims, drops blanks and repeats', function (): void {
+    $employee = Employee::factory()->create();
+
+    $this->actingAs($employee->user)
+        ->put(route('my.profile.update'), profilePayload(['interests' => ['', ' Travel ', 'travel']]))
+        ->assertSessionHasNoErrors();
+
+    expect($employee->fresh()->interests)->toBe(['Travel']);
 });
