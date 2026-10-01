@@ -451,19 +451,6 @@ class StaffController extends Controller
         return back();
     }
 
-    public function pdf(Employee $employee): HttpResponse
-    {
-        $employee->load(['user:id,name,email,photo_path,created_at', 'department:id,name', 'position:id,title', 'pds:id,employee_id,surname,first_name,middle_name,name_extension']);
-
-        $pdf = Pdf::loadView('reports/staff', [
-            'employee' => $employee,
-            'logo' => $this->brandLogo(),
-            'photo' => $this->employeePhoto($employee),
-        ])->setPaper('a4');
-
-        return $pdf->stream('Employee-'.Str::slug($employee->displayName()).'.pdf');
-    }
-
     public function pds201Pdf(Employee $employee): HttpResponse
     {
         return Employee201Pdf::stream($employee);
@@ -489,19 +476,6 @@ class StaffController extends Controller
         $path = public_path('logo.png');
 
         return is_file($path) ? 'data:image/png;base64,'.base64_encode((string) file_get_contents($path)) : null;
-    }
-
-    private function employeePhoto(Employee $employee): ?string
-    {
-        $photoPath = $employee->user->photo_path;
-
-        if ($photoPath === null) {
-            return null;
-        }
-
-        $absolute = public_path(ltrim($photoPath, '/'));
-
-        return is_file($absolute) ? 'data:image/png;base64,'.base64_encode((string) file_get_contents($absolute)) : null;
     }
 
     public function store(StoreStaffRequest $request): RedirectResponse

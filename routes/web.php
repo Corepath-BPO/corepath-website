@@ -330,6 +330,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('my/201-file', [My201FileController::class, 'show'])->name('my.pds.show');
         Route::get('my/201-file/pdf', [My201FileController::class, 'pdf'])->name('my.pds.pdf');
         Route::put('my/201-file/profile', [EmployeeProfileController::class, 'updateOwn'])->name('my.profile.update');
+        Route::get('my/201-file/profile-pdf', [EmployeeProfileController::class, 'pdfOwn'])->name('my.profile.pdf');
         Route::post('my/201-file/submit', [My201FileController::class, 'submit'])->name('my.pds.submit');
         Route::post('my/201-file/change-requests', [EmployeeChangeRequestController::class, 'store'])->name('my.change-requests.store');
         Route::put('my/201-file/personal', [EmployeePdsController::class, 'update'])->name('my.pds.update');
@@ -550,7 +551,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
             Route::get('staff', [StaffController::class, 'index'])->name('staff.index');
             Route::get('staff/{employee}', [StaffController::class, 'show'])->name('staff.show');
-            Route::get('staff/{employee}/pdf', [StaffController::class, 'pdf'])->name('staff.pdf');
+            Route::get('staff/{employee}/pdf', [EmployeeProfileController::class, 'pdf'])->name('staff.pdf');
             Route::get('staff/{employee}/201-pdf', [StaffController::class, 'pds201Pdf'])->name('staff.pds.pdf');
             Route::get('staff/{employee}/attendance-pdf', [StaffController::class, 'attendancePdf'])->name('staff.attendance-pdf');
             Route::post('staff', [StaffController::class, 'store'])->name('staff.store');

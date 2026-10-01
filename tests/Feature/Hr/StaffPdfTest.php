@@ -53,7 +53,7 @@ test('staff pdfs are named by the uppercase legal name', function () {
     $employee->pds()->create(['surname' => 'Dela Cruz', 'first_name' => 'Juan', 'middle_name' => 'Santos', 'name_extension' => 'Jr']);
 
     $profile = $this->actingAs($admin)->get(route('admin.staff.pdf', $employee))->assertOk();
-    expect($profile->headers->get('content-disposition'))->toContain('Employee-dela-cruz-juan-santos-jr.pdf');
+    expect($profile->headers->get('content-disposition'))->toContain('Employee-Profile-dela-cruz-juan-santos-jr.pdf');
 
     $timesheet = $this->get(route('admin.staff.attendance-pdf', $employee))->assertOk();
     expect($timesheet->headers->get('content-disposition'))->toContain('Timesheet-dela-cruz-juan-santos-jr.pdf');
