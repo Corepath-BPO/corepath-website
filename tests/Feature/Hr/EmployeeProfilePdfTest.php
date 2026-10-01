@@ -5,6 +5,7 @@ use App\Models\Award;
 use App\Models\Employee;
 use App\Models\User;
 use App\Support\EmployeeProfile;
+use Illuminate\Support\Facades\Storage;
 
 it('streams the profile pdf for the owner', function (): void {
     $employee = Employee::factory()->create();
@@ -88,4 +89,27 @@ it('prints the employment status on page one even without a position', function 
     ])->render();
 
     expect($html)->toContain('Terminated - End of Contract');
+});
+
+it('embeds the staff photo, stored as webp on the public disk, in the pdf', function (): void {
+    $relative = 'staff-photos/profile-pdf-test-'.uniqid().'.webp';
+    $image = imagecreatetruecolor(40, 40);
+    ob_start();
+    imagewebp($image);
+    Storage::disk('public')->put($relative, (string) ob_get_clean());
+
+    try {
+        $withPhotoEmployee = Employee::factory()->create();
+        $withPhotoEmployee->user->update(['photo_path' => '/storage/'.$relative]);
+        $withoutPhotoEmployee = Employee::factory()->create();
+
+        $withPhoto = $this->actingAs($withPhotoEmployee->user)->get(route('my.profile.pdf'))->getContent();
+        $withoutPhoto = $this->actingAs($withoutPhotoEmployee->user)->get(route('my.profile.pdf'))->getContent();
+
+        // The logo is the one image both share; the photo adds a second.
+        expect(substr_count($withPhoto, '/Subtype /Image'))
+            ->toBeGreaterThan(substr_count($withoutPhoto, '/Subtype /Image'));
+    } finally {
+        Storage::disk('public')->delete($relative);
+    }
 });

@@ -197,3 +197,11 @@ it('gives HR the profile on the staff page with every award', function (): void 
             ->where('profileEndpoints.pdf', route('admin.staff.pdf', $employee, absolute: false))
         );
 });
+
+it('rejects a non-text interest as a validation error, not a crash', function (): void {
+    $employee = Employee::factory()->create();
+
+    $this->actingAs($employee->user)
+        ->put(route('my.profile.update'), profilePayload(['interests' => [['nested']]]))
+        ->assertSessionHasErrors(['interests.0']);
+});

@@ -32,7 +32,14 @@ class UpdateEmployeeProfileRequest extends FormRequest
      */
     protected function prepareForValidation(): void
     {
-        $interests = collect($this->input('interests', []))
+        $interests = $this->input('interests', []);
+
+        // Anything but a list of scalars is left as sent for the rules to reject.
+        if (! is_array($interests) || collect($interests)->contains(fn (mixed $interest): bool => ! is_scalar($interest) && $interest !== null)) {
+            return;
+        }
+
+        $interests = collect($interests)
             ->map(fn (mixed $interest): string => trim((string) $interest))
             ->filter(fn (string $interest): bool => $interest !== '')
             ->unique(fn (string $interest): string => mb_strtolower($interest))

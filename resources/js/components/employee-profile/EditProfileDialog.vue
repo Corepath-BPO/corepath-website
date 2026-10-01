@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useForm } from '@inertiajs/vue3';
 import { X } from 'lucide-vue-next';
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 import InputError from '@/components/InputError.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -39,6 +39,17 @@ const form = useForm({
 });
 
 const newInterest = ref('');
+
+/**
+ * Skill errors arrive keyed per row ("skills.0.id"), e.g. when a skill was
+ * removed from the Information Sheet while this dialog was open. Shown once
+ * under the list rather than silently keeping the dialog open.
+ */
+const skillsError = computed(() =>
+    Object.entries(form.errors).find(([key]) => key.startsWith('skills'))
+        ? 'A skill changed since this was opened. Close and reopen to refresh.'
+        : undefined,
+);
 
 function addInterest(): void {
     const value = newInterest.value.trim();
@@ -189,6 +200,7 @@ function submit(): void {
                             </Button>
                         </div>
                     </div>
+                    <InputError :message="skillsError" />
                 </div>
 
                 <DialogFooter>
