@@ -43,6 +43,7 @@ class EmployeeProfile
                 'department' => $employee->department?->name,
                 'employee_number' => $employee->employee_number,
                 'hire_date' => $employee->hire_date?->toFormattedDateString(),
+                'employment_status' => $employee->employment_status->label(),
                 'reports_to' => $employee->supervisor?->name,
                 'email' => $employee->user?->email,
                 'phone' => $employee->phone ?? $employee->pds?->mobile,

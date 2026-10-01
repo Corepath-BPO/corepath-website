@@ -96,6 +96,7 @@
             <tr><td class="k">Employee ID</td><td>{{ $identity['employee_number'] ?? '—' }}</td><td class="k">Date Hired</td><td>{{ $identity['hire_date'] ?? '—' }}</td></tr>
             <tr><td class="k">Department</td><td>{{ $identity['department'] ?? '—' }}</td><td class="k">Reports To</td><td>{{ $identity['reports_to'] ?? '—' }}</td></tr>
             <tr><td class="k">Birthdate</td><td>{{ $identity['birthdate'] ?? '—' }}</td><td class="k">Civil Status</td><td>{{ $identity['civil_status'] ?? '—' }}</td></tr>
+            <tr><td class="k">Status</td><td colspan="3">{{ $identity['employment_status'] }}</td></tr>
         </table>
 
         @if ($profile['personal_quote'])

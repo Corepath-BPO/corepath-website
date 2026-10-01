@@ -7,6 +7,7 @@ use App\Models\CompanyProfile;
 use App\Models\Employee;
 use App\Models\User;
 use App\Support\EmployeeProfile;
+use Inertia\Testing\AssertableInertia as Assert;
 
 it('builds an empty profile for a brand-new employee without failing', function (): void {
     $employee = Employee::factory()->create();
@@ -163,4 +164,36 @@ it('tidies interests: trims, drops blanks and repeats', function (): void {
         ->assertSessionHasNoErrors();
 
     expect($employee->fresh()->interests)->toBe(['Travel']);
+});
+
+it('gives the employee their profile on the 201 page, published awards only', function (): void {
+    $employee = Employee::factory()->create();
+    Award::factory()->for($employee)->create(['is_published' => false]);
+
+    $this->actingAs($employee->user)
+        ->get(route('my.pds.show'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('employee-201/Show')
+            ->has('profile.identity')
+            ->has('profile.awards', 0)
+            ->where('canEditProfile', true)
+            ->where('profileEndpoints.update', route('my.profile.update', absolute: false))
+            ->where('profileEndpoints.pdf', route('my.profile.pdf', absolute: false))
+        );
+});
+
+it('gives HR the profile on the staff page with every award', function (): void {
+    $employee = Employee::factory()->create();
+    Award::factory()->for($employee)->create(['is_published' => false]);
+    $admin = User::factory()->create(['is_admin' => true]);
+
+    $this->actingAs($admin)
+        ->get(route('admin.staff.show', $employee))
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('admin/staff/Show')
+            ->has('profile.awards', 1)
+            ->where('canEditProfile', true)
+            ->where('profileEndpoints.update', route('admin.staff.profile.update', $employee, absolute: false))
+            ->where('profileEndpoints.pdf', route('admin.staff.pdf', $employee, absolute: false))
+        );
 });

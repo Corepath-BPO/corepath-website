@@ -39,6 +39,7 @@ use App\Models\WorkShiftAssignment;
 use App\Notifications\StaffWelcomeNotification;
 use App\Support\Employee201Pdf;
 use App\Support\EmployeeFilePayload;
+use App\Support\EmployeeProfile;
 use App\Support\ImageStorage;
 use App\Support\KpiPayload;
 use App\Support\LeaveAccrual;
@@ -329,6 +330,13 @@ class StaffController extends Controller
                     'reviewed_by' => $assetRequest->reviewedBy?->name,
                     'decision_reason' => $assetRequest->decision_reason,
                 ]),
+            // HR sees every award, unpublished ones flagged.
+            'profile' => EmployeeProfile::for($employee, true),
+            'canEditProfile' => $request->user()->can('updateProfile', $employee),
+            'profileEndpoints' => [
+                'update' => route('admin.staff.profile.update', $employee, absolute: false),
+                'pdf' => route('admin.staff.pdf', $employee, absolute: false),
+            ],
             // Internal-only recognitions included: HR is looking at the person,
             // not at the public wall.
             'awards' => $employee->awards()

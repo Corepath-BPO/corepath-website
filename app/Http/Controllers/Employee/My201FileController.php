@@ -8,6 +8,7 @@ use App\Models\EmployeeSalary;
 use App\Support\Declaration;
 use App\Support\Employee201Pdf;
 use App\Support\EmployeeFilePayload;
+use App\Support\EmployeeProfile;
 use App\Support\EvaluationPayload;
 use App\Support\KpiPayload;
 use App\Support\KpiReviewPayload;
@@ -45,6 +46,14 @@ class My201FileController extends Controller
                 ['label' => 'Department', 'value' => $employee->department?->name],
                 ['label' => 'Hire Date', 'value' => $employee->hire_date?->toFormattedDateString()],
                 ['label' => 'Phone', 'value' => $employee->phone],
+            ],
+            // The designed summary of the same file. Published awards only:
+            // unpublished ones are HR's working notes, not yet given out.
+            'profile' => EmployeeProfile::for($employee, false),
+            'canEditProfile' => $request->user()->can('updateProfile', $employee),
+            'profileEndpoints' => [
+                'update' => route('my.profile.update', absolute: false),
+                'pdf' => route('my.profile.pdf', absolute: false),
             ],
             'jobDescription' => $employee->job_description ?? [],
             // What they are measured on, read from their position. Written by

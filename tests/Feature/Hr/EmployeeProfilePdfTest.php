@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\EmploymentStatus;
 use App\Models\Award;
 use App\Models\Employee;
 use App\Models\User;
@@ -72,4 +73,19 @@ it('escapes self-description text in the profile view', function (): void {
     ])->render();
 
     expect($html)->not->toContain('<script>alert(1)</script>');
+});
+
+it('prints the employment status on page one even without a position', function (): void {
+    $employee = Employee::factory()->create([
+        'position_id' => null,
+        'employment_status' => EmploymentStatus::EndOfContract,
+    ]);
+
+    $html = view('reports.profile', [
+        'profile' => EmployeeProfile::for($employee, true),
+        'logo' => null,
+        'photo' => null,
+    ])->render();
+
+    expect($html)->toContain('Terminated - End of Contract');
 });

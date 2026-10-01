@@ -9,6 +9,7 @@ use App\Models\EmployeeDocument;
 use App\Models\Position;
 use App\Models\User;
 use App\Notifications\StaffWelcomeNotification;
+use App\Support\EmployeeProfile;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
@@ -238,8 +239,8 @@ test('the staff print names which kind of termination ended the employment', fun
         'employment_status' => EmploymentStatus::EndOfContract,
     ]);
 
-    $html = view('reports/staff', [
-        'employee' => $employee->load(['user', 'department', 'position']),
+    $html = view('reports.profile', [
+        'profile' => EmployeeProfile::for($employee, true),
         'logo' => null,
         'photo' => null,
     ])->render();
@@ -251,13 +252,13 @@ test('the staff print heads the page with the uppercase legal name', function ()
     $employee = Employee::factory()->create();
     $employee->pds()->create(['surname' => 'Dela Cruz', 'first_name' => 'Juan', 'middle_name' => 'Santos', 'name_extension' => 'Jr']);
 
-    $html = view('reports/staff', [
-        'employee' => $employee->load(['user', 'department', 'position', 'pds']),
+    $html = view('reports.profile', [
+        'profile' => EmployeeProfile::for($employee, true),
         'logo' => null,
         'photo' => null,
     ])->render();
 
-    expect($html)->toContain('<div class="name">DELA CRUZ, JUAN SANTOS JR</div>');
+    expect($html)->toContain('<h1>DELA CRUZ, JUAN SANTOS JR</h1>');
 });
 
 /**
