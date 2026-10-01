@@ -162,19 +162,6 @@ const joined = (parts: Array<string | number | null>): string =>
                     No education recorded yet.
                 </p>
             </section>
-
-            <section v-if="profile.core_values">
-                <h3
-                    class="mb-3 border-b border-white/15 pb-1.5 text-xs font-bold tracking-wider text-white uppercase"
-                >
-                    Core Values
-                </h3>
-                <!-- Sanitized on save by CompanyProfileController (Purify). -->
-                <div
-                    class="rich-text rich-text-on-dark text-sm"
-                    v-html="profile.core_values"
-                />
-            </section>
         </aside>
 
         <div class="flex min-w-0 flex-col gap-6 p-5 sm:p-7">

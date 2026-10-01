@@ -61,7 +61,7 @@ it('includes unpublished awards, flagged, for HR', function (): void {
         ->and($awards->where('is_published', false))->toHaveCount(1);
 });
 
-it('collects academic honors and the company core values', function (): void {
+it('collects academic honors and leaves out the company core values', function (): void {
     CompanyProfile::current()->update(['core_values' => '<p>Integrity</p>']);
     $employee = Employee::factory()->create();
     $employee->educations()->create([
@@ -71,7 +71,7 @@ it('collects academic honors and the company core values', function (): void {
 
     $profile = EmployeeProfile::for($employee);
 
-    expect($profile['core_values'])->toBe('<p>Integrity</p>')
+    expect($profile)->not->toHaveKey('core_values')
         ->and($profile['honors'][0]['honors'])->toBe('Cum Laude');
 });
 

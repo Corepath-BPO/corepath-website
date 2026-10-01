@@ -20,8 +20,6 @@ export type EmployeeProfileData = {
     government_ids: ProfileField[];
     /** Skill names, in the Information Sheet's order. */
     skills: string[];
-    /** Company-wide, sanitized HTML. Null when HR has not written any. */
-    core_values: string | null;
     educations: {
         id: number;
         level: string | null;

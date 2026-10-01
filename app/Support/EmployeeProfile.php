@@ -3,7 +3,6 @@
 namespace App\Support;
 
 use App\Models\Award;
-use App\Models\CompanyProfile;
 use App\Models\Employee;
 use App\Models\EmployeeEducation;
 use App\Models\EmployeeEligibility;
@@ -13,8 +12,8 @@ use App\Models\EmployeeWorkExperience;
 use Carbon\CarbonInterface;
 
 /**
- * HR's summary of one staff member, built only from data the 201 File and
- * the company profile already hold. The Profile tab and the five-page PDF
+ * HR's summary of one staff member, built only from data the 201 File
+ * already holds. The Profile tab and the five-page PDF
  * both read this, so the two can never disagree.
  */
 class EmployeeProfile
@@ -32,8 +31,6 @@ class EmployeeProfile
         // Every award, unpublished ones included: HR is looking at the
         // person, not at the public wall.
         $awards = $employee->awards()->get();
-
-        $coreValues = CompanyProfile::current()->core_values;
 
         return [
             'identity' => [
@@ -67,7 +64,6 @@ class EmployeeProfile
                 ->map(fn (EmployeeSkill $skill): string => $skill->value)
                 ->values()
                 ->all(),
-            'core_values' => trim(strip_tags((string) $coreValues)) === '' ? null : $coreValues,
             'educations' => $employee->educations->map(fn (EmployeeEducation $education): array => [
                 'id' => $education->id,
                 'level' => $education->level?->label(),

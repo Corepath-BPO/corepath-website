@@ -2,6 +2,7 @@
 
 use App\Enums\EmploymentStatus;
 use App\Models\Award;
+use App\Models\CompanyProfile;
 use App\Models\Employee;
 use App\Models\User;
 use App\Support\EmployeeProfile;
@@ -103,4 +104,11 @@ it('prints no company logo', function (): void {
 
     // No photo either, so the PDF should hold no images at all.
     expect(substr_count($pdf, '/Subtype /Image'))->toBe(0);
+});
+
+it('prints no company core values', function (): void {
+    CompanyProfile::current()->update(['core_values' => '<p>Ownership values</p>']);
+
+    expect(profileHtml(Employee::factory()->create()))->not->toContain('Ownership values')
+        ->and(profileHtml(Employee::factory()->create()))->not->toContain('Core Values');
 });

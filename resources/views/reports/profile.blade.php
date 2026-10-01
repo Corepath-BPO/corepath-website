@@ -24,9 +24,6 @@
     .side-row { margin-bottom: 7px; word-wrap: break-word; }
     .side-label { color: #a5d977; font-size: 8px; text-transform: uppercase; }
     .chip { display: inline-block; background: #1e3a5f; color: #fff; border-radius: 8px; padding: 2px 7px; margin: 0 3px 4px 0; font-size: 9px; }
-    .core-values { color: #e5edf7; font-size: 9px; }
-    .core-values p, .core-values ul, .core-values ol { margin: 0 0 4px; }
-    .core-values ul, .core-values ol { padding-left: 14px; }
     .main { margin-left: 246px; margin-right: 36px; }
     .page { page-break-after: always; }
     .page-last { page-break-after: auto; }
@@ -66,11 +63,6 @@
         @foreach ($profile['skills'] as $skill)<span class="chip">{{ $skill }}</span>@endforeach
     @endif
 
-    @if ($profile['core_values'])
-        <div class="side-h">Core Values</div>
-        {{-- Sanitized on save by CompanyProfileController (Purify). --}}
-        <div class="core-values">{!! $profile['core_values'] !!}</div>
-    @endif
 </div>
 
 <div class="footer">{{ config('app.name') }} · Employee Profile · Generated {{ now()->format('M d, Y') }}</div>
