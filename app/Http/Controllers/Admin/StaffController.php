@@ -45,6 +45,7 @@ use App\Support\KpiPayload;
 use App\Support\LeaveAccrual;
 use App\Support\LeaveCreditPayload;
 use App\Support\LeaveLedger;
+use App\Support\PublicImage;
 use App\Support\ShiftSchedule;
 use App\Support\Timesheet;
 use Barryvdh\DomPDF\Facade\Pdf;
@@ -330,13 +331,9 @@ class StaffController extends Controller
                     'reviewed_by' => $assetRequest->reviewedBy?->name,
                     'decision_reason' => $assetRequest->decision_reason,
                 ]),
-            // HR sees every award, unpublished ones flagged.
-            'profile' => EmployeeProfile::for($employee, true),
-            'canEditProfile' => $request->user()->can('updateProfile', $employee),
-            'profileEndpoints' => [
-                'update' => route('admin.staff.profile.update', $employee, absolute: false),
-                'pdf' => route('admin.staff.pdf', $employee, absolute: false),
-            ],
+            // The Profile tab: a summary built from the 201 File, the same
+            // payload the profile PDF prints.
+            'profile' => EmployeeProfile::for($employee),
             // Internal-only recognitions included: HR is looking at the person,
             // not at the public wall.
             'awards' => $employee->awards()
@@ -457,6 +454,18 @@ class StaffController extends Controller
         $employee->update(['job_description' => $template]);
 
         return back();
+    }
+
+    /**
+     * The staff summary as a five-page PDF: personal details, education,
+     * work experience, trainings and certificates, achievements.
+     */
+    public function pdf(Employee $employee): HttpResponse
+    {
+        return Pdf::loadView('reports.profile', [
+            'profile' => EmployeeProfile::for($employee),
+            'photo' => PublicImage::dataUri($employee->user?->photo_path),
+        ])->setPaper('a4')->stream('Employee-Profile-'.Str::slug($employee->displayName()).'.pdf');
     }
 
     public function pds201Pdf(Employee $employee): HttpResponse

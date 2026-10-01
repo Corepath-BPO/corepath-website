@@ -1,4 +1,6 @@
-/** The employee profile as App\Support\EmployeeProfile builds it. */
+export type ProfileField = { label: string; value: string | null };
+
+/** HR's staff summary as App\Support\EmployeeProfile builds it. */
 export type EmployeeProfileData = {
     identity: {
         name: string;
@@ -12,14 +14,12 @@ export type EmployeeProfileData = {
         email: string | null;
         phone: string | null;
         address: string | null;
-        birthdate: string | null;
-        civil_status: string | null;
     };
-    about_me: string | null;
-    personal_quote: string | null;
-    interests: string[];
-    /** Level 1-5; null for a skill nobody has rated. */
-    skills: { id: number; name: string; level: number | null }[];
+    personal: ProfileField[];
+    emergency_contact: ProfileField[];
+    government_ids: ProfileField[];
+    /** Skill names, in the Information Sheet's order. */
+    skills: string[];
     /** Company-wide, sanitized HTML. Null when HR has not written any. */
     core_values: string | null;
     educations: {
@@ -55,7 +55,7 @@ export type EmployeeProfileData = {
         license_number: string | null;
         valid_until: string | null;
     }[];
-    /** Employees only ever receive published awards. */
+    /** Every award, unpublished ones included: this is HR's view. */
     awards: {
         id: number;
         title: string;
@@ -70,5 +70,3 @@ export type EmployeeProfileData = {
         year: string | null;
     }[];
 };
-
-export type EmployeeProfileEndpoints = { update: string; pdf: string };

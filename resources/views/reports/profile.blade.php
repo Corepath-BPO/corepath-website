@@ -16,7 +16,6 @@
     /* Fixed, so DomPDF repeats the sidebar on every page and the five pages read as one set. */
     /* DomPDF sizes boxes as content-box: 170px + 2 x 20px padding = 210px. Offsets bleed it over the page margins. */
     .sidebar { position: fixed; top: -32px; left: 0; bottom: -40px; width: 170px; background: {{ $navy }}; color: #e5edf7; padding: 28px 20px; }
-    .logo { max-width: 120px; max-height: 32px; display: block; margin: 0 auto 18px; }
     .photo { width: 130px; height: 130px; border-radius: 65px; border: 4px solid {{ $accent }}; display: block; margin: 0 auto 14px; }
     .photo-ph { width: 130px; height: 92px; padding-top: 38px; border-radius: 65px; background: {{ $accent }}; color: #fff; font-size: 44px; font-weight: bold; text-align: center; margin: 0 auto 14px; }
     .side-name { font-size: 13px; font-weight: bold; color: #fff; text-align: center; }
@@ -41,11 +40,6 @@
     .muted { color: #6b7280; }
     .kv td { padding: 3px 8px 3px 0; vertical-align: top; }
     .kv .k { color: #6b7280; width: 80px; }
-    .quote { font-size: 13px; color: {{ $navy }}; font-style: italic; border-left: 3px solid {{ $accent }}; padding-left: 10px; margin: 14px 0 4px; }
-    .skill td { padding: 3px 0; }
-    .dot { display: inline-block; width: 8px; height: 8px; border-radius: 4px; margin-left: 2px; }
-    .dot-on { background: {{ $accent }}; }
-    .dot-off { background: #d1d5db; }
     .empty { color: #9ca3af; font-style: italic; }
     .badge { font-size: 8px; background: #fde68a; color: #92400e; padding: 1px 5px; border-radius: 4px; font-weight: normal; }
     table { width: 100%; border-collapse: collapse; }
@@ -54,9 +48,6 @@
 </head>
 <body>
 <div class="sidebar">
-    @if ($logo)
-        <img class="logo" src="{{ $logo }}" alt="logo">
-    @endif
     @if ($photo)
         <img class="photo" src="{{ $photo }}" alt="photo">
     @else
@@ -70,9 +61,9 @@
         <div class="side-row"><div class="side-label">{{ $label }}</div>{{ $value ?? '—' }}</div>
     @endforeach
 
-    @if ($profile['interests'])
-        <div class="side-h">Interests</div>
-        @foreach ($profile['interests'] as $interest)<span class="chip">{{ $interest }}</span>@endforeach
+    @if ($profile['skills'])
+        <div class="side-h">Skills</div>
+        @foreach ($profile['skills'] as $skill)<span class="chip">{{ $skill }}</span>@endforeach
     @endif
 
     @if ($profile['core_values'])
@@ -95,34 +86,21 @@
         <table class="kv">
             <tr><td class="k">Employee ID</td><td>{{ $identity['employee_number'] ?? '—' }}</td><td class="k">Date Hired</td><td>{{ $identity['hire_date'] ?? '—' }}</td></tr>
             <tr><td class="k">Department</td><td>{{ $identity['department'] ?? '—' }}</td><td class="k">Reports To</td><td>{{ $identity['reports_to'] ?? '—' }}</td></tr>
-            <tr><td class="k">Birthdate</td><td>{{ $identity['birthdate'] ?? '—' }}</td><td class="k">Civil Status</td><td>{{ $identity['civil_status'] ?? '—' }}</td></tr>
             <tr><td class="k">Status</td><td colspan="3">{{ $identity['employment_status'] }}</td></tr>
         </table>
 
-        @if ($profile['personal_quote'])
-            <div class="quote">“{{ $profile['personal_quote'] }}”</div>
-        @endif
-
-        <h2>About Me</h2>
-        @if ($profile['about_me'])
-            <div>{!! nl2br(e($profile['about_me'])) !!}</div>
-        @else
-            <div class="empty">Not written yet.</div>
-        @endif
-
-        <h2>Skills</h2>
-        @forelse ($profile['skills'] as $skill)
-            <table class="skill"><tr>
-                <td>{{ $skill['name'] }}</td>
-                <td style="width:80px;text-align:right;">
-                    @if ($skill['level'])
-                        @for ($i = 1; $i <= 5; $i++)<span class="dot {{ $i <= $skill['level'] ? 'dot-on' : 'dot-off' }}"></span>@endfor
-                    @endif
-                </td>
-            </tr></table>
-        @empty
-            <div class="empty">No skills recorded yet.</div>
-        @endforelse
+        @foreach (['Personal Information' => $profile['personal'], 'Emergency Contact' => $profile['emergency_contact'], 'Government IDs' => $profile['government_ids']] as $heading => $rows)
+            <h2>{{ $heading }}</h2>
+            <table class="kv">
+                @foreach (array_chunk($rows, 2) as $pair)
+                    <tr>
+                        @foreach ($pair as $row)
+                            <td class="k">{{ $row['label'] }}</td><td>{{ $row['value'] ?? '—' }}</td>
+                        @endforeach
+                    </tr>
+                @endforeach
+            </table>
+        @endforeach
     </div>
 
     {{-- Page 2: Education --}}

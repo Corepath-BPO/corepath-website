@@ -7,17 +7,15 @@ use App\Models\User;
 use App\Support\EmployeeProfile;
 use Illuminate\Support\Facades\Storage;
 
-it('streams the profile pdf for the owner', function (): void {
-    $employee = Employee::factory()->create();
+function profileHtml(Employee $employee): string
+{
+    return view('reports.profile', [
+        'profile' => EmployeeProfile::for($employee),
+        'photo' => null,
+    ])->render();
+}
 
-    $response = $this->actingAs($employee->user)->get(route('my.profile.pdf'));
-
-    $response->assertOk();
-    expect($response->getContent())->toStartWith('%PDF')
-        ->and($response->headers->get('content-disposition'))->toContain('Employee-Profile-');
-});
-
-it('lets an admin download any profile pdf', function (): void {
+it('lets an admin download a staff profile pdf', function (): void {
     $employee = Employee::factory()->create();
     $admin = User::factory()->create(['is_admin' => true]);
 
@@ -28,52 +26,41 @@ it('lets an admin download any profile pdf', function (): void {
         ->and($response->headers->get('content-disposition'))->toContain('Employee-Profile-');
 });
 
-it('forbids a stranger from the admin profile pdf', function (): void {
+it('forbids staff from the profile pdf', function (): void {
     $employee = Employee::factory()->create();
 
-    $this->actingAs(User::factory()->staff()->create())
+    $this->actingAs($employee->user)
         ->get(route('admin.staff.pdf', $employee))
         ->assertForbidden();
 });
 
 it('renders a fully filled profile without failing', function (): void {
-    $employee = Employee::factory()->create([
-        'about_me' => 'About & more <b>text</b>',
-        'personal_quote' => 'Quote',
-        'interests' => ['Travel', 'Music'],
-    ]);
-    $employee->skills()->create(['value' => 'Excel', 'level' => 3]);
-    Award::factory()->for($employee)->create(['is_published' => true]);
+    $employee = Employee::factory()->create();
+    $employee->skills()->create(['value' => 'Excel']);
+    Award::factory()->for($employee)->create(['is_published' => false]);
+    $admin = User::factory()->create(['is_admin' => true]);
 
-    $response = $this->actingAs($employee->user)->get(route('my.profile.pdf'));
+    $response = $this->actingAs($admin)->get(route('admin.staff.pdf', $employee));
 
     $response->assertOk();
     expect($response->getContent())->toStartWith('%PDF');
 });
 
-it('leaves unpublished awards out of the employee profile view', function (): void {
-    $employee = Employee::factory()->create();
-    Award::factory()->for($employee)->create(['is_published' => false, 'citation' => 'SECRET-CITATION']);
+it('prints the five pages in the agreed order', function (): void {
+    $html = profileHtml(Employee::factory()->create());
 
-    $html = view('reports.profile', [
-        'profile' => EmployeeProfile::for($employee, false),
-        'logo' => null,
-        'photo' => null,
-    ])->render();
+    $positions = collect(['Personal Details', 'Educational Background', 'Work Experience', 'Trainings', 'Achievements'])
+        ->map(fn (string $heading): int|false => strpos($html, $heading));
 
-    expect($html)->not->toContain('SECRET-CITATION');
+    expect($positions->contains(false))->toBeFalse()
+        ->and($positions->all())->toBe($positions->sort()->values()->all());
 });
 
-it('escapes self-description text in the profile view', function (): void {
-    $employee = Employee::factory()->create(['about_me' => '<script>alert(1)</script>']);
+it('flags unpublished awards in the pdf', function (): void {
+    $employee = Employee::factory()->create();
+    Award::factory()->for($employee)->create(['is_published' => false]);
 
-    $html = view('reports.profile', [
-        'profile' => EmployeeProfile::for($employee, false),
-        'logo' => null,
-        'photo' => null,
-    ])->render();
-
-    expect($html)->not->toContain('<script>alert(1)</script>');
+    expect(profileHtml($employee))->toContain('Unpublished');
 });
 
 it('prints the employment status on page one even without a position', function (): void {
@@ -82,13 +69,7 @@ it('prints the employment status on page one even without a position', function 
         'employment_status' => EmploymentStatus::EndOfContract,
     ]);
 
-    $html = view('reports.profile', [
-        'profile' => EmployeeProfile::for($employee, true),
-        'logo' => null,
-        'photo' => null,
-    ])->render();
-
-    expect($html)->toContain('Terminated - End of Contract');
+    expect(profileHtml($employee))->toContain('Terminated - End of Contract');
 });
 
 it('embeds the staff photo, stored as webp on the public disk, in the pdf', function (): void {
@@ -97,19 +78,29 @@ it('embeds the staff photo, stored as webp on the public disk, in the pdf', func
     ob_start();
     imagewebp($image);
     Storage::disk('public')->put($relative, (string) ob_get_clean());
+    $admin = User::factory()->create(['is_admin' => true]);
 
     try {
-        $withPhotoEmployee = Employee::factory()->create();
-        $withPhotoEmployee->user->update(['photo_path' => '/storage/'.$relative]);
-        $withoutPhotoEmployee = Employee::factory()->create();
+        $withPhoto = Employee::factory()->create();
+        $withPhoto->user->update(['photo_path' => '/storage/'.$relative]);
+        $withoutPhoto = Employee::factory()->create();
 
-        $withPhoto = $this->actingAs($withPhotoEmployee->user)->get(route('my.profile.pdf'))->getContent();
-        $withoutPhoto = $this->actingAs($withoutPhotoEmployee->user)->get(route('my.profile.pdf'))->getContent();
+        $withPhotoPdf = $this->actingAs($admin)->get(route('admin.staff.pdf', $withPhoto))->getContent();
+        $withoutPhotoPdf = $this->actingAs($admin)->get(route('admin.staff.pdf', $withoutPhoto))->getContent();
 
-        // The logo is the one image both share; the photo adds a second.
-        expect(substr_count($withPhoto, '/Subtype /Image'))
-            ->toBeGreaterThan(substr_count($withoutPhoto, '/Subtype /Image'));
+        expect(substr_count($withPhotoPdf, '/Subtype /Image'))
+            ->toBeGreaterThan(substr_count($withoutPhotoPdf, '/Subtype /Image'));
     } finally {
         Storage::disk('public')->delete($relative);
     }
+});
+
+it('prints no company logo', function (): void {
+    $employee = Employee::factory()->create();
+    $admin = User::factory()->create(['is_admin' => true]);
+
+    $pdf = $this->actingAs($admin)->get(route('admin.staff.pdf', $employee))->getContent();
+
+    // No photo either, so the PDF should hold no images at all.
+    expect(substr_count($pdf, '/Subtype /Image'))->toBe(0);
 });

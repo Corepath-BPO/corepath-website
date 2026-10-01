@@ -93,7 +93,7 @@ Wording lives in two places that must stay in step: ShiftVariance::summary() for
 
 In the report's punch detail only the segment that opened the shift carries a verdict (PunchSummary sets starts_shift); the row after a meal break is the same shift continuing, and repeating the figures reads as a second late arrival. An unscheduled shift says "Unscheduled" — a blank cell there means "continuation", and the two must not look alike.
 
-## Profile self-description ignores the 201 lock
-employees.about_me, personal_quote, interests and employee_skills.level are self-description, not the declared record. They are edited only through EmployeeProfileController + EmployeePolicy::updateProfile, which deliberately skips ownerCanEditFile(), and are written without LogsFileHistory (query-builder update for levels). Never route them through `update` or the 201 form.
+## The staff profile is HR's summary of existing data only
+The Profile tab on admin/staff/Show and its PDF (admin.staff.pdf, reports/profile.blade.php) are for HR only and add no data of their own: no about-me, interests, quotes or skill ratings. Everything comes from the 201 File (HR's employee record first, the PDS where HR left a field blank) plus CompanyProfile core values. Employees do not see it on My 201 File.
 
-The Profile tab and the profile PDF (reports/profile.blade.php, admin.staff.pdf + my.profile.pdf) both read EmployeeProfile::for(); change the payload there, never in one output. Employees get published awards only (includeUnpublishedAwards=false); HR gets all. PDF images go through App\Support\PublicImage, which refuses paths outside public/ and non-images.
+Both outputs read EmployeeProfile::for(); change the payload there, never in one output. It includes unpublished awards, flagged. The PDF is five pages in a fixed order: Personal Details, Educational Background, Work Experience, Trainings & Certificates, Achievements. On screen, Education sits in the sidebar below Contact, as in HR's reference design. PDF images go through App\Support\PublicImage, which refuses paths outside public/ (and the public disk it links to) and non-images.

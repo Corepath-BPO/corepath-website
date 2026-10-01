@@ -6,7 +6,6 @@ import ChangeRequestCard from '@/components/employee-201/ChangeRequestCard.vue';
 import DeclarationCard from '@/components/employee-201/DeclarationCard.vue';
 import Employee201Form from '@/components/employee-201/Employee201Form.vue';
 import FileHistory from '@/components/employee-201/FileHistory.vue';
-import EmployeeProfile from '@/components/employee-profile/EmployeeProfile.vue';
 import EvaluationHistory from '@/components/evaluations/EvaluationHistory.vue';
 import type { EvaluationRow } from '@/components/evaluations/EvaluationHistory.vue';
 import JobDescriptionEditor from '@/components/JobDescriptionEditor.vue';
@@ -23,10 +22,6 @@ import { dashboard } from '@/routes';
 // Aliased: the prop of the same name holds the rows, this holds the routes.
 import * as myKpiReviews from '@/routes/kpi-reviews';
 import * as myEvaluations from '@/routes/performance-evaluations';
-import type {
-    EmployeeProfileData,
-    EmployeeProfileEndpoints,
-} from '@/types/employee-profile';
 
 type Option = { value: string; label: string };
 type Row = Record<string, unknown> & { id: number };
@@ -115,9 +110,6 @@ const props = defineProps<{
         ldTypes: Option[];
         documentCategories: Option[];
     };
-    profile: EmployeeProfileData;
-    profileEndpoints: EmployeeProfileEndpoints;
-    canEditProfile: boolean;
     endpoints: {
         pds: string;
         educations: string;
@@ -156,13 +148,10 @@ defineOptions({
             :description="employee.name ?? 'Employee'"
         />
 
-        <Tabs default-value="profile" class="w-full">
+        <Tabs default-value="201" class="w-full">
             <TabsList
                 class="mb-6 w-fit max-w-full justify-start overflow-x-auto"
             >
-                <TabsTrigger value="profile" class="cursor-pointer">
-                    Profile
-                </TabsTrigger>
                 <TabsTrigger value="201" class="cursor-pointer">
                     Information Sheet
                 </TabsTrigger>
@@ -176,14 +165,6 @@ defineOptions({
                     Performance
                 </TabsTrigger>
             </TabsList>
-
-            <TabsContent value="profile">
-                <EmployeeProfile
-                    :profile="profile"
-                    :endpoints="profileEndpoints"
-                    :can-edit="canEditProfile"
-                />
-            </TabsContent>
 
             <TabsContent value="201" class="flex flex-col gap-6">
                 <Alert v-if="submission.isSubmitted">

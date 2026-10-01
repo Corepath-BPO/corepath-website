@@ -4,38 +4,33 @@ import {
     Briefcase,
     Download,
     GraduationCap,
+    IdCard,
     Mail,
     MapPin,
-    Pencil,
     Phone,
     ScrollText,
-    Sparkles,
+    Siren,
     UserRound,
 } from 'lucide-vue-next';
-import { computed, ref } from 'vue';
-import EditProfileDialog from '@/components/employee-profile/EditProfileDialog.vue';
-import SkillLevel from '@/components/employee-profile/SkillLevel.vue';
+import { computed } from 'vue';
 import StaffAvatar from '@/components/StaffAvatar.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import type {
     EmployeeProfileData,
-    EmployeeProfileEndpoints,
+    ProfileField,
 } from '@/types/employee-profile';
 
 /**
- * The 201 File as a designed, five-part profile: personal, education, work,
- * trainings and certificates, achievements. The PDF prints the same payload
- * (resources/views/reports/profile.blade.php), one part per page.
+ * HR's one-screen summary of a staff member, built only from the 201 File.
+ * The PDF prints the same payload as five pages
+ * (resources/views/reports/profile.blade.php).
  */
 const props = defineProps<{
     profile: EmployeeProfileData;
-    endpoints: EmployeeProfileEndpoints;
-    canEdit: boolean;
+    pdfUrl: string;
 }>();
-
-const editing = ref(false);
 
 const facts = computed(() => [
     { label: 'Employee ID', value: props.profile.identity.employee_number },
@@ -43,14 +38,32 @@ const facts = computed(() => [
     { label: 'Department', value: props.profile.identity.department },
     { label: 'Reports To', value: props.profile.identity.reports_to },
     { label: 'Status', value: props.profile.identity.employment_status },
-    { label: 'Birthdate', value: props.profile.identity.birthdate },
-    { label: 'Civil Status', value: props.profile.identity.civil_status },
 ]);
 
 const contacts = computed(() => [
     { icon: Mail, value: props.profile.identity.email },
     { icon: Phone, value: props.profile.identity.phone },
     { icon: MapPin, value: props.profile.identity.address },
+]);
+
+const fieldGroups = computed<
+    { title: string; icon: typeof UserRound; fields: ProfileField[] }[]
+>(() => [
+    {
+        title: 'Personal Information',
+        icon: UserRound,
+        fields: props.profile.personal,
+    },
+    {
+        title: 'Emergency Contact',
+        icon: Siren,
+        fields: props.profile.emergency_contact,
+    },
+    {
+        title: 'Government IDs',
+        icon: IdCard,
+        fields: props.profile.government_ids,
+    },
 ]);
 
 const joined = (parts: Array<string | number | null>): string =>
@@ -102,21 +115,52 @@ const joined = (parts: Array<string | number | null>): string =>
                 </ul>
             </section>
 
-            <section v-if="profile.interests.length">
+            <section>
                 <h3
                     class="mb-3 border-b border-white/15 pb-1.5 text-xs font-bold tracking-wider text-white uppercase"
                 >
-                    Interests
+                    Education
                 </h3>
-                <div class="flex flex-wrap gap-2">
-                    <span
-                        v-for="interest in profile.interests"
-                        :key="interest"
-                        class="rounded-full bg-white/10 px-3 py-1 text-xs text-white"
+                <ul
+                    v-if="profile.educations.length"
+                    class="flex flex-col gap-4"
+                >
+                    <li
+                        v-for="education in profile.educations"
+                        :key="education.id"
+                        class="flex items-start gap-3"
                     >
-                        {{ interest }}
-                    </span>
-                </div>
+                        <span
+                            class="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary/20"
+                        >
+                            <GraduationCap class="size-4 text-primary" />
+                        </span>
+                        <div class="min-w-0 text-sm">
+                            <p class="font-semibold text-white">
+                                {{ education.course || education.level }}
+                            </p>
+                            <p>{{ education.school }}</p>
+                            <p class="text-xs text-slate-400">
+                                {{
+                                    joined([
+                                        education.level,
+                                        education.period ??
+                                            education.year_graduated,
+                                    ])
+                                }}
+                            </p>
+                            <p
+                                v-if="education.honors"
+                                class="text-xs font-medium text-primary"
+                            >
+                                {{ education.honors }}
+                            </p>
+                        </div>
+                    </li>
+                </ul>
+                <p v-else class="text-sm text-slate-400 italic">
+                    No education recorded yet.
+                </p>
             </section>
 
             <section v-if="profile.core_values">
@@ -150,25 +194,15 @@ const joined = (parts: Array<string | number | null>): string =>
                         {{ profile.identity.position ?? 'No position' }}
                     </p>
                 </div>
-                <div class="flex flex-wrap gap-2">
-                    <Button
-                        v-if="canEdit"
-                        variant="outline"
-                        size="sm"
-                        @click="editing = true"
-                    >
-                        <Pencil /> Edit profile
-                    </Button>
-                    <Button as-child size="sm">
-                        <a :href="endpoints.pdf" target="_blank" rel="noopener">
-                            <Download /> Download PDF
-                        </a>
-                    </Button>
-                </div>
+                <Button as-child size="sm">
+                    <a :href="pdfUrl" target="_blank" rel="noopener">
+                        <Download /> Download PDF
+                    </a>
+                </Button>
             </div>
 
             <dl
-                class="grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-3 xl:grid-cols-4"
+                class="grid grid-cols-2 gap-x-4 gap-y-3 rounded-xl border p-4 sm:grid-cols-3 xl:grid-cols-5"
             >
                 <div v-for="fact in facts" :key="fact.label" class="min-w-0">
                     <dt class="text-xs text-muted-foreground">
@@ -180,104 +214,54 @@ const joined = (parts: Array<string | number | null>): string =>
                 </div>
             </dl>
 
-            <blockquote
-                v-if="profile.personal_quote"
-                class="border-l-4 border-primary pl-4 text-lg italic"
+            <!-- Personal, emergency contact, government IDs -->
+            <section
+                v-for="group in fieldGroups"
+                :key="group.title"
+                class="rounded-xl bg-muted/50 p-4 sm:p-5"
             >
-                “{{ profile.personal_quote }}”
-            </blockquote>
-
-            <!-- 1. Personal -->
-            <section class="grid gap-6 md:grid-cols-2">
-                <div>
-                    <h3
-                        class="mb-2 flex items-center gap-2 text-sm font-bold tracking-wider uppercase"
-                    >
-                        <UserRound class="size-4 text-primary" /> About Me
-                    </h3>
-                    <p
-                        v-if="profile.about_me"
-                        class="text-sm whitespace-pre-line text-muted-foreground"
-                    >
-                        {{ profile.about_me }}
-                    </p>
-                    <p v-else class="text-sm text-muted-foreground italic">
-                        Not written yet.
-                    </p>
-                </div>
-                <div>
-                    <h3
-                        class="mb-2 flex items-center gap-2 text-sm font-bold tracking-wider uppercase"
-                    >
-                        <Sparkles class="size-4 text-primary" /> Skills
-                    </h3>
-                    <ul
-                        v-if="profile.skills.length"
-                        class="flex flex-col gap-2"
-                    >
-                        <li
-                            v-for="skill in profile.skills"
-                            :key="skill.id"
-                            class="flex items-center justify-between gap-3 text-sm"
-                        >
-                            <span class="min-w-0 truncate">{{
-                                skill.name
-                            }}</span>
-                            <SkillLevel :level="skill.level" />
-                        </li>
-                    </ul>
-                    <p v-else class="text-sm text-muted-foreground italic">
-                        No skills recorded yet.
-                    </p>
-                </div>
-            </section>
-
-            <!-- 2. Education -->
-            <section class="rounded-xl bg-muted/50 p-4 sm:p-5">
                 <h3
                     class="mb-3 flex items-center gap-2 text-sm font-bold tracking-wider uppercase"
                 >
-                    <GraduationCap class="size-4 text-primary" /> Educational
-                    Background
+                    <component :is="group.icon" class="size-4 text-primary" />
+                    {{ group.title }}
                 </h3>
-                <ul
-                    v-if="profile.educations.length"
-                    class="grid gap-3 md:grid-cols-2"
-                >
-                    <li
-                        v-for="education in profile.educations"
-                        :key="education.id"
-                        class="rounded-lg border bg-card p-3 text-sm"
+                <dl class="grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-3">
+                    <div
+                        v-for="field in group.fields"
+                        :key="field.label"
+                        class="min-w-0"
                     >
-                        <p class="font-semibold">
-                            {{ education.course || education.level }}
-                        </p>
-                        <p>{{ education.school }}</p>
-                        <p class="text-xs text-muted-foreground">
-                            {{
-                                joined([
-                                    education.level,
-                                    education.period,
-                                    education.year_graduated
-                                        ? `Graduated ${education.year_graduated}`
-                                        : null,
-                                ])
-                            }}
-                        </p>
-                        <p
-                            v-if="education.honors"
-                            class="mt-1 text-xs font-medium text-primary"
-                        >
-                            {{ education.honors }}
-                        </p>
-                    </li>
-                </ul>
+                        <dt class="text-xs text-muted-foreground">
+                            {{ field.label }}
+                        </dt>
+                        <dd class="text-sm font-medium break-words">
+                            {{ field.value ?? '—' }}
+                        </dd>
+                    </div>
+                </dl>
+            </section>
+
+            <!-- Skills -->
+            <section class="rounded-xl bg-muted/50 p-4 sm:p-5">
+                <h3 class="mb-3 text-sm font-bold tracking-wider uppercase">
+                    Skills
+                </h3>
+                <div v-if="profile.skills.length" class="flex flex-wrap gap-2">
+                    <Badge
+                        v-for="skill in profile.skills"
+                        :key="skill"
+                        variant="secondary"
+                    >
+                        {{ skill }}
+                    </Badge>
+                </div>
                 <p v-else class="text-sm text-muted-foreground italic">
-                    No education recorded yet.
+                    No skills recorded yet.
                 </p>
             </section>
 
-            <!-- 3. Work Experience -->
+            <!-- Work Experience -->
             <section class="rounded-xl bg-muted/50 p-4 sm:p-5">
                 <h3
                     class="mb-3 flex items-center gap-2 text-sm font-bold tracking-wider uppercase"
@@ -318,7 +302,7 @@ const joined = (parts: Array<string | number | null>): string =>
                 </p>
             </section>
 
-            <!-- 4. Trainings & Certificates -->
+            <!-- Trainings & Certificates -->
             <section class="rounded-xl bg-muted/50 p-4 sm:p-5">
                 <h3
                     class="mb-3 flex items-center gap-2 text-sm font-bold tracking-wider uppercase"
@@ -379,7 +363,7 @@ const joined = (parts: Array<string | number | null>): string =>
                 </p>
             </section>
 
-            <!-- 5. Achievements -->
+            <!-- Achievements -->
             <section class="rounded-xl bg-muted/50 p-4 sm:p-5">
                 <h3
                     class="mb-3 flex items-center gap-2 text-sm font-bold tracking-wider uppercase"
@@ -427,13 +411,5 @@ const joined = (parts: Array<string | number | null>): string =>
                 </p>
             </section>
         </div>
-
-        <!-- Mounted only while open, so the form re-seeds from fresh props. -->
-        <EditProfileDialog
-            v-if="canEdit && editing"
-            v-model:open="editing"
-            :profile="profile"
-            :endpoint="endpoints.update"
-        />
     </Card>
 </template>

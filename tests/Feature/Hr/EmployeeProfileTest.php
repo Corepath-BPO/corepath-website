@@ -12,10 +12,9 @@ use Inertia\Testing\AssertableInertia as Assert;
 it('builds an empty profile for a brand-new employee without failing', function (): void {
     $employee = Employee::factory()->create();
 
-    $profile = EmployeeProfile::for($employee, false);
+    $profile = EmployeeProfile::for($employee);
 
     expect($profile['identity']['name'])->toBe($employee->displayName())
-        ->and($profile['interests'])->toBe([])
         ->and($profile['skills'])->toBe([])
         ->and($profile['educations'])->toBe([])
         ->and($profile['trainings'])->toBe([])
@@ -24,22 +23,18 @@ it('builds an empty profile for a brand-new employee without failing', function 
         ->and($profile['honors'])->toBe([]);
 });
 
-it('lists skills with their levels and the self-description fields', function (): void {
-    $employee = Employee::factory()->create([
-        'about_me' => 'I like tidy books.',
-        'personal_quote' => 'Measure twice.',
-        'interests' => ['Running'],
-    ]);
-    $employee->skills()->create(['value' => 'Excel', 'level' => 5]);
-    $employee->skills()->create(['value' => 'QuickBooks', 'level' => null]);
+it('uses only data the 201 file already holds', function (): void {
+    $profile = EmployeeProfile::for(Employee::factory()->create());
 
-    $profile = EmployeeProfile::for($employee, false);
+    expect($profile)->not->toHaveKeys(['about_me', 'personal_quote', 'interests']);
+});
 
-    expect($profile['about_me'])->toBe('I like tidy books.')
-        ->and($profile['personal_quote'])->toBe('Measure twice.')
-        ->and($profile['interests'])->toBe(['Running'])
-        ->and(collect($profile['skills'])->pluck('level', 'name')->all())
-        ->toBe(['Excel' => 5, 'QuickBooks' => null]);
+it('lists skills by name, in the information sheet order', function (): void {
+    $employee = Employee::factory()->create();
+    $employee->skills()->create(['value' => 'QuickBooks']);
+    $employee->skills()->create(['value' => 'Excel']);
+
+    expect(EmployeeProfile::for($employee)['skills'])->toBe(['Excel', 'QuickBooks']);
 });
 
 it('puts the current role at the company first in work experience', function (): void {
@@ -49,19 +44,21 @@ it('puts the current role at the company first in work experience', function ():
         'position_title' => 'Bookkeeper', 'organization' => 'Acme',
     ]);
 
-    $work = EmployeeProfile::for($employee->fresh(), false)['work'];
+    $work = EmployeeProfile::for($employee->fresh())['work'];
 
     expect($work[0]['is_current_company'])->toBeTrue()
         ->and($work[1]['title'])->toBe('Bookkeeper');
 });
 
-it('shows only published awards unless asked for all', function (): void {
+it('includes unpublished awards, flagged, for HR', function (): void {
     $employee = Employee::factory()->create();
     Award::factory()->for($employee)->create(['type' => AwardType::Excellence, 'is_published' => true]);
     Award::factory()->for($employee)->create(['type' => AwardType::EmployeeOfTheMonth, 'is_published' => false]);
 
-    expect(EmployeeProfile::for($employee, false)['awards'])->toHaveCount(1)
-        ->and(EmployeeProfile::for($employee, true)['awards'])->toHaveCount(2);
+    $awards = collect(EmployeeProfile::for($employee)['awards']);
+
+    expect($awards)->toHaveCount(2)
+        ->and($awards->where('is_published', false))->toHaveCount(1);
 });
 
 it('collects academic honors and the company core values', function (): void {
@@ -72,117 +69,13 @@ it('collects academic honors and the company core values', function (): void {
         'degree_course' => 'BS Accountancy', 'year_graduated' => '2018', 'honors' => 'Cum Laude',
     ]);
 
-    $profile = EmployeeProfile::for($employee, false);
+    $profile = EmployeeProfile::for($employee);
 
     expect($profile['core_values'])->toBe('<p>Integrity</p>')
         ->and($profile['honors'][0]['honors'])->toBe('Cum Laude');
 });
 
-function profilePayload(array $overrides = []): array
-{
-    return array_merge([
-        'about_me' => 'Numbers person.',
-        'personal_quote' => 'Keep it simple.',
-        'interests' => ['Travel'],
-        'skills' => [],
-    ], $overrides);
-}
-
-it('lets an owner with a locked 201 file update their profile', function (): void {
-    $employee = Employee::factory()->certified()->create();
-    $skill = $employee->skills()->create(['value' => 'Excel']);
-
-    $this->actingAs($employee->user)
-        ->put(route('my.profile.update'), profilePayload(['skills' => [['id' => $skill->id, 'level' => 4]]]))
-        ->assertRedirect()
-        ->assertSessionHasNoErrors();
-
-    expect($employee->fresh()->about_me)->toBe('Numbers person.')
-        ->and($skill->fresh()->level)->toBe(4)
-        ->and($skill->fresh()->value)->toBe('Excel');
-});
-
-it('lets an admin update any employee profile', function (): void {
-    $employee = Employee::factory()->create();
-    $admin = User::factory()->create(['is_admin' => true]);
-
-    $this->actingAs($admin)
-        ->put(route('admin.staff.profile.update', $employee), profilePayload())
-        ->assertRedirect();
-
-    expect($employee->fresh()->personal_quote)->toBe('Keep it simple.');
-});
-
-it('forbids a stranger from updating another profile', function (): void {
-    $employee = Employee::factory()->create();
-    $stranger = User::factory()->staff()->create();
-
-    $this->actingAs($stranger)
-        ->put(route('admin.staff.profile.update', $employee), profilePayload())
-        ->assertForbidden();
-});
-
-it('refuses to rate a skill that belongs to someone else', function (): void {
-    $employee = Employee::factory()->create();
-    $other = Employee::factory()->create();
-    $foreignSkill = $other->skills()->create(['value' => 'Welding']);
-
-    $this->actingAs($employee->user)
-        ->put(route('my.profile.update'), profilePayload(['skills' => [['id' => $foreignSkill->id, 'level' => 5]]]))
-        ->assertSessionHasErrors(['skills.0.id']);
-
-    expect($foreignSkill->fresh()->level)->toBeNull();
-});
-
-it('validates profile field limits', function (array $overrides, string $field): void {
-    $employee = Employee::factory()->create();
-
-    $this->actingAs($employee->user)
-        ->put(route('my.profile.update'), profilePayload($overrides))
-        ->assertSessionHasErrors([$field]);
-})->with([
-    'about me too long' => [['about_me' => str_repeat('a', 2001)], 'about_me'],
-    'quote too long' => [['personal_quote' => str_repeat('a', 256)], 'personal_quote'],
-    'too many interests' => [['interests' => array_map(fn (int $i): string => "Interest {$i}", range(1, 11))], 'interests'],
-    'interest too long' => [['interests' => [str_repeat('a', 41)]], 'interests.0'],
-]);
-
-it('rejects a skill level outside 1 to 5', function (): void {
-    $employee = Employee::factory()->create();
-    $skill = $employee->skills()->create(['value' => 'Excel']);
-
-    $this->actingAs($employee->user)
-        ->put(route('my.profile.update'), profilePayload(['skills' => [['id' => $skill->id, 'level' => 6]]]))
-        ->assertSessionHasErrors(['skills.0.level']);
-});
-
-it('tidies interests: trims, drops blanks and repeats', function (): void {
-    $employee = Employee::factory()->create();
-
-    $this->actingAs($employee->user)
-        ->put(route('my.profile.update'), profilePayload(['interests' => ['', ' Travel ', 'travel']]))
-        ->assertSessionHasNoErrors();
-
-    expect($employee->fresh()->interests)->toBe(['Travel']);
-});
-
-it('gives the employee their profile on the 201 page, published awards only', function (): void {
-    $employee = Employee::factory()->create();
-    Award::factory()->for($employee)->create(['is_published' => false]);
-
-    $this->actingAs($employee->user)
-        ->get(route('my.pds.show'))
-        ->assertInertia(fn (Assert $page) => $page
-            ->component('employee-201/Show')
-            ->has('profile.identity')
-            ->has('profile.awards', 0)
-            ->where('canEditProfile', true)
-            ->where('profileEndpoints.update', route('my.profile.update', absolute: false))
-            ->where('profileEndpoints.pdf', route('my.profile.pdf', absolute: false))
-        );
-});
-
-it('gives HR the profile on the staff page with every award', function (): void {
+it('gives HR the profile on the staff page', function (): void {
     $employee = Employee::factory()->create();
     Award::factory()->for($employee)->create(['is_published' => false]);
     $admin = User::factory()->create(['is_admin' => true]);
@@ -191,17 +84,53 @@ it('gives HR the profile on the staff page with every award', function (): void 
         ->get(route('admin.staff.show', $employee))
         ->assertInertia(fn (Assert $page) => $page
             ->component('admin/staff/Show')
+            ->has('profile.identity')
             ->has('profile.awards', 1)
-            ->where('canEditProfile', true)
-            ->where('profileEndpoints.update', route('admin.staff.profile.update', $employee, absolute: false))
-            ->where('profileEndpoints.pdf', route('admin.staff.pdf', $employee, absolute: false))
         );
 });
 
-it('rejects a non-text interest as a validation error, not a crash', function (): void {
+it('keeps the profile off the employee own 201 page', function (): void {
     $employee = Employee::factory()->create();
 
     $this->actingAs($employee->user)
-        ->put(route('my.profile.update'), profilePayload(['interests' => [['nested']]]))
-        ->assertSessionHasErrors(['interests.0']);
+        ->get(route('my.pds.show'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('employee-201/Show')
+            ->missing('profile')
+        );
+});
+
+it('offers no self-service profile routes', function (): void {
+    expect(Route::has('my.profile.pdf'))->toBeFalse()
+        ->and(Route::has('my.profile.update'))->toBeFalse()
+        ->and(Route::has('admin.staff.profile.update'))->toBeFalse();
+});
+
+it('fills the personal page from the 201 file, falling back to the PDS', function (): void {
+    $employee = Employee::factory()->create([
+        'gender' => null, 'civil_status' => null, 'sss_number' => '34-1234567-8',
+        'emergency_contact_name' => null,
+    ]);
+    $employee->pds()->create([
+        'surname' => 'Reyes', 'first_name' => 'Jane',
+        'sex' => 'female', 'civil_status' => 'single', 'place_of_birth' => 'Quezon City',
+        'citizenship' => 'Filipino', 'blood_type' => 'O+', 'height_m' => 1.6, 'weight_kg' => 55,
+        'emergency_contact_name' => 'Ana Reyes', 'emergency_contact_relationship' => 'Mother',
+        'tin' => '123-456-789',
+    ]);
+
+    $profile = EmployeeProfile::for($employee->fresh());
+    $personal = collect($profile['personal'])->pluck('value', 'label');
+    $ids = collect($profile['government_ids'])->pluck('value', 'label');
+    $emergency = collect($profile['emergency_contact'])->pluck('value', 'label');
+
+    expect($personal['Sex'])->toBe('Female')
+        ->and($personal['Civil Status'])->toBe('Single')
+        ->and($personal['Place of Birth'])->toBe('Quezon City')
+        ->and($personal['Citizenship'])->toBe('Filipino')
+        ->and($personal['Blood Type'])->toBe('O+')
+        ->and($ids['SSS'])->toBe('34-1234567-8')
+        ->and($ids['TIN'])->toBe('123-456-789')
+        ->and($emergency['Name'])->toBe('Ana Reyes')
+        ->and($emergency['Relationship'])->toBe('Mother');
 });

@@ -11,7 +11,10 @@ import {
     Wallet,
 } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
-import { pds201Pdf } from '@/actions/App/Http/Controllers/Admin/StaffController';
+import {
+    pdf as profilePdf,
+    pds201Pdf,
+} from '@/actions/App/Http/Controllers/Admin/StaffController';
 import ScheduleVariance from '@/components/attendance/ScheduleVariance.vue';
 import type { Schedule } from '@/components/attendance/ScheduleVariance.vue';
 import Employee201Form from '@/components/employee-201/Employee201Form.vue';
@@ -64,10 +67,7 @@ import * as adminStaffEmployment from '@/routes/admin/staff/employment';
 import * as staffPhoto from '@/routes/admin/staff/photo';
 import * as adminStaffSalaries from '@/routes/admin/staff/salaries';
 import * as adminStaffShifts from '@/routes/admin/staff/shifts';
-import type {
-    EmployeeProfileData,
-    EmployeeProfileEndpoints,
-} from '@/types/employee-profile';
+import type { EmployeeProfileData } from '@/types/employee-profile';
 import type { LeaveCredit, LeavePolicy } from '@/types/leave-credits';
 // photo has no leaf route of its own, so Wayfinder emits it as a submodule
 // rather than a named export on the staff index.
@@ -319,8 +319,6 @@ const props = defineProps<{
     }[];
     file201: File201;
     profile: EmployeeProfileData;
-    profileEndpoints: EmployeeProfileEndpoints;
-    canEditProfile: boolean;
 }>();
 
 defineOptions({
@@ -639,8 +637,7 @@ const requestTone = (status: string) => {
             <TabsContent value="profile">
                 <EmployeeProfile
                     :profile="profile"
-                    :endpoints="profileEndpoints"
-                    :can-edit="canEditProfile"
+                    :pdf-url="profilePdf.url(staff.id)"
                 />
             </TabsContent>
 

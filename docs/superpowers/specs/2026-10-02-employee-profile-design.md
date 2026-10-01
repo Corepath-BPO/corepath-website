@@ -122,3 +122,12 @@ primitives (Card, Badge, Button, Dialog) and `StaffAvatar` for the photo.
   interests, and skill levels; cannot set a level on someone else's skill.
 - Validation: level outside 1–5, too many interests, oversize About Me.
 - Employee payload excludes unpublished awards; HR payload includes them.
+
+## Revision (2026-10-02, after implementation)
+
+HR narrowed the scope: **no new data, HR only.**
+
+- Removed: About Me, personal quote, interests, skill levels, the Edit profile dialog, both update routes, `EmployeePolicy::updateProfile`, the two migrations, and the employee's Profile tab and `my.profile.pdf`.
+- The Profile tab exists only on the admin staff page. It shows every detail as a summary, with Download PDF. Education sits in the navy sidebar below Contact, as in the reference design.
+- Page 1 of the PDF is personal details / demographics: employment facts, personal information (HR record first, then the PDS), emergency contact, and government IDs. Pages 2–5 are unchanged.
+- Awards: always all, with unpublished ones flagged.

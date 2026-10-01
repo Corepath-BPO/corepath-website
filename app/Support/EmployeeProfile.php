@@ -13,25 +13,25 @@ use App\Models\EmployeeWorkExperience;
 use Carbon\CarbonInterface;
 
 /**
- * The employee profile: the 201 File read as a five-part summary, plus the
- * self-description fields. The screen and the PDF both read this, so the two
- * can never disagree.
+ * HR's summary of one staff member, built only from data the 201 File and
+ * the company profile already hold. The Profile tab and the five-page PDF
+ * both read this, so the two can never disagree.
  */
 class EmployeeProfile
 {
     /**
      * @return array<string, mixed>
      */
-    public static function for(Employee $employee, bool $includeUnpublishedAwards): array
+    public static function for(Employee $employee): array
     {
         $employee->loadMissing([
             'user', 'department', 'position', 'supervisor', 'pds',
             'educations', 'workExperiences', 'trainings', 'eligibilities', 'skills',
         ]);
 
-        $awards = $employee->awards()
-            ->when(! $includeUnpublishedAwards, fn ($query) => $query->published())
-            ->get();
+        // Every award, unpublished ones included: HR is looking at the
+        // person, not at the public wall.
+        $awards = $employee->awards()->get();
 
         $coreValues = CompanyProfile::current()->core_values;
 
@@ -48,17 +48,25 @@ class EmployeeProfile
                 'email' => $employee->user?->email,
                 'phone' => $employee->phone ?? $employee->pds?->mobile,
                 'address' => $employee->address,
-                'birthdate' => $employee->birthdate?->toFormattedDateString(),
-                'civil_status' => $employee->civil_status === null ? null : ucfirst($employee->civil_status),
             ],
-            'about_me' => $employee->about_me,
-            'personal_quote' => $employee->personal_quote,
-            'interests' => $employee->interests ?? [],
-            'skills' => $employee->skills->map(fn (EmployeeSkill $skill): array => [
-                'id' => $skill->id,
-                'name' => $skill->value,
-                'level' => $skill->level,
-            ])->values()->all(),
+            'personal' => self::personal($employee),
+            'emergency_contact' => self::labelled([
+                'Name' => $employee->emergency_contact_name ?? $employee->pds?->emergency_contact_name,
+                'Phone' => $employee->emergency_contact_phone ?? $employee->pds?->emergency_contact_phone,
+                'Relationship' => $employee->emergency_contact_relationship ?? $employee->pds?->emergency_contact_relationship,
+            ]),
+            'government_ids' => self::labelled([
+                'SSS' => $employee->sss_number ?? $employee->pds?->sss_number,
+                'PhilHealth' => $employee->philhealth_number ?? $employee->pds?->philhealth_number,
+                'Pag-IBIG' => $employee->pagibig_number ?? $employee->pds?->pagibig_number,
+                'TIN' => $employee->tin ?? $employee->pds?->tin,
+            ]),
+            // Sorted as the Information Sheet lists them.
+            'skills' => $employee->skills
+                ->sortBy('value')
+                ->map(fn (EmployeeSkill $skill): string => $skill->value)
+                ->values()
+                ->all(),
             'core_values' => trim(strip_tags((string) $coreValues)) === '' ? null : $coreValues,
             'educations' => $employee->educations->map(fn (EmployeeEducation $education): array => [
                 'id' => $education->id,
@@ -101,6 +109,43 @@ class EmployeeProfile
                     'year' => $education->year_graduated,
                 ])->values()->all(),
         ];
+    }
+
+    /**
+     * Demographics. HR's own record first, the employee's 201 File (PDS)
+     * where HR left a field blank.
+     *
+     * @return array<int, array{label: string, value: string|null}>
+     */
+    private static function personal(Employee $employee): array
+    {
+        $pds = $employee->pds;
+        $sex = $employee->gender ?? $pds?->sex;
+        $civilStatus = $employee->civil_status ?? $pds?->civil_status;
+
+        return self::labelled([
+            'Sex' => $sex === null ? null : ucfirst($sex),
+            'Birthdate' => ($employee->birthdate ?? $pds?->date_of_birth)?->toFormattedDateString(),
+            'Place of Birth' => $pds?->place_of_birth,
+            'Civil Status' => $civilStatus === null ? null : ucfirst($civilStatus),
+            'Citizenship' => $pds?->citizenship,
+            'Religion' => $pds?->religion,
+            'Height' => $pds?->height_m ? $pds->height_m.' m' : null,
+            'Weight' => $pds?->weight_kg ? $pds->weight_kg.' kg' : null,
+            'Blood Type' => $pds?->blood_type,
+        ]);
+    }
+
+    /**
+     * @param  array<string, string|null>  $values
+     * @return array<int, array{label: string, value: string|null}>
+     */
+    private static function labelled(array $values): array
+    {
+        return collect($values)
+            ->map(fn (?string $value, string $label): array => ['label' => $label, 'value' => filled($value) ? $value : null])
+            ->values()
+            ->all();
     }
 
     /**

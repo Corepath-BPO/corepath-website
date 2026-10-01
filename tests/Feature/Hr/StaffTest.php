@@ -240,8 +240,7 @@ test('the staff print names which kind of termination ended the employment', fun
     ]);
 
     $html = view('reports.profile', [
-        'profile' => EmployeeProfile::for($employee, true),
-        'logo' => null,
+        'profile' => EmployeeProfile::for($employee),
         'photo' => null,
     ])->render();
 
@@ -253,8 +252,7 @@ test('the staff print heads the page with the uppercase legal name', function ()
     $employee->pds()->create(['surname' => 'Dela Cruz', 'first_name' => 'Juan', 'middle_name' => 'Santos', 'name_extension' => 'Jr']);
 
     $html = view('reports.profile', [
-        'profile' => EmployeeProfile::for($employee, true),
-        'logo' => null,
+        'profile' => EmployeeProfile::for($employee),
         'photo' => null,
     ])->render();
 
