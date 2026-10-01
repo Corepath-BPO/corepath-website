@@ -45,6 +45,9 @@ use Illuminate\Support\Str;
     'philhealth_number',
     'pagibig_number',
     'tin',
+    'about_me',
+    'personal_quote',
+    'interests',
 ])]
 class Employee extends Model
 {
@@ -124,6 +127,7 @@ class Employee extends Model
             'declaration_required' => 'boolean',
             'declaration_blocks_app' => 'boolean',
             'job_description' => 'array',
+            'interests' => 'array',
             'job_description_uploaded_at' => 'datetime',
             'employment_status' => EmploymentStatus::class,
             'leave_balance' => 'float',

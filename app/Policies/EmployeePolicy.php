@@ -31,6 +31,16 @@ class EmployeePolicy
     }
 
     /**
+     * The profile's self-description -- about me, quote, interests, skill
+     * levels. Not part of the declared record, so the 201 lock does not
+     * apply: a certified employee can still describe themselves.
+     */
+    public function updateProfile(User $user, Employee $employee): bool
+    {
+        return $user->is_admin || $employee->user_id === $user->id;
+    }
+
+    /**
      * Whether the employee may submit their 201 File and accept the
      * declaration. Only the owner, only while unsubmitted, and only when a
      * declaration is actually required of them -- staff who predate the

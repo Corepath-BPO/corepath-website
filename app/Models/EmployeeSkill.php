@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-#[Fillable(['employee_id', 'value'])]
+#[Fillable(['employee_id', 'value', 'level'])]
 class EmployeeSkill extends Model
 {
     /** @use HasFactory<EmployeeSkillFactory> */
@@ -18,6 +18,16 @@ class EmployeeSkill extends Model
     use LogsFileHistory;
 
     protected $table = 'employee_skills';
+
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'level' => 'integer',
+        ];
+    }
 
     /**
      * @return BelongsTo<Employee, $this>
