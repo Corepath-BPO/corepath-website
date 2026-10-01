@@ -2,7 +2,7 @@
     /** @var array<string, mixed> $profile */
     $identity = $profile['identity'];
     $navy = '#0b2545';
-    $accent = '#3b82c4';
+    $accent = '#7bc043';
 @endphp
 <!DOCTYPE html>
 <html lang="en">
@@ -20,10 +20,10 @@
     .photo { width: 130px; height: 130px; border-radius: 65px; border: 4px solid {{ $accent }}; display: block; margin: 0 auto 14px; }
     .photo-ph { width: 130px; height: 92px; padding-top: 38px; border-radius: 65px; background: {{ $accent }}; color: #fff; font-size: 44px; font-weight: bold; text-align: center; margin: 0 auto 14px; }
     .side-name { font-size: 13px; font-weight: bold; color: #fff; text-align: center; }
-    .side-role { font-size: 10px; color: #9cc3ea; text-align: center; margin-top: 2px; }
+    .side-role { font-size: 10px; color: #a5d977; text-align: center; margin-top: 2px; }
     .side-h { font-size: 10px; font-weight: bold; letter-spacing: 1px; text-transform: uppercase; color: #fff; border-bottom: 1px solid #3d5a80; padding-bottom: 4px; margin: 20px 0 8px; }
     .side-row { margin-bottom: 7px; word-wrap: break-word; }
-    .side-label { color: #9cc3ea; font-size: 8px; text-transform: uppercase; }
+    .side-label { color: #a5d977; font-size: 8px; text-transform: uppercase; }
     .chip { display: inline-block; background: #1e3a5f; color: #fff; border-radius: 8px; padding: 2px 7px; margin: 0 3px 4px 0; font-size: 9px; }
     .core-values { color: #e5edf7; font-size: 9px; }
     .core-values p, .core-values ul, .core-values ol { margin: 0 0 4px; }
@@ -36,7 +36,7 @@
     h1 { font-size: 24px; color: {{ $navy }}; margin: 6px 0 2px; }
     .role { font-size: 13px; color: {{ $accent }}; margin-bottom: 14px; }
     h2 { font-size: 13px; color: {{ $navy }}; text-transform: uppercase; letter-spacing: 1px; border-bottom: 2px solid {{ $accent }}; padding-bottom: 4px; margin: 18px 0 10px; }
-    .card { background: #eef4fb; border-radius: 8px; padding: 10px 12px; margin-bottom: 8px; }
+    .card { background: #eef2f7; border-radius: 8px; padding: 10px 12px; margin-bottom: 8px; }
     .card-title { font-weight: bold; font-size: 11px; color: {{ $navy }}; }
     .muted { color: #6b7280; }
     .kv td { padding: 3px 8px 3px 0; vertical-align: top; }

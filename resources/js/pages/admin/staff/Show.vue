@@ -16,6 +16,7 @@ import ScheduleVariance from '@/components/attendance/ScheduleVariance.vue';
 import type { Schedule } from '@/components/attendance/ScheduleVariance.vue';
 import Employee201Form from '@/components/employee-201/Employee201Form.vue';
 import FileHistory from '@/components/employee-201/FileHistory.vue';
+import EmployeeProfile from '@/components/employee-profile/EmployeeProfile.vue';
 import EvaluationHistory from '@/components/evaluations/EvaluationHistory.vue';
 import type { EvaluationRow } from '@/components/evaluations/EvaluationHistory.vue';
 import JobDescriptionEditor from '@/components/JobDescriptionEditor.vue';
@@ -56,13 +57,17 @@ import * as adminKpiReviews from '@/routes/admin/kpi-reviews';
 import * as adminPerformanceEvaluations from '@/routes/admin/performance-evaluations';
 import * as positionKpis from '@/routes/admin/positions/kpis';
 import * as adminStaff from '@/routes/admin/staff';
+import * as adminStaffDisciplinaryRecords from '@/routes/admin/staff/disciplinary-records';
 import * as adminStaffEmployment from '@/routes/admin/staff/employment';
 // Imported directly: the staff index re-exports nested groups through
 // Object.assign, which drops their types.
-import * as adminStaffDisciplinaryRecords from '@/routes/admin/staff/disciplinary-records';
 import * as staffPhoto from '@/routes/admin/staff/photo';
 import * as adminStaffSalaries from '@/routes/admin/staff/salaries';
 import * as adminStaffShifts from '@/routes/admin/staff/shifts';
+import type {
+    EmployeeProfileData,
+    EmployeeProfileEndpoints,
+} from '@/types/employee-profile';
 import type { LeaveCredit, LeavePolicy } from '@/types/leave-credits';
 // photo has no leaf route of its own, so Wayfinder emits it as a submodule
 // rather than a named export on the staff index.
@@ -313,6 +318,9 @@ const props = defineProps<{
         returned_at: string | null;
     }[];
     file201: File201;
+    profile: EmployeeProfileData;
+    profileEndpoints: EmployeeProfileEndpoints;
+    canEditProfile: boolean;
 }>();
 
 defineOptions({
@@ -325,6 +333,7 @@ defineOptions({
 });
 
 const tabs = computed(() => [
+    { key: 'profile', label: 'Profile' },
     { key: '201', label: 'Information Sheet' },
     { key: 'employment', label: 'Employment' },
     // Accounts and equipment are one question -- what has this person been
@@ -345,7 +354,7 @@ const tabs = computed(() => [
         : [{ key: 'discipline', label: 'Discipline' }]),
 ]);
 
-const activeTab = ref<string>('201');
+const activeTab = ref<string>('profile');
 
 // --- Attendance PDF date-range modal ---
 const pad = (n: number) => String(n).padStart(2, '0');
@@ -625,6 +634,15 @@ const requestTone = (status: string) => {
                     {{ tab.label }}
                 </TabsTrigger>
             </TabsList>
+
+            <!-- PROFILE -->
+            <TabsContent value="profile">
+                <EmployeeProfile
+                    :profile="profile"
+                    :endpoints="profileEndpoints"
+                    :can-edit="canEditProfile"
+                />
+            </TabsContent>
 
             <!-- EMPLOYMENT -->
             <TabsContent value="employment">
