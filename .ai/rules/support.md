@@ -6,6 +6,7 @@ paths:
   - app/Support/HrAnalytics.php
   - app/Support/HrBreakdown.php
   - app/Support/ShiftVariance.php
+  - app/Support/EmployeeProfile.php
 ---
 
 # Support
@@ -91,3 +92,8 @@ Lateness, over-break and undertime are shown in four places: the attendance list
 Wording lives in two places that must stay in step: ShiftVariance::summary() for anything printed ("6m late · 20m over break", "On time") and ScheduleVariance.vue for the badges. Same three words: late / over break / short. Still three figures, never a total.
 
 In the report's punch detail only the segment that opened the shift carries a verdict (PunchSummary sets starts_shift); the row after a meal break is the same shift continuing, and repeating the figures reads as a second late arrival. An unscheduled shift says "Unscheduled" — a blank cell there means "continuation", and the two must not look alike.
+
+## Profile self-description ignores the 201 lock
+employees.about_me, personal_quote, interests and employee_skills.level are self-description, not the declared record. They are edited only through EmployeeProfileController + EmployeePolicy::updateProfile, which deliberately skips ownerCanEditFile(), and are written without LogsFileHistory (query-builder update for levels). Never route them through `update` or the 201 form.
+
+The Profile tab and the profile PDF (reports/profile.blade.php, admin.staff.pdf + my.profile.pdf) both read EmployeeProfile::for(); change the payload there, never in one output. Employees get published awards only (includeUnpublishedAwards=false); HR gets all. PDF images go through App\Support\PublicImage, which refuses paths outside public/ and non-images.
