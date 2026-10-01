@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\UpdateEmployeeProfileRequest;
 use App\Models\Employee;
 use App\Support\EmployeeProfile;
+use App\Support\PublicImage;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -72,23 +73,10 @@ class EmployeeProfileController extends Controller
 
     private function streamPdf(Employee $employee, bool $includeUnpublishedAwards): Response
     {
-        $photoPath = $employee->user?->photo_path;
-
         return Pdf::loadView('reports.profile', [
             'profile' => EmployeeProfile::for($employee, $includeUnpublishedAwards),
-            'logo' => self::dataUri(public_path('logo.png')),
-            'photo' => $photoPath === null ? null : self::dataUri(public_path(ltrim($photoPath, '/'))),
+            'logo' => PublicImage::dataUri('logo.png'),
+            'photo' => PublicImage::dataUri($employee->user?->photo_path),
         ])->setPaper('a4')->stream('Employee-Profile-'.Str::slug($employee->displayName()).'.pdf');
-    }
-
-    private static function dataUri(string $path): ?string
-    {
-        if (! is_file($path)) {
-            return null;
-        }
-
-        $mime = mime_content_type($path) ?: 'image/png';
-
-        return 'data:'.$mime.';base64,'.base64_encode((string) file_get_contents($path));
     }
 }
