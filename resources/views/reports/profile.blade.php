@@ -36,7 +36,7 @@
     .card-title { font-weight: bold; font-size: 11px; color: {{ $navy }}; }
     .muted { color: #6b7280; }
     .kv td { padding: 3px 8px 3px 0; vertical-align: top; }
-    .kv .k { color: #6b7280; width: 80px; }
+    .kv .k { color: #6b7280; width: 95px; }
     .empty { color: #9ca3af; font-style: italic; }
     .badge { font-size: 8px; background: #fde68a; color: #92400e; padding: 1px 5px; border-radius: 4px; font-weight: normal; }
     table { width: 100%; border-collapse: collapse; }
@@ -79,6 +79,18 @@
             <tr><td class="k">Employee ID</td><td>{{ $identity['employee_number'] ?? '—' }}</td><td class="k">Date Hired</td><td>{{ $identity['hire_date'] ?? '—' }}</td></tr>
             <tr><td class="k">Department</td><td>{{ $identity['department'] ?? '—' }}</td><td class="k">Reports To</td><td>{{ $identity['reports_to'] ?? '—' }}</td></tr>
             <tr><td class="k">Status</td><td colspan="3">{{ $identity['employment_status'] }}</td></tr>
+        </table>
+
+        @php
+            $glance = $profile['at_a_glance'];
+            $result = fn (?array $r): string => $r === null ? '—' : number_format($r['score'], 2).' · '.$r['band'].' ('.$r['period'].')';
+        @endphp
+        <h2>At a Glance</h2>
+        <table class="kv">
+            <tr><td class="k">Length of Service</td><td>{{ $glance['tenure'] ?? '—' }}</td><td class="k">Leave Balance</td><td>{{ number_format($glance['leave_balance'], 2) }} days</td></tr>
+            <tr><td class="k">Work Schedule</td><td colspan="3">{{ $glance['schedule'] ? $glance['schedule']['name'].' · '.$glance['schedule']['window'] : '—' }}</td></tr>
+            <tr><td class="k">Latest KPI</td><td colspan="3">{{ $result($glance['latest_kpi']) }}</td></tr>
+            <tr><td class="k">Latest Appraisal</td><td colspan="3">{{ $result($glance['latest_evaluation']) }}</td></tr>
         </table>
 
         @foreach (['Personal Information' => $profile['personal'], 'Emergency Contact' => $profile['emergency_contact'], 'Government IDs' => $profile['government_ids']] as $heading => $rows)

@@ -4,6 +4,7 @@ use App\Enums\EmploymentStatus;
 use App\Models\Award;
 use App\Models\CompanyProfile;
 use App\Models\Employee;
+use App\Models\KpiReview;
 use App\Models\User;
 use App\Support\EmployeeProfile;
 use Illuminate\Support\Facades\Storage;
@@ -111,4 +112,16 @@ it('prints no company core values', function (): void {
 
     expect(profileHtml(Employee::factory()->create()))->not->toContain('Ownership values')
         ->and(profileHtml(Employee::factory()->create()))->not->toContain('Core Values');
+});
+
+it('prints the at-a-glance figures on page one', function (): void {
+    $employee = Employee::factory()->create(['leave_balance' => 7.5]);
+    KpiReview::factory()->for($employee)->released(4.6)->create();
+
+    $html = profileHtml($employee);
+    $pageTwo = strpos($html, 'Educational Background');
+
+    expect(strpos($html, 'At a Glance'))->toBeLessThan($pageTwo)
+        ->and($html)->toContain('7.50 days')
+        ->and($html)->toContain('4.60 · Outstanding');
 });

@@ -1,5 +1,12 @@
 export type ProfileField = { label: string; value: string | null };
 
+/** A released KPI review or appraisal: drafts never appear here. */
+export type ProfileResult = {
+    period: string;
+    score: number;
+    band: string | null;
+};
+
 /** HR's staff summary as App\Support\EmployeeProfile builds it. */
 export type EmployeeProfileData = {
     identity: {
@@ -14,6 +21,14 @@ export type EmployeeProfileData = {
         email: string | null;
         phone: string | null;
         address: string | null;
+    };
+    at_a_glance: {
+        tenure: string | null;
+        /** The shift in force today. */
+        schedule: { name: string; window: string } | null;
+        latest_kpi: ProfileResult | null;
+        latest_evaluation: ProfileResult | null;
+        leave_balance: number;
     };
     personal: ProfileField[];
     emergency_contact: ProfileField[];

@@ -2,6 +2,8 @@
 
 namespace App\Support;
 
+use App\Enums\EvaluationStatus;
+use App\Enums\KpiReviewStatus;
 use App\Models\Award;
 use App\Models\Employee;
 use App\Models\EmployeeEducation;
@@ -26,6 +28,7 @@ class EmployeeProfile
         $employee->loadMissing([
             'user', 'department', 'position', 'supervisor', 'pds',
             'educations', 'workExperiences', 'trainings', 'eligibilities', 'skills',
+            'shiftAssignments.workShift',
         ]);
 
         // Every award, unpublished ones included: HR is looking at the
@@ -46,6 +49,7 @@ class EmployeeProfile
                 'phone' => $employee->phone ?? $employee->pds?->mobile,
                 'address' => $employee->address,
             ],
+            'at_a_glance' => self::atAGlance($employee),
             'personal' => self::personal($employee),
             'emergency_contact' => self::labelled([
                 'Name' => $employee->emergency_contact_name ?? $employee->pds?->emergency_contact_name,
@@ -105,6 +109,46 @@ class EmployeeProfile
                     'year' => $education->year_graduated,
                 ])->values()->all(),
         ];
+    }
+
+    /**
+     * The figures HR asks first: how long they have been here, the shift
+     * they work today, their latest released results, and leave left.
+     * Drafts are HR's work in progress, so only released reviews count.
+     *
+     * @return array<string, mixed>
+     */
+    private static function atAGlance(Employee $employee): array
+    {
+        $shift = $employee->shiftOn(now()->toDateString());
+
+        $latestKpi = $employee->kpiReviews()
+            ->where('status', '!=', KpiReviewStatus::Draft)
+            ->whereNotNull('overall_score')
+            ->inReviewOrder()
+            ->first();
+
+        $latestEvaluation = $employee->performanceEvaluations()
+            ->where('status', '!=', EvaluationStatus::Draft)
+            ->whereNotNull('overall_score')
+            ->inAppraisalOrder()
+            ->first();
+
+        return [
+            'tenure' => $employee->tenureForHumans(),
+            'schedule' => $shift === null ? null : ['name' => $shift->name, 'window' => $shift->window()],
+            'latest_kpi' => $latestKpi === null ? null : self::result($latestKpi->periodLabel(), (float) $latestKpi->overall_score),
+            'latest_evaluation' => $latestEvaluation === null ? null : self::result($latestEvaluation->periodLabel(), (float) $latestEvaluation->overall_score),
+            'leave_balance' => (float) $employee->leave_balance,
+        ];
+    }
+
+    /**
+     * @return array{period: string, score: float, band: string|null}
+     */
+    private static function result(string $period, float $score): array
+    {
+        return ['period' => $period, 'score' => $score, 'band' => KpiScoring::band($score)];
     }
 
     /**

@@ -5,7 +5,11 @@ use App\Enums\EducationLevel;
 use App\Models\Award;
 use App\Models\CompanyProfile;
 use App\Models\Employee;
+use App\Models\KpiReview;
+use App\Models\PerformanceEvaluation;
 use App\Models\User;
+use App\Models\WorkShift;
+use App\Models\WorkShiftAssignment;
 use App\Support\EmployeeProfile;
 use Inertia\Testing\AssertableInertia as Assert;
 
@@ -133,4 +137,36 @@ it('fills the personal page from the 201 file, falling back to the PDS', functio
         ->and($ids['TIN'])->toBe('123-456-789')
         ->and($emergency['Name'])->toBe('Ana Reyes')
         ->and($emergency['Relationship'])->toBe('Mother');
+});
+
+it('summarises tenure, today\'s schedule, latest released reviews and leave balance', function (): void {
+    $employee = Employee::factory()->create(['hire_date' => now()->subYears(2)->subMonths(3)->toDateString(), 'leave_balance' => 7.5]);
+    $shift = WorkShift::factory()->create(['name' => 'Night', 'starts_at' => '21:00:00', 'ends_at' => '06:00:00']);
+    WorkShiftAssignment::factory()->create([
+        'employee_id' => $employee->id, 'work_shift_id' => $shift->id, 'effective_from' => now()->subMonth()->toDateString(),
+    ]);
+    KpiReview::factory()->for($employee)->forPeriod(now()->subMonths(2)->startOfMonth()->toDateString())->released(3.0)->create();
+    KpiReview::factory()->for($employee)->forPeriod(now()->subMonth()->startOfMonth()->toDateString())->released(4.6)->create();
+    // A draft is HR's work in progress, never the "latest result".
+    KpiReview::factory()->for($employee)->forPeriod(now()->startOfMonth()->toDateString())->create(['overall_score' => 1.0]);
+    PerformanceEvaluation::factory()->for($employee)->released(3.8)->create();
+
+    $glance = EmployeeProfile::for($employee->fresh())['at_a_glance'];
+
+    expect($glance['tenure'])->toBe('2 years 3 months')
+        ->and($glance['schedule'])->toBe(['name' => 'Night', 'window' => '9:00 PM – 6:00 AM'])
+        ->and($glance['latest_kpi'])->toMatchArray(['score' => 4.6, 'band' => 'Outstanding'])
+        ->and($glance['latest_evaluation'])->toMatchArray(['score' => 3.8, 'band' => 'Exceeds Expectations'])
+        ->and($glance['leave_balance'])->toBe(7.5);
+});
+
+it('leaves the glance fields empty for a new hire with no history', function (): void {
+    $employee = Employee::factory()->create(['hire_date' => null]);
+
+    $glance = EmployeeProfile::for($employee)['at_a_glance'];
+
+    expect($glance['tenure'])->toBeNull()
+        ->and($glance['schedule'])->toBeNull()
+        ->and($glance['latest_kpi'])->toBeNull()
+        ->and($glance['latest_evaluation'])->toBeNull();
 });

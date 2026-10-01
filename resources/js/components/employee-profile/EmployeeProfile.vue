@@ -2,8 +2,12 @@
 import {
     Award,
     Briefcase,
+    CalendarClock,
+    CalendarDays,
+    ChartNoAxesColumn,
     Download,
     GraduationCap,
+    Hourglass,
     IdCard,
     Mail,
     MapPin,
@@ -20,6 +24,7 @@ import { Card } from '@/components/ui/card';
 import type {
     EmployeeProfileData,
     ProfileField,
+    ProfileResult,
 } from '@/types/employee-profile';
 
 /**
@@ -65,6 +70,44 @@ const fieldGroups = computed<
         fields: props.profile.government_ids,
     },
 ]);
+
+const glance = computed(() => {
+    const data = props.profile.at_a_glance;
+    const result = (value: ProfileResult | null): string | null =>
+        value === null
+            ? null
+            : `${value.score.toFixed(2)} · ${value.band} (${value.period})`;
+
+    return [
+        {
+            icon: Hourglass,
+            label: 'Length of Service',
+            value: data.tenure,
+        },
+        {
+            icon: CalendarClock,
+            label: 'Work Schedule',
+            value: data.schedule
+                ? `${data.schedule.name} · ${data.schedule.window}`
+                : null,
+        },
+        {
+            icon: ChartNoAxesColumn,
+            label: 'Latest KPI',
+            value: result(data.latest_kpi),
+        },
+        {
+            icon: ChartNoAxesColumn,
+            label: 'Latest Appraisal',
+            value: result(data.latest_evaluation),
+        },
+        {
+            icon: CalendarDays,
+            label: 'Leave Balance',
+            value: `${data.leave_balance.toFixed(2)} days`,
+        },
+    ];
+});
 
 const joined = (parts: Array<string | number | null>): string =>
     parts.filter((part) => part !== null && part !== '').join(' · ');
@@ -161,6 +204,38 @@ const joined = (parts: Array<string | number | null>): string =>
                 <p v-else class="text-sm text-slate-400 italic">
                     No education recorded yet.
                 </p>
+            </section>
+
+            <section>
+                <h3
+                    class="mb-3 border-b border-white/15 pb-1.5 text-xs font-bold tracking-wider text-white uppercase"
+                >
+                    At a Glance
+                </h3>
+                <dl class="flex flex-col gap-3">
+                    <div
+                        v-for="item in glance"
+                        :key="item.label"
+                        class="flex items-start gap-3"
+                    >
+                        <span
+                            class="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary/20"
+                        >
+                            <component
+                                :is="item.icon"
+                                class="size-4 text-primary"
+                            />
+                        </span>
+                        <div class="min-w-0 text-sm">
+                            <dt class="text-xs text-slate-400">
+                                {{ item.label }}
+                            </dt>
+                            <dd class="font-medium break-words text-white">
+                                {{ item.value ?? '—' }}
+                            </dd>
+                        </div>
+                    </div>
+                </dl>
             </section>
         </aside>
 
