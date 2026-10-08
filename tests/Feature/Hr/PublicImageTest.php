@@ -9,7 +9,8 @@ it('embeds an image that lives under public', function (): void {
 
 it('refuses a path that climbs out of public', function (): void {
     expect(PublicImage::dataUri('../.env'))->toBeNull()
-        ->and(PublicImage::dataUri('/../composer.json'))->toBeNull();
+        ->and(PublicImage::dataUri('/../composer.json'))->toBeNull()
+        ->and(PublicImage::dataUri('/storage/../../../.env'))->toBeNull();
 });
 
 it('refuses a file under public that is not an image', function (): void {

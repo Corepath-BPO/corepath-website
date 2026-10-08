@@ -22,7 +22,7 @@ class PublicImage
             return null;
         }
 
-        $absolute = realpath(public_path(ltrim($path, '/')));
+        $absolute = realpath(self::localPath(ltrim($path, '/')));
 
         if ($absolute === false || ! is_file($absolute) || ! self::isInsideAllowedRoot($absolute)) {
             return null;
@@ -35,6 +35,23 @@ class PublicImage
         }
 
         return 'data:'.$mime.';base64,'.base64_encode((string) file_get_contents($absolute));
+    }
+
+    /**
+     * A /storage/ URL is read straight off the public disk rather than through
+     * the public/storage symlink, which is gitignored and so missing wherever
+     * nobody ran storage:link (CI, a fresh checkout). Without this, photos
+     * silently drop out of the PDF there.
+     */
+    private static function localPath(string $relative): string
+    {
+        if (Str::startsWith($relative, 'storage/')) {
+            // Joined by hand: the disk's path() throws on "../", and a bad path
+            // should fall through to the root check below and return null.
+            return Storage::disk('public')->path('').Str::after($relative, 'storage/');
+        }
+
+        return public_path($relative);
     }
 
     /**
