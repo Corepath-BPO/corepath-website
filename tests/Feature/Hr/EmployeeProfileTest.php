@@ -139,6 +139,18 @@ it('fills the personal page from the 201 file, falling back to the PDS', functio
         ->and($emergency['Relationship'])->toBe('Mother');
 });
 
+it('shows the emergency contact corrected on the information sheet over the onboarding copy', function (): void {
+    $employee = Employee::factory()->create([
+        'emergency_contact_name' => 'Earl Banawa', 'emergency_contact_phone' => '09516533533',
+    ]);
+    $employee->pds()->create(['emergency_contact_name' => 'Alex Banawa']);
+
+    $emergency = collect(EmployeeProfile::for($employee->fresh())['emergency_contact'])->pluck('value', 'label');
+
+    expect($emergency['Name'])->toBe('Alex Banawa')
+        ->and($emergency['Phone'])->toBe('09516533533');
+});
+
 it('summarises tenure, today\'s schedule, latest released reviews and leave balance', function (): void {
     $employee = Employee::factory()->create(['hire_date' => now()->subYears(2)->subMonths(3)->toDateString(), 'leave_balance' => 7.5]);
     $shift = WorkShift::factory()->create(['name' => 'Night', 'starts_at' => '21:00:00', 'ends_at' => '06:00:00']);

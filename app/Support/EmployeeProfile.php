@@ -51,10 +51,12 @@ class EmployeeProfile
             ],
             'at_a_glance' => self::atAGlance($employee),
             'personal' => self::personal($employee),
+            // The Information Sheet first: onboarding writes the employee's
+            // copy once, the sheet is seeded from it and corrected after.
             'emergency_contact' => self::labelled([
-                'Name' => $employee->emergency_contact_name ?? $employee->pds?->emergency_contact_name,
-                'Phone' => $employee->emergency_contact_phone ?? $employee->pds?->emergency_contact_phone,
-                'Relationship' => $employee->emergency_contact_relationship ?? $employee->pds?->emergency_contact_relationship,
+                'Name' => $employee->pds?->emergency_contact_name ?? $employee->emergency_contact_name,
+                'Phone' => $employee->pds?->emergency_contact_phone ?? $employee->emergency_contact_phone,
+                'Relationship' => $employee->pds?->emergency_contact_relationship ?? $employee->emergency_contact_relationship,
             ]),
             'government_ids' => self::labelled([
                 'SSS' => $employee->sss_number ?? $employee->pds?->sss_number,
