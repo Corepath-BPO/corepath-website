@@ -22,6 +22,12 @@ class StoreAttendanceChangeRequestRequest extends FormRequest
     private ?Collection $shiftsOnWorkDate = null;
 
     /**
+     * Whether the form itself named the shift, rather than it being bound
+     * from the date in prepareForValidation().
+     */
+    private bool $shiftWasNamed = false;
+
+    /**
      * Bind a day-level request to the shift it can only be about.
      *
      * The correction form names the shift when it is opened from one, and
@@ -35,6 +41,8 @@ class StoreAttendanceChangeRequestRequest extends FormRequest
     protected function prepareForValidation(): void
     {
         if ($this->filled('time_entry_id')) {
+            $this->shiftWasNamed = true;
+
             return;
         }
 
@@ -129,12 +137,19 @@ class StoreAttendanceChangeRequestRequest extends FormRequest
     }
 
     /**
-     * The day the requested punches are built forward from: the bound shift's
-     * own work date, otherwise the date posted. Null when neither parses.
+     * The day the shift is to begin on, which the requested punches are built
+     * forward from. Null when nothing parses.
+     *
+     * A shift the form named is opened with its own date filled in, so a
+     * different date posted with it is deliberate: the employee is asking
+     * for the shift to be moved, and the date is taken as given. A shift
+     * bound from the date alone keeps its own work date -- that date may be
+     * the morning it ended (see shiftsOnWorkDate()), and building the punches
+     * from it would put every one a day late.
      */
-    private function anchorDate(): ?CarbonInterface
+    public function anchorDate(): ?CarbonInterface
     {
-        $entry = $this->filled('time_entry_id')
+        $entry = ! $this->shiftWasNamed && $this->filled('time_entry_id')
             ? TimeEntry::query()->where('user_id', $this->user()?->id)->find($this->input('time_entry_id'))
             : null;
 
@@ -150,9 +165,9 @@ class StoreAttendanceChangeRequestRequest extends FormRequest
     /**
      * Staff may date a punch, but only within the shift it belongs to.
      *
-     * The punch-in is the shift's own day -- moving it would move the shift,
-     * which is HR's call in the attendance editor, not a correction. The rest
-     * may fall that day or the next morning, as a night shift's do. Dated
+     * The punch-in is on the date worked -- to move a shift, the employee
+     * changes that date, which the admin then rules on. The rest may fall
+     * that day or the next morning, as a night shift's do. Dated
      * punches are not rolled into order, so out-of-order ones are refused.
      */
     private function datesStayWithinTheShift(Validator $validator): void

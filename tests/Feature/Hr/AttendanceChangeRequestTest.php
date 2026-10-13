@@ -686,3 +686,110 @@ test('a staff correction cannot move punches off the shift or out of order', fun
     'punch-out two days later' => [['clock_in_date' => '2026-10-07', 'clock_out_date' => '2026-10-09'], 'clock_out_date'],
     'punch-out before punch-in' => [['clock_in_date' => '2026-10-07', 'clock_out_date' => '2026-10-07'], 'clock_out_date'],
 ]);
+
+test('approving a correction that would overlap another shift is refused', function () {
+    $admin = User::factory()->admin()->create();
+    $staff = User::factory()->staff()->create();
+
+    // The night already on record.
+    $existing = TimeEntry::factory()->for($staff)->create([
+        'work_date' => '2026-10-06',
+        'clock_in_at' => '2026-10-06 20:56:00',
+        'meal_break_start_at' => null,
+        'meal_break_end_at' => null,
+        'clock_out_at' => '2026-10-07 06:04:00',
+    ]);
+
+    // A missed Monday night filed against the Tuesday it ended on, and so
+    // dated a day late onto the very night above. Bound to nothing: the
+    // existing shift had not been punched when it was asked for.
+    $correction = AttendanceChangeRequest::factory()->for($staff)->create([
+        'time_entry_id' => null,
+        'work_date' => '2026-10-07',
+        'requested_clock_in_at' => '2026-10-06 21:00:00',
+        'requested_meal_break_start_at' => null,
+        'requested_meal_break_end_at' => null,
+        'requested_clock_out_at' => '2026-10-07 06:00:00',
+    ]);
+
+    $this->actingAs($admin)
+        ->put(route('admin.attendance-requests.update', $correction), ['status' => 'approved'])
+        ->assertRedirect();
+
+    expect($correction->refresh()->status)->toBe(AttendanceRequestStatus::Pending)
+        ->and(TimeEntry::query()->where('user_id', $staff->id)->count())->toBe(1)
+        ->and($existing->refresh()->clock_in_at->toDateTimeString())->toBe('2026-10-06 20:56:00');
+});
+
+test('a correction beside another shift that does not overlap it is still approved', function () {
+    $admin = User::factory()->admin()->create();
+    $staff = User::factory()->staff()->create();
+
+    TimeEntry::factory()->for($staff)->create([
+        'work_date' => '2026-10-06',
+        'clock_in_at' => '2026-10-06 20:56:00',
+        'meal_break_start_at' => null,
+        'meal_break_end_at' => null,
+        'clock_out_at' => '2026-10-07 06:04:00',
+    ]);
+
+    // The Monday night, dated correctly: it ends before Tuesday's begins.
+    $correction = AttendanceChangeRequest::factory()->for($staff)->create([
+        'time_entry_id' => null,
+        'work_date' => '2026-10-05',
+        'requested_clock_in_at' => '2026-10-05 21:00:00',
+        'requested_meal_break_start_at' => null,
+        'requested_meal_break_end_at' => null,
+        'requested_clock_out_at' => '2026-10-06 06:00:00',
+    ]);
+
+    $this->actingAs($admin)
+        ->put(route('admin.attendance-requests.update', $correction), ['status' => 'approved'])
+        ->assertRedirect();
+
+    expect($correction->refresh()->status)->toBe(AttendanceRequestStatus::Approved)
+        ->and(TimeEntry::query()->where('user_id', $staff->id)->count())->toBe(2);
+});
+
+test('a staff member can ask for a shift to be moved to another date', function () {
+    $admin = User::factory()->admin()->create();
+    $staff = User::factory()->staff()->create();
+
+    // The missed Monday night that landed on Tuesday.
+    $entry = TimeEntry::factory()->for($staff)->create([
+        'work_date' => '2026-10-06',
+        'clock_in_at' => '2026-10-06 21:00:00',
+        'meal_break_start_at' => null,
+        'meal_break_end_at' => null,
+        'clock_out_at' => '2026-10-07 06:00:00',
+    ]);
+
+    $this->actingAs($staff)
+        ->post(route('attendance-requests.store'), [
+            'time_entry_id' => $entry->id,
+            'work_date' => '2026-10-05',
+            'clock_in_date' => '2026-10-05',
+            'clock_in' => '21:00',
+            'clock_out_date' => '2026-10-06',
+            'clock_out' => '06:00',
+            'reason' => 'This was my Monday night shift, not Tuesday.',
+        ])
+        ->assertSessionHasNoErrors();
+
+    $correction = $staff->attendanceChangeRequests()->sole();
+
+    expect($correction->time_entry_id)->toBe($entry->id)
+        ->and($correction->work_date->toDateString())->toBe('2026-10-05')
+        ->and($correction->requested_clock_in_at->toDateTimeString())->toBe('2026-10-05 21:00:00')
+        ->and($correction->requested_clock_out_at->toDateTimeString())->toBe('2026-10-06 06:00:00');
+
+    $this->actingAs($admin)
+        ->put(route('admin.attendance-requests.update', $correction), ['status' => 'approved'])
+        ->assertSessionHasNoErrors();
+
+    $entry->refresh();
+
+    expect($entry->work_date->toDateString())->toBe('2026-10-05')
+        ->and($entry->clock_in_at->toDateTimeString())->toBe('2026-10-05 21:00:00')
+        ->and($entry->clock_out_at->toDateTimeString())->toBe('2026-10-06 06:00:00');
+});

@@ -63,6 +63,13 @@ class AttendanceChangeRequestController extends Controller
             // No entry means the shift was never punched at all -- approving
             // creates it, which is worth saying on the card.
             'hasEntry' => $entry !== null,
+            // Set while pending when the employee asked for the shift to start
+            // on another day -- a move, which the card has to say out loud.
+            'movesShiftFrom' => $changeRequest->status->isOpen()
+                && $entry !== null
+                && ! $entry->work_date->isSameDay($changeRequest->work_date)
+                    ? $entry->work_date->toDateString()
+                    : null,
             'current' => [
                 'clock_in' => $this->punchLabel($entry?->clock_in_at, $changeRequest),
                 'meal_break_start' => $this->punchLabel($entry?->meal_break_start_at, $changeRequest),
@@ -179,6 +186,25 @@ class AttendanceChangeRequestController extends Controller
             return back();
         }
 
+        // Approving must not stack two shifts on the same hours. The time clock
+        // cannot do it -- it refuses a punch-in while a shift is open -- but a
+        // correction can: a missed night filed against the morning it ended is
+        // dated a day late, and if the next night is punched before the ruling
+        // the approved times land on top of it, counting the night twice.
+        if ($status === AttendanceRequestStatus::Approved
+            && ($overlap = $this->overlappingShift($attendanceChangeRequest)) !== null) {
+            Inertia::flash('toast', [
+                'type' => 'error',
+                'message' => __('These times overlap the shift on :date (:from – :to). Check the date with the employee, or fix that shift first in the attendance editor.', [
+                    'date' => $overlap->work_date->format('D, M j'),
+                    'from' => $overlap->clock_in_at->format('g:i A'),
+                    'to' => $overlap->clock_out_at?->format('g:i A') ?? __('still open'),
+                ]),
+            ]);
+
+            return back();
+        }
+
         // Approving is what moves the punches; the shift it comes back with is
         // the one the correction landed on, which for a missed punch-in is one
         // that did not exist a moment ago.
@@ -224,16 +250,15 @@ class AttendanceChangeRequestController extends Controller
      */
     private function apply(AttendanceChangeRequest $changeRequest): TimeEntry
     {
-        $entry = $changeRequest->timeEntry
-            ?? $this->shiftsOn($changeRequest)->first()
-            ?? new TimeEntry([
-                'user_id' => $changeRequest->user_id,
-                'work_date' => $changeRequest->work_date->toDateString(),
-            ]);
+        $entry = $this->targetShift($changeRequest);
 
         $changeRequest->fill($this->snapshotOf($entry));
 
         $this->applyTo($entry, $changeRequest);
+
+        // The request's date is the day the shift begins: the same day for an
+        // ordinary correction, another day when the employee asked to move it.
+        $entry->work_date = $changeRequest->work_date->toDateString();
 
         $entry->worked_minutes = $entry->clock_out_at !== null
             ? $entry->calculateWorkedMinutes()
@@ -269,6 +294,49 @@ class AttendanceChangeRequestController extends Controller
      *
      * @return Collection<int, TimeEntry>
      */
+    /**
+     * The shift approving would write onto: the one named, else the day's
+     * own, else a new one for a day never punched.
+     */
+    private function targetShift(AttendanceChangeRequest $changeRequest): TimeEntry
+    {
+        return $changeRequest->timeEntry
+            ?? $this->shiftsOn($changeRequest)->first()
+            ?? new TimeEntry([
+                'user_id' => $changeRequest->user_id,
+                'work_date' => $changeRequest->work_date->toDateString(),
+            ]);
+    }
+
+    /**
+     * Another of the employee's shifts that the corrected times would share
+     * hours with, if any.
+     *
+     * The corrected shift runs from its punch-in to its punch-out -- or to its
+     * last punch while it is left open. A shift still open itself is treated
+     * as running on, since nothing yet says where it stops.
+     */
+    private function overlappingShift(AttendanceChangeRequest $changeRequest): ?TimeEntry
+    {
+        $target = $this->targetShift($changeRequest);
+        $corrected = $this->applyTo($target->replicate(), $changeRequest);
+        $start = $corrected->clock_in_at;
+        $end = $corrected->clock_out_at ?? $corrected->lastPunchAt();
+
+        if ($start === null || $end === null) {
+            return null;
+        }
+
+        return TimeEntry::query()
+            ->where('user_id', $changeRequest->user_id)
+            ->when($target->exists, fn ($query) => $query->whereKeyNot($target->getKey()))
+            ->whereNotNull('clock_in_at')
+            ->where('clock_in_at', '<', $end)
+            ->where(fn ($query) => $query->whereNull('clock_out_at')->orWhere('clock_out_at', '>', $start))
+            ->orderBy('clock_in_at')
+            ->first();
+    }
+
     private function shiftsOn(AttendanceChangeRequest $changeRequest): Collection
     {
         return TimeEntry::query()

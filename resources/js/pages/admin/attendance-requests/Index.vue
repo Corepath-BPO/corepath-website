@@ -42,6 +42,8 @@ type CorrectionRequest = {
     employeePhoto: string | null;
     workDate: string;
     hasEntry: boolean;
+    /** The shift's current date, when approving would move it to workDate. */
+    movesShiftFrom: string | null;
     current: Punches;
     requested: Punches;
     /** What the correction replaced. Null until it has been applied. */
@@ -284,6 +286,14 @@ defineOptions({
                     then the same times twice, and saying so is better than
                     letting them read as a before and after.
                 -->
+                <p
+                    v-if="request.movesShiftFrom"
+                    class="rounded-md bg-amber-500/10 px-3 py-2 text-xs text-amber-700 dark:text-amber-400"
+                >
+                    Approving moves this shift from
+                    {{ formatDay(request.movesShiftFrom) }} to
+                    {{ formatDay(request.workDate) }}.
+                </p>
                 <p
                     v-if="request.status === 'approved' && !request.previous"
                     class="text-xs text-muted-foreground"

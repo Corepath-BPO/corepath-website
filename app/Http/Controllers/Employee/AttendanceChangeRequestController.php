@@ -10,7 +10,6 @@ use App\Models\TimeEntry;
 use App\Support\PunchSequence;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Carbon;
 use Inertia\Inertia;
 use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 
@@ -28,17 +27,14 @@ class AttendanceChangeRequestController extends Controller
     {
         $validated = $request->validated();
 
-        // Anchored to the day the shift began, not the day the employee
-        // picked. The two differ on a night roster: a shift worked 9 PM to
-        // 6 AM is filed against the morning it ended as readily as the
-        // evening it started, and the times below are built forward from
-        // this date -- anchored a day late, every punch lands a day late.
+        // Anchored to the day the shift began, not necessarily the day the
+        // employee picked -- see anchorDate(). The times below are built
+        // forward from it, so anchored a day late, every punch lands a day late.
         $entry = isset($validated['time_entry_id'])
             ? TimeEntry::find($validated['time_entry_id'])
             : null;
 
-        $workDate = $entry?->work_date?->copy()->startOfDay()
-            ?? Carbon::parse($validated['work_date'])->startOfDay();
+        $workDate = $request->anchorDate();
 
         $punches = ['clock_in', 'meal_break_start', 'meal_break_end', 'clock_out'];
 

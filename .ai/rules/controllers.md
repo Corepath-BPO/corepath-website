@@ -41,3 +41,6 @@ TimeClockCard and TimeClockToggle punch through `usePunch()`, which disables the
 
 ## Learning files: inline only for PDF/images, downloads allowed
 Unlike Company Policies, learning files are meant to be downloaded. `LearningMaterialController::file()` serves inline only when `previewKind()` is pdf or image (SVG excluded), always with nosniff; everything else is forced to download. Uploads are capped at 20 MB (`LearningFileRules`) because production `upload_max_filesize` is 24M; larger content goes on a OneDrive/Google Drive link — the form and the error message both say so.
+
+## Approving a correction never stacks two shifts on the same hours
+The time clock cannot create overlapping shifts (punch-in is refused while one is open), but an approved correction could: a missed night filed against the morning it ended is dated a day late, and if the next night is punched before the ruling, the approved times land on top of it. `AttendanceChangeRequestController::update()` refuses to approve when `overlappingShift()` finds another of the employee's shifts sharing hours with the corrected times, and names that shift in the toast so HR can check the date with the employee.

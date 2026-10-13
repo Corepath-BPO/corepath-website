@@ -44,21 +44,29 @@ const form = useForm({
     reason: '',
 });
 
-/** The morning after the date worked: the latest day a punch may fall on. */
-const nextDay = computed(() => {
-    if (!form.work_date) {
+/** A Y-m-d date moved by a number of days, or '' for no date. */
+const addDays = (value: string, days: number): string => {
+    if (!value) {
         return '';
     }
 
-    const date = new Date(`${form.work_date}T00:00:00`);
-    date.setDate(date.getDate() + 1);
+    const date = new Date(`${value}T00:00:00`);
+    date.setDate(date.getDate() + days);
 
     return [
         date.getFullYear(),
         String(date.getMonth() + 1).padStart(2, '0'),
         String(date.getDate()).padStart(2, '0'),
     ].join('-');
-});
+};
+
+/** The morning after the date worked: the latest day a punch may fall on. */
+const nextDay = computed(() => addDays(form.work_date, 1));
+
+/** Changing the date worked asks for the recorded shift to be moved. */
+const movesShift = computed(
+    () => props.shift !== null && form.work_date !== props.shift.work_date,
+);
 
 /** Every punch dated to the date worked, for a day with no shift on it. */
 const datePunchesTo = (date: string) => {
@@ -67,6 +75,16 @@ const datePunchesTo = (date: string) => {
     form.meal_break_end_date = date;
     form.clock_out_date = date;
 };
+
+/** The date worked the punch dates were last set against. */
+let datedFrom = '';
+
+const punchDateKeys = [
+    'clock_in_date',
+    'meal_break_start_date',
+    'meal_break_end_date',
+    'clock_out_date',
+] as const;
 
 /**
  * Reset on every open, prefilled with the shift as it reads today: a
@@ -102,19 +120,33 @@ watch(
         }
 
         form.reason = '';
+        datedFrom = form.work_date;
     },
     { immediate: true },
 );
 
-// A missed day's date can change; its punches follow it.
-watch(
-    () => form.work_date,
-    (date) => {
-        if (props.shift === null) {
-            datePunchesTo(date);
+// The punches follow the date worked, keeping their place in the shift: a
+// night shift moved back a day still ends the morning after its new date.
+// Driven by the input rather than a watcher, so that filling the form in on
+// open is not mistaken for someone moving the date.
+
+const followWorkDate = () => {
+    const date = form.work_date;
+
+    if (date && datedFrom) {
+        const days = Math.round(
+            (new Date(`${date}T00:00:00`).getTime() -
+                new Date(`${datedFrom}T00:00:00`).getTime()) /
+                86_400_000,
+        );
+
+        for (const key of punchDateKeys) {
+            form[key] = addDays(form[key] || datedFrom, days);
         }
-    },
-);
+    }
+
+    datedFrom = date;
+};
 
 const submit = () => {
     form.post(attendanceRequests.store.url(), {
@@ -149,7 +181,7 @@ const fields = [
                         id="correction_work_date"
                         v-model="form.work_date"
                         type="date"
-                        :disabled="shift !== null"
+                        @change="followWorkDate"
                         class="mt-2 flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-60"
                     />
                     <InputError class="mt-1" :message="form.errors.work_date" />
@@ -158,7 +190,14 @@ const fields = [
                         :message="form.errors.time_entry_id"
                     />
                     <p
-                        v-if="shift === null"
+                        v-if="movesShift"
+                        class="mt-1 text-xs text-amber-700 dark:text-amber-400"
+                    >
+                        This asks for the shift recorded on
+                        {{ shift?.work_date }} to be moved to this date.
+                    </p>
+                    <p
+                        v-else-if="shift === null"
                         class="mt-1 text-xs text-muted-foreground"
                     >
                         No shift was recorded for this day, so approving this
