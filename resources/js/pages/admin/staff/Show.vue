@@ -6,6 +6,7 @@ import {
     Camera,
     Download,
     Paperclip,
+    Pencil,
     PenLine,
     UserMinus,
     Wallet,
@@ -15,6 +16,8 @@ import {
     pdf as profilePdf,
     pds201Pdf,
 } from '@/actions/App/Http/Controllers/Admin/StaffController';
+import AttendanceEditDialog from '@/components/attendance/AttendanceEditDialog.vue';
+import type { EditableTimeEntry } from '@/components/attendance/AttendanceEditDialog.vue';
 import ScheduleVariance from '@/components/attendance/ScheduleVariance.vue';
 import type { Schedule } from '@/components/attendance/ScheduleVariance.vue';
 import Employee201Form from '@/components/employee-201/Employee201Form.vue';
@@ -247,17 +250,21 @@ const props = defineProps<{
         pending_accrual: number;
         next_accrual_on: string;
     };
-    recentAttendance: {
-        id: number;
-        work_date: string;
+    recentAttendance: (EditableTimeEntry & {
+        /** Set only when the shift ran past midnight. */
+        end_date: string | null;
         clock_in_at: string | null;
+        meal_break_start_at: string | null;
+        meal_break_end_at: string | null;
         clock_out_at: string | null;
         worked_minutes: number | null;
         /** Null on a day with no shift assigned -- not a day worked perfectly. */
         schedule: Schedule | null;
-    }[];
-    /** Every entry on record, not just the window sent above. */
+    })[];
+    /** Every entry in the range below, not just the window sent above. */
     attendanceTotal: number;
+    /** Y-m-d, or '' for an open end. */
+    attendanceRange: { from: string; to: string };
     leaveRequests: {
         id: number;
         leave_type_label: string;
@@ -393,6 +400,7 @@ const showMore = (
         // grown would drop the other one's widened window from the URL and
         // reset it on the next refresh.
         data: {
+            ...attendanceRangeQuery(),
             attendance: props.recentAttendance.length,
             leaves: props.leaveRequests.length,
             [key]: shown + HISTORY_STEP,
@@ -402,6 +410,40 @@ const showMore = (
         },
     });
 };
+
+// --- Attendance date range and editing ---
+const attendanceFrom = ref(props.attendanceRange.from);
+const attendanceTo = ref(props.attendanceRange.to);
+
+/** The range as query params; an open end is left off rather than sent blank. */
+const attendanceRangeQuery = () => ({
+    attendance_from: attendanceFrom.value || undefined,
+    attendance_to: attendanceTo.value || undefined,
+});
+
+/** Narrowing starts the list over from its first window. */
+const applyAttendanceRange = () => {
+    loadingMore.value = 'attendance';
+
+    router.reload({
+        only: ['recentAttendance', 'attendanceTotal', 'attendanceRange'],
+        data: {
+            ...attendanceRangeQuery(),
+            leaves: props.leaveRequests.length,
+        },
+        onFinish: () => {
+            loadingMore.value = null;
+        },
+    });
+};
+
+const clearAttendanceRange = () => {
+    attendanceFrom.value = '';
+    attendanceTo.value = '';
+    applyAttendanceRange();
+};
+
+const editingAttendance = ref<EditableTimeEntry | null>(null);
 
 // --- Leave credits adjustment dialog ---
 // Null closes it; the dialog posts to the shared leave-credit ledger so an
@@ -1114,7 +1156,7 @@ const requestTone = (status: string) => {
                         <h2
                             class="text-xs font-bold tracking-wider text-muted-foreground uppercase"
                         >
-                            Recent Attendance
+                            Attendance
                         </h2>
                         <Button
                             type="button"
@@ -1126,55 +1168,142 @@ const requestTone = (status: string) => {
                             Attendance PDF
                         </Button>
                     </div>
+                    <div class="mt-4 flex flex-wrap items-end gap-2">
+                        <div>
+                            <Label
+                                for="attendance_from"
+                                class="text-xs text-muted-foreground"
+                            >
+                                From
+                            </Label>
+                            <Input
+                                id="attendance_from"
+                                v-model="attendanceFrom"
+                                type="date"
+                                class="mt-1 w-auto"
+                                @change="applyAttendanceRange"
+                            />
+                        </div>
+                        <div>
+                            <Label
+                                for="attendance_to"
+                                class="text-xs text-muted-foreground"
+                            >
+                                To
+                            </Label>
+                            <Input
+                                id="attendance_to"
+                                v-model="attendanceTo"
+                                type="date"
+                                class="mt-1 w-auto"
+                                @change="applyAttendanceRange"
+                            />
+                        </div>
+                        <Button
+                            v-if="attendanceFrom || attendanceTo"
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            @click="clearAttendanceRange"
+                        >
+                            Clear
+                        </Button>
+                    </div>
                     <div
                         v-if="recentAttendance.length === 0"
                         class="mt-4 py-6 text-center text-sm text-muted-foreground"
                     >
-                        No attendance records.
+                        {{
+                            attendanceFrom || attendanceTo
+                                ? 'No attendance records in this range.'
+                                : 'No attendance records.'
+                        }}
                     </div>
-                    <table v-else class="mt-4 w-full text-sm">
-                        <thead>
-                            <tr class="text-xs text-muted-foreground">
-                                <th class="pb-2 text-left font-medium">Date</th>
-                                <th class="pb-2 text-left font-medium">In</th>
-                                <th class="pb-2 text-left font-medium">Out</th>
-                                <th class="pb-2 text-right font-medium">
-                                    Hours
-                                </th>
-                                <th class="pb-2 pl-4 text-left font-medium">
-                                    Against Schedule
-                                </th>
-                            </tr>
-                        </thead>
-                        <tbody class="divide-y divide-sidebar-border/60">
-                            <tr v-for="e in recentAttendance" :key="e.id">
-                                <td class="py-2">
-                                    {{ formatDate(e.work_date) }}
-                                </td>
-                                <td class="py-2">{{ e.clock_in_at ?? '—' }}</td>
-                                <td class="py-2">
-                                    {{ e.clock_out_at ?? '—' }}
-                                </td>
-                                <td
-                                    class="py-2 text-right font-medium tabular-nums"
-                                >
-                                    {{ formatHours(e.worked_minutes) }}
-                                </td>
-                                <!--
-                                    The same badges as the attendance screen
-                                    and the report, off the same figures: one
-                                    person's lateness must not read three ways
-                                    on three pages.
-                                -->
-                                <td class="py-2 pl-4">
-                                    <ScheduleVariance
-                                        :schedule="e.schedule"
-                                        compact
-                                    />
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
+                    <div v-else class="mt-4 overflow-x-auto">
+                        <table class="w-full text-sm whitespace-nowrap">
+                            <thead>
+                                <tr class="text-xs text-muted-foreground">
+                                    <th class="pb-2 text-left font-medium">
+                                        Date
+                                    </th>
+                                    <th class="pb-2 text-left font-medium">
+                                        In
+                                    </th>
+                                    <th class="pb-2 text-left font-medium">
+                                        Break Out
+                                    </th>
+                                    <th class="pb-2 text-left font-medium">
+                                        Break In
+                                    </th>
+                                    <th class="pb-2 text-left font-medium">
+                                        Out
+                                    </th>
+                                    <th class="pb-2 text-right font-medium">
+                                        Hours
+                                    </th>
+                                    <th class="pb-2 pl-4 text-left font-medium">
+                                        Against Schedule
+                                    </th>
+                                    <th class="pb-2 text-right font-medium">
+                                        <span class="sr-only">Actions</span>
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-sidebar-border/60">
+                                <tr v-for="e in recentAttendance" :key="e.id">
+                                    <td class="py-2">
+                                        {{ formatDate(e.work_date) }}
+                                    </td>
+                                    <td class="py-2">
+                                        {{ e.clock_in_at ?? '—' }}
+                                    </td>
+                                    <td class="py-2">
+                                        {{ e.meal_break_start_at ?? '—' }}
+                                    </td>
+                                    <td class="py-2">
+                                        {{ e.meal_break_end_at ?? '—' }}
+                                    </td>
+                                    <td class="py-2">
+                                        {{ e.clock_out_at ?? '—' }}
+                                        <span
+                                            v-if="e.end_date"
+                                            class="block text-xs text-muted-foreground"
+                                        >
+                                            {{ formatDate(e.end_date) }}
+                                        </span>
+                                    </td>
+                                    <td
+                                        class="py-2 text-right font-medium tabular-nums"
+                                    >
+                                        {{ formatHours(e.worked_minutes) }}
+                                    </td>
+                                    <!--
+                                        The same badges as the attendance screen
+                                        and the report, off the same figures: one
+                                        person's lateness must not read three ways
+                                        on three pages.
+                                    -->
+                                    <td class="py-2 pl-4">
+                                        <ScheduleVariance
+                                            :schedule="e.schedule"
+                                            compact
+                                        />
+                                    </td>
+                                    <td class="py-2 text-right">
+                                        <Button
+                                            type="button"
+                                            variant="outline"
+                                            size="sm"
+                                            :aria-label="`Edit ${formatDate(e.work_date)}`"
+                                            @click="editingAttendance = e"
+                                        >
+                                            <Pencil class="h-4 w-4" />
+                                        </Button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
 
                     <div
                         v-if="attendanceTotal > 0"
@@ -1207,6 +1336,12 @@ const requestTone = (status: string) => {
                     </div>
                 </Card>
             </TabsContent>
+
+            <AttendanceEditDialog
+                :entry="editingAttendance"
+                :employee-name="staff.name"
+                @close="editingAttendance = null"
+            />
 
             <!-- LEAVE HISTORY -->
             <TabsContent value="leaves" class="flex flex-col gap-4">

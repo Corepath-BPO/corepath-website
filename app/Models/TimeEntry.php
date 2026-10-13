@@ -103,6 +103,25 @@ class TimeEntry extends Model
     }
 
     /**
+     * The punches as the admin attendance editor's date and time fields take them.
+     *
+     * @return array{clock_in_date: ?string, clock_in_time: ?string, meal_break_start_date: ?string, meal_break_start_time: ?string, meal_break_end_date: ?string, meal_break_end_time: ?string, clock_out_date: ?string, clock_out_time: ?string}
+     */
+    public function editorValues(): array
+    {
+        return [
+            'clock_in_date' => $this->clock_in_at?->toDateString(),
+            'clock_in_time' => $this->clock_in_at?->format('H:i'),
+            'meal_break_start_date' => $this->meal_break_start_at?->toDateString(),
+            'meal_break_start_time' => $this->meal_break_start_at?->format('H:i'),
+            'meal_break_end_date' => $this->meal_break_end_at?->toDateString(),
+            'meal_break_end_time' => $this->meal_break_end_at?->format('H:i'),
+            'clock_out_date' => $this->clock_out_at?->toDateString(),
+            'clock_out_time' => $this->clock_out_at?->format('H:i'),
+        ];
+    }
+
+    /**
      * The current state of this shift.
      *
      * One of: not_started, working, on_break, completed.

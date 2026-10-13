@@ -10,12 +10,14 @@ use App\Support\PunchSummary;
 use App\Support\ShiftSchedule;
 use App\Support\ShiftVariance;
 use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response as HttpResponse;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -24,6 +26,12 @@ class AttendanceController extends Controller
     public function index(Request $request): Response
     {
         $date = $request->date('date');
+        $search = trim((string) $request->string('search'));
+        $status = in_array($request->query('status'), ['open', 'completed'], true) ? $request->query('status') : 'all';
+
+        $filtered = fn ($query) => $query
+            ->when($date, fn ($query) => $query->whereDate('work_date', $date))
+            ->when($search !== '', fn ($query) => $this->matchingEmployee($query, $search));
 
         // Shifts still running, shown above the list on the first page only.
         //
@@ -37,10 +45,10 @@ class AttendanceController extends Controller
         // top reads as a broken sort rather than as a deliberate pin.
         $onFirstPage = $request->query('cursor') === null;
 
-        $openEntries = $onFirstPage
+        $openEntries = $onFirstPage && $status !== 'completed'
             ? TimeEntry::query()
                 ->with(['user:id,name', 'user.employee:id,user_id,employee_number', 'user.employee.pds:id,employee_id,surname,first_name,middle_name,name_extension'])
-                ->when($date, fn ($query) => $query->whereDate('work_date', $date))
+                ->tap($filtered)
                 ->whereNotNull('clock_in_at')
                 ->whereNull('clock_out_at')
                 ->addSelect(['employee_sort_name' => Employee::displayNameQuery((new TimeEntry)->qualifyColumn('user_id'))])
@@ -61,9 +69,11 @@ class AttendanceController extends Controller
 
         $entries = TimeEntry::query()
             ->with(['user:id,name', 'user.employee:id,user_id,employee_number', 'user.employee.pds:id,employee_id,surname,first_name,middle_name,name_extension'])
-            ->when($date, fn ($query) => $query->whereDate('work_date', $date))
-            // Settled shifts only; the open ones are pinned above.
+            ->tap($filtered)
+            // Settled shifts only; the open ones are pinned above. Asking for
+            // open shifts alone leaves this list deliberately empty.
             ->whereNotNull('clock_out_at')
+            ->when($status === 'open', fn ($query) => $query->whereRaw('1 = 0'))
             // Sort before cursor pagination; id breaks ties between shifts.
             ->addSelect(['employee_sort_name' => Employee::displayNameQuery((new TimeEntry)->qualifyColumn('user_id'))])
             ->orderBy('employee_sort_name')
@@ -80,6 +90,7 @@ class AttendanceController extends Controller
 
         return Inertia::render('admin/attendance/Index', [
             'date' => $date?->toDateString() ?? '',
+            'filters' => ['search' => $search, 'status' => $status],
             'open' => $open,
             'entries' => $entries->items(),
             // Cursor rather than page numbers: attendance only grows, and an
@@ -87,6 +98,20 @@ class AttendanceController extends Controller
             // also cannot skip or repeat a row when new punches land mid-browse.
             'cursors' => $cursors,
         ]);
+    }
+
+    /**
+     * Narrow shifts to employees whose printed name, account name or employee
+     * number contains the search -- the same name the list prints.
+     *
+     * @param  Builder<TimeEntry>  $query
+     */
+    private function matchingEmployee(Builder $query, string $search): void
+    {
+        $query->where(fn (Builder $matches) => $matches
+            ->whereHas('user', fn (Builder $user) => $user->where('name', 'like', "%{$search}%"))
+            ->orWhereHas('user.employee', fn (Builder $employee) => $employee->where('employee_number', 'like', "%{$search}%"))
+            ->orWhere(Employee::displayNameQuery((new TimeEntry)->qualifyColumn('user_id')), 'like', "%{$search}%"));
     }
 
     /**
@@ -116,11 +141,8 @@ class AttendanceController extends Controller
             'clock_out_at' => $entry->clock_out_at?->format('g:i A'),
             'worked_minutes' => $entry->worked_minutes ?? $entry->calculateWorkedMinutes(),
             'status' => $entry->status(),
-            // 24-hour values for the edit form.
-            'clock_in_time' => $entry->clock_in_at?->format('H:i'),
-            'meal_break_start_time' => $entry->meal_break_start_at?->format('H:i'),
-            'meal_break_end_time' => $entry->meal_break_end_at?->format('H:i'),
-            'clock_out_time' => $entry->clock_out_at?->format('H:i'),
+            // Dates and 24-hour times for the edit form.
+            ...$entry->editorValues(),
             // Day-detail card data.
             'detail' => [
                 'work_date' => $entry->work_date->toDateString(),
@@ -142,24 +164,35 @@ class AttendanceController extends Controller
 
     public function update(Request $request, TimeEntry $timeEntry): RedirectResponse
     {
-        $validated = $request->validate([
-            'clock_in' => ['nullable', 'date_format:H:i'],
-            'meal_break_start' => ['nullable', 'date_format:H:i'],
-            'meal_break_end' => ['nullable', 'date_format:H:i'],
-            'clock_out' => ['nullable', 'date_format:H:i'],
-        ]);
+        $punches = ['clock_in', 'meal_break_start', 'meal_break_end', 'clock_out'];
+
+        $validated = $request->validate(collect($punches)
+            ->flatMap(fn (string $punch): array => [
+                $punch => ['nullable', 'date_format:H:i'],
+                "{$punch}_date" => ['nullable', 'date_format:Y-m-d'],
+            ])
+            ->all());
+
+        $times = PunchSequence::build(
+            $timeEntry->work_date,
+            array_map(fn (string $punch): ?string => $validated[$punch] ?? null, $punches),
+            array_map(fn (string $punch): ?string => $validated["{$punch}_date"] ?? null, $punches),
+        );
+
+        $this->ensureChronological(array_combine($punches, $times));
 
         [
             $timeEntry->clock_in_at,
             $timeEntry->meal_break_start_at,
             $timeEntry->meal_break_end_at,
             $timeEntry->clock_out_at,
-        ] = PunchSequence::build($timeEntry->work_date, [
-            $validated['clock_in'] ?? null,
-            $validated['meal_break_start'] ?? null,
-            $validated['meal_break_end'] ?? null,
-            $validated['clock_out'] ?? null,
-        ]);
+        ] = $times;
+
+        // The time clock dates a shift by the day it was punched in, so a
+        // punch-in moved to another day takes the shift with it.
+        if ($timeEntry->clock_in_at !== null) {
+            $timeEntry->work_date = $timeEntry->clock_in_at->toDateString();
+        }
 
         $timeEntry->worked_minutes = $timeEntry->clock_out_at !== null
             ? $timeEntry->calculateWorkedMinutes()
@@ -169,6 +202,31 @@ class AttendanceController extends Controller
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Attendance updated.')]);
 
         return back();
+    }
+
+    /**
+     * Dated punches are placed exactly as typed, so nothing rolls them back
+     * into order -- a punch-out dated before its punch-in has to be refused.
+     *
+     * @param  array<string, Carbon|null>  $punches
+     */
+    private function ensureChronological(array $punches): void
+    {
+        $previous = null;
+
+        foreach ($punches as $field => $at) {
+            if ($at === null) {
+                continue;
+            }
+
+            if ($previous !== null && $at->lessThan($previous)) {
+                throw ValidationException::withMessages([
+                    $field => __('Punches must be in order: this one is earlier than the punch before it.'),
+                ]);
+            }
+
+            $previous = $at;
+        }
     }
 
     public function destroy(TimeEntry $timeEntry): RedirectResponse

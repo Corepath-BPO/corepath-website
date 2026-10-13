@@ -40,12 +40,13 @@ class AttendanceChangeRequestController extends Controller
         $workDate = $entry?->work_date?->copy()->startOfDay()
             ?? Carbon::parse($validated['work_date'])->startOfDay();
 
-        [$clockIn, $breakStart, $breakEnd, $clockOut] = PunchSequence::build($workDate, [
-            $validated['clock_in'] ?? null,
-            $validated['meal_break_start'] ?? null,
-            $validated['meal_break_end'] ?? null,
-            $validated['clock_out'] ?? null,
-        ]);
+        $punches = ['clock_in', 'meal_break_start', 'meal_break_end', 'clock_out'];
+
+        [$clockIn, $breakStart, $breakEnd, $clockOut] = PunchSequence::build(
+            $workDate,
+            array_map(fn (string $punch): ?string => $validated[$punch] ?? null, $punches),
+            array_map(fn (string $punch): ?string => $validated["{$punch}_date"] ?? null, $punches),
+        );
 
         $request->user()->attendanceChangeRequests()->create([
             'time_entry_id' => $entry?->id,

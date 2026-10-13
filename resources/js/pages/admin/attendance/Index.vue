@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Head, Link, router, useForm } from '@inertiajs/vue3';
+import { Head, Link, router } from '@inertiajs/vue3';
 import {
     ChevronDown,
     ChevronLeft,
@@ -10,23 +10,24 @@ import {
     Trash2,
 } from 'lucide-vue-next';
 import { computed, ref, watch } from 'vue';
-import AttendanceDayDetail from '@/components/AttendanceDayDetail.vue';
+import AttendanceEditDialog from '@/components/attendance/AttendanceEditDialog.vue';
+import type { EditableTimeEntry } from '@/components/attendance/AttendanceEditDialog.vue';
 import ScheduleVariance from '@/components/attendance/ScheduleVariance.vue';
 import type { Schedule } from '@/components/attendance/ScheduleVariance.vue';
+import AttendanceDayDetail from '@/components/AttendanceDayDetail.vue';
 import EmptyState from '@/components/EmptyState.vue';
 import PageHeader from '@/components/PageHeader.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import {
-    Dialog,
-    DialogContent,
-    DialogDescription,
-    DialogFooter,
-    DialogHeader,
-    DialogTitle,
-} from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '@/components/ui/select';
 import { useConfirm } from '@/composables/useConfirm';
 import { dashboard } from '@/routes';
 import * as adminAttendance from '@/routes/admin/attendance';
@@ -45,31 +46,28 @@ type Detail = {
     punches: { label: string; date: string; at: string }[];
 };
 
-type Entry = {
+type Entry = EditableTimeEntry & {
     /**
      * Null on a day with no shift assigned, and on the extra shifts of a day
      * that already has one -- a call-back-in is not a second late arrival.
      */
     schedule: Schedule | null;
-    id: number;
     employee_name: string;
     employee_number: string | null;
-    work_date: string;
     clock_in_at: string | null;
     meal_break_start_at: string | null;
     meal_break_end_at: string | null;
     clock_out_at: string | null;
     worked_minutes: number | null;
     status: string;
-    clock_in_time: string | null;
-    meal_break_start_time: string | null;
-    meal_break_end_time: string | null;
-    clock_out_time: string | null;
     detail: Detail;
 };
 
+type StatusFilter = 'all' | 'open' | 'completed';
+
 const props = defineProps<{
     date: string;
+    filters: { search: string; status: StatusFilter };
     /** Shifts still running, pinned above the list on every page. */
     open: Entry[];
     entries: Entry[];
@@ -89,16 +87,40 @@ const go = (url: string | null): void => {
     }
 };
 
-watch(selectedDate, (value) => {
-    if (value === props.date) {
-        return;
-    }
+const search = ref(props.filters.search);
+const status = ref<StatusFilter>(props.filters.status);
 
-    router.get(adminAttendance.index().url, value ? { date: value } : {}, {
-        preserveState: true,
-        preserveScroll: true,
-        replace: true,
-    });
+const hasFilters = computed(
+    () => !!selectedDate.value || !!search.value || status.value !== 'all',
+);
+
+/** Reload from the first page with whatever the filters now say. */
+const applyFilters = (): void => {
+    router.get(
+        adminAttendance.index().url,
+        {
+            date: selectedDate.value || undefined,
+            search: search.value || undefined,
+            status: status.value === 'all' ? undefined : status.value,
+        },
+        { preserveState: true, preserveScroll: true, replace: true },
+    );
+};
+
+const clearFilters = (): void => {
+    selectedDate.value = '';
+    search.value = '';
+    status.value = 'all';
+};
+
+watch([selectedDate, status], applyFilters);
+
+// Debounced so a search fires once the typing stops rather than per keystroke.
+let searchTimer: ReturnType<typeof setTimeout> | undefined;
+
+watch(search, () => {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(applyFilters, 300);
 });
 
 const expanded = ref<Set<number>>(new Set());
@@ -117,36 +139,6 @@ const toggle = (id: number) => {
 
 // --- Edit modal ---
 const editing = ref<Entry | null>(null);
-const editForm = useForm({
-    clock_in: '',
-    meal_break_start: '',
-    meal_break_end: '',
-    clock_out: '',
-});
-
-const openEdit = (entry: Entry) => {
-    editing.value = entry;
-    editForm.clock_in = entry.clock_in_time ?? '';
-    editForm.meal_break_start = entry.meal_break_start_time ?? '';
-    editForm.meal_break_end = entry.meal_break_end_time ?? '';
-    editForm.clock_out = entry.clock_out_time ?? '';
-};
-
-const closeEdit = () => {
-    editing.value = null;
-    editForm.reset();
-};
-
-const submitEdit = () => {
-    if (!editing.value) {
-        return;
-    }
-
-    editForm.put(adminAttendance.update(editing.value.id).url, {
-        preserveScroll: true,
-        onSuccess: () => closeEdit(),
-    });
-};
 
 const resetEntry = async (entry: Entry) => {
     const ok = await confirm({
@@ -215,7 +207,22 @@ defineOptions({
             description="Daily time-clock records across the team. Click a row for the full day detail."
         />
 
-        <div class="flex items-end justify-end gap-2">
+        <div class="flex flex-wrap items-end gap-2">
+            <div class="min-w-48 flex-1 sm:max-w-xs">
+                <label
+                    class="text-xs font-medium text-muted-foreground"
+                    for="search"
+                >
+                    Employee
+                </label>
+                <Input
+                    id="search"
+                    v-model="search"
+                    type="search"
+                    placeholder="Name or employee no."
+                    class="mt-1"
+                />
+            </div>
             <div>
                 <label
                     class="text-xs font-medium text-muted-foreground"
@@ -230,6 +237,33 @@ defineOptions({
                     class="mt-1 w-auto"
                 />
             </div>
+            <div>
+                <label
+                    class="text-xs font-medium text-muted-foreground"
+                    for="status"
+                >
+                    Status
+                </label>
+                <Select v-model="status">
+                    <SelectTrigger id="status" class="mt-1 w-40">
+                        <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                        <SelectItem value="all">All shifts</SelectItem>
+                        <SelectItem value="open">Open only</SelectItem>
+                        <SelectItem value="completed">Completed</SelectItem>
+                    </SelectContent>
+                </Select>
+            </div>
+            <Button
+                v-if="hasFilters"
+                type="button"
+                variant="ghost"
+                @click="clearFilters"
+            >
+                Clear
+            </Button>
+            <div class="flex-1" />
             <Button as-child variant="outline">
                 <Link :href="adminAttendance.report().url">
                     <FileBarChart class="h-4 w-4" />
@@ -242,8 +276,8 @@ defineOptions({
             v-if="rows.length === 0"
             :icon="Clock"
             :title="
-                selectedDate
-                    ? 'No time records for this date'
+                hasFilters
+                    ? 'No time records match these filters'
                     : 'No time records yet'
             "
         />
@@ -337,7 +371,7 @@ defineOptions({
                                         type="button"
                                         variant="outline"
                                         size="sm"
-                                        @click="openEdit(entry)"
+                                        @click="editing = entry"
                                     >
                                         <Pencil class="h-4 w-4" />
                                     </Button>
@@ -391,80 +425,10 @@ defineOptions({
             </Button>
         </div>
 
-        <!-- Edit modal -->
-        <Dialog
-            :open="editing !== null"
-            @update:open="(v) => (v ? null : closeEdit())"
-        >
-            <DialogContent class="sm:max-w-md">
-                <DialogHeader>
-                    <DialogTitle>Edit Attendance</DialogTitle>
-                    <DialogDescription v-if="editing">
-                        {{ editing.employee_name }} · {{ editing.work_date }}.
-                        Leave a field blank to clear it.
-                    </DialogDescription>
-                </DialogHeader>
-
-                <div class="grid grid-cols-2 gap-4">
-                    <div>
-                        <label class="text-sm font-medium" for="clock_in">
-                            Clock In
-                        </label>
-                        <Input
-                            id="clock_in"
-                            v-model="editForm.clock_in"
-                            type="time"
-                            class="mt-2"
-                        />
-                    </div>
-                    <div>
-                        <label class="text-sm font-medium" for="clock_out">
-                            Clock Out
-                        </label>
-                        <Input
-                            id="clock_out"
-                            v-model="editForm.clock_out"
-                            type="time"
-                            class="mt-2"
-                        />
-                    </div>
-                    <div>
-                        <label class="text-sm font-medium" for="break_start">
-                            Break Out
-                        </label>
-                        <Input
-                            id="break_start"
-                            v-model="editForm.meal_break_start"
-                            type="time"
-                            class="mt-2"
-                        />
-                    </div>
-                    <div>
-                        <label class="text-sm font-medium" for="break_end">
-                            Break In
-                        </label>
-                        <Input
-                            id="break_end"
-                            v-model="editForm.meal_break_end"
-                            type="time"
-                            class="mt-2"
-                        />
-                    </div>
-                </div>
-
-                <DialogFooter>
-                    <Button type="button" variant="outline" @click="closeEdit">
-                        Cancel
-                    </Button>
-                    <Button
-                        type="button"
-                        :disabled="editForm.processing"
-                        @click="submitEdit"
-                    >
-                        {{ editForm.processing ? 'Saving...' : 'Save' }}
-                    </Button>
-                </DialogFooter>
-            </DialogContent>
-        </Dialog>
+        <AttendanceEditDialog
+            :entry="editing"
+            :employee-name="editing?.employee_name ?? ''"
+            @close="editing = null"
+        />
     </div>
 </template>

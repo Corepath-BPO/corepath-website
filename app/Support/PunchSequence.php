@@ -19,17 +19,26 @@ class PunchSequence
      * the one before it belongs to the next day. Each punch is therefore
      * placed relative to its predecessor rather than to the date alone.
      *
+     * A punch given its own date (the admin editor sends one per punch) is
+     * placed exactly on it and never rolled: the person typing the date has
+     * already said which day it belongs to.
+     *
      * @param  array<int, string|null>  $times  in, break start, break end, out
+     * @param  array<int, string|null>  $dates  Y-m-d per punch, matching $times
      * @return array<int, Carbon|null>
      */
-    public static function build(DateTimeInterface $workDate, array $times): array
+    public static function build(DateTimeInterface $workDate, array $times, array $dates = []): array
     {
         $date = Carbon::instance($workDate)->toDateString();
         $previous = null;
 
-        return array_map(function (?string $time) use ($date, &$previous): ?Carbon {
+        return array_map(function (?string $time, ?string $punchDate) use ($date, &$previous): ?Carbon {
             if ($time === null || $time === '') {
                 return null;
+            }
+
+            if ($punchDate !== null && $punchDate !== '') {
+                return $previous = Carbon::parse($punchDate.' '.$time);
             }
 
             $at = Carbon::parse($date.' '.$time);
@@ -41,6 +50,6 @@ class PunchSequence
             }
 
             return $previous = $at;
-        }, $times);
+        }, $times, array_pad(array_values($dates), count($times), null));
     }
 }

@@ -21,3 +21,6 @@ Once a shift is resolved, `Employee\AttendanceChangeRequestController::store()` 
 `LeaveDuration::days()` is the single place the figure is computed — never `diffInDays() + 1` inline again.
 
 `leave_requests.days` is decimal(6,2), cast `float` not `decimal:2` (which casts to a string, and these are arithmetic everywhere). It was an unsigned smallint, which stored 0.5 as 0 — a leave that deducted nothing. Anything summing leave days must round rather than `(int)` cast, or a half day truncates to zero.
+
+## Staff may date a correction's punches, but only within the shift
+The correction form sends a date beside each time (`{punch}_date`). A dated punch is placed exactly and never rolled (`PunchSequence::build()`'s `$dates`), so `datesStayWithinTheShift()` holds staff to: time-in on the anchored work date, every other punch on that date or the morning after, and in order. Moving a shift to another day is HR's call in the admin attendance editor, which takes dates unrestricted and moves `work_date` with the punch-in. Undated punches still roll as before, so older clients keep working.

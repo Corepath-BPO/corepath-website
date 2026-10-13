@@ -62,12 +62,9 @@ class MyTimeController extends Controller
                     'status' => $e->status(),
                     'clock_in_at' => $e->clock_in_at?->format('h:i A'),
                     'clock_out_at' => $e->clock_out_at?->format('h:i A'),
-                    // 24-hour values, to prefill the correction request form
-                    // with the shift as it currently stands.
-                    'clock_in_time' => $e->clock_in_at?->format('H:i'),
-                    'meal_break_start_time' => $e->meal_break_start_at?->format('H:i'),
-                    'meal_break_end_time' => $e->meal_break_end_at?->format('H:i'),
-                    'clock_out_time' => $e->clock_out_at?->format('H:i'),
+                    // Dates and 24-hour times, to prefill the correction
+                    // request form with the shift as it currently stands.
+                    ...$e->editorValues(),
                     'worked_minutes' => $e->worked_minutes ?? $e->calculateWorkedMinutes(),
                     'shift_minutes' => $e->shiftMinutes(),
                     'break_minutes' => $e->breakMinutes(),

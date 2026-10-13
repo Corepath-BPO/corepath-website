@@ -120,3 +120,35 @@ test('the staff attendance tab judges each shift against its schedule', function
             ->etc(),
         );
 });
+
+test('the attendance index filters by employee and by open or completed shifts', function () {
+    $admin = User::factory()->admin()->create();
+    $ana = Employee::factory()->create(['employee_number' => 'CP00001']);
+    $ana->pds()->create(['surname' => 'Reyes', 'first_name' => 'Ana']);
+    $ben = Employee::factory()->create(['employee_number' => 'CP00002']);
+    $ben->pds()->create(['surname' => 'Santos', 'first_name' => 'Ben']);
+
+    foreach ([$ana, $ben] as $employee) {
+        TimeEntry::factory()->for($employee->user)->create(['work_date' => '2026-07-08']);
+        TimeEntry::factory()->for($employee->user)->create(['work_date' => '2026-07-09', 'clock_in_at' => '2026-07-09 08:00:00', 'clock_out_at' => null]);
+    }
+
+    $this->actingAs($admin)->get(route('admin.attendance.index', ['search' => 'reyes']))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('filters.search', 'reyes')
+            ->has('open', 1)
+            ->has('entries', 1)
+            ->where('entries.0.employee_number', 'CP00001'));
+
+    $this->get(route('admin.attendance.index', ['search' => 'CP00002', 'status' => 'open']))
+        ->assertInertia(fn (Assert $page) => $page
+            ->has('open', 1)
+            ->where('open.0.employee_number', 'CP00002')
+            ->has('entries', 0));
+
+    $this->get(route('admin.attendance.index', ['status' => 'completed']))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('filters.status', 'completed')
+            ->has('open', 0)
+            ->has('entries', 2));
+});

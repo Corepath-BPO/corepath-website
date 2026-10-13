@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useForm } from '@inertiajs/vue3';
-import { watch } from 'vue';
+import { computed, watch } from 'vue';
+import InputError from '@/components/InputError.vue';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
@@ -12,7 +13,6 @@ import {
 } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import InputError from '@/components/InputError.vue';
 import * as attendanceRequests from '@/routes/attendance-requests';
 import type { CorrectableShift } from '@/types/attendance';
 
@@ -37,8 +37,36 @@ const form = useForm({
     meal_break_start: '',
     meal_break_end: '',
     clock_out: '',
+    clock_in_date: '',
+    meal_break_start_date: '',
+    meal_break_end_date: '',
+    clock_out_date: '',
     reason: '',
 });
+
+/** The morning after the date worked: the latest day a punch may fall on. */
+const nextDay = computed(() => {
+    if (!form.work_date) {
+        return '';
+    }
+
+    const date = new Date(`${form.work_date}T00:00:00`);
+    date.setDate(date.getDate() + 1);
+
+    return [
+        date.getFullYear(),
+        String(date.getMonth() + 1).padStart(2, '0'),
+        String(date.getDate()).padStart(2, '0'),
+    ].join('-');
+});
+
+/** Every punch dated to the date worked, for a day with no shift on it. */
+const datePunchesTo = (date: string) => {
+    form.clock_in_date = date;
+    form.meal_break_start_date = date;
+    form.meal_break_end_date = date;
+    form.clock_out_date = date;
+};
 
 /**
  * Reset on every open, prefilled with the shift as it reads today: a
@@ -59,9 +87,33 @@ watch(
         form.meal_break_start = shift?.meal_break_start_time ?? '';
         form.meal_break_end = shift?.meal_break_end_time ?? '';
         form.clock_out = shift?.clock_out_time ?? '';
+        datePunchesTo(form.work_date);
+
+        if (shift) {
+            // Each punch keeps the day it was recorded on; one not yet made
+            // takes the day of the punch before it.
+            form.clock_in_date = shift.clock_in_date ?? shift.work_date;
+            form.meal_break_start_date =
+                shift.meal_break_start_date ?? form.clock_in_date;
+            form.meal_break_end_date =
+                shift.meal_break_end_date ?? form.meal_break_start_date;
+            form.clock_out_date =
+                shift.clock_out_date ?? form.meal_break_end_date;
+        }
+
         form.reason = '';
     },
     { immediate: true },
+);
+
+// A missed day's date can change; its punches follow it.
+watch(
+    () => form.work_date,
+    (date) => {
+        if (props.shift === null) {
+            datePunchesTo(date);
+        }
+    },
 );
 
 const submit = () => {
@@ -80,10 +132,7 @@ const fields = [
 </script>
 
 <template>
-    <Dialog
-        :open="open"
-        @update:open="(value) => emit('update:open', value)"
-    >
+    <Dialog :open="open" @update:open="(value) => emit('update:open', value)">
         <DialogContent class="sm:max-w-lg">
             <DialogHeader>
                 <DialogTitle>Request an Attendance Correction</DialogTitle>
@@ -117,18 +166,38 @@ const fields = [
                     </p>
                 </div>
 
-                <!-- Two per row on a phone: four time inputs in one column
-                     push the reason box below the fold at 390px. -->
-                <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                <!-- Date and time side by side: a night shift's later punches
+                     fall on the morning after, and the date says which. -->
+                <div class="grid gap-3">
                     <div v-for="field in fields" :key="field.key">
                         <Label :for="`correction_${field.key}`" class="text-xs">
                             {{ field.label }}
                         </Label>
-                        <input
-                            :id="`correction_${field.key}`"
-                            v-model="form[field.key]"
-                            type="time"
-                            class="mt-1.5 flex h-9 w-full rounded-md border border-input bg-transparent px-2 py-1 text-sm shadow-xs focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-none"
+                        <div class="mt-1.5 grid grid-cols-2 gap-2">
+                            <input
+                                :id="`correction_${field.key}_date`"
+                                v-model="form[`${field.key}_date`]"
+                                type="date"
+                                :min="form.work_date"
+                                :max="
+                                    field.key === 'clock_in'
+                                        ? form.work_date
+                                        : nextDay
+                                "
+                                :aria-label="`${field.label} date`"
+                                class="flex h-9 w-full rounded-md border border-input bg-transparent px-2 py-1 text-sm shadow-xs focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-none"
+                            />
+                            <input
+                                :id="`correction_${field.key}`"
+                                v-model="form[field.key]"
+                                type="time"
+                                :aria-label="`${field.label} time`"
+                                class="flex h-9 w-full rounded-md border border-input bg-transparent px-2 py-1 text-sm shadow-xs focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-none"
+                            />
+                        </div>
+                        <InputError
+                            class="mt-1"
+                            :message="form.errors[`${field.key}_date`]"
                         />
                     </div>
                 </div>

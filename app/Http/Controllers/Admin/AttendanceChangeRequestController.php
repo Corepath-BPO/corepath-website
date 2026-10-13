@@ -6,6 +6,7 @@ use App\Enums\AttendanceRequestStatus;
 use App\Http\Controllers\Controller;
 use App\Models\AttendanceChangeRequest;
 use App\Models\TimeEntry;
+use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -63,17 +64,17 @@ class AttendanceChangeRequestController extends Controller
             // creates it, which is worth saying on the card.
             'hasEntry' => $entry !== null,
             'current' => [
-                'clock_in' => $entry?->clock_in_at?->format('g:i A'),
-                'meal_break_start' => $entry?->meal_break_start_at?->format('g:i A'),
-                'meal_break_end' => $entry?->meal_break_end_at?->format('g:i A'),
-                'clock_out' => $entry?->clock_out_at?->format('g:i A'),
+                'clock_in' => $this->punchLabel($entry?->clock_in_at, $changeRequest),
+                'meal_break_start' => $this->punchLabel($entry?->meal_break_start_at, $changeRequest),
+                'meal_break_end' => $this->punchLabel($entry?->meal_break_end_at, $changeRequest),
+                'clock_out' => $this->punchLabel($entry?->clock_out_at, $changeRequest),
                 'worked_minutes' => $entry?->worked_minutes ?? $entry?->calculateWorkedMinutes(),
             ],
             'requested' => [
-                'clock_in' => $changeRequest->requested_clock_in_at?->format('g:i A'),
-                'meal_break_start' => $changeRequest->requested_meal_break_start_at?->format('g:i A'),
-                'meal_break_end' => $changeRequest->requested_meal_break_end_at?->format('g:i A'),
-                'clock_out' => $changeRequest->requested_clock_out_at?->format('g:i A'),
+                'clock_in' => $this->punchLabel($changeRequest->requested_clock_in_at, $changeRequest),
+                'meal_break_start' => $this->punchLabel($changeRequest->requested_meal_break_start_at, $changeRequest),
+                'meal_break_end' => $this->punchLabel($changeRequest->requested_meal_break_end_at, $changeRequest),
+                'clock_out' => $this->punchLabel($changeRequest->requested_clock_out_at, $changeRequest),
                 'worked_minutes' => $this->requestedWorkedMinutes($changeRequest),
             ],
             // What the correction replaced, once it has replaced it. Null
@@ -82,10 +83,10 @@ class AttendanceChangeRequestController extends Controller
             // anything decided before the punches were kept, so the card can
             // say so rather than pass the approved times off as the originals.
             'previous' => $changeRequest->keptPreviousPunches() ? [
-                'clock_in' => $changeRequest->previous_clock_in_at?->format('g:i A'),
-                'meal_break_start' => $changeRequest->previous_meal_break_start_at?->format('g:i A'),
-                'meal_break_end' => $changeRequest->previous_meal_break_end_at?->format('g:i A'),
-                'clock_out' => $changeRequest->previous_clock_out_at?->format('g:i A'),
+                'clock_in' => $this->punchLabel($changeRequest->previous_clock_in_at, $changeRequest),
+                'meal_break_start' => $this->punchLabel($changeRequest->previous_meal_break_start_at, $changeRequest),
+                'meal_break_end' => $this->punchLabel($changeRequest->previous_meal_break_end_at, $changeRequest),
+                'clock_out' => $this->punchLabel($changeRequest->previous_clock_out_at, $changeRequest),
                 'worked_minutes' => $changeRequest->previous_worked_minutes,
             ] : null,
             // A correction that created the shift replaced no punches at all,
@@ -106,6 +107,22 @@ class AttendanceChangeRequestController extends Controller
      * Hours the request would produce if approved, so the reviewer can see
      * what they are signing off on rather than working it out from four times.
      */
+    /**
+     * A punch as the card prints it: the time, plus its date when that is not
+     * the work date -- a punch-out the next morning (or the next night) must
+     * not read as if it were the same day.
+     */
+    private function punchLabel(?CarbonInterface $at, AttendanceChangeRequest $changeRequest): ?string
+    {
+        if ($at === null) {
+            return null;
+        }
+
+        return $at->isSameDay($changeRequest->work_date)
+            ? $at->format('g:i A')
+            : $at->format('g:i A · D, M j');
+    }
+
     private function requestedWorkedMinutes(AttendanceChangeRequest $changeRequest): ?int
     {
         if ($changeRequest->requested_clock_out_at === null) {

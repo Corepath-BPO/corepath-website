@@ -541,12 +541,19 @@ test('the queue reads a decided request against the punches it replaced', functi
 test('the admin queue lists pending requests beside the shift as it stands', function () {
     $admin = User::factory()->admin()->create();
     $staff = User::factory()->staff()->create();
-    $entry = TimeEntry::factory()->for($staff)->create(['work_date' => '2026-06-02']);
+    $entry = TimeEntry::factory()->for($staff)->create([
+        'work_date' => '2026-06-02',
+        'clock_in_at' => '2026-06-02 09:00:00',
+        'meal_break_start_at' => null,
+        'meal_break_end_at' => null,
+        'clock_out_at' => '2026-06-02 18:00:00',
+    ]);
 
     AttendanceChangeRequest::factory()->for($staff)->create([
         'time_entry_id' => $entry->id,
         'work_date' => '2026-06-02',
-        'requested_clock_out_at' => '2026-06-02 20:00:00',
+        'requested_clock_in_at' => '2026-06-02 21:00:00',
+        'requested_clock_out_at' => '2026-06-03 06:00:00',
     ]);
 
     AttendanceChangeRequest::factory()->for($staff)->declined()->create();
@@ -559,7 +566,9 @@ test('the admin queue lists pending requests beside the shift as it stands', fun
             ->where('pendingCount', 1)
             ->has('requests.data', 1)
             ->where('requests.data.0.current.clock_out', '6:00 PM')
-            ->where('requests.data.0.requested.clock_out', '8:00 PM')
+            // A punch off the work date says which day it lands on.
+            ->where('requests.data.0.requested.clock_in', '9:00 PM')
+            ->where('requests.data.0.requested.clock_out', '6:00 AM · Wed, Jun 3')
             ->etc()
         );
 });
@@ -626,3 +635,54 @@ test('the attendance screen shows a staff member their own requests only', funct
             ->etc()
         );
 });
+
+test('a staff member can date the punches of a correction within the shift', function () {
+    $staff = User::factory()->staff()->create();
+    $entry = TimeEntry::factory()->for($staff)->create([
+        'work_date' => '2026-10-07',
+        'clock_in_at' => '2026-10-07 20:59:00',
+        'clock_out_at' => null,
+        'worked_minutes' => null,
+    ]);
+
+    // Out at 10 PM the next day reads later than the 9 PM punch-in, so no
+    // roll would put it there; only the date can.
+    $this->actingAs($staff)
+        ->post(route('attendance-requests.store'), [
+            'time_entry_id' => $entry->id,
+            'work_date' => '2026-10-07',
+            'clock_in_date' => '2026-10-07',
+            'clock_in' => '21:00',
+            'clock_out_date' => '2026-10-08',
+            'clock_out' => '22:00',
+            'reason' => 'I covered a double shift and punched out late.',
+        ])
+        ->assertSessionHasNoErrors();
+
+    $correction = $staff->attendanceChangeRequests()->sole();
+
+    expect($correction->requested_clock_in_at->toDateTimeString())->toBe('2026-10-07 21:00:00')
+        ->and($correction->requested_clock_out_at->toDateTimeString())->toBe('2026-10-08 22:00:00');
+});
+
+test('a staff correction cannot move punches off the shift or out of order', function (array $dates, string $field) {
+    $staff = User::factory()->staff()->create();
+    $entry = TimeEntry::factory()->for($staff)->create(['work_date' => '2026-10-07']);
+
+    $this->actingAs($staff)
+        ->post(route('attendance-requests.store'), [
+            'time_entry_id' => $entry->id,
+            'work_date' => '2026-10-07',
+            'clock_in' => '21:00',
+            'clock_out' => '06:00',
+            'reason' => 'Trying to move my shift to another day.',
+            ...$dates,
+        ])
+        ->assertSessionHasErrors($field);
+
+    expect($staff->attendanceChangeRequests()->count())->toBe(0);
+})->with([
+    'punch-in moved to another day' => [['clock_in_date' => '2026-10-06', 'clock_out_date' => '2026-10-07'], 'clock_in_date'],
+    'punch-out two days later' => [['clock_in_date' => '2026-10-07', 'clock_out_date' => '2026-10-09'], 'clock_out_date'],
+    'punch-out before punch-in' => [['clock_in_date' => '2026-10-07', 'clock_out_date' => '2026-10-07'], 'clock_out_date'],
+]);

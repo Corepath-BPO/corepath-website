@@ -65,3 +65,64 @@ test('staff cannot edit or delete attendance', function () {
         ->delete(route('admin.attendance.destroy', $entry))
         ->assertForbidden();
 });
+
+test('an admin can move punches onto other dates', function () {
+    $admin = User::factory()->admin()->create();
+    $entry = TimeEntry::factory()->create([
+        'work_date' => '2026-10-07',
+        'clock_in_at' => '2026-10-07 20:59:19',
+        'clock_out_at' => '2026-10-08 17:50:08',
+    ]);
+
+    $this->actingAs($admin)
+        ->put(route('admin.attendance.update', $entry), [
+            'clock_in_date' => '2026-10-06',
+            'clock_in' => '21:00',
+            'clock_out_date' => '2026-10-07',
+            'clock_out' => '07:00',
+        ])
+        ->assertRedirect()
+        ->assertSessionHasNoErrors();
+
+    $entry->refresh();
+    expect($entry->work_date->toDateString())->toBe('2026-10-06')
+        ->and($entry->clock_in_at->toDateTimeString())->toBe('2026-10-06 21:00:00')
+        ->and($entry->clock_out_at->toDateTimeString())->toBe('2026-10-07 07:00:00')
+        ->and($entry->worked_minutes)->toBe(600);
+});
+
+test('a dated punch out can land more than a day after the punch in', function () {
+    $admin = User::factory()->admin()->create();
+    $entry = TimeEntry::factory()->create(['work_date' => '2026-10-07']);
+
+    $this->actingAs($admin)
+        ->put(route('admin.attendance.update', $entry), [
+            'clock_in_date' => '2026-10-07',
+            'clock_in' => '09:00',
+            'clock_out_date' => '2026-10-08',
+            'clock_out' => '10:00',
+        ])
+        ->assertSessionHasNoErrors();
+
+    expect($entry->refresh()->clock_out_at->toDateTimeString())->toBe('2026-10-08 10:00:00');
+});
+
+test('dated punches out of order are rejected', function () {
+    $admin = User::factory()->admin()->create();
+    $entry = TimeEntry::factory()->create([
+        'work_date' => '2026-10-07',
+        'clock_in_at' => '2026-10-07 09:00:00',
+        'clock_out_at' => '2026-10-07 18:00:00',
+    ]);
+
+    $this->actingAs($admin)
+        ->put(route('admin.attendance.update', $entry), [
+            'clock_in_date' => '2026-10-07',
+            'clock_in' => '09:00',
+            'clock_out_date' => '2026-10-06',
+            'clock_out' => '18:00',
+        ])
+        ->assertSessionHasErrors('clock_out');
+
+    expect($entry->refresh()->clock_out_at->toDateTimeString())->toBe('2026-10-07 18:00:00');
+});

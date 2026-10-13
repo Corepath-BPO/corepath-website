@@ -177,3 +177,39 @@ test('a staff member can upload a photo during onboarding', function () {
         str_replace('/storage/', '', $staff->photo_path),
     );
 });
+
+test('the attendance tab narrows to a date range and carries what the editor needs', function () {
+    $admin = User::factory()->admin()->create();
+    $employee = Employee::factory()->create();
+
+    foreach (['2026-10-01', '2026-10-07', '2026-10-12'] as $day) {
+        TimeEntry::factory()->create([
+            'user_id' => $employee->user_id,
+            'work_date' => $day,
+            'clock_in_at' => "{$day} 21:00:00",
+            'meal_break_start_at' => null,
+            'meal_break_end_at' => null,
+            'clock_out_at' => null,
+        ]);
+    }
+
+    TimeEntry::query()->whereDate('work_date', '2026-10-07')->update([
+        'meal_break_start_at' => '2026-10-08 01:00:00',
+        'meal_break_end_at' => '2026-10-08 02:00:00',
+        'clock_out_at' => '2026-10-08 06:00:00',
+    ]);
+
+    $this->actingAs($admin)
+        ->get(route('admin.staff.show', [$employee, 'attendance_from' => '2026-10-05', 'attendance_to' => '2026-10-10']))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->has('recentAttendance', 1)
+            ->where('attendanceTotal', 1)
+            ->where('attendanceRange', ['from' => '2026-10-05', 'to' => '2026-10-10'])
+            ->where('recentAttendance.0.meal_break_start_at', '1:00 AM')
+            ->where('recentAttendance.0.meal_break_end_at', '2:00 AM')
+            ->where('recentAttendance.0.end_date', '2026-10-08')
+            ->where('recentAttendance.0.clock_out_date', '2026-10-08')
+            ->where('recentAttendance.0.clock_out_time', '06:00'),
+        );
+});

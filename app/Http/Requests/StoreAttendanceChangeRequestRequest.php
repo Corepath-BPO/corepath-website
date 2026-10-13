@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use App\Models\AttendanceChangeRequest;
 use App\Models\TimeEntry;
+use Carbon\CarbonInterface;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Carbon;
@@ -65,6 +66,10 @@ class StoreAttendanceChangeRequestRequest extends FormRequest
             'meal_break_start' => ['nullable', 'date_format:H:i'],
             'meal_break_end' => ['nullable', 'date_format:H:i'],
             'clock_out' => ['nullable', 'date_format:H:i'],
+            'clock_in_date' => ['nullable', 'date_format:Y-m-d'],
+            'meal_break_start_date' => ['nullable', 'date_format:Y-m-d'],
+            'meal_break_end_date' => ['nullable', 'date_format:Y-m-d'],
+            'clock_out_date' => ['nullable', 'date_format:Y-m-d'],
             'reason' => ['required', 'string', 'min:10', 'max:2000'],
         ];
     }
@@ -83,6 +88,7 @@ class StoreAttendanceChangeRequestRequest extends FormRequest
     {
         return [
             $this->atLeastOnePunch(...),
+            $this->datesStayWithinTheShift(...),
             $this->theShiftIsNamedWhenTheDayHasSeveral(...),
             $this->noOpenRequestForTheSameShift(...),
         ];
@@ -119,6 +125,74 @@ class StoreAttendanceChangeRequestRequest extends FormRequest
 
         if ($punches === []) {
             $validator->errors()->add('clock_in', 'Give at least one corrected time.');
+        }
+    }
+
+    /**
+     * The day the requested punches are built forward from: the bound shift's
+     * own work date, otherwise the date posted. Null when neither parses.
+     */
+    private function anchorDate(): ?CarbonInterface
+    {
+        $entry = $this->filled('time_entry_id')
+            ? TimeEntry::query()->where('user_id', $this->user()?->id)->find($this->input('time_entry_id'))
+            : null;
+
+        if ($entry !== null) {
+            return $entry->work_date->copy()->startOfDay();
+        }
+
+        return $this->filled('work_date')
+            ? rescue(fn (): CarbonInterface => Carbon::parse($this->input('work_date'))->startOfDay(), null, false)
+            : null;
+    }
+
+    /**
+     * Staff may date a punch, but only within the shift it belongs to.
+     *
+     * The punch-in is the shift's own day -- moving it would move the shift,
+     * which is HR's call in the attendance editor, not a correction. The rest
+     * may fall that day or the next morning, as a night shift's do. Dated
+     * punches are not rolled into order, so out-of-order ones are refused.
+     */
+    private function datesStayWithinTheShift(Validator $validator): void
+    {
+        $anchor = $this->anchorDate();
+
+        if ($anchor === null || $validator->errors()->isNotEmpty()) {
+            return;
+        }
+
+        $nextDay = $anchor->copy()->addDay()->toDateString();
+        $previous = null;
+
+        foreach (['clock_in', 'meal_break_start', 'meal_break_end', 'clock_out'] as $punch) {
+            $time = $this->input($punch);
+            $date = $this->input("{$punch}_date");
+
+            if (blank($time) || blank($date)) {
+                continue;
+            }
+
+            $allowed = $punch === 'clock_in' ? [$anchor->toDateString()] : [$anchor->toDateString(), $nextDay];
+
+            if (! in_array($date, $allowed, true)) {
+                $validator->errors()->add("{$punch}_date", $punch === 'clock_in'
+                    ? 'Time in has to be on the date worked.'
+                    : 'This has to be on the date worked or the morning after.');
+
+                return;
+            }
+
+            $at = Carbon::parse("{$date} {$time}");
+
+            if ($previous !== null && $at->lessThan($previous)) {
+                $validator->errors()->add("{$punch}_date", 'This is earlier than the time before it.');
+
+                return;
+            }
+
+            $previous = $at;
         }
     }
 

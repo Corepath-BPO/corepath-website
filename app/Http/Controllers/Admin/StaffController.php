@@ -169,7 +169,16 @@ class StaffController extends Controller
         $attendanceWindow = $this->historyWindow($request, 'attendance');
         $leaveWindow = $this->historyWindow($request, 'leaves');
 
+        // HR narrowing a long record down to the days in question, usually to
+        // correct one of them.
+        $attendanceFrom = $request->date('attendance_from');
+        $attendanceTo = $request->date('attendance_to');
+        $attendanceRange = fn ($query) => $query
+            ->when($attendanceFrom, fn ($query) => $query->whereDate('work_date', '>=', $attendanceFrom))
+            ->when($attendanceTo, fn ($query) => $query->whereDate('work_date', '<=', $attendanceTo));
+
         $attendance = $user->timeEntries()
+            ->tap($attendanceRange)
             ->orderByDesc('work_date')
             ->orderByDesc('id')
             ->limit($attendanceWindow)
@@ -227,14 +236,23 @@ class StaffController extends Controller
                     // its own row, so the date alone is not unique.
                     'id' => $e->id,
                     'work_date' => $e->work_date->toDateString(),
+                    'end_date' => $e->endDate(),
                     'clock_in_at' => $e->clock_in_at?->format('g:i A'),
+                    'meal_break_start_at' => $e->meal_break_start_at?->format('g:i A'),
+                    'meal_break_end_at' => $e->meal_break_end_at?->format('g:i A'),
                     'clock_out_at' => $e->clock_out_at?->format('g:i A'),
                     'worked_minutes' => $e->worked_minutes,
+                    // Dates and 24-hour times for the edit form.
+                    ...$e->editorValues(),
                     // Null on a day with no shift assigned, which the table
                     // says out loud rather than printing zeros.
                     'schedule' => ($attendanceVariance[$e->id] ?? null)?->toArray(),
                 ]),
-            'attendanceTotal' => $user->timeEntries()->count(),
+            'attendanceTotal' => $user->timeEntries()->tap($attendanceRange)->count(),
+            'attendanceRange' => [
+                'from' => $attendanceFrom?->toDateString() ?? '',
+                'to' => $attendanceTo?->toDateString() ?? '',
+            ],
             'leaveRequests' => $user->leaveRequests()
                 ->orderByDesc('created_at')
                 ->orderByDesc('id')

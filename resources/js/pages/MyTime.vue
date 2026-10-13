@@ -2,10 +2,10 @@
 import { Head, router } from '@inertiajs/vue3';
 import { ChevronDown, FileDown, PencilLine } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
-import AttendanceCorrectionDialog from '@/components/AttendanceCorrectionDialog.vue';
-import AttendanceDayDetail from '@/components/AttendanceDayDetail.vue';
 import ScheduleVariance from '@/components/attendance/ScheduleVariance.vue';
 import type { Schedule } from '@/components/attendance/ScheduleVariance.vue';
+import AttendanceCorrectionDialog from '@/components/AttendanceCorrectionDialog.vue';
+import AttendanceDayDetail from '@/components/AttendanceDayDetail.vue';
 import PageHeader from '@/components/PageHeader.vue';
 import TimeClockCard from '@/components/TimeClockCard.vue';
 import { Badge } from '@/components/ui/badge';
@@ -42,6 +42,10 @@ type Day = {
     meal_break_start_time: string | null;
     meal_break_end_time: string | null;
     clock_out_time: string | null;
+    clock_in_date: string | null;
+    meal_break_start_date: string | null;
+    meal_break_end_date: string | null;
+    clock_out_date: string | null;
     worked_minutes: number | null;
     shift_minutes: number | null;
     break_minutes: number;
@@ -150,6 +154,10 @@ const openCorrection = (day: Day | null) => {
                   meal_break_start_time: day.meal_break_start_time,
                   meal_break_end_time: day.meal_break_end_time,
                   clock_out_time: day.clock_out_time,
+                  clock_in_date: day.clock_in_date,
+                  meal_break_start_date: day.meal_break_start_date,
+                  meal_break_end_date: day.meal_break_end_date,
+                  clock_out_date: day.clock_out_date,
               };
     correctionOpen.value = true;
 };
