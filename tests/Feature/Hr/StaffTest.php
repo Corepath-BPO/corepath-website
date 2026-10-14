@@ -2,6 +2,7 @@
 
 use App\Enums\ChangeRequestStatus;
 use App\Enums\EmploymentStatus;
+use App\Enums\Generation;
 use App\Enums\UserRole;
 use App\Models\Department;
 use App\Models\Employee;
@@ -353,3 +354,58 @@ test('staff cannot manage other staff', function () {
         ->get(route('admin.staff.index'))
         ->assertForbidden();
 });
+
+test('the staff list carries each employee\'s personal profile from the 201 file', function () {
+    Carbon::setTestNow('2026-10-15');
+
+    $admin = User::factory()->admin()->create();
+    $employee = Employee::factory()->create(['birthdate' => '1990-10-31']);
+    $employee->pds()->create([
+        'surname' => 'Lumasag',
+        'first_name' => 'Lovely Mae',
+        'sex' => 'Female',
+        'civil_status' => 'Married',
+        'religion' => 'Roman Catholic',
+        'citizenship' => 'Filipino',
+        'place_of_birth' => 'Oroquieta City',
+    ]);
+
+    $this->actingAs($admin)->get(route('admin.staff.index'))
+        ->assertSuccessful()
+        ->assertInertia(fn ($page) => $page
+            ->where('staff.0.age', 35)
+            ->where('staff.0.generation', 'Millennials')
+            ->where('staff.0.generation_years', '1981–1996')
+            ->where('staff.0.sex', 'Female')
+            ->where('staff.0.civil_status', 'Married')
+            ->where('staff.0.religion', 'Roman Catholic')
+            ->where('staff.0.citizenship', 'Filipino')
+            ->where('staff.0.place_of_birth', 'Oroquieta City'));
+});
+
+test('an employee without a birthdate or 201 file has a blank profile rather than an error', function () {
+    $admin = User::factory()->admin()->create();
+    Employee::factory()->create(['birthdate' => null]);
+
+    $this->actingAs($admin)->get(route('admin.staff.index'))
+        ->assertSuccessful()
+        ->assertInertia(fn ($page) => $page
+            ->where('staff.0.age', null)
+            ->where('staff.0.generation', null)
+            ->where('staff.0.sex', null)
+            ->where('staff.0.place_of_birth', null));
+});
+
+test('generations follow the year bands HR uses on its staff sheet', function (int $year, ?string $label) {
+    expect(Generation::fromBirthYear($year)?->label())->toBe($label);
+})->with([
+    [1945, null],
+    [1946, 'Baby Boomers'],
+    [1965, 'Gen. X'],
+    [1980, 'Gen. X'],
+    [1981, 'Millennials'],
+    [1996, 'Millennials'],
+    [1997, 'Gen. Z'],
+    [2012, 'Gen. Z'],
+    [2013, 'Gen. Alpha'],
+]);

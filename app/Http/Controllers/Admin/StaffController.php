@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Enums\DisciplinaryAction;
 use App\Enums\DisciplinaryOffense;
 use App\Enums\EmploymentStatus;
+use App\Enums\Generation;
 use App\Enums\LeaveCreditType;
 use App\Enums\OffenseLevel;
 use App\Enums\RequestItemKind;
@@ -90,13 +91,14 @@ class StaffController extends Controller
 
         return Inertia::render('admin/staff/Index', [
             'staff' => Employee::query()
-                ->with(['user:id,name,email,photo_path,onboarded_at', 'department:id,name', 'position:id,title', 'supervisor:id,name', 'pds:id,employee_id,surname,first_name,middle_name,name_extension'])
+                ->with(['user:id,name,email,photo_path,onboarded_at', 'department:id,name', 'position:id,title', 'supervisor:id,name', 'pds:id,employee_id,surname,first_name,middle_name,name_extension,sex,civil_status,religion,citizenship,place_of_birth'])
                 ->when($filter === 'awaiting-declaration', fn ($query) => $query->awaitingDeclaration())
                 ->when($filter === 'not-onboarded', fn ($query) => $query->notOnboarded())
                 ->get()
                 ->sortBy(fn (Employee $employee): string => $employee->displayName(), SORT_NATURAL)
                 ->values()
                 ->map(fn (Employee $employee): array => [
+                    ...$this->personalProfile($employee),
                     'id' => $employee->id,
                     'name' => $employee->user->name,
                     'display_name' => $employee->displayName(),
@@ -124,6 +126,32 @@ class StaffController extends Controller
             'supervisors' => $this->supervisorOptions(),
             'filter' => $filter,
         ]);
+    }
+
+    /**
+     * The personal columns of HR's staff sheet, read from the 201 file.
+     *
+     * Blank rather than missing when the employee has not filled the file in
+     * yet, so the list shows an empty cell instead of failing the page.
+     *
+     * @return array{age: int|null, generation: string|null, generation_years: string|null, sex: string|null, civil_status: string|null, religion: string|null, citizenship: string|null, place_of_birth: string|null}
+     */
+    private function personalProfile(Employee $employee): array
+    {
+        $generation = $employee->birthdate !== null
+            ? Generation::fromBirthYear($employee->birthdate->year)
+            : null;
+
+        return [
+            'age' => $employee->birthdate?->age,
+            'generation' => $generation?->label(),
+            'generation_years' => $generation?->years(),
+            'sex' => $employee->pds?->sex,
+            'civil_status' => $employee->pds?->civil_status,
+            'religion' => $employee->pds?->religion,
+            'citizenship' => $employee->pds?->citizenship,
+            'place_of_birth' => $employee->pds?->place_of_birth,
+        ];
     }
 
     /**

@@ -1,6 +1,13 @@
 <script setup lang="ts">
 import { Head, Link, useForm } from '@inertiajs/vue3';
-import { Eye, IdCard, Pencil, Plus } from 'lucide-vue-next';
+import {
+    ChevronRight,
+    ChevronsUpDown,
+    Eye,
+    IdCard,
+    Pencil,
+    Plus,
+} from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 import {
     store,
@@ -60,6 +67,14 @@ type Staff = {
     leave_balance: number;
     onboarded: boolean;
     awaiting_declaration: boolean;
+    age: number | null;
+    generation: string | null;
+    generation_years: string | null;
+    sex: string | null;
+    civil_status: string | null;
+    religion: string | null;
+    citizenship: string | null;
+    place_of_birth: string | null;
 };
 
 const props = defineProps<{
@@ -83,6 +98,54 @@ const activeFilter = computed<string | null>(() => {
 
     return null;
 });
+
+/** Rows opened to show where the employee sits and their leave credits. */
+const expanded = ref(new Set<number>());
+
+const isExpanded = (id: number) => expanded.value.has(id);
+
+const toggleExpanded = (id: number) => {
+    const next = new Set(expanded.value);
+
+    if (!next.delete(id)) {
+        next.add(id);
+    }
+
+    expanded.value = next;
+};
+
+const allExpanded = computed(
+    () =>
+        props.staff.length > 0 &&
+        props.staff.every((member) => expanded.value.has(member.id)),
+);
+
+const toggleAll = () => {
+    expanded.value = allExpanded.value
+        ? new Set()
+        : new Set(props.staff.map((member) => member.id));
+};
+
+/** What a collapsed row keeps out of the way: where they sit and their credits. */
+const employmentFields = (member: Staff) => [
+    { label: 'Emp. #', value: member.employee_number },
+    { label: 'Department', value: member.department_name },
+    { label: 'Position', value: member.position_title },
+    {
+        label: 'Leave Credits',
+        value: `${formatCredits(member.leave_balance)} days`,
+    },
+];
+
+/** Birthdays as the staff sheet writes them: 10/31/1990. */
+const formatBirthday = (iso: string | null) =>
+    iso === null
+        ? null
+        : new Date(iso + 'T00:00:00').toLocaleDateString('en-US', {
+              month: 'numeric',
+              day: 'numeric',
+              year: 'numeric',
+          });
 
 const dialogOpen = ref(false);
 const editingId = ref<number | null>(null);
@@ -245,24 +308,44 @@ defineOptions({
             </Button>
         </EmptyState>
 
-        <Card v-else class="gap-0 overflow-x-auto py-0">
+        <div v-if="staff.length > 0" class="-mb-3 flex justify-end">
+            <Button type="button" variant="ghost" size="sm" @click="toggleAll">
+                <ChevronsUpDown class="h-4 w-4" />
+                {{ allExpanded ? 'Collapse all' : 'Expand all' }}
+            </Button>
+        </div>
+
+        <Card v-if="staff.length > 0" class="gap-0 overflow-x-auto py-0">
             <table class="w-full text-sm">
                 <thead class="border-b border-sidebar-border/60 bg-muted/30">
-                    <tr class="text-xs text-muted-foreground">
+                    <tr class="text-xs whitespace-nowrap text-muted-foreground">
+                        <th class="w-10 py-3 pl-3">
+                            <span class="sr-only">Details</span>
+                        </th>
                         <th class="px-5 py-3 text-left font-semibold">
                             Employee
                         </th>
-                        <th class="px-5 py-3 text-left font-semibold">
-                            Emp. #
+                        <th class="px-4 py-3 text-left font-semibold">
+                            Birthday
                         </th>
-                        <th class="px-5 py-3 text-left font-semibold">
-                            Department
+                        <th class="px-4 py-3 text-right font-semibold">Age</th>
+                        <th class="px-4 py-3 text-left font-semibold">
+                            Generation
                         </th>
-                        <th class="px-5 py-3 text-left font-semibold">
-                            Position
+                        <th class="px-4 py-3 text-left font-semibold">
+                            Gender
                         </th>
-                        <th class="px-5 py-3 text-left font-semibold">
-                            Leave Credits
+                        <th class="px-4 py-3 text-left font-semibold">
+                            Civil Status
+                        </th>
+                        <th class="px-4 py-3 text-left font-semibold">
+                            Religion
+                        </th>
+                        <th class="px-4 py-3 text-left font-semibold">
+                            Citizenship
+                        </th>
+                        <th class="px-4 py-3 text-left font-semibold">
+                            Birthplace
                         </th>
                         <th class="px-5 py-3 text-left font-semibold">
                             Status
@@ -273,89 +356,149 @@ defineOptions({
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-sidebar-border/60">
-                    <tr
-                        v-for="member in staff"
-                        :key="member.id"
-                        class="hover:bg-muted/20"
-                    >
-                        <td class="px-5 py-3">
-                            <StaffIdentity
-                                :name="member.display_name"
-                                :photo="member.photo"
-                                :secondary="member.email"
-                                :href="adminStaff.show(member.id).url"
-                            >
-                                <template #badge>
-                                    <Badge
-                                        v-if="!member.onboarded"
-                                        variant="secondary"
-                                        class="bg-sky-500/10 text-sky-600"
-                                    >
-                                        Onboarding
-                                    </Badge>
-                                    <Badge
-                                        v-if="member.awaiting_declaration"
-                                        variant="secondary"
-                                        class="bg-amber-500/10 text-amber-600"
-                                    >
-                                        Awaiting declaration
-                                    </Badge>
-                                </template>
-                            </StaffIdentity>
-                        </td>
-                        <td class="px-5 py-3 font-mono text-xs">
-                            {{ member.employee_number ?? '—' }}
-                        </td>
-                        <td class="px-5 py-3 text-muted-foreground">
-                            {{ member.department_name ?? '—' }}
-                        </td>
-                        <td class="px-5 py-3 text-muted-foreground">
-                            {{ member.position_title ?? '—' }}
-                        </td>
-                        <td class="px-5 py-3">
-                            <span class="font-medium">{{
-                                formatCredits(member.leave_balance)
-                            }}</span>
-                            <span class="text-xs text-muted-foreground">
-                                days</span
-                            >
-                        </td>
-                        <td class="px-5 py-3">
-                            <Badge
-                                variant="secondary"
-                                :class="
-                                    employmentStatusTone(
-                                        member.employment_status,
-                                    )
-                                "
-                            >
-                                {{
-                                    employmentStatusLabel(
-                                        member.employment_status,
-                                    )
-                                }}
-                            </Badge>
-                        </td>
-                        <td class="px-5 py-3">
-                            <div class="flex justify-end gap-2">
-                                <Button as-child variant="outline" size="sm">
-                                    <Link
-                                        :href="adminStaff.show(member.id).url"
-                                    >
-                                        <Eye class="h-4 w-4" />
-                                    </Link>
-                                </Button>
+                    <template v-for="member in staff" :key="member.id">
+                        <tr class="hover:bg-muted/20">
+                            <td class="py-3 pl-3 align-middle">
                                 <Button
                                     type="button"
-                                    variant="outline"
-                                    size="sm"
-                                    @click="openEdit(member)"
+                                    variant="ghost"
+                                    size="icon"
+                                    class="h-7 w-7"
+                                    :aria-expanded="isExpanded(member.id)"
+                                    :aria-label="`${isExpanded(member.id) ? 'Hide' : 'Show'} employment details for ${member.display_name}`"
+                                    @click="toggleExpanded(member.id)"
                                 >
-                                    <Pencil class="h-4 w-4" />
+                                    <ChevronRight
+                                        class="h-4 w-4 transition-transform"
+                                        :class="{
+                                            'rotate-90': isExpanded(member.id),
+                                        }"
+                                    />
                                 </Button>
-                            </div>
-                        </td>
-                    </tr>
+                            </td>
+                            <td class="px-5 py-3">
+                                <StaffIdentity
+                                    :name="member.display_name"
+                                    :photo="member.photo"
+                                    :secondary="member.email"
+                                    :href="adminStaff.show(member.id).url"
+                                >
+                                    <template #badge>
+                                        <Badge
+                                            v-if="!member.onboarded"
+                                            variant="secondary"
+                                            class="bg-sky-500/10 text-sky-600"
+                                        >
+                                            Onboarding
+                                        </Badge>
+                                        <Badge
+                                            v-if="member.awaiting_declaration"
+                                            variant="secondary"
+                                            class="bg-amber-500/10 text-amber-600"
+                                        >
+                                            Awaiting declaration
+                                        </Badge>
+                                    </template>
+                                </StaffIdentity>
+                            </td>
+                            <td
+                                class="px-4 py-3 whitespace-nowrap tabular-nums"
+                            >
+                                {{ formatBirthday(member.birthdate) ?? '—' }}
+                            </td>
+                            <td class="px-4 py-3 text-right tabular-nums">
+                                {{ member.age ?? '—' }}
+                            </td>
+                            <td class="px-4 py-3 whitespace-nowrap">
+                                <template v-if="member.generation">
+                                    {{ member.generation }}
+                                    <span
+                                        class="block text-xs text-muted-foreground"
+                                        >{{ member.generation_years }}</span
+                                    >
+                                </template>
+                                <template v-else>—</template>
+                            </td>
+                            <td class="px-4 py-3">
+                                {{ member.sex ?? '—' }}
+                            </td>
+                            <td class="px-4 py-3">
+                                {{ member.civil_status ?? '—' }}
+                            </td>
+                            <td class="px-4 py-3 text-muted-foreground">
+                                {{ member.religion ?? '—' }}
+                            </td>
+                            <td class="px-4 py-3 text-muted-foreground">
+                                {{ member.citizenship ?? '—' }}
+                            </td>
+                            <td class="px-4 py-3 text-muted-foreground">
+                                {{ member.place_of_birth ?? '—' }}
+                            </td>
+                            <td class="px-5 py-3">
+                                <Badge
+                                    variant="secondary"
+                                    :class="
+                                        employmentStatusTone(
+                                            member.employment_status,
+                                        )
+                                    "
+                                >
+                                    {{
+                                        employmentStatusLabel(
+                                            member.employment_status,
+                                        )
+                                    }}
+                                </Badge>
+                            </td>
+                            <td class="px-5 py-3">
+                                <div class="flex justify-end gap-2">
+                                    <Button
+                                        as-child
+                                        variant="outline"
+                                        size="sm"
+                                    >
+                                        <Link
+                                            :href="
+                                                adminStaff.show(member.id).url
+                                            "
+                                        >
+                                            <Eye class="h-4 w-4" />
+                                        </Link>
+                                    </Button>
+                                    <Button
+                                        type="button"
+                                        variant="outline"
+                                        size="sm"
+                                        @click="openEdit(member)"
+                                    >
+                                        <Pencil class="h-4 w-4" />
+                                    </Button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr v-if="isExpanded(member.id)" class="bg-muted/10">
+                            <td></td>
+                            <td colspan="11" class="px-5 pt-1 pb-4">
+                                <dl
+                                    class="grid grid-cols-2 gap-x-6 gap-y-3 text-sm sm:grid-cols-4"
+                                >
+                                    <div
+                                        v-for="field in employmentFields(
+                                            member,
+                                        )"
+                                        :key="field.label"
+                                    >
+                                        <dt
+                                            class="text-xs text-muted-foreground"
+                                        >
+                                            {{ field.label }}
+                                        </dt>
+                                        <dd>{{ field.value ?? '—' }}</dd>
+                                    </div>
+                                </dl>
+                            </td>
+                        </tr>
+                    </template>
                 </tbody>
             </table>
         </Card>
