@@ -1,9 +1,9 @@
 # Graph Report - corepath-website  (2026-10-15)
 
 ## Corpus Check
-- 1438 files · ~698,446 words
+- 1438 files · ~698,473 words
 - Verdict: corpus is large enough that graph structure adds value.
-- Unclassified: 44 file(s) not represented in the graph (top: (none) 20, .Identifier 11, .example 3)
+- Unclassified: 43 file(s) not represented in the graph (top: (none) 20, .Identifier 11, .example 3)
 
 ## Summary
 - 8175 nodes · 19197 edges · 500 communities (266 shown, 234 thin omitted)
@@ -1471,11 +1471,11 @@ Nodes (3): flagIfOversize(), onDocument(), onResume()
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `useConfirm()` connect `trust/Index.vue` to `PostForm.vue`, `card/index.ts`, `select/index.ts`, `staff/Show.vue`, `consultations/Index.vue`, `resources_js_routes_index_dashboard`, `gallery/Edit.vue`, `positions/Index.vue`, `button/index.ts`, `Review Focus`, `careers/Index.vue`, `pages/leaves/Index.vue`, `shifts/Index.vue`, `awards/Index.vue`, `PageHeader.vue`, `consultations/Show.vue`, `partner-logos/Index.vue`, `users/Index.vue`, `Job Description & KPI Roadmap`, `attendance/Index.vue`?**
-  _High betweenness centrality (0.211) - this node is a cross-community bridge._
+  _High betweenness centrality (0.218) - this node is a cross-community bridge._
 - **Why does `Task 5: Manage document types` connect `Review Focus` to `Module`, `trust/Index.vue`, `Careers & Applications Implementation Plan`, `Illuminate\Http\RedirectResponse`, `DocumentType`?**
-  _High betweenness centrality (0.211) - this node is a cross-community bridge._
+  _High betweenness centrality (0.217) - this node is a cross-community bridge._
 - **Why does `vue` connect `vue` to `PostForm.vue`, `SignaturePad.vue`, `NavigationMenu.vue`, `card/index.ts`, `select/index.ts`, `staff/Show.vue`, `NotificationsMenu.vue`, `consultations/Index.vue`, `MyTime.vue`, `resources_js_routes_index_dashboard`, `resources_js_components_ui_button_index_button`, `AppSidebar.vue`, `AppHeader.vue`, `gallery/Edit.vue`, `useAppearance.ts`, `TwoFactorSetupModal.vue`, `trust/Index.vue`, `chart/index.ts`, `positions/Index.vue`, `AppSidebarLayout.vue`, `Contact.vue`, `button/index.ts`, `staff/Index.vue`, `dropdown-menu/index.ts`, `SidebarProvider.vue`, `MarketingLayout.vue`, `ConsultationGroups.vue`, `marketing/SavingsCalculator.vue`, `navigation-menu/index.ts`, `DonutChart.vue`, `package.json`, `GroupedBarChart.vue`, `Welcome.vue`, `Apply.vue`, `table/utils.ts`, `careers/Index.vue`, `marketing/ReadinessAssessment.vue`, `pages/leaves/Index.vue`, `SelectContent.vue`, `Tailwind CSS Development`, `shifts/Index.vue`, `RichTextEditor.vue`, `WallOfFame.vue`, `Blog/Show.vue`, `Company.vue`, `NavBottom.vue`, `lucide-vue-next`, `AudiencePicker.vue`, `awards/Index.vue`, `JobDescriptionEditor.vue`, `Careers/Index.vue`, `careers/Show.vue`, `PageHeader.vue`, `InputOTPSlot.vue`, `consultations/Show.vue`, `DropdownMenuCheckboxItem.vue`, `AlbumShow.vue`, `DropdownMenuContent.vue`, `DropdownMenuRadioItem.vue`, `DropdownMenuSubContent.vue`, `ConsultationBoard.vue`, `DropdownMenuItem.vue`, `Toggle.vue`, `partner-logos/Index.vue`, `users/Index.vue`, `Faq.vue`, `RoleStaffingForm.vue`, `CelebrationBanner.vue`, `ChartContainer.vue`, `OwnerSelect.vue`, `BarChart.vue`, `FileHistory.vue`, `attendance/Index.vue`, `ConsultationRows.vue`, `FieldValue.vue`?**
-  _High betweenness centrality (0.140) - this node is a cross-community bridge._
+  _High betweenness centrality (0.142) - this node is a cross-community bridge._
 - **What connects `php`, `$schema`, `style` to the rest of the system?**
   _2256 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `PostForm.vue` be split into smaller, more focused modules?**

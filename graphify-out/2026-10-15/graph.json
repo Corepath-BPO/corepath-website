@@ -23809,7 +23809,7 @@
       "file_type": "code",
       "norm_label": "typeid()",
       "source_file": "database/migrations/2026_10_15_000002_link_employee_documents_to_document_types.php",
-      "source_location": "L66"
+      "source_location": "L62"
     },
     {
       "id": "database_migrations_2026_10_15_000002_link_employee_documents_to_document_types_up",
@@ -107537,7 +107537,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "database/migrations/2026_10_15_000002_link_employee_documents_to_document_types.php",
-      "source_location": "L57",
+      "source_location": "L53",
       "weight": 1.0
     },
     {
@@ -258114,7 +258114,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "database/migrations/2026_10_15_000002_link_employee_documents_to_document_types.php",
-      "source_location": "L66",
+      "source_location": "L62",
       "weight": 1.0
     },
     {
