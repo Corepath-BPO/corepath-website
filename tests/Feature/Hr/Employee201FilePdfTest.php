@@ -1,10 +1,14 @@
 <?php
 
+use App\Enums\DocumentMark;
+use App\Models\DocumentType;
 use App\Models\Employee;
+use App\Models\EmployeeDocument;
 use App\Models\EmployeeEducation;
 use App\Models\EmployeeWorkExperience;
 use App\Models\User;
 use App\Support\Declaration;
+use App\Support\Employee201Pdf;
 
 it('streams the 201 file PDF for the owner', function (): void {
     $employee = Employee::factory()->create();
@@ -76,4 +80,21 @@ it('renders a multi-page 201 file without failing', function (): void {
     expect($content)->toStartWith('%PDF')
         // More than one page object means the document actually paginated.
         ->and(substr_count($content, '/Type /Page'))->toBeGreaterThan(1);
+});
+
+it('prints which required documents are on file', function (): void {
+    DocumentType::query()->delete();
+    $employee = Employee::factory()->newHire()->create();
+    $uploaded = DocumentType::factory()->required()->create(['name' => 'Resume', 'sort_order' => 1]);
+    $exempt = DocumentType::factory()->required()->create(['name' => 'Marriage Contract', 'sort_order' => 2]);
+    DocumentType::factory()->required()->create(['name' => 'NBI Clearance', 'sort_order' => 3]);
+    EmployeeDocument::factory()->for($employee)->create(['document_type_id' => $uploaded->id]);
+    $employee->documentMarks()->create(['document_type_id' => $exempt->id, 'kind' => DocumentMark::NotApplicable]);
+
+    $html = view('reports.pds', Employee201Pdf::viewData($employee))->render();
+
+    expect($html)->toContain('Documents Submitted')
+        ->and($html)->toMatch('/Resume<\/td>\s*<td[^>]*>✔/')
+        ->and($html)->toMatch('/Marriage Contract<\/td>\s*<td[^>]*>N\/A/')
+        ->and($html)->toMatch('/NBI Clearance<\/td>\s*<td[^>]*><\/td>/');
 });

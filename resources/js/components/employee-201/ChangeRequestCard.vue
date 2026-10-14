@@ -2,11 +2,11 @@
 import { useForm } from '@inertiajs/vue3';
 import { Lock, MessageSquarePlus, Paperclip } from 'lucide-vue-next';
 import { ref } from 'vue';
+import { store as storeChangeRequest } from '@/actions/App/Http/Controllers/Employee/EmployeeChangeRequestController';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { store as storeChangeRequest } from '@/actions/App/Http/Controllers/Employee/EmployeeChangeRequestController';
 
 type ChangeRequest = {
     id: number;

@@ -6,6 +6,7 @@ import ChangeRequestCard from '@/components/employee-201/ChangeRequestCard.vue';
 import DeclarationCard from '@/components/employee-201/DeclarationCard.vue';
 import Employee201Form from '@/components/employee-201/Employee201Form.vue';
 import FileHistory from '@/components/employee-201/FileHistory.vue';
+import type { ChecklistEntry } from '@/components/employee-201/RequiredDocuments.vue';
 import EvaluationHistory from '@/components/evaluations/EvaluationHistory.vue';
 import type { EvaluationRow } from '@/components/evaluations/EvaluationHistory.vue';
 import JobDescriptionEditor from '@/components/JobDescriptionEditor.vue';
@@ -30,14 +31,15 @@ type Row = Record<string, unknown> & { id: number };
 // sections. Typing them as Row[] made the prop fail to type-check.
 type DocumentRow = {
     id: number;
-    category: string;
-    category_label: string;
+    document_type_id: number;
+    type_name: string;
     title: string | null;
     original_name: string;
     size: number;
     uploaded_at: string | null;
     download_url: string;
     delete_url: string;
+    update_url: string | null;
 };
 
 const props = defineProps<{
@@ -67,6 +69,7 @@ const props = defineProps<{
     references: Row[];
     skills: Row[];
     documents: DocumentRow[];
+    checklist: ChecklistEntry[];
     employment: { label: string; value: string | null }[];
     jobDescription: { title: string; body: string }[];
     /** What they are measured on, read from their position. */
@@ -108,7 +111,7 @@ const props = defineProps<{
         educationLevels: Option[];
         appointmentStatuses: Option[];
         ldTypes: Option[];
-        documentCategories: Option[];
+        documentTypes: Option[];
     };
     endpoints: {
         pds: string;
@@ -189,6 +192,7 @@ defineOptions({
                     :references="references"
                     :skills="skills"
                     :documents="documents"
+                    :checklist="checklist"
                     :options="options"
                     :endpoints="endpoints"
                 />

@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Models\DocumentType;
 use App\Models\Employee;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Response;
@@ -14,17 +15,31 @@ class Employee201Pdf
      */
     public static function stream(Employee $employee): Response
     {
+        return Pdf::loadView('reports.pds', self::viewData($employee))
+            ->setPaper('a4')
+            ->stream('Employee-Information-Sheet-'.Str::slug((string) $employee->user?->name).'.pdf');
+    }
+
+    /**
+     * Everything the printed sheet needs, split out so it can be rendered
+     * and asserted on without going through DomPDF.
+     *
+     * @return array<string, mixed>
+     */
+    public static function viewData(Employee $employee): array
+    {
         $employee->loadMissing([
             'user', 'department', 'position',
             'educations', 'workExperiences', 'trainings', 'eligibilities',
             'voluntaryWorks', 'children', 'references', 'skills',
         ]);
 
-        $pds = $employee->pdsRecord();
+        $types = DocumentChecklist::requiredTypes();
+        $checklist = DocumentChecklist::forEmployees($types, [$employee->id])[$employee->id];
 
-        return Pdf::loadView('reports.pds', [
+        return [
             'employee' => $employee,
-            'pds' => $pds,
+            'pds' => $employee->pdsRecord(),
             'logo' => self::brandLogo(),
             'photo' => self::employeePhoto($employee),
             // The wording as it stands now, plus what this employee actually
@@ -32,7 +47,11 @@ class Employee201Pdf
             // silently omitting the section.
             'declarationBlocks' => Declaration::blocks(),
             'declaration' => $employee->declarations()->with('acceptedBy')->first(),
-        ])->setPaper('a4')->stream('Employee-Information-Sheet-'.Str::slug((string) $employee->user?->name).'.pdf');
+            'documents' => $types->map(fn (DocumentType $type): array => [
+                'name' => $type->name,
+                'status' => $checklist['items'][$type->id]['status'],
+            ])->all(),
+        ];
     }
 
     private static function brandLogo(): ?string

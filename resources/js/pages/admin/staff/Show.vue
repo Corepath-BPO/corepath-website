@@ -171,11 +171,12 @@ type File201 = {
     references: any[];
     skills: any[];
     documents: any[];
+    checklist: any[];
     options: {
         educationLevels: any[];
         appointmentStatuses: any[];
         ldTypes: any[];
-        documentCategories: any[];
+        documentTypes: any[];
     };
     endpoints: {
         pds: string;
@@ -1109,6 +1110,7 @@ const requestTone = (status: string) => {
                     :references="file201.references"
                     :skills="file201.skills"
                     :documents="file201.documents"
+                    :checklist="file201.checklist"
                     :options="file201.options"
                     :endpoints="file201.endpoints"
                     :pdf-url="pds201Pdf.url(staff.id)"

@@ -417,6 +417,14 @@ class Employee extends Model
     }
 
     /**
+     * @return HasMany<EmployeeDocumentMark, $this>
+     */
+    public function documentMarks(): HasMany
+    {
+        return $this->hasMany(EmployeeDocumentMark::class);
+    }
+
+    /**
      * Every acceptance of the 201 File declaration, newest first.
      *
      * @return HasMany<EmployeeDeclaration, $this>

@@ -286,11 +286,27 @@
         </div>
     </div>
 
+    @if (count($documents) > 0)
+    <div class="section-block">
+        <div class="section-bar">XV. Documents Submitted</div>
+        <div class="panel">
+        <table class="kv">
+            @foreach ($documents as $document)
+                <tr>
+                    <td style="width:80%;">{{ $document['name'] }}</td>
+                    <td style="width:20%;text-align:center;font-weight:bold;">{{ $document['status']->isSubmitted() ? '✔' : ($document['status'] === \App\Enums\DocumentStatus::NotApplicable ? 'N/A' : '') }}</td>
+                </tr>
+            @endforeach
+        </table>
+        </div>
+    </div>
+    @endif
+
     {{-- The certification the employee accepted, reproduced on the printed
          record. A declaration that exists only in the database is far weaker
          evidence than one carried on the document it certifies. --}}
     <div class="section-block">
-        <div class="section-bar">XV. Certification &amp; Consent</div>
+        <div class="section-bar">XVI. Certification &amp; Consent</div>
         <div class="panel">
         @foreach ($declarationBlocks as $block)
             <p style="margin:6px 0 2px;font-weight:bold;font-size:9px;text-transform:uppercase;letter-spacing:0.5px;">{{ $block['title'] }}</p>

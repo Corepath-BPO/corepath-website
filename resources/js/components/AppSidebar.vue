@@ -12,6 +12,7 @@ import {
     ClipboardCheck,
     ClipboardList,
     Clock,
+    FileStack,
     FileText,
     FolderTree,
     Gauge,
@@ -78,6 +79,7 @@ import * as adminCompanyPolicies from '@/routes/admin/company-policies';
 import * as adminCompetencies from '@/routes/admin/competencies';
 import * as adminConsultations from '@/routes/admin/consultations';
 import * as adminDepartments from '@/routes/admin/departments';
+import * as adminDocuments from '@/routes/admin/documents';
 import * as adminGallery from '@/routes/admin/gallery';
 import * as adminHr from '@/routes/admin/hr';
 import * as adminIssuances from '@/routes/admin/issuances';
@@ -391,6 +393,11 @@ const hrNavGroups: { label: string; items: NavItem[] }[] = [
         label: 'People',
         items: [
             { title: 'Employees', href: adminStaff.index(), icon: IdCard },
+            {
+                title: 'Documents',
+                href: adminDocuments.index(),
+                icon: FileStack,
+            },
             {
                 title: 'Job Descriptions',
                 href: adminJobDescriptions.index(),

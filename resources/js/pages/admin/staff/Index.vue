@@ -44,9 +44,12 @@ import {
 } from '@/lib/employment-status';
 import { formatCredits } from '@/lib/leave-credits';
 import { dashboard } from '@/routes';
+import * as adminDocuments from '@/routes/admin/documents';
 import * as adminStaff from '@/routes/admin/staff';
 
 type Staff = {
+    documents_submitted: number;
+    documents_applicable: number;
     id: number;
     name: string;
     display_name: string;
@@ -347,6 +350,9 @@ defineOptions({
                         <th class="px-4 py-3 text-left font-semibold">
                             Birthplace
                         </th>
+                        <th class="px-4 py-3 text-left font-semibold">
+                            Documents
+                        </th>
                         <th class="px-5 py-3 text-left font-semibold">
                             Status
                         </th>
@@ -434,6 +440,27 @@ defineOptions({
                             <td class="px-4 py-3 text-muted-foreground">
                                 {{ member.place_of_birth ?? '—' }}
                             </td>
+                            <td class="px-4 py-3 tabular-nums">
+                                <span
+                                    v-if="member.employment_status !== 'active'"
+                                    class="text-muted-foreground"
+                                    >—</span
+                                >
+                                <Link
+                                    v-else
+                                    :href="adminDocuments.index().url"
+                                    :class="
+                                        member.documents_submitted <
+                                        member.documents_applicable
+                                            ? 'text-amber-600'
+                                            : 'text-emerald-600'
+                                    "
+                                    class="hover:underline"
+                                >
+                                    {{ member.documents_submitted }} /
+                                    {{ member.documents_applicable }}
+                                </Link>
+                            </td>
                             <td class="px-5 py-3">
                                 <Badge
                                     variant="secondary"
@@ -478,7 +505,7 @@ defineOptions({
                         </tr>
                         <tr v-if="isExpanded(member.id)" class="bg-muted/10">
                             <td></td>
-                            <td colspan="11" class="px-5 pt-1 pb-4">
+                            <td colspan="12" class="px-5 pt-1 pb-4">
                                 <dl
                                     class="grid grid-cols-2 gap-x-6 gap-y-3 text-sm sm:grid-cols-4"
                                 >

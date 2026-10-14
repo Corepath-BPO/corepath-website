@@ -3,9 +3,9 @@
 namespace App\Support;
 
 use App\Enums\AppointmentStatus;
-use App\Enums\DocumentCategory;
 use App\Enums\EducationLevel;
 use App\Enums\LdType;
+use App\Models\DocumentType;
 use App\Models\Employee;
 use App\Models\EmployeeChangeRequest;
 use App\Models\EmployeeDocument;
@@ -25,7 +25,7 @@ class EmployeeFilePayload
     {
         $employee->loadMissing([
             'user', 'educations', 'workExperiences', 'trainings',
-            'eligibilities', 'voluntaryWorks', 'children', 'references', 'skills', 'documents',
+            'eligibilities', 'voluntaryWorks', 'children', 'references', 'skills', 'documents.documentType',
         ]);
 
         $pds = $employee->pdsRecord();
@@ -82,6 +82,7 @@ class EmployeeFilePayload
             'references' => $employee->references->sortBy('name')->values(),
             'skills' => $employee->skills->sortBy('value')->values(),
             'documents' => self::documents($employee, $mode),
+            'checklist' => self::checklist($employee, $mode),
             // Audit trail. Shown to the employee too: the file is about them,
             // and HR edits it on their behalf, so they should be able to see
             // what changed without asking.
@@ -113,7 +114,9 @@ class EmployeeFilePayload
                 'educationLevels' => self::enumOptions(EducationLevel::cases()),
                 'appointmentStatuses' => self::enumOptions(AppointmentStatus::cases()),
                 'ldTypes' => self::enumOptions(LdType::cases()),
-                'documentCategories' => self::enumOptions(DocumentCategory::cases()),
+                'documentTypes' => DocumentType::query()->ordered()->get()
+                    ->map(fn (DocumentType $type): array => ['value' => (string) $type->id, 'label' => $type->name])
+                    ->all(),
             ],
             'endpoints' => self::endpoints($employee, $mode),
         ];
@@ -139,17 +142,50 @@ class EmployeeFilePayload
 
                 return [
                     'id' => $document->id,
-                    'category' => $document->category->value,
-                    'category_label' => $document->category->label(),
+                    'document_type_id' => $document->document_type_id,
+                    'type_name' => $document->documentType?->name ?? 'Unfiled',
                     'title' => $document->title,
                     'original_name' => $document->original_name,
                     'size' => $document->size,
                     'uploaded_at' => $document->created_at?->toFormattedDateString(),
                     'download_url' => route($prefix.'documents.download', $params, absolute: false),
                     'delete_url' => route($prefix.'documents.destroy', $params, absolute: false),
+                    'update_url' => $mode === 'admin'
+                        ? route('admin.staff.documents.update', $params, absolute: false)
+                        : null,
                 ];
             })
             ->all();
+    }
+
+    /**
+     * The required documents and where each stands, for the Information
+     * Sheet's checklist. Admins get the endpoint that marks or unmarks one.
+     *
+     * @param  'self'|'admin'  $mode
+     * @return list<array{document_type_id: int, name: string, status: string, status_label: string, marked_by: string|null, marked_at: string|null, mark_url: string|null}>
+     */
+    private static function checklist(Employee $employee, string $mode): array
+    {
+        $types = DocumentChecklist::requiredTypes();
+        $row = DocumentChecklist::forEmployees($types, [$employee->id])[$employee->id];
+
+        return $types->map(function (DocumentType $type) use ($row, $employee, $mode): array {
+            $item = $row['items'][$type->id];
+            $isMarked = $item['status']->isHrMark();
+
+            return [
+                'document_type_id' => $type->id,
+                'name' => $type->name,
+                'status' => $item['status']->value,
+                'status_label' => $item['status']->label(),
+                'marked_by' => $isMarked ? $item['mark']?->markedBy?->name : null,
+                'marked_at' => $isMarked ? $item['mark']?->updated_at?->toFormattedDateString() : null,
+                'mark_url' => $mode === 'admin'
+                    ? route('admin.staff.document-marks.update', [$employee, $type], absolute: false)
+                    : null,
+            ];
+        })->values()->all();
     }
 
     /**
@@ -184,13 +220,13 @@ class EmployeeFilePayload
     }
 
     /**
-     * @param  array<int, EducationLevel|AppointmentStatus|LdType|DocumentCategory>  $cases
+     * @param  array<int, EducationLevel|AppointmentStatus|LdType>  $cases
      * @return array<int, array{value: string, label: string}>
      */
     private static function enumOptions(array $cases): array
     {
         return array_map(
-            fn (EducationLevel|AppointmentStatus|LdType|DocumentCategory $case): array => [
+            fn (EducationLevel|AppointmentStatus|LdType $case): array => [
                 'value' => $case->value,
                 'label' => $case->label(),
             ],

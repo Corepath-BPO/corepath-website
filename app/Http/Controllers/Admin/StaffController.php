@@ -38,6 +38,7 @@ use App\Models\User;
 use App\Models\WorkShift;
 use App\Models\WorkShiftAssignment;
 use App\Notifications\StaffWelcomeNotification;
+use App\Support\DocumentChecklist;
 use App\Support\Employee201Pdf;
 use App\Support\EmployeeFilePayload;
 use App\Support\EmployeeProfile;
@@ -89,14 +90,18 @@ class StaffController extends Controller
     {
         $filter = $this->listFilter($request);
 
+        $employees = Employee::query()
+            ->with(['user:id,name,email,photo_path,onboarded_at', 'department:id,name', 'position:id,title', 'supervisor:id,name', 'pds:id,employee_id,surname,first_name,middle_name,name_extension,sex,civil_status,religion,citizenship,place_of_birth'])
+            ->when($filter === 'awaiting-declaration', fn ($query) => $query->awaitingDeclaration())
+            ->when($filter === 'not-onboarded', fn ($query) => $query->notOnboarded())
+            ->get()
+            ->sortBy(fn (Employee $employee): string => $employee->displayName(), SORT_NATURAL)
+            ->values();
+
+        $documents = DocumentChecklist::forEmployees(DocumentChecklist::requiredTypes(), $employees->modelKeys());
+
         return Inertia::render('admin/staff/Index', [
-            'staff' => Employee::query()
-                ->with(['user:id,name,email,photo_path,onboarded_at', 'department:id,name', 'position:id,title', 'supervisor:id,name', 'pds:id,employee_id,surname,first_name,middle_name,name_extension,sex,civil_status,religion,citizenship,place_of_birth'])
-                ->when($filter === 'awaiting-declaration', fn ($query) => $query->awaitingDeclaration())
-                ->when($filter === 'not-onboarded', fn ($query) => $query->notOnboarded())
-                ->get()
-                ->sortBy(fn (Employee $employee): string => $employee->displayName(), SORT_NATURAL)
-                ->values()
+            'staff' => $employees
                 ->map(fn (Employee $employee): array => [
                     ...$this->personalProfile($employee),
                     'id' => $employee->id,
@@ -118,6 +123,8 @@ class StaffController extends Controller
                     'separated_on' => $employee->separated_on?->toDateString(),
                     'leave_balance' => $employee->leave_balance,
                     'onboarded' => $employee->user->onboarded_at !== null,
+                    'documents_submitted' => $documents[$employee->id]['submitted'],
+                    'documents_applicable' => $documents[$employee->id]['applicable'],
                     'awaiting_declaration' => $employee->declaration_required
                         && ! $employee->hasSubmittedFile(),
                 ]),

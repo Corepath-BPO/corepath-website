@@ -3,11 +3,12 @@ import { useForm } from '@inertiajs/vue3';
 import { FileDown } from 'lucide-vue-next';
 import { onBeforeUnmount, onMounted, ref } from 'vue';
 import BirthdateInput from '@/components/BirthdateInput.vue';
-import InputError from '@/components/InputError.vue';
 import DocumentsSection from '@/components/employee-201/DocumentsSection.vue';
 import FieldValue from '@/components/employee-201/FieldValue.vue';
 import RepeatingSection from '@/components/employee-201/RepeatingSection.vue';
+import type { ChecklistEntry } from '@/components/employee-201/RequiredDocuments.vue';
 import SectionEditToggle from '@/components/employee-201/SectionEditToggle.vue';
+import InputError from '@/components/InputError.vue';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
@@ -64,14 +65,15 @@ type Endpoints = {
 
 type DocumentRow = {
     id: number;
-    category: string;
-    category_label: string;
+    document_type_id: number;
+    type_name: string;
     title: string | null;
     original_name: string;
     size: number;
     uploaded_at: string | null;
     download_url: string;
     delete_url: string;
+    update_url: string | null;
 };
 
 const props = defineProps<{
@@ -86,11 +88,12 @@ const props = defineProps<{
     references: Row[];
     skills: Row[];
     documents: DocumentRow[];
+    checklist: ChecklistEntry[];
     options: {
         educationLevels: Option[];
         appointmentStatuses: Option[];
         ldTypes: Option[];
-        documentCategories: Option[];
+        documentTypes: Option[];
     };
     endpoints: Endpoints;
     /** When provided, a Download 201 PDF button shows beside the nav title. */
@@ -399,6 +402,7 @@ onMounted(() => {
 
     for (const section of sections) {
         const element = document.getElementById(section.id);
+
         if (element) {
             observer.observe(element);
         }
@@ -1014,7 +1018,8 @@ onBeforeUnmount(() => {
                 <div id="documents" class="scroll-mt-4">
                     <DocumentsSection
                         :documents="documents"
-                        :categories="options.documentCategories"
+                        :checklist="checklist"
+                        :types="options.documentTypes"
                         :can-edit="canEdit"
                         :store-url="endpoints.documents"
                     />

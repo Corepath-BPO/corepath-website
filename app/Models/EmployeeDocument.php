@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-use App\Enums\DocumentCategory;
 use App\Models\Concerns\LogsFileHistory;
 use Database\Factories\EmployeeDocumentFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -11,7 +10,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Facades\Storage;
 
-#[Fillable(['employee_id', 'category', 'title', 'file_path', 'original_name', 'mime_type', 'size'])]
+#[Fillable(['employee_id', 'document_type_id', 'title', 'file_path', 'original_name', 'mime_type', 'size'])]
 class EmployeeDocument extends Model
 {
     /** @use HasFactory<EmployeeDocumentFactory> */
@@ -32,9 +31,16 @@ class EmployeeDocument extends Model
     protected function casts(): array
     {
         return [
-            'category' => DocumentCategory::class,
             'size' => 'integer',
         ];
+    }
+
+    /**
+     * @return BelongsTo<DocumentType, $this>
+     */
+    public function documentType(): BelongsTo
+    {
+        return $this->belongsTo(DocumentType::class);
     }
 
     /**

@@ -5,6 +5,7 @@ use App\Enums\EmploymentStatus;
 use App\Enums\Generation;
 use App\Enums\UserRole;
 use App\Models\Department;
+use App\Models\DocumentType;
 use App\Models\Employee;
 use App\Models\EmployeeDocument;
 use App\Models\Position;
@@ -409,3 +410,16 @@ test('generations follow the year bands HR uses on its staff sheet', function (i
     [2012, 'Gen. Z'],
     [2013, 'Gen. Alpha'],
 ]);
+
+test('the staff list counts each employee\'s required documents', function () {
+    DocumentType::query()->delete();
+    $admin = User::factory()->admin()->create();
+    [$first] = DocumentType::factory()->required()->count(3)->create();
+    $employee = Employee::factory()->create();
+    EmployeeDocument::factory()->for($employee)->create(['document_type_id' => $first->id]);
+
+    $this->actingAs($admin)->get(route('admin.staff.index'))
+        ->assertInertia(fn ($page) => $page
+            ->where('staff.0.documents_submitted', 1)
+            ->where('staff.0.documents_applicable', 3));
+});

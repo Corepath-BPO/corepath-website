@@ -2,7 +2,7 @@
 
 namespace Database\Factories;
 
-use App\Enums\DocumentCategory;
+use App\Models\DocumentType;
 use App\Models\Employee;
 use App\Models\EmployeeDocument;
 use Illuminate\Database\Eloquent\Factories\Factory;
@@ -21,7 +21,7 @@ class EmployeeDocumentFactory extends Factory
 
         return [
             'employee_id' => Employee::factory(),
-            'category' => fake()->randomElement(DocumentCategory::cases()),
+            'document_type_id' => DocumentType::factory(),
             'title' => fake()->optional()->sentence(3),
             'file_path' => 'employee-documents/'.fake()->uuid().'.pdf',
             'original_name' => $name,

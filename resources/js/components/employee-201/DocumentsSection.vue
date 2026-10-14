@@ -1,17 +1,11 @@
 <script setup lang="ts">
-import { router, useForm } from '@inertiajs/vue3';
-import { Download, FileText, Plus, Trash2, Upload } from 'lucide-vue-next';
+import { router } from '@inertiajs/vue3';
+import { Download, FileText, Plus, Trash2 } from 'lucide-vue-next';
 import { ref } from 'vue';
-import InputError from '@/components/InputError.vue';
+import DocumentUploadDialog from '@/components/employee-201/DocumentUploadDialog.vue';
+import RequiredDocuments from '@/components/employee-201/RequiredDocuments.vue';
+import type { ChecklistEntry } from '@/components/employee-201/RequiredDocuments.vue';
 import { Button } from '@/components/ui/button';
-import {
-    Dialog,
-    DialogContent,
-    DialogHeader,
-    DialogTitle,
-} from '@/components/ui/dialog';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import {
     Select,
     SelectContent,
@@ -26,54 +20,33 @@ const { confirm } = useConfirm();
 type Option = { value: string; label: string };
 type DocumentRow = {
     id: number;
-    category: string;
-    category_label: string;
+    document_type_id: number;
+    type_name: string;
     title: string | null;
     original_name: string;
     size: number;
     uploaded_at: string | null;
     download_url: string;
     delete_url: string;
+    /** Only present for HR; its presence makes the type editable. */
+    update_url: string | null;
 };
 
-const props = defineProps<{
+defineProps<{
     documents: DocumentRow[];
-    categories: Option[];
+    checklist: ChecklistEntry[];
+    types: Option[];
     canEdit: boolean;
     /** Collection endpoint, e.g. /my/201-file/documents */
     storeUrl: string;
 }>();
 
 const dialogOpen = ref(false);
-const fileInput = ref<HTMLInputElement | null>(null);
+const presetTypeId = ref<string | undefined>();
 
-const form = useForm<{
-    category: string;
-    title: string;
-    file: File | null;
-}>({
-    category: props.categories[0]?.value ?? 'other',
-    title: '',
-    file: null,
-});
-
-function onFileChange(event: Event): void {
-    const target = event.target as HTMLInputElement;
-    form.file = target.files?.[0] ?? null;
-}
-
-function submit(): void {
-    form.post(props.storeUrl, {
-        preserveScroll: true,
-        forceFormData: true,
-        onSuccess: () => {
-            form.reset();
-            if (fileInput.value) {
-                fileInput.value.value = '';
-            }
-            dialogOpen.value = false;
-        },
-    });
+function openUpload(typeId?: number): void {
+    presetTypeId.value = typeId === undefined ? undefined : String(typeId);
+    dialogOpen.value = true;
 }
 
 async function remove(document: DocumentRow): Promise<void> {
@@ -82,6 +55,7 @@ async function remove(document: DocumentRow): Promise<void> {
         message: `“${document.original_name}” will be permanently deleted.`,
         confirmLabel: 'Remove',
     });
+
     if (!ok) {
         return;
     }
@@ -89,13 +63,30 @@ async function remove(document: DocumentRow): Promise<void> {
     router.delete(document.delete_url, { preserveScroll: true });
 }
 
+function refile(document: DocumentRow, typeId: string): void {
+    if (
+        document.update_url === null ||
+        typeId === String(document.document_type_id)
+    ) {
+        return;
+    }
+
+    router.patch(
+        document.update_url,
+        { document_type_id: Number(typeId) },
+        { preserveScroll: true },
+    );
+}
+
 function formatSize(bytes: number): string {
     if (bytes < 1024) {
         return `${bytes} B`;
     }
+
     if (bytes < 1024 * 1024) {
         return `${(bytes / 1024).toFixed(0)} KB`;
     }
+
     return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 </script>
@@ -106,18 +97,24 @@ function formatSize(bytes: number): string {
             <div>
                 <h3 class="font-semibold">Attached Documents</h3>
                 <p class="text-sm text-muted-foreground">
-                    Appointments, diplomas, certificates, and IDs.
+                    Required documents, then everything else on file.
                 </p>
             </div>
             <Button
                 v-if="canEdit"
                 size="sm"
                 variant="outline"
-                @click="dialogOpen = true"
+                @click="openUpload()"
             >
                 <Plus class="mr-1 size-4" /> Add
             </Button>
         </header>
+
+        <RequiredDocuments
+            :checklist="checklist"
+            :can-upload="true"
+            @upload="openUpload"
+        />
 
         <p
             v-if="documents.length === 0"
@@ -139,7 +136,9 @@ function formatSize(bytes: number): string {
                             {{ document.title || document.original_name }}
                         </p>
                         <p class="text-xs text-muted-foreground">
-                            {{ document.category_label }} ·
+                            <template v-if="document.update_url === null">
+                                {{ document.type_name }} ·
+                            </template>
                             {{ formatSize(document.size) }}
                             <span v-if="document.uploaded_at">
                                 · {{ document.uploaded_at }}
@@ -148,6 +147,29 @@ function formatSize(bytes: number): string {
                     </div>
                 </div>
                 <div class="flex shrink-0 items-center gap-1">
+                    <Select
+                        v-if="document.update_url !== null"
+                        :model-value="String(document.document_type_id)"
+                        @update:model-value="
+                            (value) => refile(document, String(value))
+                        "
+                    >
+                        <SelectTrigger
+                            class="h-8 w-40 text-xs"
+                            aria-label="Document type"
+                        >
+                            <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectItem
+                                v-for="option in types"
+                                :key="option.value"
+                                :value="option.value"
+                            >
+                                {{ option.label }}
+                            </SelectItem>
+                        </SelectContent>
+                    </Select>
                     <a
                         :href="document.download_url"
                         class="inline-flex size-9 items-center justify-center rounded-md text-muted-foreground hover:bg-accent"
@@ -166,68 +188,11 @@ function formatSize(bytes: number): string {
             </li>
         </ul>
 
-        <Dialog v-model:open="dialogOpen">
-            <DialogContent class="sm:max-w-lg">
-                <DialogHeader>
-                    <DialogTitle>Add Document</DialogTitle>
-                </DialogHeader>
-
-                <form
-                    class="grid gap-4 sm:grid-cols-2"
-                    @submit.prevent="submit"
-                >
-                    <div class="grid gap-1.5">
-                        <Label>Category</Label>
-                        <Select v-model="form.category">
-                            <SelectTrigger>
-                                <SelectValue placeholder="Select…" />
-                            </SelectTrigger>
-                            <SelectContent>
-                                <SelectItem
-                                    v-for="option in categories"
-                                    :key="option.value"
-                                    :value="option.value"
-                                >
-                                    {{ option.label }}
-                                </SelectItem>
-                            </SelectContent>
-                        </Select>
-                        <InputError :message="form.errors.category" />
-                    </div>
-
-                    <div class="grid gap-1.5">
-                        <Label for="document-title">Title (optional)</Label>
-                        <Input
-                            id="document-title"
-                            v-model="form.title"
-                            placeholder="e.g. Appointment Paper 2024"
-                        />
-                        <InputError :message="form.errors.title" />
-                    </div>
-
-                    <div class="grid gap-1.5 sm:col-span-2">
-                        <Label for="document-file">File</Label>
-                        <Input
-                            id="document-file"
-                            ref="fileInput"
-                            type="file"
-                            accept=".pdf,.jpg,.jpeg,.png,.doc,.docx"
-                            @change="onFileChange"
-                        />
-                        <InputError :message="form.errors.file" />
-                    </div>
-
-                    <div class="sm:col-span-2">
-                        <Button
-                            type="submit"
-                            size="sm"
-                            :disabled="form.processing || !form.file"
-                        >
-                            <Upload class="mr-1 size-4" /> Upload
-                        </Button>
-                    </div>
-                </form>
-            </DialogContent>
-        </Dialog>
+        <DocumentUploadDialog
+            v-model:open="dialogOpen"
+            :store-url="storeUrl"
+            :types="types"
+            :preset-type-id="presetTypeId"
+        />
     </section>
 </template>

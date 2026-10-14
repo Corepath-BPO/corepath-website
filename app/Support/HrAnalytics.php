@@ -910,9 +910,9 @@ class HrAnalytics
     /**
      * How many staff have a submitted 201 File and a document on record.
      *
-     * A blunt measure on purpose: it answers "whose file is not complete", not
-     * "which document is missing", which needs a required-documents policy
-     * that does not exist yet.
+     * A blunt measure on purpose: it counts any upload and answers "whose file
+     * is not complete", not "which document is missing". The per-type required
+     * documents checklist lives in DocumentChecklist.
      *
      * @param  Collection<int, Employee>  $employees
      * @return array<string, mixed>

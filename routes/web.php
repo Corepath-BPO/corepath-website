@@ -17,7 +17,10 @@ use App\Http\Controllers\Admin\ConsultationController;
 use App\Http\Controllers\Admin\DepartmentController;
 use App\Http\Controllers\Admin\DisciplinaryRecordAttachmentController;
 use App\Http\Controllers\Admin\DisciplinaryRecordController as AdminDisciplinaryRecordController;
+use App\Http\Controllers\Admin\DocumentController;
+use App\Http\Controllers\Admin\DocumentTypeController;
 use App\Http\Controllers\Admin\EmployeeChangeRequestController as AdminEmployeeChangeRequestController;
+use App\Http\Controllers\Admin\EmployeeDocumentMarkController;
 use App\Http\Controllers\Admin\EmployeeJobDescriptionController;
 use App\Http\Controllers\Admin\EmployeeSalaryController;
 use App\Http\Controllers\Admin\EmployeeShiftController;
@@ -495,6 +498,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::post('departments', [DepartmentController::class, 'store'])->name('departments.store');
             Route::put('departments/{department}', [DepartmentController::class, 'update'])->name('departments.update');
             Route::delete('departments/{department}', [DepartmentController::class, 'destroy'])->name('departments.destroy');
+            Route::get('documents', [DocumentController::class, 'index'])->name('documents.index');
+            Route::get('document-types', [DocumentTypeController::class, 'index'])->name('document-types.index');
+            Route::post('document-types', [DocumentTypeController::class, 'store'])->name('document-types.store');
+            Route::put('document-types/{documentType}', [DocumentTypeController::class, 'update'])->name('document-types.update');
+            Route::delete('document-types/{documentType}', [DocumentTypeController::class, 'destroy'])->name('document-types.destroy');
 
             // The schedules attendance is measured against. Without one, a
             // punch has no start time to be late against.
@@ -618,7 +626,13 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::delete('staff/{employee}/skills/{skill}', [EmployeeSkillController::class, 'destroy'])->name('staff.skills.destroy');
             Route::post('staff/{employee}/documents', [EmployeeDocumentController::class, 'store'])->name('staff.documents.store');
             Route::get('staff/{employee}/documents/{document}/download', [EmployeeDocumentController::class, 'download'])->name('staff.documents.download');
+            Route::patch('staff/{employee}/documents/{document}', [EmployeeDocumentController::class, 'update'])->name('staff.documents.update');
             Route::delete('staff/{employee}/documents/{document}', [EmployeeDocumentController::class, 'destroy'])->name('staff.documents.destroy');
+
+            // HR's word on a required document with no file behind it: the
+            // paper original is in the folder, or it does not apply to them.
+            Route::put('staff/{employee}/document-marks/{documentType}', [EmployeeDocumentMarkController::class, 'update'])->name('staff.document-marks.update');
+            Route::delete('staff/{employee}/document-marks/{documentType}', [EmployeeDocumentMarkController::class, 'destroy'])->name('staff.document-marks.destroy');
 
             Route::get('leave-requests', [LeaveController::class, 'index'])->name('leave-requests.index');
             Route::post('leave-requests', [LeaveController::class, 'store'])->name('leave-requests.store');
