@@ -44,7 +44,6 @@ import {
 } from '@/lib/employment-status';
 import { formatCredits } from '@/lib/leave-credits';
 import { dashboard } from '@/routes';
-import * as adminDocuments from '@/routes/admin/documents';
 import * as adminStaff from '@/routes/admin/staff';
 
 type Staff = {
@@ -331,7 +330,6 @@ defineOptions({
                         <th class="px-4 py-3 text-left font-semibold">
                             Birthday
                         </th>
-                        <th class="px-4 py-3 text-right font-semibold">Age</th>
                         <th class="px-4 py-3 text-left font-semibold">
                             Generation
                         </th>
@@ -345,13 +343,7 @@ defineOptions({
                             Religion
                         </th>
                         <th class="px-4 py-3 text-left font-semibold">
-                            Citizenship
-                        </th>
-                        <th class="px-4 py-3 text-left font-semibold">
                             Birthplace
-                        </th>
-                        <th class="px-4 py-3 text-left font-semibold">
-                            Documents
                         </th>
                         <th class="px-5 py-3 text-left font-semibold">
                             Status
@@ -411,9 +403,11 @@ defineOptions({
                                 class="px-4 py-3 whitespace-nowrap tabular-nums"
                             >
                                 {{ formatBirthday(member.birthdate) ?? '—' }}
-                            </td>
-                            <td class="px-4 py-3 text-right tabular-nums">
-                                {{ member.age ?? '—' }}
+                                <span
+                                    v-if="member.age !== null"
+                                    class="block text-xs text-muted-foreground"
+                                    >{{ member.age }} years old</span
+                                >
                             </td>
                             <td class="px-4 py-3 whitespace-nowrap">
                                 <template v-if="member.generation">
@@ -435,35 +429,12 @@ defineOptions({
                                 {{ member.religion ?? '—' }}
                             </td>
                             <td class="px-4 py-3 text-muted-foreground">
-                                {{ member.citizenship ?? '—' }}
-                            </td>
-                            <td class="px-4 py-3 text-muted-foreground">
                                 {{ member.place_of_birth ?? '—' }}
                             </td>
-                            <td class="px-4 py-3 tabular-nums">
-                                <span
-                                    v-if="member.employment_status !== 'active'"
-                                    class="text-muted-foreground"
-                                    >—</span
-                                >
-                                <Link
-                                    v-else
-                                    :href="adminDocuments.index().url"
-                                    :class="
-                                        member.documents_submitted <
-                                        member.documents_applicable
-                                            ? 'text-amber-600'
-                                            : 'text-emerald-600'
-                                    "
-                                    class="hover:underline"
-                                >
-                                    {{ member.documents_submitted }} /
-                                    {{ member.documents_applicable }}
-                                </Link>
-                            </td>
-                            <td class="px-5 py-3">
+                            <td class="max-w-32 px-5 py-3">
                                 <Badge
                                     variant="secondary"
+                                    class="rounded-md text-left whitespace-normal"
                                     :class="
                                         employmentStatusTone(
                                             member.employment_status,
@@ -505,7 +476,7 @@ defineOptions({
                         </tr>
                         <tr v-if="isExpanded(member.id)" class="bg-muted/10">
                             <td></td>
-                            <td colspan="12" class="px-5 pt-1 pb-4">
+                            <td colspan="9" class="px-5 pt-1 pb-4">
                                 <dl
                                     class="grid grid-cols-2 gap-x-6 gap-y-3 text-sm sm:grid-cols-4"
                                 >
