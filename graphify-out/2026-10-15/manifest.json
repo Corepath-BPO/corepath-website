@@ -6108,9 +6108,9 @@
     "semantic_hash": ""
   },
   "resources/js/pages/admin/staff/Index.vue": {
-    "mtime": 1792005551.1407454,
-    "seen": 1792006003.189248,
-    "ast_hash": "4b2411f2eacc470f232f022ffc839828",
+    "mtime": 1792008286.4388154,
+    "seen": 1792008331.884803,
+    "ast_hash": "bac22e04ed38f2f544806a0a8b3cdeb5",
     "semantic_hash": ""
   },
   "resources/js/pages/admin/staff/Show.vue": {
