@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Head, router, useForm } from '@inertiajs/vue3';
+import { Head, useForm } from '@inertiajs/vue3';
 import { Check, Laptop, X } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 import {
@@ -36,35 +36,47 @@ type AssetApprovalRow = {
     awaiting_me: boolean;
     status_label: string;
     endorsed_by: string | null;
+    endorsement_note: string | null;
     decision_reason: string | null;
 };
 
 const props = defineProps<{ requests: AssetApprovalRow[] }>();
 
-const rejecting = ref<AssetApprovalRow | null>(null);
+/** The request open in the details modal. */
+const viewing = ref<AssetApprovalRow | null>(null);
+const deciding = ref<AssetApprovalRow | null>(null);
+const decision = ref<'endorse' | 'reject'>('endorse');
+const endorseForm = useForm({ endorsement_note: '' });
 const rejectForm = useForm({ decision_reason: '' });
 
 const waiting = computed(() => props.requests.filter((row) => row.awaiting_me));
 
-const endorseRequest = (row: AssetApprovalRow) => {
-    router.post(endorse.url(row.id), {}, { preserveScroll: true });
+const open = (row: AssetApprovalRow, choice: 'endorse' | 'reject') => {
+    viewing.value = null;
+    deciding.value = row;
+    decision.value = choice;
 };
 
-const closeRejectDialog = () => {
-    rejecting.value = null;
+const closeDialog = () => {
+    deciding.value = null;
+    endorseForm.reset();
+    endorseForm.clearErrors();
     rejectForm.reset();
     rejectForm.clearErrors();
 };
 
-const submitRejection = () => {
-    if (!rejecting.value) {
+const submit = () => {
+    if (!deciding.value) {
         return;
     }
 
-    rejectForm.post(reject.url(rejecting.value.id), {
-        preserveScroll: true,
-        onSuccess: closeRejectDialog,
-    });
+    const options = { preserveScroll: true, onSuccess: closeDialog };
+
+    if (decision.value === 'endorse') {
+        endorseForm.post(endorse.url(deciding.value.id), options);
+    } else {
+        rejectForm.post(reject.url(deciding.value.id), options);
+    }
 };
 
 defineOptions({
@@ -119,7 +131,8 @@ defineOptions({
                     <tr
                         v-for="row in requests"
                         :key="row.id"
-                        class="hover:bg-muted/20"
+                        class="cursor-pointer hover:bg-muted/20"
+                        @click="viewing = row"
                     >
                         <td class="px-5 py-3">
                             <span class="flex items-center gap-2.5">
@@ -146,12 +159,6 @@ defineOptions({
                         </td>
                         <td class="px-5 py-3">
                             <p>{{ row.items.join(', ') || '—' }}</p>
-                            <p
-                                v-if="row.note"
-                                class="mt-1 text-xs text-muted-foreground"
-                            >
-                                {{ row.note }}
-                            </p>
                         </td>
                         <td class="px-5 py-3 text-muted-foreground">
                             {{ row.submitted_at }}
@@ -170,19 +177,16 @@ defineOptions({
                             >
                                 Endorsed by {{ row.endorsed_by }}
                             </p>
-                            <p
-                                v-if="row.decision_reason"
-                                class="mt-1 text-xs text-rose-600"
-                            >
-                                {{ row.decision_reason }}
-                            </p>
                         </td>
-                        <td class="px-5 py-3 text-right whitespace-nowrap">
+                        <td
+                            class="px-5 py-3 text-right whitespace-nowrap"
+                            @click.stop
+                        >
                             <template v-if="row.awaiting_me">
                                 <Button
                                     type="button"
                                     size="sm"
-                                    @click="endorseRequest(row)"
+                                    @click="open(row, 'endorse')"
                                 >
                                     <Check class="mr-1 size-4" />
                                     Endorse
@@ -192,7 +196,7 @@ defineOptions({
                                     variant="outline"
                                     size="sm"
                                     class="ml-2"
-                                    @click="rejecting = row"
+                                    @click="open(row, 'reject')"
                                 >
                                     <X class="mr-1 size-4" />
                                     Reject
@@ -206,21 +210,113 @@ defineOptions({
     </div>
 
     <Dialog
-        :open="rejecting !== null"
-        @update:open="(open) => !open && closeRejectDialog()"
+        :open="viewing !== null"
+        @update:open="(open) => !open && (viewing = null)"
+    >
+        <DialogContent v-if="viewing" class="sm:max-w-lg">
+            <DialogHeader>
+                <DialogTitle>
+                    {{ viewing.employee_name ?? 'Account removed' }}
+                </DialogTitle>
+                <DialogDescription>
+                    Submitted {{ viewing.submitted_at }} ·
+                    {{ viewing.status_label }}
+                </DialogDescription>
+            </DialogHeader>
+
+            <dl class="grid gap-4 text-sm">
+                <div>
+                    <dt class="text-xs text-muted-foreground">Requested</dt>
+                    <dd>
+                        <ul class="mt-1 list-inside list-disc">
+                            <li v-for="item in viewing.items" :key="item">
+                                {{ item }}
+                            </li>
+                        </ul>
+                    </dd>
+                </div>
+                <div>
+                    <dt class="text-xs text-muted-foreground">Their note</dt>
+                    <dd class="mt-1 whitespace-pre-line">
+                        {{ viewing.note || '—' }}
+                    </dd>
+                </div>
+                <div v-if="viewing.endorsed_by">
+                    <dt class="text-xs text-muted-foreground">
+                        Endorsed by {{ viewing.endorsed_by }}
+                    </dt>
+                    <dd class="mt-1 whitespace-pre-line">
+                        {{ viewing.endorsement_note || '—' }}
+                    </dd>
+                </div>
+                <div v-if="viewing.decision_reason">
+                    <dt class="text-xs text-muted-foreground">
+                        Reason for rejection
+                    </dt>
+                    <dd class="mt-1 whitespace-pre-line text-rose-600">
+                        {{ viewing.decision_reason }}
+                    </dd>
+                </div>
+            </dl>
+
+            <DialogFooter v-if="viewing.awaiting_me">
+                <Button
+                    type="button"
+                    variant="outline"
+                    @click="open(viewing, 'reject')"
+                >
+                    <X class="mr-1 size-4" />
+                    Reject
+                </Button>
+                <Button type="button" @click="open(viewing, 'endorse')">
+                    <Check class="mr-1 size-4" />
+                    Endorse
+                </Button>
+            </DialogFooter>
+        </DialogContent>
+    </Dialog>
+
+    <Dialog
+        :open="deciding !== null"
+        @update:open="(open) => !open && closeDialog()"
     >
         <DialogContent>
-            <form class="grid gap-4" @submit.prevent="submitRejection">
+            <form class="grid gap-4" @submit.prevent="submit">
                 <DialogHeader>
-                    <DialogTitle>Reject this request?</DialogTitle>
+                    <DialogTitle>
+                        {{
+                            decision === 'endorse'
+                                ? 'Endorse this request?'
+                                : 'Reject this request?'
+                        }}
+                    </DialogTitle>
                     <DialogDescription>
-                        {{ rejecting?.employee_name ?? 'This staff member' }}
-                        will see your reason. A rejected request does not go to
-                        Inventory.
+                        <template v-if="decision === 'endorse'">
+                            Say why
+                            {{ deciding?.employee_name ?? 'this staff member' }}
+                            needs this. Inventory reads your comment before
+                            deciding what to issue.
+                        </template>
+                        <template v-else>
+                            {{ deciding?.employee_name ?? 'This staff member' }}
+                            will see your reason. A rejected request does not go
+                            to Inventory.
+                        </template>
                     </DialogDescription>
                 </DialogHeader>
 
-                <div class="grid gap-2">
+                <div v-if="decision === 'endorse'" class="grid gap-2">
+                    <Label for="endorsement_note">Comment</Label>
+                    <Textarea
+                        id="endorsement_note"
+                        v-model="endorseForm.endorsement_note"
+                        rows="3"
+                    />
+                    <InputError
+                        :message="endorseForm.errors.endorsement_note"
+                    />
+                </div>
+                <div v-else class="grid gap-2">
                     <Label for="decision_reason">Reason</Label>
                     <Textarea
                         id="decision_reason"
@@ -234,12 +330,21 @@ defineOptions({
                     <Button
                         type="button"
                         variant="outline"
-                        @click="closeRejectDialog"
+                        @click="closeDialog"
                     >
                         Cancel
                     </Button>
-                    <Button type="submit" :disabled="rejectForm.processing">
-                        Reject request
+                    <Button
+                        type="submit"
+                        :disabled="
+                            endorseForm.processing || rejectForm.processing
+                        "
+                    >
+                        {{
+                            decision === 'endorse'
+                                ? 'Endorse to Inventory'
+                                : 'Reject request'
+                        }}
                     </Button>
                 </DialogFooter>
             </form>

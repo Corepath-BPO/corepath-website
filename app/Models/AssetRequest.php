@@ -17,6 +17,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
     'note',
     'endorsed_by_user_id',
     'endorsed_at',
+    'endorsement_note',
     'reviewed_by_user_id',
     'reviewed_at',
     'decision_reason',
@@ -69,6 +70,17 @@ class AssetRequest extends Model
         return $this->status === RequestStatus::Pending
             && $this->endorsed_at === null
             && $this->employee?->supervisor_id !== null;
+    }
+
+    /**
+     * Whether the requester may still withdraw it: only before anyone has
+     * acted on it. Once a supervisor has endorsed it, Inventory is working
+     * from that endorsement, and withdrawing it would pull it out from
+     * under them.
+     */
+    public function canBeCancelled(): bool
+    {
+        return $this->status === RequestStatus::Pending && $this->endorsed_at === null;
     }
 
     /**

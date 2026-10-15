@@ -52,6 +52,7 @@ class AssetRequestApprovalController extends Controller
                     'awaiting_me' => $assetRequest->isAwaitingSupervisor(),
                     'status_label' => $this->statusLabel($assetRequest),
                     'endorsed_by' => $assetRequest->endorsedBy?->name,
+                    'endorsement_note' => $assetRequest->endorsement_note,
                     'decision_reason' => $assetRequest->decision_reason,
                 ])
                 ->all(),
@@ -60,12 +61,18 @@ class AssetRequestApprovalController extends Controller
 
     public function endorse(Request $request, AssetRequest $assetRequest): RedirectResponse
     {
-        DB::transaction(function () use ($request, $assetRequest): void {
+        // Inventory decides on the strength of this, so the supervisor says
+        // why the request is needed rather than just passing it along.
+        $validated = $request->validate([
+            'endorsement_note' => ['required', 'string', 'max:2000'],
+        ]);
+
+        DB::transaction(function () use ($request, $assetRequest, $validated): void {
             $locked = AssetRequest::query()->with('employee')->lockForUpdate()->findOrFail($assetRequest->id);
 
             abort_unless(AssetRequestApproval::canEndorse($request->user(), $locked), 403);
 
-            AssetRequestApproval::endorse($locked, $request->user());
+            AssetRequestApproval::endorse($locked, $request->user(), $validated['endorsement_note']);
         });
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Request endorsed to Inventory.')]);

@@ -71,12 +71,19 @@ test('a supervisor endorses their report\'s request and it reaches inventory', f
             ->where('assetApprovalsAwaitingMe', 1));
 
     $this->actingAs($supervisor)
-        ->post(route('asset-approvals.endorse', $assetRequest))
+        ->post(route('asset-approvals.endorse', $assetRequest), [])
+        ->assertSessionHasErrors('endorsement_note');
+
+    expect($assetRequest->fresh()->endorsed_at)->toBeNull();
+
+    $this->actingAs($supervisor)
+        ->post(route('asset-approvals.endorse', $assetRequest), ['endorsement_note' => 'Needs a second monitor for QA work'])
         ->assertRedirect(route('asset-approvals.index'));
 
     $assetRequest->refresh();
 
     expect($assetRequest->endorsed_by_user_id)->toBe($supervisor->id)
+        ->and($assetRequest->endorsement_note)->toBe('Needs a second monitor for QA work')
         ->and($assetRequest->endorsed_at)->not->toBeNull()
         ->and($assetRequest->status)->toBe(RequestStatus::Pending);
 
@@ -113,12 +120,28 @@ test('a supervisor cannot endorse someone else\'s report or endorse twice', func
     requestFromReportOf($supervisor);
     $otherRequest = requestFromReportOf(User::factory()->staff()->create());
 
-    $this->actingAs($supervisor)->post(route('asset-approvals.endorse', $otherRequest))->assertForbidden();
+    $this->actingAs($supervisor)
+        ->post(route('asset-approvals.endorse', $otherRequest), ['endorsement_note' => 'Fine'])
+        ->assertForbidden();
 
     $endorsed = requestFromReportOf($supervisor);
     $endorsed->update(['endorsed_by_user_id' => $supervisor->id, 'endorsed_at' => now()]);
 
-    $this->actingAs($supervisor)->post(route('asset-approvals.endorse', $endorsed))->assertForbidden();
+    $this->actingAs($supervisor)
+        ->post(route('asset-approvals.endorse', $endorsed), ['endorsement_note' => 'Fine'])
+        ->assertForbidden();
+});
+
+test('staff can no longer cancel a request once it is endorsed', function () {
+    $supervisor = User::factory()->staff()->create();
+    $assetRequest = requestFromReportOf($supervisor);
+    $assetRequest->update(['endorsed_by_user_id' => $supervisor->id, 'endorsed_at' => now()]);
+
+    $this->actingAs($assetRequest->employee->user)
+        ->post(route('asset-requests.cancel', $assetRequest))
+        ->assertForbidden();
+
+    expect($assetRequest->fresh()->status)->toBe(RequestStatus::Pending);
 });
 
 test('someone who supervises nobody has no queue to open', function () {

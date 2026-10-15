@@ -54,7 +54,7 @@ class AssetRequestController extends Controller
     public function cancel(AssetRequest $assetRequest): RedirectResponse
     {
         abort_unless($assetRequest->employee_id === request()->user()->employee?->id, 403);
-        abort_unless($assetRequest->status === RequestStatus::Pending, 403);
+        abort_unless($assetRequest->canBeCancelled(), 403);
 
         $assetRequest->update(['status' => RequestStatus::Cancelled]);
 

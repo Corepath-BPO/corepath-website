@@ -57,12 +57,16 @@ final class AssetRequestApproval
 
     /**
      * Record the supervisor's endorsement, passing the request to Inventory.
+     *
+     * The note is required from the supervisor's own screen. It is null only
+     * when an admin who supervises the requester endorses by deciding.
      */
-    public static function endorse(AssetRequest $assetRequest, User $supervisor): void
+    public static function endorse(AssetRequest $assetRequest, User $supervisor, ?string $note = null): void
     {
         $assetRequest->update([
             'endorsed_by_user_id' => $supervisor->id,
             'endorsed_at' => now(),
+            'endorsement_note' => $note,
         ]);
     }
 

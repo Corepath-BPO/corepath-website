@@ -41,6 +41,7 @@ class AssetRequestController extends Controller
                     'awaiting_supervisor' => $assetRequest->isAwaitingSupervisor(),
                     'supervisor_name' => $assetRequest->employee?->supervisor?->name,
                     'endorsed_by' => $assetRequest->endorsedBy?->name,
+                    'endorsement_note' => $assetRequest->endorsement_note,
                     'can_decide' => AssetRequestApproval::inventoryCanDecide(request()->user(), $assetRequest),
                 ])->values(),
         ]);

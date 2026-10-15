@@ -6,7 +6,6 @@ use App\Enums\AccountSystem;
 use App\Enums\AssetType;
 use App\Enums\IssuanceStatus;
 use App\Enums\RequestItemKind;
-use App\Enums\RequestStatus;
 use App\Http\Requests\AcknowledgeIssuanceRequest;
 use App\Models\Account;
 use App\Models\AssetRequest;
@@ -72,7 +71,7 @@ class MyAssetsController extends Controller
                 'note' => $req->note,
                 'decision_reason' => $req->decision_reason,
                 'submitted_at' => $req->created_at->toDateString(),
-                'can_cancel' => $req->status === RequestStatus::Pending,
+                'can_cancel' => $req->canBeCancelled(),
                 'items' => $req->items->map(fn (AssetRequestItem $item): array => [
                     'label' => $item->kind === RequestItemKind::Asset
                         ? $item->asset_type?->label()

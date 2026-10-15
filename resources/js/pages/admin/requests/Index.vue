@@ -42,6 +42,7 @@ type AssetRequestRow = {
     awaiting_supervisor: boolean;
     supervisor_name: string | null;
     endorsed_by: string | null;
+    endorsement_note: string | null;
     can_decide: boolean;
 };
 
@@ -49,6 +50,8 @@ const props = defineProps<{ requests: AssetRequestRow[] }>();
 
 const search = ref('');
 const statusFilter = ref('all');
+/** The request open in the details modal. */
+const viewing = ref<AssetRequestRow | null>(null);
 const rejectingId = ref<number | null>(null);
 const rejectForm = useForm({ decision_reason: '' });
 
@@ -179,7 +182,8 @@ defineOptions({
                     <tr
                         v-for="request in filtered"
                         :key="request.id"
-                        class="hover:bg-muted/20"
+                        class="cursor-pointer hover:bg-muted/20"
+                        @click="viewing = request"
                     >
                         <td class="px-5 py-3 font-medium">
                             <span class="flex items-center gap-2.5">
@@ -195,12 +199,6 @@ defineOptions({
                         </td>
                         <td class="px-5 py-3">
                             <p>{{ request.summary || '—' }}</p>
-                            <p
-                                v-if="request.note"
-                                class="mt-1 text-xs text-muted-foreground"
-                            >
-                                {{ request.note }}
-                            </p>
                         </td>
                         <td class="px-5 py-3 text-muted-foreground">
                             {{ request.submitted_at }}
@@ -231,7 +229,7 @@ defineOptions({
                                 Endorsed by {{ request.endorsed_by }}
                             </p>
                         </td>
-                        <td class="px-5 py-3">
+                        <td class="px-5 py-3" @click.stop>
                             <div
                                 v-if="request.can_decide"
                                 class="flex justify-end gap-2"
@@ -260,6 +258,65 @@ defineOptions({
                 </tbody>
             </table>
         </div>
+
+        <Dialog
+            :open="viewing !== null"
+            @update:open="(open) => !open && (viewing = null)"
+        >
+            <DialogContent v-if="viewing" class="sm:max-w-lg">
+                <DialogHeader>
+                    <DialogTitle>
+                        {{ viewing.employee_name ?? '—' }}
+                    </DialogTitle>
+                    <DialogDescription>
+                        Submitted {{ viewing.submitted_at }} ·
+                        {{
+                            viewing.awaiting_supervisor
+                                ? `Awaiting ${viewing.supervisor_name}`
+                                : viewing.status_label
+                        }}
+                    </DialogDescription>
+                </DialogHeader>
+
+                <dl class="grid gap-4 text-sm">
+                    <div>
+                        <dt class="text-xs text-muted-foreground">Requested</dt>
+                        <dd class="mt-1">{{ viewing.summary || '—' }}</dd>
+                    </div>
+                    <div>
+                        <dt class="text-xs text-muted-foreground">
+                            Requester's note
+                        </dt>
+                        <dd class="mt-1 whitespace-pre-line">
+                            {{ viewing.note || '—' }}
+                        </dd>
+                    </div>
+                    <div v-if="viewing.endorsed_by">
+                        <dt class="text-xs text-muted-foreground">
+                            Endorsed by {{ viewing.endorsed_by }}
+                        </dt>
+                        <dd class="mt-1 whitespace-pre-line">
+                            {{ viewing.endorsement_note || '—' }}
+                        </dd>
+                    </div>
+                </dl>
+
+                <DialogFooter v-if="viewing.can_decide">
+                    <Button
+                        type="button"
+                        variant="outline"
+                        @click="
+                            rejectingId = viewing.id;
+                            viewing = null;
+                        "
+                        ><X class="h-4 w-4" />Reject</Button
+                    >
+                    <Button type="button" @click="approveRequest(viewing)"
+                        ><Check class="h-4 w-4" />Approve</Button
+                    >
+                </DialogFooter>
+            </DialogContent>
+        </Dialog>
 
         <Dialog
             :open="rejectingId !== null"
