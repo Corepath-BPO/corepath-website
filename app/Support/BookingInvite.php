@@ -26,7 +26,15 @@ final class BookingInvite
     public static function ics(Booking $booking, string $method = self::Invite): string
     {
         $format = fn ($moment): string => $moment->toImmutable()->utc()->format('Ymd\THis\Z');
-        $escape = fn (string $text): string => str_replace(['\\', ';', ',', "\n"], ['\\\\', '\;', '\,', '\n'], $text);
+        // Every kind of line break folded, or a crafted name could end the
+        // line and write properties of its own into the invite.
+        $escape = fn (string $text): string => str_replace(
+            ['\\', ';', ',', "\r\n", "\r", "\n"],
+            ['\\\\', '\;', '\,', '\n', '\n', '\n'],
+            $text,
+        );
+        // A parameter value (CN=) is quoted, and cannot hold quotes or breaks.
+        $parameter = fn (string $text): string => '"'.str_replace(['"', "\r", "\n"], ['', ' ', ' '], $text).'"';
 
         $consultation = $booking->consultation;
         $organiser = $booking->host?->email ?? config('mail.contacts.general');
@@ -69,7 +77,7 @@ final class BookingInvite
         ];
 
         if ($method !== self::Entry) {
-            $lines[] = 'ATTENDEE;CN='.$escape($consultation->name).';RSVP=TRUE:mailto:'.$consultation->email;
+            $lines[] = 'ATTENDEE;CN='.$parameter($consultation->name).';RSVP=TRUE:mailto:'.$consultation->email;
         }
 
         return implode("\r\n", [...$lines, 'END:VEVENT', 'END:VCALENDAR'])."\r\n";

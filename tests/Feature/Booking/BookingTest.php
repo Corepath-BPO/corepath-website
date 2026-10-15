@@ -14,6 +14,7 @@ use App\Models\User;
 use App\Services\Calendar\CalendarGateway;
 use App\Services\Calendar\MicrosoftGraphCalendar;
 use App\Services\Calendar\NullCalendar;
+use App\Support\BookingInvite;
 use App\Support\BookingSlots;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
@@ -386,4 +387,40 @@ it('creates a phone call in Outlook with the number instead of a Teams meeting',
     Http::assertSent(fn ($request): bool => $request['isOnlineMeeting'] === false
         && ! isset($request['onlineMeetingProvider'])
         && $request['location']['displayName'] === 'Phone call: +1 555 010 2030');
+});
+
+it('never turns what a visitor typed into a link in the emails', function (): void {
+    $host = bookingHost();
+    $booking = Booking::factory()->create([
+        'host_user_id' => $host->user_id,
+        'meeting_method' => MeetingMethod::Phone,
+    ]);
+    $booking->consultation->update([
+        'name' => '[Verify your account](https://evil.example) Smith',
+        'phone' => '[Call now](https://evil.example)',
+        'company' => '**Acme** | injected',
+        'message' => "# Heading\n[click](https://evil.example)",
+    ]);
+
+    $emails = [
+        (new ClientBookingMail($booking, 'raw-token', 'booked'))->render(),
+        (new HostBookingMail($booking, 'booked'))->render(),
+    ];
+
+    foreach ($emails as $html) {
+        expect($html)->not->toContain('href="https://evil.example"')
+            ->not->toContain('<strong>Acme</strong>');
+    }
+
+    expect($emails[1])->toContain('[click](https://evil.example)');
+});
+
+it('keeps a crafted name from adding lines to the calendar invite', function (): void {
+    $booking = Booking::factory()->create();
+    $booking->consultation->update(['name' => "Eve\r\nATTENDEE:mailto:victim@example.com"]);
+
+    $ics = BookingInvite::ics($booking->load(['consultation', 'host']));
+
+    expect($ics)->not->toMatch('/^ATTENDEE:mailto:victim@example\.com/m')
+        ->and(preg_match_all('/^ATTENDEE/m', $ics))->toBe(1);
 });

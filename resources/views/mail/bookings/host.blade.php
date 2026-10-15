@@ -1,14 +1,15 @@
+@use('App\Support\MailMarkdown')
 <x-mail::message>
 <x-mail::eyebrow>{{ match ($kind) { 'booked' => 'New booking', 'rescheduled' => 'Booking moved', 'reassigned' => 'Booking reassigned', default => 'Booking cancelled' } }}</x-mail::eyebrow>
 
 @if ($kind === 'booked')
-# {{ $consultation->name }} booked a consultation
+# {{ MailMarkdown::inline($consultation->name) }} booked a consultation
 @elseif ($kind === 'rescheduled')
-# {{ $consultation->name }} moved their consultation
+# {{ MailMarkdown::inline($consultation->name) }} moved their consultation
 @elseif ($kind === 'reassigned')
-# {{ $consultation->name }}'s consultation moved to a colleague
+# {{ MailMarkdown::inline($consultation->name) }}'s consultation moved to a colleague
 @else
-# {{ $consultation->name }} cancelled their consultation
+# {{ MailMarkdown::inline($consultation->name) }} cancelled their consultation
 @endif
 
 @if ($kind === 'reassigned')
@@ -17,7 +18,7 @@ You were not free at the new time they chose, so the call has passed to a collea
 **{{ $when }}**
 @if ($booking->isPhoneCall() && $kind !== 'cancelled')
 
-**Phone call — you call them at {{ $consultation->phone }}.**
+**Phone call — you call them at {{ MailMarkdown::inline($consultation->phone) }}.**
 @elseif ($kind !== 'cancelled')
 
 Microsoft Teams video call.
@@ -26,7 +27,7 @@ Microsoft Teams video call.
 
 @if ($kind === 'cancelled' && $booking->cancellation_reason)
 <x-mail::panel>
-{{ $booking->cancellation_reason }}
+{{ MailMarkdown::block($booking->cancellation_reason) }}
 </x-mail::panel>
 @endif
 
@@ -34,30 +35,30 @@ Microsoft Teams video call.
 <x-mail::table>
 | Preparation | |
 |:----------|:---------|
-| **Company** | {{ $consultation->company }} |
+| **Company** | {{ MailMarkdown::inline($consultation->company) }} |
 @if ($consultation->company_website)
-| **Website** | {{ $consultation->company_website }} |
+| **Website** | {{ MailMarkdown::inline($consultation->company_website) }} |
 @endif
 | **Industry** | {{ $consultation->industry?->label() }} |
 @if ($consultation->employee_count)
 | **Employees** | {{ $consultation->employee_count }} |
 @endif
-| **Role needed** | {{ $consultation->position_wanted }} |
+| **Role needed** | {{ MailMarkdown::inline($consultation->position_wanted) }} |
 @if ($consultation->headcount_wanted)
 | **Headcount** | {{ $consultation->headcount_wanted }} |
 @endif
 @if ($consultation->hiring_timeline)
 | **Start** | {{ $consultation->hiring_timeline->label() }} |
 @endif
-| **Email** | {{ $consultation->email }} |
+| **Email** | {{ MailMarkdown::inline($consultation->email) }} |
 @if ($consultation->phone)
-| **Phone** | {{ $consultation->phone }} |
+| **Phone** | {{ MailMarkdown::inline($consultation->phone) }} |
 @endif
 </x-mail::table>
 
 @if ($consultation->message)
 <x-mail::panel>
-{{ $consultation->message }}
+{{ MailMarkdown::block($consultation->message) }}
 </x-mail::panel>
 @endif
 

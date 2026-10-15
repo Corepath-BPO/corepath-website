@@ -1,3 +1,4 @@
+@use('App\Support\MailMarkdown')
 <x-mail::message>
 @if ($kind === 'cancelled')
 <x-slot:preheader>Your consultation on {{ $when }} has been cancelled.</x-slot:preheader>
@@ -6,7 +7,7 @@
 
 # Your consultation is cancelled
 
-Hi {{ $firstName }}, your call on **{{ $when }}** has been cancelled. If you would still like to talk, you can book a new time whenever suits you.
+Hi {{ MailMarkdown::inline($firstName) }}, your call on **{{ $when }}** has been cancelled. If you would still like to talk, you can book a new time whenever suits you.
 
 <x-mail::button :url="route('bookings.show')">
 Book a new time
@@ -18,7 +19,7 @@ Book a new time
 
 # {{ $kind === 'booked' ? 'Your consultation is booked' : 'Your consultation has a new time' }}
 
-Hi {{ $firstName }}, thanks for booking time with CorePathBPO.
+Hi {{ MailMarkdown::inline($firstName) }}, thanks for booking time with CorePathBPO.
 
 <x-mail::table>
 | Detail | |
@@ -26,7 +27,7 @@ Hi {{ $firstName }}, thanks for booking time with CorePathBPO.
 | **When** | {{ $when }} |
 | **Length** | {{ $minutes }} minutes |
 @if ($booking->isPhoneCall())
-| **How** | Phone call — we will call you at {{ $booking->consultation->phone }} |
+| **How** | Phone call — we will call you at {{ MailMarkdown::inline($booking->consultation->phone) }} |
 @else
 | **How** | Microsoft Teams video call |
 @if ($booking->join_url)
