@@ -312,6 +312,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('my/kpi-reviews', [KpiReviewController::class, 'index'])->name('kpi-reviews.index');
         Route::put('my/kpi-reviews/{review}/self-assessment', [KpiReviewController::class, 'selfAssess'])->name('kpi-reviews.self-assessment');
         Route::post('my/kpi-reviews/{review}/acknowledge', [KpiReviewController::class, 'acknowledge'])->name('kpi-reviews.acknowledge');
+        // An external app's report behind a KPI score, read by the employee
+        // and by HR through the same door.
+        Route::get('my/kpi-reviews/{review}/scores/{score}/report', [KpiReviewController::class, 'externalReport'])->name('kpi-reviews.external-report');
 
         // A staff member's own semi-annual appraisals. Same rule as the
         // monthly reviews: a draft is reachable so they can self-assess, but

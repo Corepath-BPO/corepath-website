@@ -17,6 +17,7 @@ import {
     DialogScrollContent,
     DialogTitle,
 } from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { dashboard } from '@/routes';
@@ -33,6 +34,9 @@ type Score = {
     kpi_weight: number;
     self_rating: number | null;
     self_remarks: string | null;
+    external_score: number | null;
+    external_report_name: string | null;
+    external_report_url: string | null;
     rating?: number | null;
     remarks?: string | null;
 };
@@ -74,8 +78,17 @@ const reading = ref<Review | null>(null);
 
 const form = useForm<{
     self_remarks: string;
-    scores: { id: number; self_rating: number | null; self_remarks: string }[];
+    scores: {
+        id: number;
+        self_rating: number | null;
+        self_remarks: string;
+        external_score: string;
+        external_report: File | null;
+    }[];
 }>({ self_remarks: '', scores: [] });
+
+/** Which rows the employee has switched to an external app's score. */
+const scoredExternally = ref<Record<number, boolean>>({});
 
 /** A draft nobody has submitted yet is the only editable state. */
 const isSelfAssessing = computed(
@@ -93,25 +106,59 @@ const open = (review: Review) => {
         id: score.id,
         self_rating: score.self_rating,
         self_remarks: score.self_remarks ?? '',
+        external_score: '',
+        external_report: null,
     }));
+    scoredExternally.value = {};
     dialogOpen.value = true;
 };
 
 const unrated = computed(
-    () => form.scores.filter((score) => score.self_rating === null).length,
+    () =>
+        form.scores.filter(
+            (score) =>
+                score.self_rating === null && score.external_score === '',
+        ).length,
 );
+
+/**
+ * Switch a row between rating it here and an external app's score. Only one
+ * is sent, so switching clears the other.
+ */
+const setExternal = (index: number, external: boolean) => {
+    const row = form.scores[index];
+
+    scoredExternally.value[row.id] = external;
+
+    if (external) {
+        row.self_rating = null;
+    } else {
+        row.external_score = '';
+        row.external_report = null;
+    }
+};
+
+const pickReport = (index: number, event: Event) => {
+    form.scores[index].external_report =
+        (event.target as HTMLInputElement).files?.[0] ?? null;
+};
 
 const submitSelfAssessment = () => {
     if (reading.value === null) {
         return;
     }
 
-    form.put(kpiReviews.selfAssessment.url(reading.value.id), {
-        preserveScroll: true,
-        onSuccess: () => {
-            dialogOpen.value = false;
+    // PHP cannot read a multipart PUT, so the files ride a spoofed POST.
+    form.transform((data) => ({ ...data, _method: 'put' })).post(
+        kpiReviews.selfAssessment.url(reading.value.id),
+        {
+            forceFormData: true,
+            preserveScroll: true,
+            onSuccess: () => {
+                dialogOpen.value = false;
+            },
         },
-    });
+    );
 };
 
 const acknowledge = (review: Review) => {
@@ -296,14 +343,93 @@ const statusTone = (tone: string) => {
                         </div>
 
                         <template v-if="isSelfAssessing">
-                            <Label :for="`self-rating-${score.id}`">
-                                Your rating
-                            </Label>
-                            <KpiRatingSelect
-                                :id="`self-rating-${score.id}`"
-                                v-model="form.scores[index].self_rating"
-                                :options="ratingOptions"
-                            />
+                            <div class="flex gap-1">
+                                <Button
+                                    type="button"
+                                    size="sm"
+                                    :variant="
+                                        scoredExternally[score.id]
+                                            ? 'ghost'
+                                            : 'secondary'
+                                    "
+                                    @click="setExternal(index, false)"
+                                >
+                                    Rate it here
+                                </Button>
+                                <Button
+                                    type="button"
+                                    size="sm"
+                                    :variant="
+                                        scoredExternally[score.id]
+                                            ? 'secondary'
+                                            : 'ghost'
+                                    "
+                                    @click="setExternal(index, true)"
+                                >
+                                    External app score
+                                </Button>
+                            </div>
+
+                            <template v-if="scoredExternally[score.id]">
+                                <div class="grid gap-3 sm:grid-cols-2">
+                                    <div class="grid gap-2">
+                                        <Label
+                                            :for="`external-report-${score.id}`"
+                                        >
+                                            Report (PDF)
+                                        </Label>
+                                        <Input
+                                            :id="`external-report-${score.id}`"
+                                            type="file"
+                                            accept="application/pdf,.pdf"
+                                            @change="pickReport(index, $event)"
+                                        />
+                                        <InputError
+                                            :message="
+                                                form.errors[
+                                                    `scores.${index}.external_report`
+                                                ]
+                                            "
+                                        />
+                                    </div>
+                                    <div class="grid gap-2">
+                                        <Label
+                                            :for="`external-score-${score.id}`"
+                                        >
+                                            Score in the report
+                                        </Label>
+                                        <Input
+                                            :id="`external-score-${score.id}`"
+                                            v-model="
+                                                form.scores[index]
+                                                    .external_score
+                                            "
+                                            type="number"
+                                            step="0.01"
+                                            min="0"
+                                            placeholder="e.g. 96.4"
+                                        />
+                                        <InputError
+                                            :message="
+                                                form.errors[
+                                                    `scores.${index}.external_score`
+                                                ]
+                                            "
+                                        />
+                                    </div>
+                                </div>
+                            </template>
+
+                            <template v-else>
+                                <Label :for="`self-rating-${score.id}`">
+                                    Your rating
+                                </Label>
+                                <KpiRatingSelect
+                                    :id="`self-rating-${score.id}`"
+                                    v-model="form.scores[index].self_rating"
+                                    :options="ratingOptions"
+                                />
+                            </template>
                             <InputError
                                 :message="
                                     form.errors[`scores.${index}.self_rating`]
@@ -317,6 +443,25 @@ const statusTone = (tone: string) => {
                         </template>
 
                         <template v-else>
+                            <p
+                                v-if="score.external_score !== null"
+                                class="text-xs text-muted-foreground"
+                            >
+                                External score
+                                <span class="font-semibold text-foreground">
+                                    {{ score.external_score }}
+                                </span>
+                                <template v-if="score.external_report_url">
+                                    ·
+                                    <a
+                                        :href="score.external_report_url"
+                                        target="_blank"
+                                        rel="noopener"
+                                        class="underline underline-offset-2"
+                                        >{{ score.external_report_name }}</a
+                                    >
+                                </template>
+                            </p>
                             <p class="text-xs text-muted-foreground">
                                 You rated
                                 {{ score.self_rating ?? '—' }}

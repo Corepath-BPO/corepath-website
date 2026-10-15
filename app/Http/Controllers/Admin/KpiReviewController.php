@@ -15,6 +15,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -188,7 +189,12 @@ class KpiReviewController extends Controller
     {
         $this->authorize('delete', $review);
 
+        // Scores cascade with the review; their uploaded reports would not.
+        $reports = $review->scores()->whereNotNull('external_report_path')->pluck('external_report_path');
+
         $review->delete();
+
+        Storage::disk('local')->delete($reports->all());
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Review deleted.')]);
 

@@ -81,6 +81,12 @@ class KpiReviewPayload
             'kpi_weight' => (float) $score->kpi_weight,
             'self_rating' => $score->self_rating,
             'self_remarks' => $score->self_remarks,
+            // The employee's own entry, so never withheld from them.
+            'external_score' => $score->external_score === null ? null : (float) $score->external_score,
+            'external_report_name' => $score->external_report_name,
+            'external_report_url' => $score->hasExternalReport()
+                ? route('kpi-reviews.external-report', [$score->kpi_review_id, $score->id])
+                : null,
             ...$showsScores ? [
                 'rating' => $score->rating,
                 'remarks' => $score->remarks,

@@ -18,6 +18,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
     'remarks',
     'self_rating',
     'self_remarks',
+    'external_score',
+    'external_report_path',
+    'external_report_name',
 ])]
 class KpiScore extends Model
 {
@@ -33,7 +36,14 @@ class KpiScore extends Model
             'kpi_weight' => 'decimal:2',
             'rating' => 'integer',
             'self_rating' => 'integer',
+            // Whatever scale the external app uses, so no unit is assumed.
+            'external_score' => 'decimal:2',
         ];
+    }
+
+    public function hasExternalReport(): bool
+    {
+        return $this->external_report_path !== null;
     }
 
     /**

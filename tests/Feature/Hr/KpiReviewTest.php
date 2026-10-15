@@ -10,7 +10,9 @@ use App\Models\Position;
 use App\Models\User;
 use App\Support\KpiReviewOpener;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia as Assert;
 
 uses(RefreshDatabase::class);
@@ -267,6 +269,70 @@ it('never lets HR self-assess on the employee behalf', function (): void {
             'scores' => [['id' => $review->scores->first()->id, 'self_rating' => 5]],
         ])
         ->assertForbidden();
+});
+
+it('accepts an external app score with its PDF in place of a self rating', function (): void {
+    Storage::fake('local');
+
+    [$employee] = employeeWithKpis();
+    $review = openReview($employee);
+    $external = $review->scores->first();
+    $rated = $review->scores->slice(1)->all();
+
+    $this->actingAs($employee->user)
+        ->put(route('kpi-reviews.self-assessment', $review), [
+            'scores' => [
+                [
+                    'id' => $external->id,
+                    'external_score' => '96.4',
+                    'external_report' => UploadedFile::fake()->create('sla-october.pdf', 120, 'application/pdf'),
+                ],
+                ...array_map(fn (KpiScore $score): array => ['id' => $score->id, 'self_rating' => 4], $rated),
+            ],
+        ])
+        ->assertSessionHasNoErrors()
+        ->assertRedirect();
+
+    $external->refresh();
+
+    expect($external->self_rating)->toBeNull()
+        ->and((float) $external->external_score)->toBe(96.4)
+        ->and($external->external_report_name)->toBe('sla-october.pdf');
+
+    Storage::disk('local')->assertExists($external->external_report_path);
+
+    $reportUrl = route('kpi-reviews.external-report', [$review, $external]);
+
+    $this->actingAs($employee->user)->get($reportUrl)->assertOk()
+        ->assertHeader('X-Content-Type-Options', 'nosniff');
+    $this->actingAs(reviewOfficer())->get($reportUrl)->assertOk();
+    $this->actingAs(User::factory()->create())->get($reportUrl)->assertForbidden();
+});
+
+it('requires an external score and its PDF report together', function (): void {
+    Storage::fake('local');
+
+    [$employee] = employeeWithKpis();
+    $review = openReview($employee);
+    $scoreId = $review->scores->first()->id;
+
+    $this->actingAs($employee->user)
+        ->put(route('kpi-reviews.self-assessment', $review), [
+            'scores' => [['id' => $scoreId, 'external_score' => '96.4']],
+        ])
+        ->assertSessionHasErrors('scores.0.external_report');
+
+    $this->actingAs($employee->user)
+        ->put(route('kpi-reviews.self-assessment', $review), [
+            'scores' => [[
+                'id' => $scoreId,
+                'external_score' => '96.4',
+                'external_report' => UploadedFile::fake()->create('report.docx', 50, 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'),
+            ]],
+        ])
+        ->assertSessionHasErrors('scores.0.external_report');
+
+    expect($review->fresh()->isSelfAssessed())->toBeFalse();
 });
 
 // --- Scoring and release ---------------------------------------------------

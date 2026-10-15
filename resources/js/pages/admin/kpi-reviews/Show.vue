@@ -27,6 +27,9 @@ type Score = {
     remarks: string | null;
     self_rating: number | null;
     self_remarks: string | null;
+    external_score: number | null;
+    external_report_name: string | null;
+    external_report_url: string | null;
 };
 
 const props = defineProps<{
@@ -301,9 +304,27 @@ const statusTone = (tone: string) => {
                     <div class="mt-3 grid gap-4 sm:grid-cols-2">
                         <div class="grid gap-1.5">
                             <Label class="text-xs text-muted-foreground">
-                                Their rating
+                                {{
+                                    score.external_score !== null
+                                        ? 'External app score'
+                                        : 'Their rating'
+                                }}
                             </Label>
-                            <p class="text-sm font-medium">
+                            <p
+                                v-if="score.external_score !== null"
+                                class="text-sm font-medium"
+                            >
+                                {{ score.external_score }}
+                                <a
+                                    v-if="score.external_report_url"
+                                    :href="score.external_report_url"
+                                    target="_blank"
+                                    rel="noopener"
+                                    class="ml-1 text-xs font-normal text-muted-foreground underline underline-offset-2"
+                                    >{{ score.external_report_name }}</a
+                                >
+                            </p>
+                            <p v-else class="text-sm font-medium">
                                 {{
                                     score.self_rating === null
                                         ? 'Not submitted'
