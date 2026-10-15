@@ -4,6 +4,9 @@ namespace App\Providers;
 
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Mail\MicrosoftGraphTransport;
+use App\Services\Calendar\CalendarGateway;
+use App\Services\Calendar\MicrosoftGraphCalendar;
+use App\Services\Calendar\NullCalendar;
 use App\Services\ResumeScreening\ClaudeResumeScreener;
 use App\Services\ResumeScreening\OpenAiResumeScreener;
 use App\Services\ResumeScreening\ResumeScreener;
@@ -59,6 +62,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
+        $this->app->bind(CalendarGateway::class, fn (): CalendarGateway => config('services.microsoft_graph.calendar_sync')
+            ? new MicrosoftGraphCalendar
+            : new NullCalendar);
+
         $this->app->bind(ResumeScreener::class, function () {
             $provider = config('services.resume_screening.provider');
             if ($provider === 'claude') {

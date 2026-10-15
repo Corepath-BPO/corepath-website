@@ -63,6 +63,7 @@ class ConsultationController extends Controller
             'owner:id,name',
             'notes.author:id,name',
             'activities.actor:id,name',
+            'booking.host:id,name',
         ]);
 
         return Inertia::render('admin/consultations/Show', [
@@ -70,6 +71,23 @@ class ConsultationController extends Controller
                 ...$this->summarise($consultation),
                 'ip_address' => $consultation->ip_address,
                 'requested_at_exact' => $consultation->created_at?->toDayDateTimeString(),
+                // The call they booked themselves, when the lead came from the
+                // booking page. Shown in the app's zone like every other time.
+                'booking' => $consultation->booking === null ? null : [
+                    'starts_at' => $consultation->booking->starts_at->format('D j M Y, g:ia'),
+                    'minutes' => (int) $consultation->booking->starts_at->diffInMinutes($consultation->booking->ends_at),
+                    'client_timezone' => $consultation->booking->client_timezone,
+                    'client_local' => $consultation->booking->starts_at->toImmutable()
+                        ->setTimezone($consultation->booking->client_timezone)->format('D j M, g:ia'),
+                    'host' => $consultation->booking->host?->name,
+                    'status' => $consultation->booking->status->value,
+                    'status_label' => $consultation->booking->status->label(),
+                    'join_url' => $consultation->booking->join_url,
+                    'meeting_method' => $consultation->booking->meeting_method->value,
+                    'meeting_method_label' => $consultation->booking->meeting_method->label(),
+                    'in_outlook' => $consultation->booking->outlook_event_id !== null,
+                    'cancellation_reason' => $consultation->booking->cancellation_reason,
+                ],
                 'notes' => $consultation->notes->map(fn ($note): array => [
                     'id' => $note->id,
                     'body' => $note->body,

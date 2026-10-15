@@ -73,6 +73,7 @@ import * as adminAssets from '@/routes/admin/assets';
 import * as adminAttendance from '@/routes/admin/attendance';
 import * as adminAttendanceRequests from '@/routes/admin/attendance-requests';
 import * as adminAwards from '@/routes/admin/awards';
+import * as adminBooking from '@/routes/admin/booking';
 import * as adminCareers from '@/routes/admin/careers';
 import * as adminChangeRequests from '@/routes/admin/change-requests';
 import * as adminCompanyPolicies from '@/routes/admin/company-policies';
@@ -582,6 +583,11 @@ const websiteNavGroups: { label: string; items: NavItem[] }[] = [
                 title: 'Consultations',
                 href: adminConsultations.index(),
                 icon: Mail,
+            },
+            {
+                title: 'Booking',
+                href: adminBooking.index(),
+                icon: CalendarClock,
             },
             { title: 'Tool Usage', href: adminToolUsage.index(), icon: Gauge },
         ],

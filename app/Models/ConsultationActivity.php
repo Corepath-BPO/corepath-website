@@ -59,8 +59,25 @@ class ConsultationActivity extends Model
             ConsultationEvent::StatusChanged => $this->statusDescription(),
             ConsultationEvent::Assigned => $this->assignmentDescription(),
             ConsultationEvent::FollowUpScheduled => $this->followUpDescription(),
+            ConsultationEvent::CallBooked, ConsultationEvent::CallRescheduled => $this->callDescription(),
             default => $this->action->label(),
         };
+    }
+
+    /**
+     * "Call booked for Tue 21 Oct 2026, 10:00am with Ana" -- in the app's zone,
+     * which is the one the team reads every other time in.
+     */
+    private function callDescription(): string
+    {
+        $context = $this->context ?? [];
+        $startsAt = isset($context['starts_at'])
+            ? Carbon::parse($context['starts_at'])->setTimezone(config('app.timezone'))->format('D j M Y, g:ia')
+            : null;
+
+        return trim($this->action->label()
+            .($startsAt ? ' for '.$startsAt : '')
+            .(isset($context['host_name']) ? ' with '.$context['host_name'] : ''));
     }
 
     /**

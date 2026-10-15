@@ -40,6 +40,10 @@ return [
         'client_id' => env('MICROSOFT_CLIENT_ID'),
         'client_secret' => env('MICROSOFT_CLIENT_SECRET'),
         'mailbox' => env('MICROSOFT_MAILBOX'),
+        // Read hosts' Outlook free/busy and write booked calls into their
+        // calendars. Off until the app has Calendars.ReadWrite (application),
+        // admin-consented; until then bookings email an .ics invite instead.
+        'calendar_sync' => (bool) env('MICROSOFT_CALENDAR_SYNC', false),
     ],
 
     'resume_screening' => [

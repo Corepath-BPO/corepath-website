@@ -89,6 +89,20 @@ type Consultation = {
     requested_at_exact: string | null;
     notes: Note[];
     activities: Activity[];
+    booking: {
+        starts_at: string;
+        minutes: number;
+        client_timezone: string;
+        client_local: string;
+        host: string | null;
+        status: string;
+        status_label: string;
+        join_url: string | null;
+        meeting_method: string;
+        meeting_method_label: string;
+        in_outlook: boolean;
+        cancellation_reason: string | null;
+    } | null;
 };
 
 const props = defineProps<{
@@ -240,6 +254,90 @@ defineOptions({
                 </div>
 
                 <div
+                    v-if="consultation.booking"
+                    class="rounded-xl border border-sidebar-border/70 bg-card p-5 dark:border-sidebar-border"
+                >
+                    <div class="flex items-center justify-between gap-2">
+                        <h2 class="text-sm font-semibold">Booked call</h2>
+                        <Badge
+                            :variant="
+                                consultation.booking.status === 'cancelled'
+                                    ? 'destructive'
+                                    : 'default'
+                            "
+                        >
+                            {{ consultation.booking.status_label }}
+                        </Badge>
+                    </div>
+                    <dl class="mt-3 grid gap-3 text-sm sm:grid-cols-2">
+                        <div>
+                            <dt class="text-muted-foreground">When</dt>
+                            <dd>
+                                {{ consultation.booking.starts_at }} ·
+                                {{ consultation.booking.minutes }} min
+                            </dd>
+                        </div>
+                        <div>
+                            <dt class="text-muted-foreground">
+                                Their local time
+                            </dt>
+                            <dd>
+                                {{ consultation.booking.client_local }}
+                                <span class="text-muted-foreground">
+                                    ({{ consultation.booking.client_timezone }})
+                                </span>
+                            </dd>
+                        </div>
+                        <div>
+                            <dt class="text-muted-foreground">Host</dt>
+                            <dd>{{ consultation.booking.host ?? '—' }}</dd>
+                        </div>
+                        <div>
+                            <dt class="text-muted-foreground">Meeting</dt>
+                            <dd
+                                v-if="
+                                    consultation.booking.meeting_method ===
+                                    'phone'
+                                "
+                            >
+                                Phone call — call
+                                <a
+                                    :href="`tel:${consultation.phone}`"
+                                    class="text-primary hover:underline"
+                                    >{{ consultation.phone }}</a
+                                >
+                            </dd>
+                            <dd v-else>
+                                <a
+                                    v-if="consultation.booking.join_url"
+                                    :href="consultation.booking.join_url"
+                                    target="_blank"
+                                    rel="noopener"
+                                    class="text-primary hover:underline"
+                                    >Join Teams meeting</a
+                                >
+                                <span v-else class="text-muted-foreground">
+                                    {{
+                                        consultation.booking.in_outlook
+                                            ? 'In the host’s Outlook calendar'
+                                            : 'Invite sent by email (.ics)'
+                                    }}
+                                </span>
+                            </dd>
+                        </div>
+                        <div
+                            v-if="consultation.booking.cancellation_reason"
+                            class="sm:col-span-2"
+                        >
+                            <dt class="text-muted-foreground">Reason given</dt>
+                            <dd class="whitespace-pre-line">
+                                {{ consultation.booking.cancellation_reason }}
+                            </dd>
+                        </div>
+                    </dl>
+                </div>
+
+                <div
                     class="rounded-xl border border-sidebar-border/70 bg-card p-5 dark:border-sidebar-border"
                 >
                     <h2 class="text-sm font-semibold">Contact</h2>
@@ -326,7 +424,12 @@ defineOptions({
                                 {{ consultation.preferred_contact_method }}
                             </dd>
                         </div>
-                        <div v-if="consultation.preferred_meeting_at">
+                        <div
+                            v-if="
+                                consultation.preferred_meeting_at &&
+                                !consultation.booking
+                            "
+                        >
                             <dt class="text-muted-foreground">Wants to meet</dt>
                             <dd>{{ consultation.preferred_meeting_at }}</dd>
                         </div>

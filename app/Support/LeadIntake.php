@@ -26,13 +26,19 @@ class LeadIntake
 {
     /**
      * @param  array<string, mixed>  $attributes
+     * @param  User|null  $owner  Who the lead goes to. Defaults to the general
+     *                            contact; a booked call goes to its host.
+     * @param  bool  $notifyTeam  Whether to email the general contact. A booked
+     *                            call emails its host instead.
      */
     public static function record(
         Request $request,
         array $attributes,
         ConsultationRequestType $type,
+        ?User $owner = null,
+        bool $notifyTeam = true,
     ): Consultation {
-        $owner = self::defaultOwner();
+        $owner ??= self::defaultOwner();
 
         $consultation = Consultation::create([
             ...$attributes,
@@ -58,7 +64,9 @@ class LeadIntake
 
         self::claimToolRuns($request, $consultation);
 
-        Mail::to(config('mail.contacts.general'))->send(new NewConsultationMail($consultation));
+        if ($notifyTeam) {
+            Mail::to(config('mail.contacts.general'))->send(new NewConsultationMail($consultation));
+        }
 
         return $consultation;
     }

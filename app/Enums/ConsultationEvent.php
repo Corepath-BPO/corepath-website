@@ -21,6 +21,9 @@ enum ConsultationEvent: string
     case Assigned = 'assigned';
     case FollowUpScheduled = 'follow_up_scheduled';
     case NoteAdded = 'note_added';
+    case CallBooked = 'call_booked';
+    case CallRescheduled = 'call_rescheduled';
+    case CallCancelled = 'call_cancelled';
 
     public function label(): string
     {
@@ -31,6 +34,9 @@ enum ConsultationEvent: string
             self::Assigned => 'Owner changed',
             self::FollowUpScheduled => 'Follow-up scheduled',
             self::NoteAdded => 'Note added',
+            self::CallBooked => 'Call booked',
+            self::CallRescheduled => 'Call rescheduled',
+            self::CallCancelled => 'Call cancelled',
         };
     }
 

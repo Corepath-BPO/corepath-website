@@ -80,7 +80,14 @@ export async function renderPostingQr(
     // A quiet white pad behind the mark: without it the logo sits directly on
     // QR modules and scanners struggle to find the edge of the data region.
     context.fillStyle = WHITE;
-    roundedRect(context, origin - pad, origin - pad, box + pad * 2, box + pad * 2, box * 0.18);
+    roundedRect(
+        context,
+        origin - pad,
+        origin - pad,
+        box + pad * 2,
+        box + pad * 2,
+        box * 0.18,
+    );
     context.fill();
 
     context.drawImage(logo, origin, origin, box, box);
@@ -122,6 +129,8 @@ export type PosterDetails = {
     title: string;
     subtitle: string;
     url: string;
+    /** The line under the code. Postings leave it as "Scan to apply". */
+    cta?: string;
 };
 
 /**
@@ -194,7 +203,7 @@ export async function renderPostingPoster(
     let footer = qrY + qrSize + 78;
     context.fillStyle = NAVY;
     context.font = 'bold 40px Arial, Helvetica, sans-serif';
-    context.fillText('Scan to apply', centre, footer);
+    context.fillText(details.cta ?? 'Scan to apply', centre, footer);
 
     footer += 46;
     context.fillStyle = MUTED;

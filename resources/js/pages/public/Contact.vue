@@ -27,6 +27,7 @@ import { publicFieldClass, publicLabelClass } from '@/lib/forms';
 import type { Choice } from '@/lib/forms';
 import { toolTokens } from '@/lib/toolUsage';
 import { home } from '@/routes';
+import * as bookings from '@/routes/bookings';
 
 defineProps<{
     industries: Choice[];
@@ -327,6 +328,14 @@ const heroPhoto = '/contact-us.jpg';
                             operational challenges you want to address. We’ll
                             help you determine whether a dedicated offshore
                             employee is the right solution.
+                        </p>
+                        <p class="mt-3 text-sm font-bold text-[#0b2545]">
+                            Prefer to pick a time now?
+                            <Link
+                                :href="bookings.show()"
+                                class="text-[#7bc043] underline underline-offset-2 hover:text-[#69a935]"
+                                >Book a call on our calendar</Link
+                            >
                         </p>
 
                         <form

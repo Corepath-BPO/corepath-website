@@ -7,6 +7,7 @@ use App\Http\Controllers\Admin\AssetRequestController as AdminAssetRequestContro
 use App\Http\Controllers\Admin\AttendanceChangeRequestController as AdminAttendanceChangeRequestController;
 use App\Http\Controllers\Admin\AttendanceController;
 use App\Http\Controllers\Admin\AwardController;
+use App\Http\Controllers\Admin\BookingSettingsController;
 use App\Http\Controllers\Admin\CareerController;
 use App\Http\Controllers\Admin\CompanyDashboardController;
 use App\Http\Controllers\Admin\CompanyPolicyAttachmentController;
@@ -60,6 +61,7 @@ use App\Http\Controllers\ArticleChecklistController;
 use App\Http\Controllers\AssetRequestApprovalController;
 use App\Http\Controllers\AssetRequestController;
 use App\Http\Controllers\BlogController;
+use App\Http\Controllers\BookingController;
 use App\Http\Controllers\CareerController as PublicCareerController;
 use App\Http\Controllers\CaseStudyController;
 use App\Http\Controllers\CashAdvanceApprovalController;
@@ -156,6 +158,9 @@ Route::middleware('track.pageview')->group(function () {
     // then.
     Route::get('/case-studies', CaseStudyController::class)->name('case-studies');
     Route::get('/contact', ContactController::class)->name('contact');
+    // Calendly-style booking of a consultation call. Every booking is also a
+    // lead, assigned to the host who takes it.
+    Route::get('/book', [BookingController::class, 'show'])->name('bookings.show');
     // Self-serve tools for a visitor who is evaluating rather than buying. Own
     // pages rather than panels on /contact: both are worth indexing, worth
     // linking to from an ad, and long enough to crowd the form out.
@@ -179,6 +184,21 @@ Route::post('/careers/{jobPosting:slug}/apply', [JobApplicationController::class
 
 // The public page stays /contact -- that is what visitors look for and what is
 // indexed. Only the admin queue behind it is named for what it collects.
+Route::post('/book', [BookingController::class, 'store'])
+    ->middleware('throttle:5,10')
+    ->name('bookings.store');
+// The client's private page for one call, reached by the token in their email.
+// Kept outside page-view tracking: the URL is their key and is never logged.
+Route::get('/book/manage/{token}', [BookingController::class, 'manage'])
+    ->middleware('throttle:30,1')
+    ->name('bookings.manage');
+Route::post('/book/manage/{token}/reschedule', [BookingController::class, 'reschedule'])
+    ->middleware('throttle:5,10')
+    ->name('bookings.reschedule');
+Route::post('/book/manage/{token}/cancel', [BookingController::class, 'cancel'])
+    ->middleware('throttle:5,10')
+    ->name('bookings.cancel');
+
 Route::post('/contact', [PublicConsultationController::class, 'store'])
     ->middleware('throttle:3,10')
     ->name('contact.store');
@@ -476,6 +496,14 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::post('post-categories', [PostCategoryController::class, 'store'])->name('post-categories.store');
             Route::put('post-categories/{postCategory:id}', [PostCategoryController::class, 'update'])->name('post-categories.update');
             Route::delete('post-categories/{postCategory:id}', [PostCategoryController::class, 'destroy'])->name('post-categories.destroy');
+
+            Route::get('booking', [BookingSettingsController::class, 'index'])->name('booking.index');
+            Route::put('booking/settings', [BookingSettingsController::class, 'updateSettings'])->name('booking.settings.update');
+            Route::post('booking/hosts', [BookingSettingsController::class, 'storeHost'])->name('booking.hosts.store');
+            Route::put('booking/hosts/{host}', [BookingSettingsController::class, 'updateHost'])->name('booking.hosts.update');
+            Route::delete('booking/hosts/{host}', [BookingSettingsController::class, 'destroyHost'])->name('booking.hosts.destroy');
+            Route::post('booking/hosts/{host}/overrides', [BookingSettingsController::class, 'storeOverride'])->name('booking.overrides.store');
+            Route::delete('booking/hosts/{host}/overrides/{override}', [BookingSettingsController::class, 'destroyOverride'])->name('booking.overrides.destroy');
 
             Route::get('consultations', [ConsultationController::class, 'index'])->name('consultations.index');
             Route::get('consultations/{consultation}', [ConsultationController::class, 'show'])->name('consultations.show');
