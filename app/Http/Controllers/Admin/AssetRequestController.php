@@ -8,6 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\RejectAssetRequestRequest;
 use App\Models\AssetRequest;
 use App\Support\AssetRequestApproval;
+use App\Support\AssetRequestThread;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
@@ -19,7 +20,7 @@ class AssetRequestController extends Controller
     {
         return Inertia::render('admin/requests/Index', [
             'requests' => AssetRequest::query()
-                ->with(['employee.user:id,name,photo_path', 'employee.supervisor:id,name', 'items', 'endorsedBy:id,name'])
+                ->with(['employee.user:id,name,photo_path', 'employee.supervisor:id,name', 'items', 'endorsedBy:id,name', 'reviewedBy:id,name', 'comments.author:id,name'])
                 ->latest('id')
                 ->get()
                 ->map(fn (AssetRequest $assetRequest): array => [
@@ -43,6 +44,8 @@ class AssetRequestController extends Controller
                     'endorsed_by' => $assetRequest->endorsedBy?->name,
                     'endorsement_note' => $assetRequest->endorsement_note,
                     'can_decide' => AssetRequestApproval::inventoryCanDecide(request()->user(), $assetRequest),
+                    'thread' => AssetRequestThread::entries($assetRequest),
+                    'can_comment' => AssetRequestThread::canComment(request()->user(), $assetRequest),
                 ])->values(),
         ]);
     }

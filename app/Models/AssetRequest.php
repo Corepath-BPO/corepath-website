@@ -116,6 +116,25 @@ class AssetRequest extends Model
     }
 
     /**
+     * Oldest first, as a conversation reads.
+     *
+     * @return HasMany<AssetRequestComment, $this>
+     */
+    public function comments(): HasMany
+    {
+        return $this->hasMany(AssetRequestComment::class)->oldest('id');
+    }
+
+    /**
+     * Whether the thread is still open to new comments: only while there is
+     * still a decision or a hand-over to talk about.
+     */
+    public function acceptsComments(): bool
+    {
+        return in_array($this->status, [RequestStatus::Pending, RequestStatus::Approved], true);
+    }
+
+    /**
      * @return HasMany<AssetRequestItem, $this>
      */
     public function items(): HasMany

@@ -6,6 +6,8 @@ import {
     approve,
     reject,
 } from '@/actions/App/Http/Controllers/Admin/AssetRequestController';
+import AssetRequestThread from '@/components/AssetRequestThread.vue';
+import type { ThreadEntry } from '@/components/AssetRequestThread.vue';
 import InputError from '@/components/InputError.vue';
 import PageHeader from '@/components/PageHeader.vue';
 import StaffAvatar from '@/components/StaffAvatar.vue';
@@ -44,6 +46,8 @@ type AssetRequestRow = {
     endorsed_by: string | null;
     endorsement_note: string | null;
     can_decide: boolean;
+    thread: ThreadEntry[];
+    can_comment: boolean;
 };
 
 const props = defineProps<{ requests: AssetRequestRow[] }>();
@@ -51,7 +55,12 @@ const props = defineProps<{ requests: AssetRequestRow[] }>();
 const search = ref('');
 const statusFilter = ref('all');
 /** The request open in the details modal. */
-const viewing = ref<AssetRequestRow | null>(null);
+const viewingId = ref<number | null>(null);
+
+/** Read from the latest props, so a posted comment shows straight away. */
+const viewing = computed(
+    () => props.requests.find((row) => row.id === viewingId.value) ?? null,
+);
 const rejectingId = ref<number | null>(null);
 const rejectForm = useForm({ decision_reason: '' });
 
@@ -183,7 +192,7 @@ defineOptions({
                         v-for="request in filtered"
                         :key="request.id"
                         class="cursor-pointer hover:bg-muted/20"
-                        @click="viewing = request"
+                        @click="viewingId = request.id"
                     >
                         <td class="px-5 py-3 font-medium">
                             <span class="flex items-center gap-2.5">
@@ -261,7 +270,7 @@ defineOptions({
 
         <Dialog
             :open="viewing !== null"
-            @update:open="(open) => !open && (viewing = null)"
+            @update:open="(open) => !open && (viewingId = null)"
         >
             <DialogContent v-if="viewing" class="sm:max-w-lg">
                 <DialogHeader>
@@ -283,23 +292,13 @@ defineOptions({
                         <dt class="text-xs text-muted-foreground">Requested</dt>
                         <dd class="mt-1">{{ viewing.summary || '—' }}</dd>
                     </div>
-                    <div>
-                        <dt class="text-xs text-muted-foreground">
-                            Requester's note
-                        </dt>
-                        <dd class="mt-1 whitespace-pre-line">
-                            {{ viewing.note || '—' }}
-                        </dd>
-                    </div>
-                    <div v-if="viewing.endorsed_by">
-                        <dt class="text-xs text-muted-foreground">
-                            Endorsed by {{ viewing.endorsed_by }}
-                        </dt>
-                        <dd class="mt-1 whitespace-pre-line">
-                            {{ viewing.endorsement_note || '—' }}
-                        </dd>
-                    </div>
                 </dl>
+
+                <AssetRequestThread
+                    :request-id="viewing.id"
+                    :entries="viewing.thread"
+                    :can-comment="viewing.can_comment"
+                />
 
                 <DialogFooter v-if="viewing.can_decide">
                     <Button
@@ -307,7 +306,7 @@ defineOptions({
                         variant="outline"
                         @click="
                             rejectingId = viewing.id;
-                            viewing = null;
+                            viewingId = null;
                         "
                         ><X class="h-4 w-4" />Reject</Button
                     >

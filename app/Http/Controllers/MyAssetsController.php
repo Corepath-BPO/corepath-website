@@ -12,6 +12,7 @@ use App\Models\AssetRequest;
 use App\Models\AssetRequestItem;
 use App\Models\Issuance;
 use App\Models\IssuanceItem;
+use App\Support\AssetRequestThread;
 use App\Support\SignatureStorage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -35,7 +36,7 @@ class MyAssetsController extends Controller
         $requests = $employee === null
             ? collect()
             : $employee->assetRequests()
-                ->with(['items', 'employee.supervisor:id,name'])
+                ->with(['items', 'employee.supervisor:id,name', 'employee.user:id,name', 'endorsedBy:id,name', 'reviewedBy:id,name', 'comments.author:id,name'])
                 ->latest('id')
                 ->get();
 
@@ -72,6 +73,8 @@ class MyAssetsController extends Controller
                 'decision_reason' => $req->decision_reason,
                 'submitted_at' => $req->created_at->toDateString(),
                 'can_cancel' => $req->canBeCancelled(),
+                'thread' => AssetRequestThread::entries($req),
+                'can_comment' => AssetRequestThread::canComment($request->user(), $req),
                 'items' => $req->items->map(fn (AssetRequestItem $item): array => [
                     'label' => $item->kind === RequestItemKind::Asset
                         ? $item->asset_type?->label()

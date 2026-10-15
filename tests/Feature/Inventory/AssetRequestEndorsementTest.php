@@ -163,3 +163,58 @@ test('an inventory admin who is the requester\'s supervisor endorses by deciding
     expect($assetRequest->status)->toBe(RequestStatus::Approved)
         ->and($assetRequest->endorsed_by_user_id)->toBe($admin->id);
 });
+
+test('the requester, their supervisor and Inventory can comment, and nobody else', function () {
+    $supervisor = User::factory()->staff()->create();
+    $assetRequest = requestFromReportOf($supervisor);
+    $requester = $assetRequest->employee->user;
+    $inventory = User::factory()->withModules(['inventory'])->create();
+
+    foreach ([$requester, $supervisor, $inventory] as $author) {
+        $this->actingAs($author)
+            ->post(route('asset-requests.comments.store', $assetRequest), ['body' => "From {$author->name}"])
+            ->assertRedirect();
+    }
+
+    $this->actingAs(User::factory()->staff()->create())
+        ->post(route('asset-requests.comments.store', $assetRequest), ['body' => 'Hello'])
+        ->assertForbidden();
+
+    $this->actingAs($requester)
+        ->post(route('asset-requests.comments.store', $assetRequest), ['body' => ''])
+        ->assertSessionHasErrors('body');
+
+    expect($assetRequest->comments()->count())->toBe(3);
+});
+
+test('a closed request takes no more comments', function () {
+    $supervisor = User::factory()->staff()->create();
+    $assetRequest = requestFromReportOf($supervisor);
+    $assetRequest->update(['status' => RequestStatus::Cancelled]);
+
+    $this->actingAs($supervisor)
+        ->post(route('asset-requests.comments.store', $assetRequest), ['body' => 'Too late'])
+        ->assertForbidden();
+});
+
+test('the thread reads in order with each person\'s role', function () {
+    $supervisor = User::factory()->staff()->create();
+    $assetRequest = requestFromReportOf($supervisor);
+    $assetRequest->update(['note' => 'My laptop lags.']);
+    $this->travel(1)->minutes();
+    $assetRequest->update(['endorsed_by_user_id' => $supervisor->id, 'endorsed_at' => now(), 'endorsement_note' => 'Needed for builds.']);
+    $this->travel(1)->minutes();
+    $inventory = User::factory()->withModules(['inventory'])->create();
+    $assetRequest->comments()->create(['user_id' => $inventory->id, 'body' => 'A 16GB unit OK?']);
+
+    $this->actingAs($inventory)
+        ->get(route('admin.requests.index'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('requests.0.can_comment', true)
+            ->where('requests.0.thread.0.role', 'Requester')
+            ->where('requests.0.thread.0.body', 'My laptop lags.')
+            ->where('requests.0.thread.1.kind', 'endorsement')
+            ->where('requests.0.thread.1.role', 'Supervisor')
+            ->where('requests.0.thread.2.role', 'Inventory')
+            ->where('requests.0.thread.2.body', 'A 16GB unit OK?'));
+});

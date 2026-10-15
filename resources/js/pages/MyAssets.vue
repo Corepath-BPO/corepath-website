@@ -1,12 +1,20 @@
 <script setup lang="ts">
 import { Head, router, useForm } from '@inertiajs/vue3';
-import { CheckCircle2, Laptop, Plus, Trash2 } from 'lucide-vue-next';
-import { ref } from 'vue';
+import {
+    CheckCircle2,
+    Laptop,
+    MessageSquare,
+    Plus,
+    Trash2,
+} from 'lucide-vue-next';
+import { computed, ref } from 'vue';
 import {
     cancel as cancelRequest,
     store as storeRequest,
 } from '@/actions/App/Http/Controllers/AssetRequestController';
 import { acknowledge } from '@/actions/App/Http/Controllers/MyAssetsController';
+import AssetRequestThread from '@/components/AssetRequestThread.vue';
+import type { ThreadEntry } from '@/components/AssetRequestThread.vue';
 import InputError from '@/components/InputError.vue';
 import PageHeader from '@/components/PageHeader.vue';
 import SignaturePad from '@/components/SignaturePad.vue';
@@ -70,9 +78,11 @@ type AssetRequestRow = {
     submitted_at: string;
     can_cancel: boolean;
     items: { label: string | null }[];
+    thread: ThreadEntry[];
+    can_comment: boolean;
 };
 
-defineProps<{
+const props = defineProps<{
     issuances: Issuance[];
     requests: AssetRequestRow[];
     assetTypes: Option[];
@@ -148,6 +158,12 @@ const submitRequest = () => {
 const cancelRow = (row: AssetRequestRow) => {
     router.post(cancelRequest.url(row.id), {}, { preserveScroll: true });
 };
+
+/** The request whose comments are open; read from props so a post shows at once. */
+const discussingId = ref<number | null>(null);
+const discussing = computed(
+    () => props.requests.find((row) => row.id === discussingId.value) ?? null,
+);
 
 const requestStatusClasses: Record<string, string> = {
     pending: 'bg-amber-500/10 text-amber-600',
@@ -403,15 +419,32 @@ defineOptions({
                         {{ row.decision_reason }}
                     </p>
 
-                    <Button
-                        v-if="row.can_cancel"
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        @click="cancelRow(row)"
-                    >
-                        Cancel request
-                    </Button>
+                    <div class="flex flex-wrap gap-2">
+                        <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            @click="discussingId = row.id"
+                        >
+                            <MessageSquare class="size-4" />
+                            Comments
+                            <span
+                                v-if="row.thread.length"
+                                class="text-muted-foreground"
+                            >
+                                ({{ row.thread.length }})
+                            </span>
+                        </Button>
+                        <Button
+                            v-if="row.can_cancel"
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            @click="cancelRow(row)"
+                        >
+                            Cancel request
+                        </Button>
+                    </div>
                 </div>
             </div>
         </section>
@@ -571,6 +604,31 @@ defineOptions({
                         </Button>
                     </DialogFooter>
                 </form>
+            </DialogContent>
+        </Dialog>
+
+        <Dialog
+            :open="discussing !== null"
+            @update:open="(open) => !open && (discussingId = null)"
+        >
+            <DialogContent v-if="discussing" class="sm:max-w-lg">
+                <DialogHeader>
+                    <DialogTitle>Comments</DialogTitle>
+                    <DialogDescription>
+                        {{
+                            discussing.items
+                                .map((item) => item.label)
+                                .filter(Boolean)
+                                .join(', ')
+                        }}
+                        · {{ discussing.status_label }}
+                    </DialogDescription>
+                </DialogHeader>
+                <AssetRequestThread
+                    :request-id="discussing.id"
+                    :entries="discussing.thread"
+                    :can-comment="discussing.can_comment"
+                />
             </DialogContent>
         </Dialog>
     </div>

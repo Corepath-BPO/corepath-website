@@ -7,6 +7,7 @@ use App\Enums\RequestStatus;
 use App\Models\AssetRequest;
 use App\Models\AssetRequestItem;
 use App\Support\AssetRequestApproval;
+use App\Support\AssetRequestThread;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -32,7 +33,7 @@ class AssetRequestApprovalController extends Controller
 
         return Inertia::render('asset-requests/Approvals', [
             'requests' => AssetRequestApproval::queueFor($supervisor)
-                ->with(['employee:id,user_id,employee_number,supervisor_id', 'employee.user:id,name,photo_path', 'items', 'endorsedBy:id,name', 'reviewedBy:id,name'])
+                ->with(['employee:id,user_id,employee_number,supervisor_id', 'employee.user:id,name,photo_path', 'items', 'endorsedBy:id,name', 'reviewedBy:id,name', 'comments.author:id,name'])
                 ->orderByRaw("CASE WHEN status = 'pending' AND endorsed_at IS NULL THEN 0 ELSE 1 END")
                 ->latest('id')
                 ->get()
@@ -54,6 +55,8 @@ class AssetRequestApprovalController extends Controller
                     'endorsed_by' => $assetRequest->endorsedBy?->name,
                     'endorsement_note' => $assetRequest->endorsement_note,
                     'decision_reason' => $assetRequest->decision_reason,
+                    'thread' => AssetRequestThread::entries($assetRequest),
+                    'can_comment' => AssetRequestThread::canComment($supervisor, $assetRequest),
                 ])
                 ->all(),
         ]);

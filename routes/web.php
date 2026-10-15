@@ -59,6 +59,7 @@ use App\Http\Controllers\Admin\WorkShiftController;
 use App\Http\Controllers\AnnouncementController;
 use App\Http\Controllers\ArticleChecklistController;
 use App\Http\Controllers\AssetRequestApprovalController;
+use App\Http\Controllers\AssetRequestCommentController;
 use App\Http\Controllers\AssetRequestController;
 use App\Http\Controllers\BlogController;
 use App\Http\Controllers\BookingController;
@@ -306,6 +307,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::post('my/assets/{issuance}/acknowledge', [MyAssetsController::class, 'acknowledge'])->name('my-assets.acknowledge');
         Route::post('asset-requests', [AssetRequestController::class, 'store'])->name('asset-requests.store');
         Route::post('asset-requests/{assetRequest}/cancel', [AssetRequestController::class, 'cancel'])->name('asset-requests.cancel');
+        // The conversation on a request: the person asking, their supervisor
+        // and Inventory all post here. See AssetRequestThread::canComment().
+        Route::post('asset-requests/{assetRequest}/comments', [AssetRequestCommentController::class, 'store'])->name('asset-requests.comments.store');
         // A supervisor endorses their own reports' requests before Inventory
         // decides them, from beside their other approvals rather than /admin.
         Route::get('my/asset-approvals', [AssetRequestApprovalController::class, 'index'])->name('asset-approvals.index');

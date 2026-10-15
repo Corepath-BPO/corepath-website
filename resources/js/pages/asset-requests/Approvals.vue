@@ -6,6 +6,8 @@ import {
     endorse,
     reject,
 } from '@/actions/App/Http/Controllers/AssetRequestApprovalController';
+import AssetRequestThread from '@/components/AssetRequestThread.vue';
+import type { ThreadEntry } from '@/components/AssetRequestThread.vue';
 import InputError from '@/components/InputError.vue';
 import PageHeader from '@/components/PageHeader.vue';
 import StaffAvatar from '@/components/StaffAvatar.vue';
@@ -38,12 +40,19 @@ type AssetApprovalRow = {
     endorsed_by: string | null;
     endorsement_note: string | null;
     decision_reason: string | null;
+    thread: ThreadEntry[];
+    can_comment: boolean;
 };
 
 const props = defineProps<{ requests: AssetApprovalRow[] }>();
 
 /** The request open in the details modal. */
-const viewing = ref<AssetApprovalRow | null>(null);
+const viewingId = ref<number | null>(null);
+
+/** Read from the latest props, so a posted comment shows straight away. */
+const viewing = computed(
+    () => props.requests.find((row) => row.id === viewingId.value) ?? null,
+);
 const deciding = ref<AssetApprovalRow | null>(null);
 const decision = ref<'endorse' | 'reject'>('endorse');
 const endorseForm = useForm({ endorsement_note: '' });
@@ -52,7 +61,7 @@ const rejectForm = useForm({ decision_reason: '' });
 const waiting = computed(() => props.requests.filter((row) => row.awaiting_me));
 
 const open = (row: AssetApprovalRow, choice: 'endorse' | 'reject') => {
-    viewing.value = null;
+    viewingId.value = null;
     deciding.value = row;
     decision.value = choice;
 };
@@ -132,7 +141,7 @@ defineOptions({
                         v-for="row in requests"
                         :key="row.id"
                         class="cursor-pointer hover:bg-muted/20"
-                        @click="viewing = row"
+                        @click="viewingId = row.id"
                     >
                         <td class="px-5 py-3">
                             <span class="flex items-center gap-2.5">
@@ -211,7 +220,7 @@ defineOptions({
 
     <Dialog
         :open="viewing !== null"
-        @update:open="(open) => !open && (viewing = null)"
+        @update:open="(open) => !open && (viewingId = null)"
     >
         <DialogContent v-if="viewing" class="sm:max-w-lg">
             <DialogHeader>
@@ -235,29 +244,13 @@ defineOptions({
                         </ul>
                     </dd>
                 </div>
-                <div>
-                    <dt class="text-xs text-muted-foreground">Their note</dt>
-                    <dd class="mt-1 whitespace-pre-line">
-                        {{ viewing.note || '—' }}
-                    </dd>
-                </div>
-                <div v-if="viewing.endorsed_by">
-                    <dt class="text-xs text-muted-foreground">
-                        Endorsed by {{ viewing.endorsed_by }}
-                    </dt>
-                    <dd class="mt-1 whitespace-pre-line">
-                        {{ viewing.endorsement_note || '—' }}
-                    </dd>
-                </div>
-                <div v-if="viewing.decision_reason">
-                    <dt class="text-xs text-muted-foreground">
-                        Reason for rejection
-                    </dt>
-                    <dd class="mt-1 whitespace-pre-line text-rose-600">
-                        {{ viewing.decision_reason }}
-                    </dd>
-                </div>
             </dl>
+
+            <AssetRequestThread
+                :request-id="viewing.id"
+                :entries="viewing.thread"
+                :can-comment="viewing.can_comment"
+            />
 
             <DialogFooter v-if="viewing.awaiting_me">
                 <Button
