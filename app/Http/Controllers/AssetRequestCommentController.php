@@ -11,8 +11,8 @@ use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 /**
  * Adding to the conversation on an asset request.
  *
- * One door for all three parties -- the person asking, their supervisor and
- * Inventory -- so there is a single idea of who may take part.
+ * One door for the requester's supervisor and Inventory, so there is a single
+ * idea of who may take part. The requester reads the thread but cannot post.
  */
 class AssetRequestCommentController extends Controller
 {

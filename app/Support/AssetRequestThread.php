@@ -12,24 +12,26 @@ use Carbon\CarbonInterface;
 /**
  * The conversation on an asset request, read the same way on every screen.
  *
- * Three parties take part: the person asking, their supervisor, and
- * Inventory. The note they filed with, the supervisor's endorsement and any
+ * Three parties appear in it: the person asking, their supervisor, and
+ * Inventory. Only the supervisor and Inventory post comments; the requester
+ * reads the thread but speaks only through the note they filed with. The note they filed with, the supervisor's endorsement and any
  * rejection reason are already stored on the request itself, so they are
  * folded into the thread where they happened rather than copied into it.
  */
 final class AssetRequestThread
 {
     /**
-     * Whether this account is part of the conversation on this request.
+     * Whether this account may post on this request: the requester's
+     * supervisor or Inventory, never the requester -- not even one who holds
+     * Inventory access themselves.
      */
     public static function canComment(User $user, AssetRequest $assetRequest): bool
     {
-        if (! $assetRequest->acceptsComments()) {
+        if (! $assetRequest->acceptsComments() || $assetRequest->employee?->user_id === $user->id) {
             return false;
         }
 
-        return $assetRequest->employee?->user_id === $user->id
-            || AssetRequestApproval::isSupervisorOf($user, $assetRequest)
+        return AssetRequestApproval::isSupervisorOf($user, $assetRequest)
             || $user->canAccessModule(Module::Inventory);
     }
 
