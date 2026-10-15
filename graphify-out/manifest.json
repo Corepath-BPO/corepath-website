@@ -6510,9 +6510,9 @@
     "semantic_hash": ""
   },
   "resources/views/mail/consultations/received.blade.php": {
-    "mtime": 1785941956.0244236,
-    "seen": 1790797899.722136,
-    "ast_hash": "675db88c03fc3407307dfaba05f1e3ae",
+    "mtime": 1792076952.9832244,
+    "seen": 1792077313.899559,
+    "ast_hash": "829b279474166305cff93533bc7ea6f1",
     "semantic_hash": ""
   },
   "resources/views/mail/consultations/role-scorecard.blade.php": {
@@ -8910,9 +8910,9 @@
     "semantic_hash": ""
   },
   "app/Support/BookingInvite.php": {
-    "mtime": 1792076652.9059913,
-    "seen": 1792076783.8675032,
-    "ast_hash": "8dd245e388b7822e36bced95bc254ce6",
+    "mtime": 1792076963.4900012,
+    "seen": 1792077313.899165,
+    "ast_hash": "d0379a1de7170766524b9f5dcdc05175",
     "semantic_hash": ""
   },
   "app/Support/BookingScheduler.php": {
@@ -9000,21 +9000,21 @@
     "semantic_hash": ""
   },
   "resources/views/mail/bookings/client.blade.php": {
-    "mtime": 1792076652.9063027,
-    "seen": 1792076783.867889,
-    "ast_hash": "9806ca0520e6d263190e38a1f1d100a5",
+    "mtime": 1792076952.9826293,
+    "seen": 1792077313.899557,
+    "ast_hash": "f9cbf79857cb6a7ca6c2de2b104f5ffa",
     "semantic_hash": ""
   },
   "resources/views/mail/bookings/host.blade.php": {
-    "mtime": 1792076652.9066362,
-    "seen": 1792076783.867889,
-    "ast_hash": "20938f052d98ab783d2d79cdfdf4ee23",
+    "mtime": 1792076952.9827769,
+    "seen": 1792077313.899557,
+    "ast_hash": "2e8c69e7c863c3f517e8b9fa9ff30da0",
     "semantic_hash": ""
   },
   "tests/Feature/Booking/BookingTest.php": {
-    "mtime": 1792076704.7512944,
-    "seen": 1792076783.867918,
-    "ast_hash": "14ed3ea62b122a2d0772fde2499d4fa3",
+    "mtime": 1792077000.1983635,
+    "seen": 1792077313.899584,
+    "ast_hash": "72183f7a83c87418028909403f20e77e",
     "semantic_hash": ""
   },
   "app/Enums/MeetingMethod.php": {
@@ -9027,6 +9027,12 @@
     "mtime": 1792076642.1456647,
     "seen": 1792076783.867646,
     "ast_hash": "3f4de4b0456a54b3102e51aeb941eb55",
+    "semantic_hash": ""
+  },
+  "app/Support/MailMarkdown.php": {
+    "mtime": 1792076952.9622242,
+    "seen": 1792077313.8991811,
+    "ast_hash": "6bb1df94425818e36b2c9d8bff88230a",
     "semantic_hash": ""
   }
 }

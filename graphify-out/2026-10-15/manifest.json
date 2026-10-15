@@ -426,9 +426,9 @@
     "semantic_hash": ""
   },
   "app/Http/Controllers/Admin/ConsultationController.php": {
-    "mtime": 1792075554.1854966,
-    "seen": 1792075878.4490979,
-    "ast_hash": "bd69f2d4a0113976ac0a05415cf1d58e",
+    "mtime": 1792076642.1712687,
+    "seen": 1792076783.867318,
+    "ast_hash": "32e285282380e98f34eb982aa46f681a",
     "semantic_hash": ""
   },
   "app/Http/Controllers/Admin/DepartmentController.php": {
@@ -1482,9 +1482,9 @@
     "semantic_hash": ""
   },
   "app/Http/Requests/SubmitKpiSelfAssessmentRequest.php": {
-    "mtime": 1792073568.439744,
-    "seen": 1792073709.643368,
-    "ast_hash": "7944a87ad3a90da2d63ef8ca8e8ca522",
+    "mtime": 1792075943.0143735,
+    "seen": 1792076783.867423,
+    "ast_hash": "1c069797e19b62030025be964df7bd46",
     "semantic_hash": ""
   },
   "app/Http/Requests/UpdateAnnouncementRequest.php": {
@@ -5742,9 +5742,9 @@
     "semantic_hash": ""
   },
   "resources/js/lib/postingQr.ts": {
-    "mtime": 1789152137.7094219,
-    "seen": 1790797899.722086,
-    "ast_hash": "b17dd5cc78eeb8463b269e0f8c11b1e8",
+    "mtime": 1792076389.9097364,
+    "seen": 1792076783.867815,
+    "ast_hash": "beb8a295a11316fdeff1d89b4be0aea7",
     "semantic_hash": ""
   },
   "resources/js/lib/readiness.ts": {
@@ -5910,9 +5910,9 @@
     "semantic_hash": ""
   },
   "resources/js/pages/admin/consultations/Show.vue": {
-    "mtime": 1792075739.8389397,
-    "seen": 1792075878.44964,
-    "ast_hash": "0d09f0e9b8bda5790277aafa9f3538dc",
+    "mtime": 1792076680.9548178,
+    "seen": 1792076783.86783,
+    "ast_hash": "6e65b74a83e58ee06b73130cef5eb356",
     "semantic_hash": ""
   },
   "resources/js/pages/admin/dashboards/Company.vue": {
@@ -8802,15 +8802,15 @@
     "semantic_hash": ""
   },
   "app/Http/Controllers/Admin/BookingSettingsController.php": {
-    "mtime": 1792075531.3817847,
-    "seen": 1792075878.4490938,
-    "ast_hash": "a4f9146e3dd91c6b4770421520945ad0",
+    "mtime": 1792076642.1716769,
+    "seen": 1792076783.8673139,
+    "ast_hash": "47b7da95a66b08ae421c2ca08e36a672",
     "semantic_hash": ""
   },
   "app/Http/Controllers/BookingController.php": {
-    "mtime": 1792075492.1666882,
-    "seen": 1792075878.449125,
-    "ast_hash": "7bd787f50e5d753894e0d9c1d19b543d",
+    "mtime": 1792076642.1706436,
+    "seen": 1792076783.867351,
+    "ast_hash": "b27503edc20188aa59315440966b7eb0",
     "semantic_hash": ""
   },
   "app/Http/Requests/RescheduleBookingRequest.php": {
@@ -8832,9 +8832,9 @@
     "semantic_hash": ""
   },
   "app/Http/Requests/StoreBookingRequest.php": {
-    "mtime": 1792075492.1606083,
-    "seen": 1792075878.449169,
-    "ast_hash": "375373f48b3ccf8c7fd8d13ef3e90aae",
+    "mtime": 1792076642.1702237,
+    "seen": 1792076783.867396,
+    "ast_hash": "b4ff24494cdf32e47718972363629f6d",
     "semantic_hash": ""
   },
   "app/Http/Requests/UpdateBookingSettingsRequest.php": {
@@ -8844,21 +8844,21 @@
     "semantic_hash": ""
   },
   "app/Mail/ClientBookingMail.php": {
-    "mtime": 1792075451.8723478,
-    "seen": 1792075878.449215,
-    "ast_hash": "b6994ff18a1a7f3e30e84185b27f6ebb",
+    "mtime": 1792076506.85807,
+    "seen": 1792076783.867442,
+    "ast_hash": "df4c6938794df71797e36582b31a3f36",
     "semantic_hash": ""
   },
   "app/Mail/HostBookingMail.php": {
-    "mtime": 1792075451.8745654,
-    "seen": 1792075878.449216,
-    "ast_hash": "e60fb679a3b5e8062b0cd88a0ed464bc",
+    "mtime": 1792076506.861893,
+    "seen": 1792076783.8674428,
+    "ast_hash": "ea1eed0b1efd4dc6e3c7fcf042d0ae89",
     "semantic_hash": ""
   },
   "app/Models/Booking.php": {
-    "mtime": 1792075237.882315,
-    "seen": 1792075878.4492228,
-    "ast_hash": "b65d6e18ba0231914f144a1ca9668797",
+    "mtime": 1792076642.1696749,
+    "seen": 1792076783.86745,
+    "ast_hash": "1589f7ad1fce2ea4244891e4e6df200f",
     "semantic_hash": ""
   },
   "app/Models/BookingAvailabilityWindow.php": {
@@ -8880,9 +8880,9 @@
     "semantic_hash": ""
   },
   "app/Models/BookingSetting.php": {
-    "mtime": 1792075237.8717124,
-    "seen": 1792075878.449226,
-    "ast_hash": "0172d8ce8903e69022a8d34ac7b40d09",
+    "mtime": 1792076039.3702397,
+    "seen": 1792076783.867455,
+    "ast_hash": "f3ff40bfaa11dd977217c63ba8797ea3",
     "semantic_hash": ""
   },
   "app/Services/Calendar/CalendarGateway.php": {
@@ -8892,9 +8892,9 @@
     "semantic_hash": ""
   },
   "app/Services/Calendar/MicrosoftGraphCalendar.php": {
-    "mtime": 1792075334.1822853,
-    "seen": 1792075878.449273,
-    "ast_hash": "56398e2ddb83e91888b78e9d121132bc",
+    "mtime": 1792076642.1708803,
+    "seen": 1792076783.867497,
+    "ast_hash": "097a2c671670ac128651096639733d4c",
     "semantic_hash": ""
   },
   "app/Services/Calendar/NullCalendar.php": {
@@ -8910,15 +8910,15 @@
     "semantic_hash": ""
   },
   "app/Support/BookingInvite.php": {
-    "mtime": 1792075451.8767645,
-    "seen": 1792075878.44928,
-    "ast_hash": "9ecc3cf86166d95671be0f88e823349b",
+    "mtime": 1792076652.9059913,
+    "seen": 1792076783.8675032,
+    "ast_hash": "8dd245e388b7822e36bced95bc254ce6",
     "semantic_hash": ""
   },
   "app/Support/BookingScheduler.php": {
-    "mtime": 1792075416.8125641,
-    "seen": 1792075878.449281,
-    "ast_hash": "c05a1cbc6251c22472ee612669b153b3",
+    "mtime": 1792076642.1704295,
+    "seen": 1792076783.8675041,
+    "ast_hash": "94ae41f4b1e5bc768e33e07bda0809e7",
     "semantic_hash": ""
   },
   "app/Support/BookingSlots.php": {
@@ -8928,9 +8928,9 @@
     "semantic_hash": ""
   },
   "database/factories/BookingFactory.php": {
-    "mtime": 1792075237.8862827,
-    "seen": 1792075878.449329,
-    "ast_hash": "424bd38cef5005967d68df095fb50054",
+    "mtime": 1792076642.1700082,
+    "seen": 1792076783.8675468,
+    "ast_hash": "83a3cab6dec7962e9cc828238ae9d081",
     "semantic_hash": ""
   },
   "database/factories/BookingHostFactory.php": {
@@ -8982,39 +8982,51 @@
     "semantic_hash": ""
   },
   "resources/js/pages/admin/booking/Index.vue": {
-    "mtime": 1792075739.8016498,
-    "seen": 1792075878.449635,
-    "ast_hash": "7aee7e459ed43d7bf5665134481e0e65",
+    "mtime": 1792076680.9550407,
+    "seen": 1792076783.8678248,
+    "ast_hash": "20a8255b2c886b006c974ac44efdf42d",
     "semantic_hash": ""
   },
   "resources/js/pages/public/Book.vue": {
-    "mtime": 1792075634.264049,
-    "seen": 1792075878.4496799,
-    "ast_hash": "961d675e5c709d8f02b230985d14f1d6",
+    "mtime": 1792076681.6372633,
+    "seen": 1792076783.867866,
+    "ast_hash": "13a6a4e36b3afd81429d9968bc1a8da4",
     "semantic_hash": ""
   },
   "resources/js/pages/public/BookingManage.vue": {
-    "mtime": 1792075660.746919,
-    "seen": 1792075878.4496799,
-    "ast_hash": "5b06b8a5a43683b4852a360f0c7c53d3",
+    "mtime": 1792076681.6623967,
+    "seen": 1792076783.867867,
+    "ast_hash": "1ac12551c9e29d4bec6eb6243458a91e",
     "semantic_hash": ""
   },
   "resources/views/mail/bookings/client.blade.php": {
-    "mtime": 1792075451.8786714,
-    "seen": 1792075878.4497,
-    "ast_hash": "496e0dd9baae34a730b8a5f42d90fdb2",
+    "mtime": 1792076652.9063027,
+    "seen": 1792076783.867889,
+    "ast_hash": "9806ca0520e6d263190e38a1f1d100a5",
     "semantic_hash": ""
   },
   "resources/views/mail/bookings/host.blade.php": {
-    "mtime": 1792075451.8805907,
-    "seen": 1792075878.449701,
-    "ast_hash": "69f8ce8d4fdf433c49a72606cf19c8df",
+    "mtime": 1792076652.9066362,
+    "seen": 1792076783.867889,
+    "ast_hash": "20938f052d98ab783d2d79cdfdf4ee23",
     "semantic_hash": ""
   },
   "tests/Feature/Booking/BookingTest.php": {
-    "mtime": 1792075834.6879742,
-    "seen": 1792075878.449727,
-    "ast_hash": "6bec59ef4cb9ed9db4df51adade0759e",
+    "mtime": 1792076704.7512944,
+    "seen": 1792076783.867918,
+    "ast_hash": "14ed3ea62b122a2d0772fde2499d4fa3",
+    "semantic_hash": ""
+  },
+  "app/Enums/MeetingMethod.php": {
+    "mtime": 1792076642.1482444,
+    "seen": 1792076783.8673038,
+    "ast_hash": "35fa605599956ee111a574cc1830cfad",
+    "semantic_hash": ""
+  },
+  "database/migrations/2026_10_15_230333_add_meeting_method_to_bookings_table.php": {
+    "mtime": 1792076642.1456647,
+    "seen": 1792076783.867646,
+    "ast_hash": "3f4de4b0456a54b3102e51aeb941eb55",
     "semantic_hash": ""
   }
 }
