@@ -30,7 +30,9 @@ class SubmitKpiSelfAssessmentRequest extends FormRequest
     {
         return [
             'self_remarks' => ['nullable', 'string', 'max:5000'],
-            'scores' => ['required', 'array'],
+            // Capped so the reports below fit one request: 30 KPIs x 5MB is
+            // 150MB and 30 files, inside post_max_size and max_file_uploads.
+            'scores' => ['required', 'array', 'max:30'],
             'scores.*.id' => ['required', 'integer'],
             // A KPI is scored either here or by an external app, so a row
             // carrying an external score need not be self-rated as well.
@@ -39,7 +41,7 @@ class SubmitKpiSelfAssessmentRequest extends FormRequest
             // The score and the app's report arrive together: a number with
             // no evidence is a claim, and a report with no number is unread.
             'scores.*.external_score' => ['nullable', 'required_with:scores.*.external_report', 'numeric', 'min:0', 'max:9999999999.99'],
-            'scores.*.external_report' => ['nullable', 'required_with:scores.*.external_score', 'file', 'mimes:pdf', 'mimetypes:application/pdf', 'max:10240'],
+            'scores.*.external_report' => ['nullable', 'required_with:scores.*.external_score', 'file', 'mimes:pdf', 'mimetypes:application/pdf', 'max:5120'],
         ];
     }
 
@@ -55,7 +57,7 @@ class SubmitKpiSelfAssessmentRequest extends FormRequest
             'scores.*.external_report.required_with' => 'Upload the PDF report this score comes from.',
             'scores.*.external_report.mimes' => 'The report must be a PDF.',
             'scores.*.external_report.mimetypes' => 'The report must be a PDF.',
-            'scores.*.external_report.max' => 'The report must be 10 MB or smaller.',
+            'scores.*.external_report.max' => 'The report must be 5 MB or smaller.',
         ];
     }
 }
