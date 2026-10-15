@@ -284,10 +284,13 @@ const personalNavGroups = computed<{ label: string; items: NavItem[] }[]>(
             icon: Timer,
         });
 
-        // A supervisor is usually not an admin, so their approvals queues live
-        // here beside their own leave rather than in the HR workspace.
+        // Everything waiting on this person's decision, in one group rather
+        // than scattered beside the things each one is about. A supervisor is
+        // usually not an admin, so these live here, not in a workspace.
+        const approvals: NavItem[] = [];
+
         if (supervisesStaff.value) {
-            timeAndLeave.push(
+            approvals.push(
                 {
                     title: 'Leave Approvals',
                     href: leaveApprovals.index(),
@@ -310,9 +313,9 @@ const personalNavGroups = computed<{ label: string; items: NavItem[] }[]>(
         }
 
         // Cash advance is asked for against hours already worked, so for a
-        // staff member it belongs with time and leave rather than in a group
-        // of its own. The approvals queue is offered only to the named
-        // approvers: see User::isCashAdvanceApprover().
+        // staff member it belongs with time and leave. Its approvals queue is
+        // offered only to the named approvers (User::isCashAdvanceApprover())
+        // and sits with the other approvals.
         timeAndLeave.push({
             title: 'Cash Advance',
             href: cashAdvances.index(),
@@ -320,7 +323,7 @@ const personalNavGroups = computed<{ label: string; items: NavItem[] }[]>(
         });
 
         if (reviewsCashAdvances.value) {
-            timeAndLeave.push({
+            approvals.push({
                 title: 'Cash Advance Approvals',
                 href: cashAdvanceApprovals.index(),
                 icon: ClipboardCheck,
@@ -331,6 +334,9 @@ const personalNavGroups = computed<{ label: string; items: NavItem[] }[]>(
         return [
             { label: 'Personal', items: [dashboardItem.value] },
             { label: 'Time & Leave', items: timeAndLeave },
+            ...(approvals.length
+                ? [{ label: 'Approvals', items: approvals }]
+                : []),
             {
                 label: 'My Record',
                 items: [
