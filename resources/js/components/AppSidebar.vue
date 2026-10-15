@@ -104,6 +104,7 @@ import * as adminTrust from '@/routes/admin/trust';
 import * as adminUsers from '@/routes/admin/users';
 import * as adminWallOfFame from '@/routes/admin/wall-of-fame';
 import * as announcementRoutes from '@/routes/announcements';
+import * as assetApprovals from '@/routes/asset-approvals';
 import * as cashAdvances from '@/routes/cash-advances';
 import * as cashAdvanceApprovals from '@/routes/cash-advances/approvals';
 import * as companyPolicies from '@/routes/company-policies';
@@ -152,6 +153,10 @@ const supervisesStaff = computed<boolean>(
 
 const leaveApprovalsAwaitingMe = computed<number>(
     () => (page.props.leaveApprovalsAwaitingMe as number | undefined) ?? 0,
+);
+
+const assetApprovalsAwaitingMe = computed<number>(
+    () => (page.props.assetApprovalsAwaitingMe as number | undefined) ?? 0,
 );
 
 const reviewsCashAdvances = computed<boolean>(
@@ -293,6 +298,12 @@ const personalNavGroups = computed<{ label: string; items: NavItem[] }[]>(
                     href: overtimeApprovals.index(),
                     icon: ClipboardCheck,
                     badge: overtimeApprovalsAwaitingMe.value || undefined,
+                },
+                {
+                    title: 'Asset Approvals',
+                    href: assetApprovals.index(),
+                    icon: ClipboardCheck,
+                    badge: assetApprovalsAwaitingMe.value || undefined,
                 },
             );
         }

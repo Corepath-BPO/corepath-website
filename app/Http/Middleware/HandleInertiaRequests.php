@@ -17,6 +17,7 @@ use App\Models\LeaveMonetization;
 use App\Models\LeaveRequest;
 use App\Models\TimeEntry;
 use App\Support\AnnouncementFeed;
+use App\Support\AssetRequestApproval;
 use App\Support\AwardFeed;
 use App\Support\LeaveApproval;
 use App\Support\OvertimeApproval;
@@ -85,6 +86,7 @@ class HandleInertiaRequests extends Middleware
                 : 0,
             'leaveApprovalsAwaitingMe' => fn () => $this->leaveApprovalsAwaitingMe($request),
             'overtimeApprovalsAwaitingMe' => fn () => $this->overtimeApprovalsAwaitingMe($request),
+            'assetApprovalsAwaitingMe' => fn () => $this->assetApprovalsAwaitingMe($request),
             'hrApprovals' => fn () => $this->hrApprovals($request),
             'pendingAgreements' => fn () => $this->pendingAgreements($request),
             'pendingAssetRequests' => fn () => $this->pendingAssetRequests($request),
@@ -166,7 +168,23 @@ class HandleInertiaRequests extends Middleware
     }
 
     /**
-     * Number of pending asset requests awaiting review for Inventory admins.
+     * Asset requests filed by this account's own reports and still waiting on
+     * their endorsement.
+     */
+    private function assetApprovalsAwaitingMe(Request $request): int
+    {
+        $user = $request->user();
+
+        if ($user === null || ! $user->supervisesAnyone()) {
+            return 0;
+        }
+
+        return AssetRequestApproval::pendingCountFor($user);
+    }
+
+    /**
+     * Number of pending asset requests Inventory admins can act on now --
+     * those still with a supervisor are not theirs yet.
      */
     private function pendingAssetRequests(Request $request): int
     {
@@ -176,7 +194,7 @@ class HandleInertiaRequests extends Middleware
             return 0;
         }
 
-        return AssetRequest::pending()->count();
+        return AssetRequest::readyForInventory()->count();
     }
 
     /**

@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Enums\RequestStatus;
 use App\Http\Requests\StoreAssetRequestRequest;
 use App\Models\AssetRequest;
+use App\Notifications\AssetRequestSubmitted;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
@@ -14,9 +15,10 @@ class AssetRequestController extends Controller
     public function store(StoreAssetRequestRequest $request): RedirectResponse
     {
         $data = $request->validated();
-        $employeeId = $request->user()->employee->id;
+        $employee = $request->user()->employee;
+        $employeeId = $employee->id;
 
-        DB::transaction(function () use ($data, $employeeId): void {
+        $assetRequest = DB::transaction(function () use ($data, $employeeId): AssetRequest {
             $assetRequest = AssetRequest::create([
                 'employee_id' => $employeeId,
                 'status' => RequestStatus::Pending,
@@ -31,11 +33,19 @@ class AssetRequestController extends Controller
                     'note' => $item['note'] ?? null,
                 ]);
             }
+
+            return $assetRequest;
         });
+
+        // The supervisor endorses before Inventory sees it; with nobody named,
+        // it is already in Inventory's queue and there is no one to tag.
+        $employee->supervisor?->notify(new AssetRequestSubmitted($assetRequest));
 
         Inertia::flash('toast', [
             'type' => 'success',
-            'message' => __('Request submitted.'),
+            'message' => $employee->supervisor_id !== null
+                ? __('Request sent to your supervisor for endorsement.')
+                : __('Request submitted.'),
         ]);
 
         return to_route('my-assets');

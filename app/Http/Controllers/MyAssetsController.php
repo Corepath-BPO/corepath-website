@@ -36,7 +36,7 @@ class MyAssetsController extends Controller
         $requests = $employee === null
             ? collect()
             : $employee->assetRequests()
-                ->with('items')
+                ->with(['items', 'employee.supervisor:id,name'])
                 ->latest('id')
                 ->get();
 
@@ -66,7 +66,9 @@ class MyAssetsController extends Controller
             'requests' => $requests->map(fn (AssetRequest $req): array => [
                 'id' => $req->id,
                 'status' => $req->status->value,
-                'status_label' => $req->status->label(),
+                'status_label' => $req->isAwaitingSupervisor()
+                    ? 'Awaiting '.($req->employee->supervisor?->name ?? 'supervisor')
+                    : $req->status->label(),
                 'note' => $req->note,
                 'decision_reason' => $req->decision_reason,
                 'submitted_at' => $req->created_at->toDateString(),

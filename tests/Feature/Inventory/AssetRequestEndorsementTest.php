@@ -1,0 +1,142 @@
+<?php
+
+use App\Enums\AssetType;
+use App\Enums\RequestItemKind;
+use App\Enums\RequestStatus;
+use App\Models\AssetRequest;
+use App\Models\Employee;
+use App\Models\User;
+use App\Notifications\AssetRequestSubmitted;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Notification;
+use Inertia\Testing\AssertableInertia as Assert;
+
+uses(RefreshDatabase::class);
+
+/**
+ * A pending request from a staff member who reports to $supervisor.
+ */
+function requestFromReportOf(User $supervisor): AssetRequest
+{
+    return AssetRequest::factory()->create([
+        'employee_id' => Employee::factory()->create(['supervisor_id' => $supervisor->id])->id,
+    ]);
+}
+
+test('filing a request tags the requester\'s supervisor', function () {
+    Notification::fake();
+
+    $supervisor = User::factory()->staff()->create();
+    $staff = User::factory()->create();
+    Employee::factory()->for($staff)->create(['supervisor_id' => $supervisor->id]);
+
+    $this->actingAs($staff)
+        ->post(route('asset-requests.store'), [
+            'items' => [['kind' => RequestItemKind::Asset->value, 'asset_type' => AssetType::Laptop->value]],
+        ])
+        ->assertRedirect(route('my-assets'));
+
+    Notification::assertSentTo($supervisor, AssetRequestSubmitted::class);
+});
+
+test('inventory cannot act on a request until the supervisor endorses it', function () {
+    $supervisor = User::factory()->staff()->create();
+    $assetRequest = requestFromReportOf($supervisor);
+    $admin = User::factory()->withModules(['inventory'])->create();
+
+    $this->actingAs($admin)
+        ->get(route('admin.requests.index'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('pendingAssetRequests', 0)
+            ->where('requests.0.awaiting_supervisor', true)
+            ->where('requests.0.can_decide', false));
+
+    $this->actingAs($admin)->post(route('admin.requests.approve', $assetRequest))->assertForbidden();
+    $this->actingAs($admin)
+        ->post(route('admin.requests.reject', $assetRequest), ['decision_reason' => 'No'])
+        ->assertForbidden();
+
+    expect($assetRequest->fresh()->status)->toBe(RequestStatus::Pending);
+});
+
+test('a supervisor endorses their report\'s request and it reaches inventory', function () {
+    $supervisor = User::factory()->staff()->create();
+    $assetRequest = requestFromReportOf($supervisor);
+
+    $this->actingAs($supervisor)
+        ->get(route('asset-approvals.index'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('asset-requests/Approvals')
+            ->has('requests', 1)
+            ->where('assetApprovalsAwaitingMe', 1));
+
+    $this->actingAs($supervisor)
+        ->post(route('asset-approvals.endorse', $assetRequest))
+        ->assertRedirect(route('asset-approvals.index'));
+
+    $assetRequest->refresh();
+
+    expect($assetRequest->endorsed_by_user_id)->toBe($supervisor->id)
+        ->and($assetRequest->endorsed_at)->not->toBeNull()
+        ->and($assetRequest->status)->toBe(RequestStatus::Pending);
+
+    $admin = User::factory()->withModules(['inventory'])->create();
+
+    $this->actingAs($admin)
+        ->post(route('admin.requests.approve', $assetRequest))
+        ->assertRedirect(route('admin.issuances.create', ['request' => $assetRequest->id]));
+
+    expect($assetRequest->fresh()->status)->toBe(RequestStatus::Approved);
+});
+
+test('a supervisor rejecting a request closes it before inventory', function () {
+    $supervisor = User::factory()->staff()->create();
+    $assetRequest = requestFromReportOf($supervisor);
+
+    $this->actingAs($supervisor)
+        ->post(route('asset-approvals.reject', $assetRequest), [])
+        ->assertSessionHasErrors('decision_reason');
+
+    $this->actingAs($supervisor)
+        ->post(route('asset-approvals.reject', $assetRequest), ['decision_reason' => 'Use the shared unit'])
+        ->assertRedirect(route('asset-approvals.index'));
+
+    $assetRequest->refresh();
+
+    expect($assetRequest->status)->toBe(RequestStatus::Rejected)
+        ->and($assetRequest->reviewed_by_user_id)->toBe($supervisor->id)
+        ->and($assetRequest->decision_reason)->toBe('Use the shared unit');
+});
+
+test('a supervisor cannot endorse someone else\'s report or endorse twice', function () {
+    $supervisor = User::factory()->staff()->create();
+    requestFromReportOf($supervisor);
+    $otherRequest = requestFromReportOf(User::factory()->staff()->create());
+
+    $this->actingAs($supervisor)->post(route('asset-approvals.endorse', $otherRequest))->assertForbidden();
+
+    $endorsed = requestFromReportOf($supervisor);
+    $endorsed->update(['endorsed_by_user_id' => $supervisor->id, 'endorsed_at' => now()]);
+
+    $this->actingAs($supervisor)->post(route('asset-approvals.endorse', $endorsed))->assertForbidden();
+});
+
+test('someone who supervises nobody has no queue to open', function () {
+    $this->actingAs(User::factory()->staff()->create())
+        ->get(route('asset-approvals.index'))
+        ->assertForbidden();
+});
+
+test('an inventory admin who is the requester\'s supervisor endorses by deciding', function () {
+    $admin = User::factory()->withModules(['inventory'])->create();
+    $assetRequest = requestFromReportOf($admin);
+
+    $this->actingAs($admin)
+        ->post(route('admin.requests.approve', $assetRequest))
+        ->assertRedirect();
+
+    $assetRequest->refresh();
+
+    expect($assetRequest->status)->toBe(RequestStatus::Approved)
+        ->and($assetRequest->endorsed_by_user_id)->toBe($admin->id);
+});

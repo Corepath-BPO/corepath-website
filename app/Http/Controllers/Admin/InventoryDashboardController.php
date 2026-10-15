@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Admin;
 use App\Enums\AssetStatus;
 use App\Enums\IssuanceStatus;
 use App\Enums\RequestItemKind;
-use App\Enums\RequestStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Account;
 use App\Models\Asset;
@@ -27,7 +26,7 @@ class InventoryDashboardController extends Controller
                 'activeAccounts' => Account::active()->count(),
                 'totalIssuances' => Issuance::count(),
                 'pendingSignatures' => Issuance::where('status', IssuanceStatus::Pending->value)->count(),
-                'pendingRequests' => AssetRequest::where('status', RequestStatus::Pending->value)->count(),
+                'pendingRequests' => AssetRequest::readyForInventory()->count(),
             ],
             'assetsByType' => $this->assetsByType(),
             'pendingRequests' => $this->pendingRequests(),
@@ -58,7 +57,8 @@ class InventoryDashboardController extends Controller
     }
 
     /**
-     * Asset requests still awaiting an approve/reject decision.
+     * Asset requests waiting on Inventory's approve/reject decision -- not
+     * those still with the requester's supervisor.
      *
      * @return list<array{id: int, employee_name: ?string, summary: string, submitted_at: string}>
      */
@@ -66,7 +66,7 @@ class InventoryDashboardController extends Controller
     {
         return AssetRequest::query()
             ->with(['employee.user:id,name', 'items'])
-            ->where('status', RequestStatus::Pending->value)
+            ->readyForInventory()
             ->latest('id')
             ->limit(6)
             ->get()

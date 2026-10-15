@@ -15,6 +15,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
     'employee_id',
     'status',
     'note',
+    'endorsed_by_user_id',
+    'endorsed_at',
     'reviewed_by_user_id',
     'reviewed_at',
     'decision_reason',
@@ -32,6 +34,7 @@ class AssetRequest extends Model
     {
         return [
             'status' => RequestStatus::class,
+            'endorsed_at' => 'datetime',
             'reviewed_at' => 'datetime',
         ];
     }
@@ -45,11 +48,43 @@ class AssetRequest extends Model
     }
 
     /**
+     * Pending requests an inventory admin can act on now: endorsed by the
+     * requester's supervisor, or filed by someone with no supervisor to ask.
+     *
+     * @param  Builder<AssetRequest>  $query
+     */
+    public function scopeReadyForInventory(Builder $query): void
+    {
+        $query->where('status', RequestStatus::Pending)
+            ->where(fn (Builder $query) => $query
+                ->whereNotNull('endorsed_at')
+                ->orWhereHas('employee', fn (Builder $employee) => $employee->whereNull('supervisor_id')));
+    }
+
+    /**
+     * Still pending and still waiting on the requester's supervisor.
+     */
+    public function isAwaitingSupervisor(): bool
+    {
+        return $this->status === RequestStatus::Pending
+            && $this->endorsed_at === null
+            && $this->employee?->supervisor_id !== null;
+    }
+
+    /**
      * @return BelongsTo<Employee, $this>
      */
     public function employee(): BelongsTo
     {
         return $this->belongsTo(Employee::class);
+    }
+
+    /**
+     * @return BelongsTo<User, $this>
+     */
+    public function endorsedBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'endorsed_by_user_id');
     }
 
     /**

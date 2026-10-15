@@ -39,6 +39,10 @@ type AssetRequestRow = {
     submitted_at: string;
     status: string;
     status_label: string;
+    awaiting_supervisor: boolean;
+    supervisor_name: string | null;
+    endorsed_by: string | null;
+    can_decide: boolean;
 };
 
 const props = defineProps<{ requests: AssetRequestRow[] }>();
@@ -116,7 +120,7 @@ defineOptions({
     <div class="flex flex-1 flex-col gap-6 p-4">
         <PageHeader
             title="Asset Requests"
-            description="Review equipment and account-access requests from staff."
+            description="Review equipment and account-access requests from staff. Requests reach you once the employee's supervisor has endorsed them."
         />
 
         <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
@@ -202,13 +206,34 @@ defineOptions({
                             {{ request.submitted_at }}
                         </td>
                         <td class="px-5 py-3">
-                            <Badge :variant="statusVariant(request.status)">
+                            <Badge
+                                v-if="request.awaiting_supervisor"
+                                variant="outline"
+                            >
+                                Awaiting supervisor
+                            </Badge>
+                            <Badge
+                                v-else
+                                :variant="statusVariant(request.status)"
+                            >
                                 {{ request.status_label }}
                             </Badge>
+                            <p
+                                v-if="request.awaiting_supervisor"
+                                class="mt-1 text-xs text-muted-foreground"
+                            >
+                                With {{ request.supervisor_name }}
+                            </p>
+                            <p
+                                v-else-if="request.endorsed_by"
+                                class="mt-1 text-xs text-muted-foreground"
+                            >
+                                Endorsed by {{ request.endorsed_by }}
+                            </p>
                         </td>
                         <td class="px-5 py-3">
                             <div
-                                v-if="request.status === 'pending'"
+                                v-if="request.can_decide"
                                 class="flex justify-end gap-2"
                             >
                                 <Button

@@ -427,8 +427,9 @@ defineOptions({
                     <DialogHeader>
                         <DialogTitle>Request equipment or access</DialogTitle>
                         <DialogDescription>
-                            Ask for equipment or an account. Your request will
-                            be reviewed before it's fulfilled.
+                            Ask for equipment or an account. Your supervisor
+                            endorses it first, then Inventory reviews it before
+                            it's fulfilled.
                         </DialogDescription>
                     </DialogHeader>
 

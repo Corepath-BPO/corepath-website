@@ -7,6 +7,7 @@ use App\Enums\RequestStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\RejectAssetRequestRequest;
 use App\Models\AssetRequest;
+use App\Support\AssetRequestApproval;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
@@ -18,7 +19,7 @@ class AssetRequestController extends Controller
     {
         return Inertia::render('admin/requests/Index', [
             'requests' => AssetRequest::query()
-                ->with(['employee.user:id,name,photo_path', 'items'])
+                ->with(['employee.user:id,name,photo_path', 'employee.supervisor:id,name', 'items', 'endorsedBy:id,name'])
                 ->latest('id')
                 ->get()
                 ->map(fn (AssetRequest $assetRequest): array => [
@@ -35,6 +36,12 @@ class AssetRequestController extends Controller
                     'submitted_at' => $assetRequest->created_at->toDateString(),
                     'status' => $assetRequest->status->value,
                     'status_label' => $assetRequest->status->label(),
+                    // Inventory sees it waiting, but cannot act until the
+                    // requester's supervisor has endorsed it.
+                    'awaiting_supervisor' => $assetRequest->isAwaitingSupervisor(),
+                    'supervisor_name' => $assetRequest->employee?->supervisor?->name,
+                    'endorsed_by' => $assetRequest->endorsedBy?->name,
+                    'can_decide' => AssetRequestApproval::inventoryCanDecide(request()->user(), $assetRequest),
                 ])->values(),
         ]);
     }
@@ -42,9 +49,9 @@ class AssetRequestController extends Controller
     public function approve(AssetRequest $assetRequest): RedirectResponse
     {
         DB::transaction(function () use ($assetRequest): void {
-            $request = AssetRequest::query()->lockForUpdate()->findOrFail($assetRequest->id);
+            $request = AssetRequest::query()->with('employee')->lockForUpdate()->findOrFail($assetRequest->id);
 
-            abort_unless($request->status === RequestStatus::Pending, 403);
+            $this->authorizeDecision($request);
 
             $request->update([
                 'status' => RequestStatus::Approved,
@@ -59,9 +66,9 @@ class AssetRequestController extends Controller
     public function reject(RejectAssetRequestRequest $request, AssetRequest $assetRequest): RedirectResponse
     {
         DB::transaction(function () use ($request, $assetRequest): void {
-            $assetRequest = AssetRequest::query()->lockForUpdate()->findOrFail($assetRequest->id);
+            $assetRequest = AssetRequest::query()->with('employee')->lockForUpdate()->findOrFail($assetRequest->id);
 
-            abort_unless($assetRequest->status === RequestStatus::Pending, 403);
+            $this->authorizeDecision($assetRequest);
 
             $assetRequest->update([
                 'status' => RequestStatus::Rejected,
@@ -74,5 +81,21 @@ class AssetRequestController extends Controller
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Request rejected.')]);
 
         return to_route('admin.requests.index');
+    }
+
+    /**
+     * Only pending requests the supervisor has already endorsed, or that have
+     * no supervisor to endorse them. An admin who is the requester's own
+     * supervisor endorses by deciding, and that is recorded too.
+     */
+    private function authorizeDecision(AssetRequest $assetRequest): void
+    {
+        $user = request()->user();
+
+        abort_unless(AssetRequestApproval::inventoryCanDecide($user, $assetRequest), 403);
+
+        if ($assetRequest->isAwaitingSupervisor()) {
+            AssetRequestApproval::endorse($assetRequest, $user);
+        }
     }
 }
