@@ -366,9 +366,9 @@
     "semantic_hash": ""
   },
   "app/Http/Controllers/Admin/AssetRequestController.php": {
-    "mtime": 1792073674.5077364,
-    "seen": 1792073709.6432672,
-    "ast_hash": "0e51d35c35c459f9d77b88bf7fe3e50d",
+    "mtime": 1792080719.3997242,
+    "seen": 1792080811.5825999,
+    "ast_hash": "5a7d99701a64244601aa0601cb0dd5d0",
     "semantic_hash": ""
   },
   "app/Http/Controllers/Admin/AttendanceChangeRequestController.php": {
@@ -894,9 +894,9 @@
     "semantic_hash": ""
   },
   "app/Http/Controllers/MyAssetsController.php": {
-    "mtime": 1792073701.531205,
-    "seen": 1792073709.643317,
-    "ast_hash": "8b93457e96f466fbaac8dc03f3df3d72",
+    "mtime": 1792080719.4004889,
+    "seen": 1792080811.582653,
+    "ast_hash": "844e765204da56290d6d05396a94a64f",
     "semantic_hash": ""
   },
   "app/Http/Controllers/MyAttendanceReportController.php": {
@@ -1734,9 +1734,9 @@
     "semantic_hash": ""
   },
   "app/Models/AssetRequest.php": {
-    "mtime": 1792073697.3378425,
-    "seen": 1792073709.64339,
-    "ast_hash": "510fdbf00f5131a21eaa7405f2c4a830",
+    "mtime": 1792080663.0735075,
+    "seen": 1792080811.582731,
+    "ast_hash": "f41889ae854e9d2300a72bcf2bd0b48b",
     "semantic_hash": ""
   },
   "app/Models/AssetRequestItem.php": {
@@ -3996,9 +3996,9 @@
     "semantic_hash": ""
   },
   "resources/js/components/AppSidebar.vue": {
-    "mtime": 1792075756.3814077,
-    "seen": 1792075878.4494588,
-    "ast_hash": "3df04822ba037ef747e104050efce7b2",
+    "mtime": 1792080698.199058,
+    "seen": 1792080811.5829499,
+    "ast_hash": "9992c9024bdf03c55182afc4827340f4",
     "semantic_hash": ""
   },
   "resources/js/components/AppSidebarHeader.vue": {
@@ -5784,9 +5784,9 @@
     "semantic_hash": ""
   },
   "resources/js/pages/MyAssets.vue": {
-    "mtime": 1792072544.9623344,
-    "seen": 1792072625.674805,
-    "ast_hash": "ef4079429fb2f0147f85ec3f9d20b0ae",
+    "mtime": 1792080770.2337637,
+    "seen": 1792080811.583112,
+    "ast_hash": "47e1de6fb0939dbcac93e930979baf1e",
     "semantic_hash": ""
   },
   "resources/js/pages/MyTime.vue": {
@@ -6096,9 +6096,9 @@
     "semantic_hash": ""
   },
   "resources/js/pages/admin/requests/Index.vue": {
-    "mtime": 1792073752.683191,
-    "seen": 1792074506.500247,
-    "ast_hash": "d37b797aabaa6d2fd904b133165e46db",
+    "mtime": 1792080752.8626645,
+    "seen": 1792080811.583143,
+    "ast_hash": "5dcc306acc9d0e417e22056904c1403c",
     "semantic_hash": ""
   },
   "resources/js/pages/admin/shifts/Index.vue": {
@@ -6708,9 +6708,9 @@
     "semantic_hash": ""
   },
   "routes/web.php": {
-    "mtime": 1792075736.7121444,
-    "seen": 1792075878.449719,
-    "ast_hash": "4404b1abeb1a91ef20529da8542f436b",
+    "mtime": 1792080719.39936,
+    "seen": 1792080811.583201,
+    "ast_hash": "6f3c1b1436bf50025395b8c5ab7e3f77",
     "semantic_hash": ""
   },
   "tests/Feature/Admin/UserModuleManagementTest.php": {
@@ -8748,9 +8748,9 @@
     "semantic_hash": ""
   },
   "app/Http/Controllers/AssetRequestApprovalController.php": {
-    "mtime": 1792073674.5074685,
-    "seen": 1792073709.643297,
-    "ast_hash": "8b27541de5d88a67ecff7f0be7cd65d7",
+    "mtime": 1792080719.4000828,
+    "seen": 1792080811.5826309,
+    "ast_hash": "214183e265875b9d5f304b75fe8c46c6",
     "semantic_hash": ""
   },
   "app/Notifications/AssetRequestSubmitted.php": {
@@ -8772,15 +8772,15 @@
     "semantic_hash": ""
   },
   "resources/js/pages/asset-requests/Approvals.vue": {
-    "mtime": 1792073752.6829815,
-    "seen": 1792074506.500252,
-    "ast_hash": "c0d7376f7d1f608af73a2f6221e97ad9",
+    "mtime": 1792080752.8624222,
+    "seen": 1792080811.583148,
+    "ast_hash": "54860cbbaf2a8de906d664e1a1e31974",
     "semantic_hash": ""
   },
   "tests/Feature/Inventory/AssetRequestEndorsementTest.php": {
-    "mtime": 1792073697.3381698,
-    "seen": 1792073709.6439118,
-    "ast_hash": "11251285033a9bfb03422d27149203bb",
+    "mtime": 1792080794.9125683,
+    "seen": 1792080811.583271,
+    "ast_hash": "458c4d31f4b70c9567524a5094ba457b",
     "semantic_hash": ""
   },
   "database/migrations/2026_10_15_221221_add_external_score_to_kpi_scores_table.php": {
@@ -9033,6 +9033,42 @@
     "mtime": 1792076952.9622242,
     "seen": 1792077313.8991811,
     "ast_hash": "6bb1df94425818e36b2c9d8bff88230a",
+    "semantic_hash": ""
+  },
+  "app/Http/Controllers/AssetRequestCommentController.php": {
+    "mtime": 1792080719.3752992,
+    "seen": 1792080811.5826318,
+    "ast_hash": "89236422cce79372da13c6938614e882",
+    "semantic_hash": ""
+  },
+  "app/Models/AssetRequestComment.php": {
+    "mtime": 1792080663.0511696,
+    "seen": 1792080811.582732,
+    "ast_hash": "11276f63f0f4675fc9a24a6e31471df8",
+    "semantic_hash": ""
+  },
+  "app/Support/AssetRequestThread.php": {
+    "mtime": 1792080687.7731497,
+    "seen": 1792080811.582783,
+    "ast_hash": "c2a0ca723cf0bffb877f04adfee00f63",
+    "semantic_hash": ""
+  },
+  "database/factories/AssetRequestCommentFactory.php": {
+    "mtime": 1792080663.0532756,
+    "seen": 1792080811.582828,
+    "ast_hash": "64dfaa2787e4f15cd771d3338b82fa2a",
+    "semantic_hash": ""
+  },
+  "database/migrations/2026_10_16_001051_create_asset_request_comments_table.php": {
+    "mtime": 1792080663.0489428,
+    "seen": 1792080811.582933,
+    "ast_hash": "165ebae40228ae59e547bb53cf740442",
+    "semantic_hash": ""
+  },
+  "resources/js/components/AssetRequestThread.vue": {
+    "mtime": 1792080771.8421502,
+    "seen": 1792080811.582952,
+    "ast_hash": "1e9a9df2af542e03a59a3fc3d63f477a",
     "semantic_hash": ""
   }
 }

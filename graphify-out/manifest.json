@@ -6708,9 +6708,9 @@
     "semantic_hash": ""
   },
   "routes/web.php": {
-    "mtime": 1792080719.39936,
-    "seen": 1792080811.583201,
-    "ast_hash": "6f3c1b1436bf50025395b8c5ab7e3f77",
+    "mtime": 1792090242.4761822,
+    "seen": 1792090268.422199,
+    "ast_hash": "d3b7e33607df1f8cbc9bfc9fb21fee7e",
     "semantic_hash": ""
   },
   "tests/Feature/Admin/UserModuleManagementTest.php": {
@@ -8778,9 +8778,9 @@
     "semantic_hash": ""
   },
   "tests/Feature/Inventory/AssetRequestEndorsementTest.php": {
-    "mtime": 1792080794.9125683,
-    "seen": 1792080811.583271,
-    "ast_hash": "458c4d31f4b70c9567524a5094ba457b",
+    "mtime": 1792090255.7060077,
+    "seen": 1792090268.422267,
+    "ast_hash": "42b48b53c2284d45b5dd9d97a67349f6",
     "semantic_hash": ""
   },
   "database/migrations/2026_10_15_221221_add_external_score_to_kpi_scores_table.php": {
@@ -9036,9 +9036,9 @@
     "semantic_hash": ""
   },
   "app/Http/Controllers/AssetRequestCommentController.php": {
-    "mtime": 1792080719.3752992,
-    "seen": 1792080811.5826318,
-    "ast_hash": "89236422cce79372da13c6938614e882",
+    "mtime": 1792090242.475954,
+    "seen": 1792090268.42158,
+    "ast_hash": "69831b87a39be7b53ee8cd532c7bbaa9",
     "semantic_hash": ""
   },
   "app/Models/AssetRequestComment.php": {
@@ -9048,9 +9048,9 @@
     "semantic_hash": ""
   },
   "app/Support/AssetRequestThread.php": {
-    "mtime": 1792080687.7731497,
-    "seen": 1792080811.582783,
-    "ast_hash": "c2a0ca723cf0bffb877f04adfee00f63",
+    "mtime": 1792090242.475683,
+    "seen": 1792090268.421757,
+    "ast_hash": "752755b5b3ccd05e8553ca6f2206d3fb",
     "semantic_hash": ""
   },
   "database/factories/AssetRequestCommentFactory.php": {
