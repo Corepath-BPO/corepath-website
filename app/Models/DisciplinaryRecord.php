@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\DisciplinaryAction;
 use App\Enums\DisciplinaryOffense;
 use App\Enums\OffenseLevel;
+use App\Enums\ReplyOutcome;
 use Database\Factories\DisciplinaryRecordFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
@@ -44,6 +45,9 @@ class DisciplinaryRecord extends Model
             'action' => DisciplinaryAction::class,
             'suspension_days' => 'integer',
             'acknowledged_at' => 'datetime',
+            'replied_at' => 'datetime',
+            'review_outcome' => ReplyOutcome::class,
+            'reviewed_at' => 'datetime',
         ];
     }
 
@@ -79,6 +83,24 @@ class DisciplinaryRecord extends Model
     }
 
     /**
+     * Whether the employee is still to send their written explanation.
+     */
+    public function awaitsReply(): bool
+    {
+        return $this->action->expectsReply() && ! $this->hasReplied();
+    }
+
+    public function hasReplied(): bool
+    {
+        return $this->replied_at !== null;
+    }
+
+    public function isReviewed(): bool
+    {
+        return $this->reviewed_at !== null;
+    }
+
+    /**
      * The decision in one line -- "Suspension (3 days)", or just the action.
      */
     public function actionLabel(): string
@@ -94,9 +116,10 @@ class DisciplinaryRecord extends Model
     /**
      * Stores an upload on the private disk and hangs it off this record.
      */
-    public function attachFile(UploadedFile $file, ?string $title = null): DisciplinaryRecordAttachment
+    public function attachFile(UploadedFile $file, ?string $title = null, bool $isReply = false): DisciplinaryRecordAttachment
     {
         return $this->attachments()->create([
+            'is_reply' => $isReply,
             'title' => $title,
             'file_path' => $file->store('disciplinary-records', 'local'),
             'original_name' => $file->getClientOriginalName(),
@@ -111,6 +134,16 @@ class DisciplinaryRecord extends Model
     public function employee(): BelongsTo
     {
         return $this->belongsTo(Employee::class);
+    }
+
+    /**
+     * Who in HR concluded on the employee's reply.
+     *
+     * @return BelongsTo<User, $this>
+     */
+    public function reviewer(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'reviewed_by');
     }
 
     /**

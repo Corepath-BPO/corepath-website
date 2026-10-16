@@ -10,7 +10,10 @@ class StoreDisciplinaryRecordAttachmentRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return $this->user()?->can('create', DisciplinaryRecord::class) === true;
+        $record = $this->route('record');
+
+        return $record instanceof DisciplinaryRecord
+            && $this->user()?->can('update', $record) === true;
     }
 
     /**

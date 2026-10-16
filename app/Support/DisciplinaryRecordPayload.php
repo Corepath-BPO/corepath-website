@@ -34,19 +34,44 @@ class DisciplinaryRecordPayload
             'issued_on' => $record->created_at?->toFormattedDateString(),
             'acknowledged_at' => $record->acknowledged_at?->toFormattedDateString(),
             'is_acknowledged' => $record->isAcknowledged(),
-            'attachments' => $record->attachments
-                ->map(fn (DisciplinaryRecordAttachment $attachment): array => [
-                    'id' => $attachment->id,
-                    'name' => $attachment->displayName(),
-                    'original_name' => $attachment->original_name,
-                    'size' => $attachment->size,
-                ])
-                ->all(),
+            // HR's documents and the employee's reply, kept apart so neither
+            // side's papers read as the other's.
+            'attachments' => self::files($record, isReply: false),
+            'expects_reply' => $record->action->expectsReply(),
+            'reply' => $record->hasReplied() ? [
+                'sent_at' => $record->replied_at->toFormattedDateString(),
+                'files' => self::files($record, isReply: true),
+            ] : null,
+            'review' => $record->isReviewed() ? [
+                'outcome' => $record->review_outcome?->value,
+                'outcome_label' => $record->review_outcome?->label(),
+                'note' => $record->review_note,
+                'reviewed_at' => $record->reviewed_at->toFormattedDateString(),
+                'reviewed_by' => $record->reviewer?->name,
+            ] : null,
             // Only HR's screen asks for this: the values behind the labels, so
             // the edit form is filled from the record rather than by matching
             // "2nd Offense" back to "second".
             ...$withForm ? ['form' => self::editable($record)] : [],
         ];
+    }
+
+    /**
+     * @return list<array{id: int, name: string, original_name: string, size: int, preview_kind: string}>
+     */
+    private static function files(DisciplinaryRecord $record, bool $isReply): array
+    {
+        return $record->attachments
+            ->filter(fn (DisciplinaryRecordAttachment $attachment): bool => $attachment->is_reply === $isReply)
+            ->map(fn (DisciplinaryRecordAttachment $attachment): array => [
+                'id' => $attachment->id,
+                'name' => $attachment->displayName(),
+                'original_name' => $attachment->original_name,
+                'size' => $attachment->size,
+                'preview_kind' => $attachment->previewKind(),
+            ])
+            ->values()
+            ->all();
     }
 
     /**

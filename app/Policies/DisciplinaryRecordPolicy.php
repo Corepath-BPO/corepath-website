@@ -8,22 +8,23 @@ use App\Models\Employee;
 use App\Models\User;
 
 /**
- * Who may see a disciplinary record.
+ * Who may see and write a disciplinary record.
  *
- * Two parties, and no others: the employee it concerns, and HR. Deliberately
- * narrower than the 201 file, which any admin who can open a staff record can
- * read -- being able to see someone's file is not the same as being entitled
- * to read what they were disciplined for.
+ * Four parties, each with a different reach:
+ *
+ *  - the employee it concerns reads their own, and acknowledges it;
+ *  - their supervisor files against them, reads their whole history, and may
+ *    correct what they themselves filed until the employee acknowledges it;
+ *  - HR files, edits and deletes anything;
+ *  - any other admin reads, and nothing more.
  *
  * Every controller that touches these records authorises through here, so this
- * is the one place the lock has to hold. If the circle needs to widen -- an
- * operations lead, a named officer -- it widens in canManage() and nowhere
- * else.
+ * is the one place the lock has to hold.
  */
 class DisciplinaryRecordPolicy
 {
     /**
-     * Whether this user is one of the people who administers discipline.
+     * Whether this user administers discipline across the company.
      */
     public function manage(User $user): bool
     {
@@ -31,14 +32,22 @@ class DisciplinaryRecordPolicy
     }
 
     /**
+     * Whether this user may open the team discipline screen at all: anyone who
+     * supervises somebody.
+     */
+    public function viewAny(User $user): bool
+    {
+        return $user->supervisesAnyone();
+    }
+
+    /**
      * Whether this user may see the records kept on this employee.
-     *
-     * The employee themself, or HR. An admin without HR access is not on the
-     * list, deliberately: Inventory and Recruitment have no business here.
      */
     public function viewFileOf(User $user, Employee $employee): bool
     {
-        return $employee->user_id === $user->id || $this->manage($user);
+        return $employee->user_id === $user->id
+            || $user->isAdmin()
+            || $this->supervises($user, $employee);
     }
 
     public function view(User $user, DisciplinaryRecord $record): bool
@@ -46,28 +55,70 @@ class DisciplinaryRecordPolicy
         return $this->viewFileOf($user, $record->employee);
     }
 
-    public function create(User $user): bool
+    /**
+     * HR against anyone; a supervisor against their own direct reports.
+     */
+    public function fileAgainst(User $user, Employee $employee): bool
     {
-        return $this->manage($user);
+        return $this->manage($user) || $this->supervises($user, $employee);
     }
 
+    /**
+     * HR always. A supervisor only what they filed, and only until the
+     * employee has acknowledged it -- after that the record is evidence of
+     * what was received, and changing it would change the evidence.
+     */
     public function update(User $user, DisciplinaryRecord $record): bool
     {
-        return $this->manage($user);
+        if ($this->manage($user)) {
+            return true;
+        }
+
+        return $record->issued_by === $user->id
+            && ! $record->isAcknowledged()
+            && $this->supervises($user, $record->employee);
     }
 
     public function delete(User $user, DisciplinaryRecord $record): bool
     {
-        return $this->manage($user);
+        return $this->update($user, $record);
     }
 
     /**
-     * Only the employee it concerns may say they have seen it. HR confirming
-     * on someone's behalf would make the record worthless as evidence that it
-     * was received.
+     * Only the employee it concerns may say they have seen it. Anyone
+     * confirming on their behalf would make the record worthless as evidence
+     * that it was received.
      */
     public function acknowledge(User $user, DisciplinaryRecord $record): bool
     {
         return $record->employee->user_id === $user->id;
+    }
+
+    /**
+     * The employee answering in writing: their own record, one that asks for
+     * a reply, and only once -- a sent reply is evidence and stays as sent.
+     */
+    public function reply(User $user, DisciplinaryRecord $record): bool
+    {
+        return $record->employee->user_id === $user->id && $record->awaitsReply();
+    }
+
+    /**
+     * HR concluding on the employee's reply: only once it is in, and only
+     * once -- the conclusion is part of the record from then on.
+     */
+    public function review(User $user, DisciplinaryRecord $record): bool
+    {
+        return $this->manage($user) && $record->hasReplied() && ! $record->isReviewed();
+    }
+
+    /**
+     * The employee's supervisor, as set on their staff record. Nobody
+     * supervises themselves for this purpose, whatever the record says.
+     */
+    private function supervises(User $user, Employee $employee): bool
+    {
+        return $employee->supervisor_id === $user->id
+            && $employee->user_id !== $user->id;
     }
 }

@@ -1,8 +1,18 @@
 <script setup lang="ts">
-import { Head, router } from '@inertiajs/vue3';
-import { Check, Download, FileText, ShieldAlert } from 'lucide-vue-next';
-import { ref } from 'vue';
+import { Head, router, useForm } from '@inertiajs/vue3';
+import {
+    Check,
+    Download,
+    Eye,
+    FileText,
+    Send,
+    ShieldAlert,
+} from 'lucide-vue-next';
+import { computed, ref } from 'vue';
+import InputError from '@/components/InputError.vue';
 import PageHeader from '@/components/PageHeader.vue';
+import DisciplinaryFilePreview from '@/components/staff/DisciplinaryFilePreview.vue';
+import type { PreviewableFile } from '@/components/staff/DisciplinaryFilePreview.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -14,6 +24,9 @@ import {
     DialogScrollContent,
     DialogTitle,
 } from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { useConfirm } from '@/composables/useConfirm';
 import { dashboard } from '@/routes';
 import * as disciplinaryRecords from '@/routes/disciplinary-records';
 import * as disciplinaryAttachments from '@/routes/disciplinary-records/attachments';
@@ -23,6 +36,7 @@ type Attachment = {
     name: string;
     original_name: string;
     size: number;
+    preview_kind: string;
 };
 
 type Record = {
@@ -33,7 +47,7 @@ type Record = {
     action: string;
     tone: string;
     suspension_days: number | null;
-    description: string;
+    description: string | null;
     corrective_action: string | null;
     effective_on: string | null;
     issued_by: string | null;
@@ -41,18 +55,56 @@ type Record = {
     acknowledged_at: string | null;
     is_acknowledged: boolean;
     attachments: Attachment[];
+    /** Whether this record asks for a written explanation. */
+    expects_reply: boolean;
+    /** The explanation as sent; null until it is. */
+    reply: {
+        sent_at: string;
+        files: Attachment[];
+    } | null;
+    /** HR's conclusion on the reply; null until given. */
+    review: {
+        outcome: string;
+        outcome_label: string;
+        note: string | null;
+        reviewed_at: string;
+        reviewed_by: string | null;
+    } | null;
 };
 
-defineProps<{
+const props = defineProps<{
     records: Record[];
     unacknowledged: number;
 }>();
 
-const reading = ref<Record | null>(null);
+const { confirm } = useConfirm();
+
+const readingId = ref<number | null>(null);
 const dialogOpen = ref(false);
 
+/** Read from props so the dialog shows the reply the moment it is saved. */
+const reading = computed<Record | null>(
+    () => props.records.find((record) => record.id === readingId.value) ?? null,
+);
+
+const awaitingReply = computed(
+    () =>
+        props.records.filter((record) => record.expects_reply && !record.reply)
+            .length,
+);
+
+const replyForm = useForm({
+    files: [] as File[],
+});
+
+/** Bumped to clear the native file input, which v-model cannot reset. */
+const fileInputKey = ref(0);
+
 function open(record: Record): void {
-    reading.value = record;
+    readingId.value = record.id;
+    replyForm.reset();
+    replyForm.clearErrors();
+    fileInputKey.value++;
     dialogOpen.value = true;
 }
 
@@ -75,6 +127,39 @@ function acknowledge(record: Record): void {
             },
         },
     );
+}
+
+function onReplyFilesPicked(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    replyForm.files = Array.from(input.files ?? []);
+}
+
+/** The first message among the files[] rules, keyed per index by Laravel. */
+const replyFilesError = computed(
+    () =>
+        replyForm.errors.files ??
+        Object.entries(replyForm.errors).find(([key]) =>
+            key.startsWith('files.'),
+        )?.[1],
+);
+
+async function sendReply(record: Record): Promise<void> {
+    const ok = await confirm({
+        title: 'Send your reply?',
+        message:
+            'Your reply cannot be changed once it is sent. Your supervisor and HR will be told it has arrived.',
+        confirmLabel: 'Send reply',
+    });
+
+    if (!ok) {
+        return;
+    }
+
+    replyForm.post(disciplinaryRecords.reply.url(record.id), {
+        preserveScroll: true,
+        preserveState: true,
+        forceFormData: true,
+    });
 }
 
 function formatSize(bytes: number): string {
@@ -100,6 +185,29 @@ defineOptions({
         ],
     },
 });
+
+const previewOpen = ref(false);
+const previewRecordId = ref(0);
+const previewFile = ref<PreviewableFile | null>(null);
+
+/**
+ * PDFs and images open in the preview window; anything else downloads, which
+ * is all a browser can do with it anyway.
+ */
+function openFile(
+    event: MouseEvent,
+    recordId: number,
+    file: PreviewableFile,
+): void {
+    if (file.preview_kind === 'none') {
+        return;
+    }
+
+    event.preventDefault();
+    previewRecordId.value = recordId;
+    previewFile.value = file;
+    previewOpen.value = true;
+}
 </script>
 
 <template>
@@ -108,25 +216,40 @@ defineOptions({
 
         <PageHeader
             title="Disciplinary Records"
-            description="Records HR keeps on your conduct. Only you and HR can see these."
+            description="Records kept on your conduct. Only you, your supervisor, HR and admins can see these."
         />
 
         <!--
-            Said once at the top rather than on every row: what needs doing, if
-            anything does.
+            Said once at the top rather than on every record: what needs doing,
+            if anything does.
         -->
         <Card
-            v-if="unacknowledged > 0"
+            v-if="unacknowledged > 0 || awaitingReply > 0"
             class="border-amber-500/40 bg-amber-500/5"
         >
             <CardContent class="flex flex-wrap items-center gap-3 py-4">
                 <ShieldAlert class="h-5 w-5 shrink-0 text-amber-600" />
-                <p class="text-sm">
-                    {{ unacknowledged }}
-                    {{ unacknowledged === 1 ? 'record needs' : 'records need' }}
-                    your acknowledgement. Open each one and confirm you have
-                    read it.
-                </p>
+                <div class="space-y-1 text-sm">
+                    <p v-if="awaitingReply > 0">
+                        {{ awaitingReply }}
+                        {{
+                            awaitingReply === 1
+                                ? 'record needs'
+                                : 'records need'
+                        }}
+                        your written explanation. Open each one to send it.
+                    </p>
+                    <p v-if="unacknowledged > 0">
+                        {{ unacknowledged }}
+                        {{
+                            unacknowledged === 1
+                                ? 'record needs'
+                                : 'records need'
+                        }}
+                        your acknowledgement. Open each one and confirm you have
+                        read it.
+                    </p>
+                </div>
             </CardContent>
         </Card>
 
@@ -139,15 +262,16 @@ defineOptions({
             </CardContent>
         </Card>
 
-        <Card v-else>
-            <CardContent class="space-y-1 pt-6">
-                <button
-                    v-for="record in records"
-                    :key="record.id"
-                    type="button"
-                    class="flex w-full cursor-pointer flex-col gap-1 rounded-lg p-3 text-left transition hover:bg-muted/60"
-                    @click="open(record)"
-                >
+        <!-- One card per record. -->
+        <button
+            v-for="record in records"
+            :key="record.id"
+            type="button"
+            class="w-full cursor-pointer text-left"
+            @click="open(record)"
+        >
+            <Card class="gap-0 transition hover:bg-muted/40">
+                <CardContent class="flex flex-col gap-2 py-5">
                     <div class="flex flex-wrap items-center gap-2">
                         <Badge
                             :class="
@@ -163,13 +287,32 @@ defineOptions({
                             {{ record.offense_level }}
                         </Badge>
                         <Badge
+                            v-if="record.expects_reply && !record.reply"
+                            class="bg-primary/10 text-primary"
+                        >
+                            Reply needed
+                        </Badge>
+                        <Badge
+                            v-else-if="record.reply"
+                            variant="secondary"
+                            class="bg-emerald-500/10 text-emerald-600"
+                        >
+                            Replied {{ record.reply.sent_at }}
+                        </Badge>
+                        <Badge v-if="record.review" variant="outline">
+                            {{ record.review.outcome_label }}
+                        </Badge>
+                        <Badge
                             v-if="!record.is_acknowledged"
                             class="bg-primary/10 text-primary"
                         >
                             Needs your acknowledgement
                         </Badge>
                     </div>
-                    <p class="line-clamp-2 text-sm text-muted-foreground">
+                    <p
+                        v-if="record.description"
+                        class="line-clamp-2 text-sm text-muted-foreground"
+                    >
                         {{ record.description }}
                     </p>
                     <p class="text-xs text-muted-foreground">
@@ -177,10 +320,18 @@ defineOptions({
                         <template v-if="record.issued_by">
                             · filed by {{ record.issued_by }}
                         </template>
+                        <template v-if="record.attachments.length">
+                            · {{ record.attachments.length }}
+                            {{
+                                record.attachments.length === 1
+                                    ? 'document'
+                                    : 'documents'
+                            }}
+                        </template>
                     </p>
-                </button>
-            </CardContent>
-        </Card>
+                </CardContent>
+            </Card>
+        </button>
 
         <Dialog v-model:open="dialogOpen">
             <DialogScrollContent v-if="reading" class="sm:max-w-2xl">
@@ -200,7 +351,10 @@ defineOptions({
                     </DialogDescription>
                 </DialogHeader>
 
-                <div class="text-sm leading-7 break-words whitespace-pre-line">
+                <div
+                    v-if="reading.description"
+                    class="text-sm leading-7 break-words whitespace-pre-line"
+                >
                     {{ reading.description }}
                 </div>
 
@@ -212,9 +366,9 @@ defineOptions({
                     {{ reading.corrective_action }}
                 </div>
 
-                <!-- FILES -->
+                <!-- HR'S DOCUMENTS -->
                 <section v-if="reading.attachments.length" class="space-y-2">
-                    <h2 class="text-sm font-semibold">Files</h2>
+                    <h2 class="text-sm font-semibold">Documents</h2>
                     <a
                         v-for="attachment in reading.attachments"
                         :key="attachment.id"
@@ -224,6 +378,7 @@ defineOptions({
                                 attachment.id,
                             ])
                         "
+                        @click="openFile($event, reading.id, attachment)"
                         class="flex items-center gap-3 rounded-md border p-3 transition hover:bg-muted/60"
                     >
                         <FileText
@@ -238,11 +393,125 @@ defineOptions({
                                 {{ formatSize(attachment.size) }}
                             </p>
                         </div>
+                        <Eye
+                            v-if="attachment.preview_kind !== 'none'"
+                            class="h-4 w-4 shrink-0 text-muted-foreground"
+                        />
                         <Download
+                            v-else
                             class="h-4 w-4 shrink-0 text-muted-foreground"
                         />
                     </a>
                 </section>
+
+                <!-- YOUR REPLY, AS SENT -->
+                <section v-if="reading.reply" class="space-y-2">
+                    <h2 class="text-sm font-semibold">
+                        Your reply · sent {{ reading.reply.sent_at }}
+                    </h2>
+                    <a
+                        v-for="file in reading.reply.files"
+                        :key="file.id"
+                        :href="
+                            disciplinaryAttachments.show.url([
+                                reading.id,
+                                file.id,
+                            ])
+                        "
+                        @click="openFile($event, reading.id, file)"
+                        class="flex items-center gap-3 rounded-md border p-3 transition hover:bg-muted/60"
+                    >
+                        <FileText
+                            class="h-4 w-4 shrink-0 text-muted-foreground"
+                        />
+                        <div class="min-w-0 flex-1">
+                            <p class="truncate text-sm font-medium">
+                                {{ file.name }}
+                            </p>
+                            <p class="text-xs text-muted-foreground">
+                                {{ formatSize(file.size) }}
+                            </p>
+                        </div>
+                        <Eye
+                            v-if="file.preview_kind !== 'none'"
+                            class="h-4 w-4 shrink-0 text-muted-foreground"
+                        />
+                        <Download
+                            v-else
+                            class="h-4 w-4 shrink-0 text-muted-foreground"
+                        />
+                    </a>
+
+                    <!-- HR'S CONCLUSION -->
+                    <div
+                        v-if="reading.review"
+                        class="rounded-md bg-muted/60 p-3 text-sm"
+                    >
+                        <p>
+                            <span class="font-medium">
+                                {{ reading.review.outcome_label }}
+                            </span>
+                            <span class="text-xs text-muted-foreground">
+                                · reviewed {{ reading.review.reviewed_at }}
+                                <template v-if="reading.review.reviewed_by">
+                                    by {{ reading.review.reviewed_by }}
+                                </template>
+                            </span>
+                        </p>
+                        <p
+                            v-if="reading.review.note"
+                            class="mt-1 whitespace-pre-line"
+                        >
+                            {{ reading.review.note }}
+                        </p>
+                    </div>
+                    <p v-else class="text-xs text-muted-foreground">
+                        HR has not reviewed your reply yet.
+                    </p>
+                </section>
+
+                <!-- YOUR REPLY, TO SEND -->
+                <form
+                    v-else-if="reading.expects_reply"
+                    class="space-y-4 rounded-md border border-dashed p-4"
+                    @submit.prevent="sendReply(reading)"
+                >
+                    <!--
+                        What the explanation must cover, and by when, is on the
+                        Notice to Explain itself; it is not repeated here so the
+                        two cannot disagree when the notice changes.
+                    -->
+                    <h2 class="text-sm font-semibold">Your reply</h2>
+
+                    <div class="grid gap-1.5">
+                        <Label for="reply_files">
+                            Explanation and supporting documents
+                        </Label>
+                        <Input
+                            id="reply_files"
+                            :key="fileInputKey"
+                            type="file"
+                            multiple
+                            accept=".pdf,.jpg,.jpeg,.png,.doc,.docx"
+                            @change="onReplyFilesPicked"
+                        />
+                        <p class="text-xs text-muted-foreground">
+                            Your signed explanation plus any evidence. PDF, JPG,
+                            PNG or Word, up to 10 files, 10 MB each.
+                        </p>
+                        <InputError :message="replyFilesError" />
+                    </div>
+
+                    <Button
+                        type="submit"
+                        :disabled="
+                            replyForm.processing || replyForm.files.length === 0
+                        "
+                    >
+                        <Send class="h-4 w-4" />
+                        Send reply
+                    </Button>
+                </form>
 
                 <DialogFooter class="sm:justify-between">
                     <!--
@@ -263,6 +532,7 @@ defineOptions({
                     <Button
                         v-if="!reading.is_acknowledged"
                         type="button"
+                        variant="outline"
                         @click="acknowledge(reading)"
                     >
                         <Check class="h-4 w-4" />
@@ -271,5 +541,10 @@ defineOptions({
                 </DialogFooter>
             </DialogScrollContent>
         </Dialog>
+        <DisciplinaryFilePreview
+            v-model:open="previewOpen"
+            :record-id="previewRecordId"
+            :file="previewFile"
+        />
     </div>
 </template>

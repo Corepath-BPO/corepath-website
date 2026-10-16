@@ -24,31 +24,48 @@ class LeaveCreditPayload
             return [];
         }
 
-        return self::collection(
+        // Newest date first, as people read a history. The relation already
+        // sorts by effective date with id as the tie-break.
+        $rows = self::collection(
             $employee->leaveCredits()
                 ->with('recordedBy:id,name')
-                // Posting order, newest first -- not effective date.
-                //
-                // balance_before and balance_after are read and written as
-                // each movement is posted, so they only chain in the order
-                // they were posted. Sorting by effective date breaks that the
-                // moment anything is backdated: a sick day recorded today for
-                // 31 August sorts below an accrual posted last week, and the
-                // topmost row then reports a balance the employee does not
-                // have. Chrisbel Albinda's history opened on 0.90 against a
-                // real balance of 0.00.
-                //
-                // In posting order every row's "before" is the row below's
-                // "after", the top row is the balance as it stands, and each
-                // row still shows the date it belongs to.
-                //
-                // reorder() because the relation itself sorts by effective
-                // date, and adding to that only makes id the tie-break.
-                ->reorder()
-                ->orderByDesc('id')
                 ->limit($limit)
                 ->get()
         );
+
+        return self::chainFrom((float) $employee->leave_balance, $rows);
+    }
+
+    /**
+     * Restates each row's balance so the history chains in the order shown.
+     *
+     * The stored balance_before and balance_after are snapshots taken as each
+     * movement was posted, so they only chain in posting order. The moment
+     * anything is backdated -- a sick day recorded today for 31 August -- a
+     * history sorted by date stops adding up, and the top row reports a
+     * balance the employee does not have.
+     *
+     * So the figures are walked back from the balance as it stands: the top
+     * row ends on today's balance, and every row's "before" is the "after" of
+     * the row below it. Display only; the stored snapshots are never touched.
+     *
+     * @param  list<array<string, mixed>>  $rows  newest first
+     * @return list<array<string, mixed>>
+     */
+    private static function chainFrom(float $currentBalance, array $rows): array
+    {
+        $after = round($currentBalance, 2);
+
+        foreach ($rows as $index => $row) {
+            $before = round($after - $row['days'], 2);
+
+            $rows[$index]['balance_after'] = $after;
+            $rows[$index]['balance_before'] = $before;
+
+            $after = $before;
+        }
+
+        return $rows;
     }
 
     /**

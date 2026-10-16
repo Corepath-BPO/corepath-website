@@ -113,6 +113,7 @@ use App\Http\Controllers\SampleProfileController;
 use App\Http\Controllers\SecurityController;
 use App\Http\Controllers\ServicesController;
 use App\Http\Controllers\SitemapController;
+use App\Http\Controllers\TeamDisciplinaryRecordController;
 use App\Http\Controllers\TimeClockController;
 use App\Http\Controllers\ToolUsageController;
 use App\Http\Controllers\WallOfFameController;
@@ -323,13 +324,26 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::post('my/announcements/read-all', [AnnouncementController::class, 'readAll'])->name('announcements.read-all');
         Route::post('my/announcements/{announcement}/read', [AnnouncementController::class, 'read'])->name('announcements.read');
 
-        // A staff member's own disciplinary records. Read by them and by HR,
-        // and by nobody else -- see App\Policies\DisciplinaryRecordPolicy.
+        // A staff member's own disciplinary records. Who else may read them is
+        // App\Policies\DisciplinaryRecordPolicy's to say.
         Route::get('my/disciplinary-records', [DisciplinaryRecordController::class, 'index'])->name('disciplinary-records.index');
         Route::post('my/disciplinary-records/{record}/acknowledge', [DisciplinaryRecordController::class, 'acknowledge'])->name('disciplinary-records.acknowledge');
-        // The one door for these files, used by HR's screen as well as the
-        // employee's, so there is a single idea of who may read them.
+        Route::post('my/disciplinary-records/{record}/reply', [DisciplinaryRecordController::class, 'reply'])->name('disciplinary-records.reply');
+        // The one door for these files, used by every screen that shows the
+        // records, so there is a single idea of who may read them.
         Route::get('disciplinary-records/{record}/attachments/{attachment}', [DisciplinaryRecordController::class, 'attachment'])->name('disciplinary-records.attachments.show');
+        Route::get('disciplinary-records/{record}/attachments/{attachment}/preview', [DisciplinaryRecordController::class, 'preview'])->name('disciplinary-records.attachments.preview');
+        // The same records from a supervisor's side, and read-only for admins
+        // outside HR. Supervisors are usually not admins, so this sits outside
+        // /admin; the writes are HR's own controllers, mounted again here, so
+        // DisciplinaryRecordPolicy decides who passes either door.
+        Route::get('team/disciplinary-records', [TeamDisciplinaryRecordController::class, 'index'])->name('team.disciplinary-records.index');
+        Route::post('team/{employee}/disciplinary-records', [AdminDisciplinaryRecordController::class, 'store'])->name('team.disciplinary-records.store');
+        Route::put('team/{employee}/disciplinary-records/{record}', [AdminDisciplinaryRecordController::class, 'update'])->name('team.disciplinary-records.update');
+        Route::delete('team/{employee}/disciplinary-records/{record}', [AdminDisciplinaryRecordController::class, 'destroy'])->name('team.disciplinary-records.destroy');
+        Route::post('team/{employee}/disciplinary-records/{record}/review', [AdminDisciplinaryRecordController::class, 'review'])->name('team.disciplinary-records.review');
+        Route::post('team/{employee}/disciplinary-records/{record}/attachments', [DisciplinaryRecordAttachmentController::class, 'store'])->name('team.disciplinary-records.attachments.store');
+        Route::delete('team/{employee}/disciplinary-records/{record}/attachments/{attachment}', [DisciplinaryRecordAttachmentController::class, 'destroy'])->name('team.disciplinary-records.attachments.destroy');
 
         // A staff member's own KPI reviews. They reach a draft because that is
         // where they rate themselves; HR's ratings are withheld from the
@@ -622,6 +636,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::post('staff/{employee}/disciplinary-records', [AdminDisciplinaryRecordController::class, 'store'])->name('staff.disciplinary-records.store');
             Route::put('staff/{employee}/disciplinary-records/{record}', [AdminDisciplinaryRecordController::class, 'update'])->name('staff.disciplinary-records.update');
             Route::delete('staff/{employee}/disciplinary-records/{record}', [AdminDisciplinaryRecordController::class, 'destroy'])->name('staff.disciplinary-records.destroy');
+            Route::post('staff/{employee}/disciplinary-records/{record}/review', [AdminDisciplinaryRecordController::class, 'review'])->name('staff.disciplinary-records.review');
             Route::post('staff/{employee}/disciplinary-records/{record}/attachments', [DisciplinaryRecordAttachmentController::class, 'store'])->name('staff.disciplinary-records.attachments.store');
             Route::delete('staff/{employee}/disciplinary-records/{record}/attachments/{attachment}', [DisciplinaryRecordAttachmentController::class, 'destroy'])->name('staff.disciplinary-records.attachments.destroy');
 

@@ -8,6 +8,7 @@ use App\Enums\EmploymentStatus;
 use App\Enums\Generation;
 use App\Enums\LeaveCreditType;
 use App\Enums\OffenseLevel;
+use App\Enums\ReplyOutcome;
 use App\Enums\RequestItemKind;
 use App\Enums\SalaryChangeType;
 use App\Enums\UserRole;
@@ -436,11 +437,11 @@ class StaffController extends Controller
                 ])
                 ->all(),
             'file201' => EmployeeFilePayload::for($employee, true, 'admin'),
-            // Read by HR and the employee, and by nobody else. Withheld from
-            // an admin who has no HR access rather than merely hidden on
-            // screen -- see App\Policies\DisciplinaryRecordPolicy.
-            'discipline' => $request->user()->can('create', DisciplinaryRecord::class)
-                ? DisciplinaryRecordController::forEmployee($employee)
+            // Managed here by HR. Supervisors and other admins reach the same
+            // records from the team discipline screen -- see
+            // App\Policies\DisciplinaryRecordPolicy.
+            'discipline' => $request->user()->can('manage', DisciplinaryRecord::class)
+                ? DisciplinaryRecordController::forEmployee($employee, $request->user())
                 : null,
             // Read by HR and the employee, and by nobody else -- withheld from
             // an admin with no HR access rather than merely hidden on screen.
@@ -457,6 +458,12 @@ class StaffController extends Controller
                 'offenses' => $this->enumOptions(DisciplinaryOffense::cases()),
                 'levels' => $this->enumOptions(OffenseLevel::cases()),
                 'actions' => $this->enumOptions(DisciplinaryAction::cases()),
+                'cc_emails' => config('discipline.cc_emails'),
+                'expectations' => DisciplinaryAction::defaultExpectations(),
+                'outcomes' => array_map(
+                    fn (ReplyOutcome $outcome): array => ['value' => $outcome->value, 'label' => $outcome->label()],
+                    ReplyOutcome::cases(),
+                ),
             ],
         ]);
     }

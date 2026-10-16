@@ -117,6 +117,7 @@ import * as leaves from '@/routes/leaves';
 import * as overtime from '@/routes/overtime';
 import * as overtimeApprovals from '@/routes/overtime-approvals';
 import * as performanceEvaluations from '@/routes/performance-evaluations';
+import * as teamDisciplinaryRecords from '@/routes/team/disciplinary-records';
 import type { NavItem } from '@/types';
 
 const page = usePage();
@@ -308,6 +309,13 @@ const personalNavGroups = computed<{ label: string; items: NavItem[] }[]>(
                     href: assetApprovals.index(),
                     icon: ClipboardCheck,
                     badge: assetApprovalsAwaitingMe.value || undefined,
+                },
+                // Not an approval, but it is the supervisor's other duty
+                // toward their reports, so it sits with the rest of them.
+                {
+                    title: 'Team Discipline',
+                    href: teamDisciplinaryRecords.index(),
+                    icon: ShieldAlert,
                 },
             );
         }

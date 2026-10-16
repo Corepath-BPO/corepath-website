@@ -2,12 +2,18 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StoreDisciplinaryReplyRequest;
 use App\Models\DisciplinaryRecord;
 use App\Models\DisciplinaryRecordAttachment;
 use App\Models\Employee;
+use App\Models\User;
+use App\Notifications\DisciplinaryReplyReceived;
 use App\Support\DisciplinaryRecordPayload;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -20,8 +26,7 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  * would leave them unable to answer it, and the acknowledgement below is only
  * worth anything if they could see what they were acknowledging.
  *
- * Everything here authorises through DisciplinaryRecordPolicy, which admits
- * exactly two parties: the employee, and HR.
+ * Everything here authorises through DisciplinaryRecordPolicy.
  */
 class DisciplinaryRecordController extends Controller
 {
@@ -30,7 +35,7 @@ class DisciplinaryRecordController extends Controller
         $employee = $request->user()->employee;
 
         $records = $employee === null ? [] : $employee->disciplinaryRecords()
-            ->with(['issuer:id,name', 'attachments'])
+            ->with(['issuer:id,name', 'reviewer:id,name', 'attachments'])
             ->get()
             ->map(fn (DisciplinaryRecord $record): array => DisciplinaryRecordPayload::for($record))
             ->all();
@@ -64,6 +69,59 @@ class DisciplinaryRecordController extends Controller
     }
 
     /**
+     * The employee's written explanation: their signed reply and any
+     * evidence, sent once.
+     *
+     * Sending it also acknowledges the record -- nobody answers a notice they
+     * have not received.
+     */
+    public function reply(StoreDisciplinaryReplyRequest $request, DisciplinaryRecord $record): RedirectResponse
+    {
+        DB::transaction(function () use ($request, $record): void {
+            foreach ($request->file('files', []) as $file) {
+                $record->attachFile($file, isReply: true);
+            }
+
+            $record->forceFill(['replied_at' => now()])->save();
+
+            $record->acknowledge();
+        });
+
+        $this->notifyReplied($record);
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Your reply has been sent.')]);
+
+        return back();
+    }
+
+    /**
+     * The supervisor on the team screen, and HR's list on the staff record.
+     */
+    private function notifyReplied(DisciplinaryRecord $record): void
+    {
+        $record->load('employee.user', 'employee.supervisor');
+        $employee = $record->employee;
+
+        $employee->supervisor?->notify(new DisciplinaryReplyReceived(
+            $record,
+            route('team.disciplinary-records.index'),
+        ));
+
+        $hr = collect(config('discipline.cc_emails'))
+            ->reject(fn (string $address): bool => strcasecmp($address, (string) $employee->supervisor?->email) === 0)
+            ->values();
+
+        if ($hr->isEmpty()) {
+            return;
+        }
+
+        Notification::route('mail', $hr->first())->notifyNow(
+            new DisciplinaryReplyReceived($record, route('admin.staff.show', $employee), $hr->slice(1)->values()->all()),
+            ['mail'],
+        );
+    }
+
+    /**
      * A file off a record, for whoever is entitled to read the record.
      *
      * The one door for these files. HR's screen links here too, rather than
@@ -82,16 +140,67 @@ class DisciplinaryRecordController extends Controller
     }
 
     /**
-     * The records HR keeps on one employee, for the staff record screen.
+     * The same file shown in place, for the preview window -- PDFs and images
+     * only, held to the type it was uploaded as.
+     */
+    public function preview(Request $request, DisciplinaryRecord $record, DisciplinaryRecordAttachment $attachment): StreamedResponse
+    {
+        $this->authorize('view', $record);
+
+        abort_unless($attachment->disciplinary_record_id === $record->id, 404);
+        abort_if($attachment->previewKind() === 'none', 404);
+        abort_unless(Storage::disk('local')->exists($attachment->file_path), 404);
+
+        return Storage::disk('local')->response(
+            $attachment->file_path,
+            $attachment->original_name,
+            [
+                'Content-Type' => $attachment->mime_type,
+                'X-Content-Type-Options' => 'nosniff',
+            ],
+        );
+    }
+
+    /**
+     * The records kept on one employee, as the viewer may handle them -- for
+     * HR's staff record screen and the team discipline screen.
+     *
+     * Each row says whether this viewer may change it, and only those rows
+     * carry the raw values the edit form is filled from.
      *
      * @return list<array<string, mixed>>
      */
-    public static function forEmployee(Employee $employee): array
+    public static function forEmployee(Employee $employee, User $viewer): array
     {
-        return $employee->disciplinaryRecords()
-            ->with(['issuer:id,name', 'attachments'])
-            ->get()
-            ->map(fn (DisciplinaryRecord $record): array => DisciplinaryRecordPayload::for($record, true))
+        return self::forViewer(
+            $employee->disciplinaryRecords()->with(['issuer:id,name', 'reviewer:id,name', 'attachments'])->get(),
+            $employee,
+            $viewer,
+        );
+    }
+
+    /**
+     * Records already loaded for one employee, shaped for this viewer.
+     *
+     * @param  Collection<int, DisciplinaryRecord>  $records
+     * @return list<array<string, mixed>>
+     */
+    public static function forViewer(Collection $records, Employee $employee, User $viewer): array
+    {
+        return $records
+            ->map(function (DisciplinaryRecord $record) use ($employee, $viewer): array {
+                // The policy reads the employee off the record; it is already
+                // in hand, so do not query it once per row.
+                $record->setRelation('employee', $employee);
+
+                $canEdit = $viewer->can('update', $record);
+
+                return [
+                    ...DisciplinaryRecordPayload::for($record, $canEdit),
+                    'can_edit' => $canEdit,
+                    'can_review' => $viewer->can('review', $record),
+                ];
+            })
             ->all();
     }
 }

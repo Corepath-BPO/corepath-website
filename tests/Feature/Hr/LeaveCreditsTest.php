@@ -402,19 +402,22 @@ test('an approved leave cannot be flipped to rejected, which would strand its de
     expect($employee->fresh()->leave_balance)->toBe(7.0);
 });
 
-test('an employee history chains its balances, backdated rows included', function () {
+test('an employee history runs newest date first and still chains its balances', function () {
     $employee = Employee::factory()->create(['leave_balance' => 0]);
 
     // The real shape of the problem: an accrual and its reversal posted last
     // week and dated to a month end, then a sick day recorded today but dated
-    // to 31 August. Sorted by effective date the sick day falls below the
-    // pair, and the top row reports a balance the employee does not have.
+    // to 31 August. The sick day sorts below the pair, so its stored balances
+    // no longer line up with its neighbours' and have to be restated.
     LeaveLedger::post($employee, LeaveCreditType::Opening, 0.90, effectiveDate: '2026-08-10');
     $accrual = LeaveLedger::post($employee, LeaveCreditType::Accrual, 0.80, effectiveDate: '2026-09-30');
     LeaveLedger::post($employee, LeaveCreditType::Correction, -0.80, source: $accrual, effectiveDate: '2026-09-30');
     LeaveLedger::post($employee, LeaveCreditType::LeaveTaken, -0.90, effectiveDate: '2026-08-31');
 
     $rows = LeaveCreditPayload::forEmployee($employee->fresh());
+
+    expect(array_column($rows, 'effective_date'))
+        ->toBe(['2026-09-30', '2026-09-30', '2026-08-31', '2026-08-10']);
 
     // The top row is the balance as it stands.
     expect($rows[0]['balance_after'])->toBe((float) $employee->fresh()->leave_balance);

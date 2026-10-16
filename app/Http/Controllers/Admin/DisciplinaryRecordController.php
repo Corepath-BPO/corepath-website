@@ -3,27 +3,31 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\ReviewDisciplinaryReplyRequest;
 use App\Http\Requests\StoreDisciplinaryRecordRequest;
 use App\Models\DisciplinaryRecord;
 use App\Models\Employee;
+use App\Notifications\DisciplinaryRecordFiled;
+use App\Notifications\DisciplinaryReplyReviewed;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 
 /**
- * Disciplinary records as HR keeps them, on the employee's staff record.
+ * Filing, correcting and removing disciplinary records.
  *
- * Every action authorises through DisciplinaryRecordPolicy. Route-level module
- * access already keeps non-HR admins out; the policy checks keep it true if
- * these are ever mounted somewhere else.
+ * Mounted twice: under /admin/staff for HR, and under /team for supervisors,
+ * who are usually not admins. Every action authorises through
+ * DisciplinaryRecordPolicy, so the two doors admit exactly the same people to
+ * exactly the same records.
  */
 class DisciplinaryRecordController extends Controller
 {
     public function store(StoreDisciplinaryRecordRequest $request, Employee $employee): RedirectResponse
     {
-        DB::transaction(function () use ($request, $employee): void {
+        $record = DB::transaction(function () use ($request, $employee): DisciplinaryRecord {
             $record = $employee->disciplinaryRecords()->create([
-                ...$request->safe()->except('files'),
+                ...$request->safe()->except(['files', 'cc_emails']),
                 'issued_by' => $request->user()->id,
             ]);
 
@@ -32,11 +36,54 @@ class DisciplinaryRecordController extends Controller
             foreach ($request->file('files', []) as $file) {
                 $record->attachFile($file);
             }
+
+            return $record;
         });
+
+        $this->notifyFiled($record, $this->copiedOn($request));
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Disciplinary record filed.')]);
 
         return back();
+    }
+
+    /**
+     * Who is copied on the filing email. HR and admins may change the list on
+     * the form; a supervisor who is not an admin gets the default whatever
+     * they send, since they see it read-only.
+     *
+     * @return list<string>
+     */
+    private function copiedOn(StoreDisciplinaryRecordRequest $request): array
+    {
+        if ($request->user()->isAdmin() && $request->has('cc_emails')) {
+            return $request->validated('cc_emails') ?? [];
+        }
+
+        return config('discipline.cc_emails');
+    }
+
+    /**
+     * Emails the employee with the list copied. Sent after the transaction,
+     * so nobody is told about a record that was rolled back.
+     *
+     * @param  list<string>  $cc
+     */
+    private function notifyFiled(DisciplinaryRecord $record, array $cc): void
+    {
+        $record->load(['employee.user', 'issuer:id,name']);
+        $employeeUser = $record->employee->user;
+
+        if ($employeeUser === null) {
+            return;
+        }
+
+        $cc = collect($cc)
+            ->reject(fn (string $address): bool => strcasecmp($address, (string) $employeeUser->email) === 0)
+            ->values()
+            ->all();
+
+        $employeeUser->notify(new DisciplinaryRecordFiled($record, $cc));
     }
 
     public function update(StoreDisciplinaryRecordRequest $request, Employee $employee, DisciplinaryRecord $record): RedirectResponse
@@ -47,9 +94,32 @@ class DisciplinaryRecordController extends Controller
         abort_unless($record->employee_id === $employee->id, 404);
         $this->authorize('update', $record);
 
-        $record->update($request->safe()->except('files'));
+        $record->update($request->safe()->except(['files', 'cc_emails']));
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Disciplinary record updated.')]);
+
+        return back();
+    }
+
+    /**
+     * HR's conclusion on the employee's reply. Final once given, and the
+     * employee is told there is something to read.
+     */
+    public function review(ReviewDisciplinaryReplyRequest $request, Employee $employee, DisciplinaryRecord $record): RedirectResponse
+    {
+        abort_unless($record->employee_id === $employee->id, 404);
+        $this->authorize('review', $record);
+
+        $record->forceFill([
+            'review_outcome' => $request->validated('outcome'),
+            'review_note' => $request->validated('note'),
+            'reviewed_by' => $request->user()->id,
+            'reviewed_at' => now(),
+        ])->save();
+
+        $employee->user?->notify(new DisciplinaryReplyReviewed($record));
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Review saved. The employee has been told.')]);
 
         return back();
     }

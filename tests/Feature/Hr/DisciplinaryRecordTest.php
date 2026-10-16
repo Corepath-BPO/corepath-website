@@ -3,12 +3,17 @@
 use App\Enums\DisciplinaryAction;
 use App\Enums\DisciplinaryOffense;
 use App\Enums\OffenseLevel;
+use App\Enums\ReplyOutcome;
 use App\Models\DisciplinaryRecord;
 use App\Models\DisciplinaryRecordAttachment;
 use App\Models\Employee;
 use App\Models\User;
+use App\Notifications\DisciplinaryRecordFiled;
+use App\Notifications\DisciplinaryReplyReceived;
+use App\Notifications\DisciplinaryReplyReviewed;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia as Assert;
 
@@ -338,4 +343,396 @@ test('offense levels read with the American spelling', function () {
         fn (OffenseLevel $level): string => $level->label(),
         OffenseLevel::cases(),
     ))->toBe(['1st Offense', '2nd Offense', '3rd Offense', 'Final Offense']);
+});
+
+/**
+ * A supervisor files against their own reports from the team screen, and any
+ * admin reads what is there.
+ */
+function reportOf(User $supervisor): Employee
+{
+    return Employee::factory()->create(['supervisor_id' => $supervisor->id]);
+}
+
+/**
+ * @return array<string, mixed>
+ */
+function recordFields(): array
+{
+    return [
+        'incident_date' => '2026-08-01',
+        'offense' => DisciplinaryOffense::Attendance->value,
+        'offense_level' => OffenseLevel::First->value,
+        'action' => DisciplinaryAction::VerbalWarning->value,
+        'description' => 'Late three times this week.',
+    ];
+}
+
+test('a supervisor files a record against their own report', function () {
+    $supervisor = User::factory()->staff()->create();
+    $report = reportOf($supervisor);
+
+    $this->actingAs($supervisor)
+        ->post(route('team.disciplinary-records.store', $report), recordFields())
+        ->assertRedirect()
+        ->assertSessionHasNoErrors();
+
+    $record = DisciplinaryRecord::sole();
+
+    expect($record->employee_id)->toBe($report->id)
+        ->and($record->issued_by)->toBe($supervisor->id);
+});
+
+test('a supervisor cannot file against somebody who does not report to them', function () {
+    $supervisor = User::factory()->staff()->create();
+    reportOf($supervisor);
+    $stranger = Employee::factory()->create();
+
+    $this->actingAs($supervisor)
+        ->post(route('team.disciplinary-records.store', $stranger), recordFields())
+        ->assertForbidden();
+
+    expect(DisciplinaryRecord::count())->toBe(0);
+});
+
+test('a supervisor edits what they filed only until it is acknowledged, and never what HR filed', function () {
+    $supervisor = User::factory()->staff()->create();
+    $report = reportOf($supervisor);
+    $theirs = DisciplinaryRecord::factory()->for($report)->create(['issued_by' => $supervisor->id]);
+    $acknowledged = DisciplinaryRecord::factory()->for($report)->acknowledged()->create(['issued_by' => $supervisor->id]);
+    $hrs = DisciplinaryRecord::factory()->for($report)->create();
+
+    $this->actingAs($supervisor)
+        ->put(route('team.disciplinary-records.update', [$report, $theirs]), recordFields())
+        ->assertRedirect();
+
+    expect($theirs->fresh()->description)->toBe('Late three times this week.');
+
+    $this->actingAs($supervisor)
+        ->put(route('team.disciplinary-records.update', [$report, $acknowledged]), recordFields())
+        ->assertForbidden();
+
+    $this->actingAs($supervisor)
+        ->delete(route('team.disciplinary-records.destroy', [$report, $hrs]))
+        ->assertForbidden();
+
+    expect(DisciplinaryRecord::count())->toBe(3);
+});
+
+test('the team screen opens every report with their records, and nobody else', function () {
+    $supervisor = User::factory()->staff()->create();
+    $report = reportOf($supervisor);
+    $cleanReport = reportOf($supervisor);
+    DisciplinaryRecord::factory()->for($report)->create();
+    $stranger = Employee::factory()->create();
+    DisciplinaryRecord::factory()->for($stranger)->create();
+
+    $this->actingAs($supervisor)
+        ->get(route('team.disciplinary-records.index'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('disciplinary-records/Team')
+            // Both reports, the one with nothing on file included, so the
+            // supervisor can file against either without picking first.
+            ->has('team', 2)
+            ->where('team', fn ($team) => collect($team)->pluck('id')->sort()->values()->all()
+                === collect([$report->id, $cleanReport->id])->sort()->values()->all())
+            ->where('team', fn ($team) => collect($team)->every(fn (array $member): bool => $member['can_file']))
+            ->where('team', fn ($team) => collect($team)->firstWhere('id', $report->id)['records'][0]['can_edit'] === false),
+        );
+});
+
+test('an admin without HR access can read a record\'s files but cannot change any', function () {
+    Storage::fake('local');
+
+    $inventoryAdmin = User::factory()->withModules(['inventory'])->create();
+    $employee = Employee::factory()->create();
+    $record = DisciplinaryRecord::factory()->for($employee)->create();
+    $attachment = DisciplinaryRecordAttachment::factory()->for($record, 'record')->create();
+    Storage::disk('local')->put($attachment->file_path, 'scan');
+
+    $this->actingAs($inventoryAdmin)
+        ->get(route('disciplinary-records.attachments.show', [$record, $attachment]))
+        ->assertOk();
+
+    // The team screen lists only the viewer's own staff, and they have none.
+    $this->actingAs($inventoryAdmin)
+        ->get(route('team.disciplinary-records.index'))
+        ->assertForbidden();
+
+    $this->actingAs($inventoryAdmin)
+        ->post(route('team.disciplinary-records.store', $employee), recordFields())
+        ->assertForbidden();
+
+    $this->actingAs($inventoryAdmin)
+        ->delete(route('team.disciplinary-records.destroy', [$employee, $record]))
+        ->assertForbidden();
+});
+
+test('staff who supervise nobody cannot open the team screen', function () {
+    $this->actingAs(User::factory()->staff()->create())
+        ->get(route('team.disciplinary-records.index'))
+        ->assertForbidden();
+});
+
+/**
+ * @return list<string>
+ */
+function copiedOnFiling(User $employeeUser): array
+{
+    $copied = [];
+
+    Notification::assertSentTo($employeeUser, DisciplinaryRecordFiled::class, function (DisciplinaryRecordFiled $notification) use ($employeeUser, &$copied): bool {
+        $copied = collect($notification->toMail($employeeUser)->cc)->map(fn (array $cc): string => $cc[0])->all();
+
+        return true;
+    });
+
+    return $copied;
+}
+
+test('filing a record emails the employee with the default CC list, and no details', function () {
+    Notification::fake();
+    config(['discipline.cc_emails' => ['john@corepathbpo.com', 'hr@corepathbpo.com']]);
+
+    $supervisor = User::factory()->staff()->create();
+    $report = reportOf($supervisor);
+
+    $this->actingAs($supervisor)
+        ->post(route('team.disciplinary-records.store', $report), recordFields())
+        ->assertRedirect();
+
+    expect(copiedOnFiling($report->user))->toBe(['john@corepathbpo.com', 'hr@corepathbpo.com']);
+
+    Notification::assertSentTo($report->user, DisciplinaryRecordFiled::class, fn (DisciplinaryRecordFiled $notification): bool => ! str_contains(
+        implode(' ', $notification->toMail($report->user)->introLines),
+        'Late three times this week.',
+    ));
+});
+
+test('HR changes who is copied on a filing; a supervisor cannot', function () {
+    Notification::fake();
+    config(['discipline.cc_emails' => ['john@corepathbpo.com', 'hr@corepathbpo.com']]);
+
+    $employee = Employee::factory()->create();
+
+    $this->actingAs(hrOfficer())
+        ->post(route('admin.staff.disciplinary-records.store', $employee), [
+            ...recordFields(),
+            'cc_emails' => [' Ops@CorepathBPO.com ', '', 'ops@corepathbpo.com'],
+        ])
+        ->assertSessionHasNoErrors();
+
+    expect(copiedOnFiling($employee->user))->toBe(['ops@corepathbpo.com']);
+
+    Notification::fake();
+    $supervisor = User::factory()->staff()->create();
+    $report = reportOf($supervisor);
+
+    // Sent anyway, as a hand-built request might: ignored, defaults used.
+    $this->actingAs($supervisor)
+        ->post(route('team.disciplinary-records.store', $report), [
+            ...recordFields(),
+            'cc_emails' => ['someone@example.com'],
+        ])
+        ->assertSessionHasNoErrors();
+
+    expect(copiedOnFiling($report->user))->toBe(['john@corepathbpo.com', 'hr@corepathbpo.com']);
+});
+
+test('the summary may be left out only when a document is attached', function () {
+    Storage::fake('local');
+
+    $employee = Employee::factory()->create();
+    $fields = [...recordFields(), 'description' => ''];
+
+    $this->actingAs(hrOfficer())
+        ->post(route('admin.staff.disciplinary-records.store', $employee), $fields)
+        ->assertSessionHasErrors('description');
+
+    expect(DisciplinaryRecord::count())->toBe(0);
+
+    $this->actingAs(hrOfficer())
+        ->post(route('admin.staff.disciplinary-records.store', $employee), [
+            ...$fields,
+            'files' => [UploadedFile::fake()->create('nte.pdf', 64, 'application/pdf')],
+        ])
+        ->assertSessionHasNoErrors();
+
+    expect(DisciplinaryRecord::sole()->description)->toBeNull();
+});
+
+test('a record already holding a document can have its summary cleared on edit', function () {
+    $employee = Employee::factory()->create();
+    $documented = DisciplinaryRecord::factory()->for($employee)->create();
+    DisciplinaryRecordAttachment::factory()->for($documented, 'record')->create();
+    $bare = DisciplinaryRecord::factory()->for($employee)->create();
+    $fields = [...recordFields(), 'description' => ''];
+
+    $this->actingAs(hrOfficer())
+        ->put(route('admin.staff.disciplinary-records.update', [$employee, $documented]), $fields)
+        ->assertSessionHasNoErrors();
+
+    $this->actingAs(hrOfficer())
+        ->put(route('admin.staff.disciplinary-records.update', [$employee, $bare]), $fields)
+        ->assertSessionHasErrors('description');
+
+    expect($documented->fresh()->description)->toBeNull()
+        ->and($bare->fresh()->description)->not->toBeNull();
+});
+
+test('the employee replies with documents, once, and their supervisor and HR are told', function () {
+    Storage::fake('local');
+    Notification::fake();
+    config(['discipline.cc_emails' => ['john@corepathbpo.com', 'hr@corepathbpo.com']]);
+
+    $supervisor = User::factory()->staff()->create();
+    $employee = reportOf($supervisor);
+    $record = DisciplinaryRecord::factory()->for($employee)->create();
+
+    $this->actingAs($employee->user)
+        ->post(route('disciplinary-records.reply', $record), [
+            'files' => [UploadedFile::fake()->create('explanation.pdf', 64, 'application/pdf')],
+        ])
+        ->assertRedirect()
+        ->assertSessionHasNoErrors();
+
+    $record->refresh();
+    $reply = $record->attachments()->sole();
+
+    expect($record->hasReplied())->toBeTrue()
+        // Answering a notice is proof of having received it.
+        ->and($record->isAcknowledged())->toBeTrue()
+        ->and($reply->is_reply)->toBeTrue();
+    Storage::disk('local')->assertExists($reply->file_path);
+
+    Notification::assertSentTo($supervisor, DisciplinaryReplyReceived::class);
+    Notification::assertSentOnDemand(DisciplinaryReplyReceived::class, function (DisciplinaryReplyReceived $notification, array $channels, object $notifiable): bool {
+        return $notifiable->routes['mail'] === 'john@corepathbpo.com'
+            && $notification->cc === ['hr@corepathbpo.com'];
+    });
+
+    // Sent is final.
+    $this->actingAs($employee->user)
+        ->post(route('disciplinary-records.reply', $record), [
+            'files' => [UploadedFile::fake()->create('second.pdf', 64, 'application/pdf')],
+        ])
+        ->assertForbidden();
+
+    // Nor can HR remove it.
+    $this->actingAs(hrOfficer())
+        ->delete(route('admin.staff.disciplinary-records.attachments.destroy', [$employee, $record, $reply]))
+        ->assertForbidden();
+
+    expect($record->attachments()->count())->toBe(1);
+});
+
+test('a reply needs a document, comes only from the employee, and is not asked of a termination', function () {
+    Storage::fake('local');
+
+    $employee = Employee::factory()->create();
+    $record = DisciplinaryRecord::factory()->for($employee)->create();
+
+    $this->actingAs($employee->user)
+        ->post(route('disciplinary-records.reply', $record), [])
+        ->assertSessionHasErrors('files');
+
+    $this->actingAs(Employee::factory()->create()->user)
+        ->post(route('disciplinary-records.reply', $record), [
+            'files' => [UploadedFile::fake()->create('explanation.pdf', 64, 'application/pdf')],
+        ])
+        ->assertForbidden();
+
+    $termination = DisciplinaryRecord::factory()->for($employee)->create(['action' => DisciplinaryAction::Termination]);
+
+    $this->actingAs($employee->user)
+        ->post(route('disciplinary-records.reply', $termination), [
+            'files' => [UploadedFile::fake()->create('explanation.pdf', 64, 'application/pdf')],
+        ])
+        ->assertForbidden();
+
+    expect(DisciplinaryRecordAttachment::count())->toBe(0);
+});
+
+test('PDFs and images preview in place; other files and other people do not', function () {
+    Storage::fake('local');
+
+    $employee = Employee::factory()->create();
+    $record = DisciplinaryRecord::factory()->for($employee)->create();
+    $pdf = DisciplinaryRecordAttachment::factory()->for($record, 'record')->create(['mime_type' => 'application/pdf']);
+    $word = DisciplinaryRecordAttachment::factory()->for($record, 'record')->create([
+        'mime_type' => 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    ]);
+    Storage::disk('local')->put($pdf->file_path, '%PDF-1.4');
+    Storage::disk('local')->put($word->file_path, 'docx');
+
+    $this->actingAs($employee->user)
+        ->get(route('disciplinary-records.attachments.preview', [$record, $pdf]))
+        ->assertOk()
+        ->assertHeader('Content-Type', 'application/pdf')
+        ->assertHeader('X-Content-Type-Options', 'nosniff');
+
+    // A browser cannot render a Word file, and an arbitrary upload is never
+    // served inline from the app's origin.
+    $this->actingAs($employee->user)
+        ->get(route('disciplinary-records.attachments.preview', [$record, $word]))
+        ->assertNotFound();
+
+    $this->actingAs(Employee::factory()->create()->user)
+        ->get(route('disciplinary-records.attachments.preview', [$record, $pdf]))
+        ->assertForbidden();
+});
+
+test('HR concludes on a reply once, and the employee is told', function () {
+    Notification::fake();
+
+    $hr = hrOfficer();
+    $employee = Employee::factory()->create();
+    $record = DisciplinaryRecord::factory()->for($employee)->create(['replied_at' => now()]);
+
+    $this->actingAs($hr)
+        ->post(route('admin.staff.disciplinary-records.review', [$employee, $record]), [
+            'outcome' => ReplyOutcome::Accepted->value,
+            'note' => 'Traffic incident confirmed by the barangay certificate.',
+        ])
+        ->assertRedirect()
+        ->assertSessionHasNoErrors();
+
+    $record->refresh();
+
+    expect($record->review_outcome)->toBe(ReplyOutcome::Accepted)
+        ->and($record->reviewed_by)->toBe($hr->id)
+        ->and($record->isReviewed())->toBeTrue();
+
+    Notification::assertSentTo($employee->user, DisciplinaryReplyReviewed::class);
+
+    // Final once given.
+    $this->actingAs($hr)
+        ->post(route('admin.staff.disciplinary-records.review', [$employee, $record]), [
+            'outcome' => ReplyOutcome::Upheld->value,
+        ])
+        ->assertForbidden();
+
+    expect($record->fresh()->review_outcome)->toBe(ReplyOutcome::Accepted);
+});
+
+test('only HR reviews, and only once the employee has replied', function () {
+    $supervisor = User::factory()->staff()->create();
+    $employee = reportOf($supervisor);
+    $awaiting = DisciplinaryRecord::factory()->for($employee)->create();
+    $replied = DisciplinaryRecord::factory()->for($employee)->create(['replied_at' => now()]);
+
+    $this->actingAs(hrOfficer())
+        ->post(route('admin.staff.disciplinary-records.review', [$employee, $awaiting]), [
+            'outcome' => ReplyOutcome::Upheld->value,
+        ])
+        ->assertForbidden();
+
+    // The supervisor reads the reply but does not decide on it.
+    $this->actingAs($supervisor)
+        ->post(route('team.disciplinary-records.review', [$employee, $replied]), [
+            'outcome' => ReplyOutcome::Upheld->value,
+        ])
+        ->assertForbidden();
+
+    expect($replied->fresh()->isReviewed())->toBeFalse();
 });

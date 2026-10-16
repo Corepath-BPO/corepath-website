@@ -14,7 +14,29 @@ class StoreDisciplinaryRecordRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return $this->user()?->can('create', DisciplinaryRecord::class) === true;
+        // HR against anyone, a supervisor against their own reports. Editing
+        // is checked again against the record itself in the controller.
+        return $this->user()?->can('fileAgainst', [DisciplinaryRecord::class, $this->route('employee')]) === true;
+    }
+
+    /**
+     * Blank CC rows from the form are dropped and duplicates folded, so the
+     * list validated is the list that gets copied.
+     */
+    protected function prepareForValidation(): void
+    {
+        if (! $this->has('cc_emails')) {
+            return;
+        }
+
+        $this->merge([
+            'cc_emails' => collect((array) $this->input('cc_emails', []))
+                ->map(fn (mixed $address): string => strtolower(trim((string) $address)))
+                ->filter()
+                ->unique()
+                ->values()
+                ->all(),
+        ]);
     }
 
     /**
@@ -35,13 +57,37 @@ class StoreDisciplinaryRecordRequest extends FormRequest
                 Rule::prohibitedIf(fn (): bool => $this->input('action') !== DisciplinaryAction::Suspension->value),
                 'nullable', 'integer', 'min:1', 'max:365',
             ],
-            'description' => ['required', 'string', 'max:5000'],
+            // A summary, needed only when nothing documents the incident:
+            // no file sent with a new record, and none already on an old one.
+            'description' => [
+                Rule::requiredIf(fn (): bool => ! $this->isDocumented()),
+                'nullable', 'string', 'max:5000',
+            ],
             'corrective_action' => ['nullable', 'string', 'max:2000'],
             'effective_on' => ['nullable', 'date'],
             // Optional scans sent with a new record; same limits as attaching later.
             'files' => ['nullable', 'array', 'max:5'],
             'files.*' => ['file', 'max:10240', 'mimes:pdf,jpg,jpeg,png,doc,docx'],
+            // Who is copied on the filing email. Only an admin's list is used;
+            // see Admin\DisciplinaryRecordController::copiedOn().
+            'cc_emails' => ['nullable', 'array', 'max:10'],
+            'cc_emails.*' => ['email', 'max:255'],
         ];
+    }
+
+    /**
+     * Whether a document backs the record: a file sent with it, or one
+     * already attached to the record being edited.
+     */
+    private function isDocumented(): bool
+    {
+        if (array_filter((array) $this->file('files', [])) !== []) {
+            return true;
+        }
+
+        $record = $this->route('record');
+
+        return $record instanceof DisciplinaryRecord && $record->attachments()->exists();
     }
 
     /**
@@ -53,9 +99,12 @@ class StoreDisciplinaryRecordRequest extends FormRequest
             'suspension_days.required' => 'Say how many days the suspension runs for.',
             'suspension_days.prohibited' => 'Only a suspension is served in days.',
             'incident_date.before_or_equal' => 'The incident date cannot be in the future.',
+            'description.required' => 'Summarise what happened, or attach the document that does.',
             'files.max' => 'Attach up to 5 files at a time.',
             'files.*.max' => 'Each file must be 10 MB or smaller.',
             'files.*.mimes' => 'Files must be PDF, JPG, PNG or Word documents.',
+            'cc_emails.max' => 'Copy at most 10 addresses.',
+            'cc_emails.*.email' => 'Each CC must be a valid email address.',
         ];
     }
 }

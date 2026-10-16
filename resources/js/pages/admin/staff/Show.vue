@@ -243,6 +243,9 @@ const props = defineProps<{
         offenses: { value: string; label: string }[];
         levels: { value: string; label: string }[];
         actions: { value: string; label: string }[];
+        cc_emails: string[];
+        expectations: Record<string, string>;
+        outcomes: { value: string; label: string }[];
     };
     leaveCredits: LeaveCredit[];
     leaveCreditTypes: { value: string; label: string }[];
