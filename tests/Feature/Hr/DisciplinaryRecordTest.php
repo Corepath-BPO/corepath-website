@@ -509,6 +509,47 @@ test('filing a record emails the employee with the default CC list, and no detai
     ));
 });
 
+test('the filing email carries the documents filed with the record', function () {
+    Notification::fake();
+    Storage::fake('local');
+
+    $supervisor = User::factory()->staff()->create();
+    $report = reportOf($supervisor);
+
+    $this->actingAs($supervisor)
+        ->post(route('team.disciplinary-records.store', $report), [
+            ...recordFields(),
+            'files' => [UploadedFile::fake()->create('signed-notice.pdf', 200, 'application/pdf')],
+        ])
+        ->assertSessionHasNoErrors();
+
+    Notification::assertSentTo($report->user, DisciplinaryRecordFiled::class, function (DisciplinaryRecordFiled $notification) use ($report): bool {
+        $attached = $notification->toMail($report->user)->rawAttachments;
+
+        return count($attached) === 1 && $attached[0]['name'] === 'signed-notice.pdf';
+    });
+});
+
+test('files past the size cap are left on the page, not attached', function () {
+    Notification::fake();
+    Storage::fake('local');
+
+    $employee = Employee::factory()->create();
+    $record = DisciplinaryRecord::factory()->for($employee)->create();
+    $record->attachFile(UploadedFile::fake()->create('small.pdf', 100, 'application/pdf'));
+    $record->attachments()->create([
+        'file_path' => 'disciplinary-records/huge.pdf',
+        'original_name' => 'huge.pdf',
+        'mime_type' => 'application/pdf',
+        'size' => DisciplinaryRecordFiled::MAX_ATTACHMENT_BYTES,
+    ]);
+
+    $mail = (new DisciplinaryRecordFiled($record))->toMail($employee->user);
+
+    expect($mail->rawAttachments)->toHaveCount(1)
+        ->and(implode(' ', $mail->outroLines))->toContain('One more file was too large to attach');
+});
+
 test('HR changes who is copied on a filing; a supervisor cannot', function () {
     Notification::fake();
     config(['discipline.cc_emails' => ['john@corepathbpo.com', 'hr@corepathbpo.com']]);
