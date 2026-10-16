@@ -50,18 +50,29 @@ class TeamDisciplinaryRecordController extends Controller
 
         return Inertia::render('disciplinary-records/Team', [
             'team' => $team,
-            'options' => [
-                'offenses' => self::options(DisciplinaryOffense::cases()),
-                'levels' => self::options(OffenseLevel::cases()),
-                'actions' => self::options(DisciplinaryAction::cases()),
-                'cc_emails' => config('discipline.cc_emails'),
-                'expectations' => DisciplinaryAction::defaultExpectations(),
-                'outcomes' => array_map(
-                    fn (ReplyOutcome $outcome): array => ['value' => $outcome->value, 'label' => $outcome->label()],
-                    ReplyOutcome::cases(),
-                ),
-            ],
+            'options' => self::formOptions(),
         ]);
+    }
+
+    /**
+     * The choices the filing and review forms offer, shared with HR's review
+     * queue.
+     *
+     * @return array<string, mixed>
+     */
+    public static function formOptions(): array
+    {
+        return [
+            'offenses' => self::options(DisciplinaryOffense::cases()),
+            'levels' => self::options(OffenseLevel::cases()),
+            'actions' => self::options(DisciplinaryAction::cases()),
+            'cc_emails' => config('discipline.cc_emails'),
+            'expectations' => DisciplinaryAction::defaultExpectations(),
+            'outcomes' => array_map(
+                fn (ReplyOutcome $outcome): array => ['value' => $outcome->value, 'label' => $outcome->label()],
+                ReplyOutcome::cases(),
+            ),
+        ];
     }
 
     /**

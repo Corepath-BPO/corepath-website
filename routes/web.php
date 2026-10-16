@@ -18,6 +18,7 @@ use App\Http\Controllers\Admin\ConsultationController;
 use App\Http\Controllers\Admin\DepartmentController;
 use App\Http\Controllers\Admin\DisciplinaryRecordAttachmentController;
 use App\Http\Controllers\Admin\DisciplinaryRecordController as AdminDisciplinaryRecordController;
+use App\Http\Controllers\Admin\DisciplinaryReviewController;
 use App\Http\Controllers\Admin\DocumentController;
 use App\Http\Controllers\Admin\DocumentTypeController;
 use App\Http\Controllers\Admin\EmployeeChangeRequestController as AdminEmployeeChangeRequestController;
@@ -638,6 +639,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::delete('staff/{employee}/disciplinary-records/{record}', [AdminDisciplinaryRecordController::class, 'destroy'])->name('staff.disciplinary-records.destroy');
             Route::post('staff/{employee}/disciplinary-records/{record}/review', [AdminDisciplinaryRecordController::class, 'review'])->name('staff.disciplinary-records.review');
             Route::post('staff/{employee}/disciplinary-records/{record}/attachments', [DisciplinaryRecordAttachmentController::class, 'store'])->name('staff.disciplinary-records.attachments.store');
+            // Replies waiting on HR, company-wide. "disciplinary-reviews" is
+            // registered in Module::Hr->routeGroups(); an unmapped admin group
+            // fails open.
+            Route::get('disciplinary-reviews', [DisciplinaryReviewController::class, 'index'])->name('disciplinary-reviews.index');
             Route::delete('staff/{employee}/disciplinary-records/{record}/attachments/{attachment}', [DisciplinaryRecordAttachmentController::class, 'destroy'])->name('staff.disciplinary-records.attachments.destroy');
 
             // A shift change is a new dated row, never an edit to the one

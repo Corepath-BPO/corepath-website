@@ -62,6 +62,16 @@ class DisciplinaryRecord extends Model
     }
 
     /**
+     * The employee has replied and HR has not yet concluded on it.
+     *
+     * @param  Builder<DisciplinaryRecord>  $query
+     */
+    public function scopeAwaitingReview(Builder $query): void
+    {
+        $query->whereNotNull('replied_at')->whereNull('reviewed_at');
+    }
+
+    /**
      * Whether the employee has confirmed they have seen it.
      */
     public function isAcknowledged(): bool

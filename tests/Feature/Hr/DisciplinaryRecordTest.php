@@ -812,3 +812,41 @@ test('a preview is served by the detected type, never what the uploader claimed'
         ->get(route('disciplinary-records.attachments.preview', [$record, $forged]))
         ->assertNotFound();
 });
+
+test('HR sees a count of replies awaiting review in the bell, and the queue lists only those', function () {
+    $hr = hrOfficer();
+    $awaiting = DisciplinaryRecord::factory()->create(['replied_at' => now()]);
+    DisciplinaryRecord::factory()->create(['replied_at' => now(), 'reviewed_at' => now()]);
+    DisciplinaryRecord::factory()->create();
+
+    $this->actingAs($hr)
+        ->get(route('admin.disciplinary-reviews.index'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('admin/disciplinary-reviews/Index')
+            ->where('hrApprovals.disciplineReviews', 1)
+            ->has('employees', 1)
+            ->where('employees.0.id', $awaiting->employee_id)
+            ->has('employees.0.records', 1)
+            ->where('employees.0.records.0.id', $awaiting->id)
+            ->where('employees.0.records.0.can_review', true),
+        );
+});
+
+test('only HR gets the review count or the queue', function () {
+    DisciplinaryRecord::factory()->create(['replied_at' => now()]);
+
+    $supervisor = User::factory()->staff()->create();
+    reportOf($supervisor);
+
+    $this->actingAs($supervisor)
+        ->get(route('team.disciplinary-records.index'))
+        ->assertInertia(fn (Assert $page) => $page->where('hrApprovals.disciplineReviews', 0));
+
+    $this->actingAs($supervisor)
+        ->get(route('admin.disciplinary-reviews.index'))
+        ->assertForbidden();
+
+    $this->actingAs(User::factory()->withModules(['inventory'])->create())
+        ->get(route('admin.disciplinary-reviews.index'))
+        ->assertForbidden();
+});

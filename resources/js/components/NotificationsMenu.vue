@@ -10,6 +10,7 @@ import {
     Inbox,
     Megaphone,
     Pin,
+    ShieldAlert,
     Trophy,
     UserPlus,
 } from 'lucide-vue-next';
@@ -30,6 +31,7 @@ import * as adminAnnouncements from '@/routes/admin/announcements';
 import * as adminApplications from '@/routes/admin/applications';
 import * as adminAttendanceRequests from '@/routes/admin/attendance-requests';
 import * as adminChangeRequests from '@/routes/admin/change-requests';
+import * as adminDisciplinaryReviews from '@/routes/admin/disciplinary-reviews';
 import * as adminLeaveMonetizations from '@/routes/admin/leave-monetizations';
 import * as adminLeaveRequests from '@/routes/admin/leave-requests';
 import * as adminRequests from '@/routes/admin/requests';
@@ -100,6 +102,7 @@ const approvals = computed(
             changeRequests: 0,
             monetizations: 0,
             attendanceRequests: 0,
+            disciplineReviews: 0,
         },
 );
 
@@ -121,8 +124,13 @@ const pendingDeclaration = computed<boolean>(
 
 /** Only the queues with something waiting, so the bell never lists empty work. */
 const approvalItems = computed<ApprovalItem[]>(() => {
-    const { leaves, changeRequests, monetizations, attendanceRequests } =
-        approvals.value;
+    const {
+        leaves,
+        changeRequests,
+        monetizations,
+        attendanceRequests,
+        disciplineReviews,
+    } = approvals.value;
     const items: ApprovalItem[] = [];
 
     // The user's own obligations come first: nobody else can clear these for
@@ -180,6 +188,16 @@ const approvalItems = computed<ApprovalItem[]>(() => {
             icon: Banknote,
             message: `You have ${monetizations} leave cash-out ${monetizations === 1 ? 'request' : 'requests'} awaiting your approval.`,
             href: adminLeaveMonetizations.index().url,
+        });
+    }
+
+    // A count only, never a name: the bell is read over someone's shoulder.
+    if (disciplineReviews > 0) {
+        items.push({
+            key: 'discipline-reviews',
+            icon: ShieldAlert,
+            message: `${disciplineReviews} disciplinary ${disciplineReviews === 1 ? 'reply' : 'replies'} awaiting your review.`,
+            href: adminDisciplinaryReviews.index().url,
         });
     }
 

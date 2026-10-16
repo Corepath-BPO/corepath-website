@@ -11,6 +11,7 @@ use App\Enums\Module;
 use App\Models\AssetRequest;
 use App\Models\AttendanceChangeRequest;
 use App\Models\CashAdvance;
+use App\Models\DisciplinaryRecord;
 use App\Models\EmployeeChangeRequest;
 use App\Models\JobApplication;
 use App\Models\LeaveMonetization;
@@ -332,14 +333,17 @@ class HandleInertiaRequests extends Middleware
      * Queues awaiting an HR admin's decision, surfaced in the header bell so they
      * are visible away from the HR dashboard. Zeroed for everyone else.
      *
-     * @return array{leaves: int, changeRequests: int, monetizations: int, attendanceRequests: int}
+     * Discipline is a bare count here, never a name: the bell is read over
+     * someone's shoulder, and the list it links to is behind the HR module.
+     *
+     * @return array{leaves: int, changeRequests: int, monetizations: int, attendanceRequests: int, disciplineReviews: int}
      */
     private function hrApprovals(Request $request): array
     {
         $user = $request->user();
 
         if ($user === null || ! $user->canAccessModule(Module::Hr)) {
-            return ['leaves' => 0, 'changeRequests' => 0, 'monetizations' => 0, 'attendanceRequests' => 0];
+            return ['leaves' => 0, 'changeRequests' => 0, 'monetizations' => 0, 'attendanceRequests' => 0, 'disciplineReviews' => 0];
         }
 
         return [
@@ -347,6 +351,7 @@ class HandleInertiaRequests extends Middleware
             'changeRequests' => EmployeeChangeRequest::query()->pending()->count(),
             'monetizations' => LeaveMonetization::where('status', LeaveStatus::Pending->value)->count(),
             'attendanceRequests' => AttendanceChangeRequest::query()->pending()->count(),
+            'disciplineReviews' => DisciplinaryRecord::query()->awaitingReview()->count(),
         ];
     }
 
