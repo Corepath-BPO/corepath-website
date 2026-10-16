@@ -736,3 +736,38 @@ test('only HR reviews, and only once the employee has replied', function () {
 
     expect($replied->fresh()->isReviewed())->toBeFalse();
 });
+
+test('a preview is served by the detected type, never what the uploader claimed', function () {
+    Storage::fake('local');
+
+    $hr = hrOfficer();
+    $employee = Employee::factory()->create();
+    $record = DisciplinaryRecord::factory()->for($employee)->create();
+
+    // The stored type is the one detected from the bytes.
+    $this->actingAs($hr)
+        ->post(route('admin.staff.disciplinary-records.attachments.store', [$employee, $record]), [
+            'file' => UploadedFile::fake()->image('scan.png'),
+        ])
+        ->assertSessionHasNoErrors();
+
+    $upload = DisciplinaryRecordAttachment::sole();
+
+    expect($upload->mime_type)->toBe('image/png');
+
+    $this->actingAs($hr)
+        ->get(route('disciplinary-records.attachments.preview', [$record, $upload]))
+        ->assertOk()
+        ->assertHeader('Content-Type', 'image/png')
+        ->assertHeader('Content-Security-Policy', 'sandbox');
+
+    // A stored type that only starts like an image is not an image.
+    $forged = DisciplinaryRecordAttachment::factory()->for($record, 'record')->create([
+        'mime_type' => 'image/svg+xml; charset=utf-8',
+    ]);
+    Storage::disk('local')->put($forged->file_path, '<svg onload="alert(1)"/>');
+
+    $this->actingAs($hr)
+        ->get(route('disciplinary-records.attachments.preview', [$record, $forged]))
+        ->assertNotFound();
+});

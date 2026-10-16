@@ -123,7 +123,9 @@ class DisciplinaryRecord extends Model
             'title' => $title,
             'file_path' => $file->store('disciplinary-records', 'local'),
             'original_name' => $file->getClientOriginalName(),
-            'mime_type' => $file->getClientMimeType(),
+            // Detected from the bytes, not what the uploader's browser
+            // claimed: the preview route decides what renders inline from it.
+            'mime_type' => $file->getMimeType(),
             'size' => $file->getSize(),
         ]);
     }

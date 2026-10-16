@@ -148,15 +148,24 @@ class DisciplinaryRecordController extends Controller
         $this->authorize('view', $record);
 
         abort_unless($attachment->disciplinary_record_id === $record->id, 404);
-        abort_if($attachment->previewKind() === 'none', 404);
+
+        $contentType = $attachment->previewContentType();
+
+        abort_if($contentType === null, 404);
         abort_unless(Storage::disk('local')->exists($attachment->file_path), 404);
 
         return Storage::disk('local')->response(
             $attachment->file_path,
             $attachment->original_name,
             [
-                'Content-Type' => $attachment->mime_type,
+                'Content-Type' => $contentType,
                 'X-Content-Type-Options' => 'nosniff',
+                // Belt and braces for images: no script, no same-origin access
+                // even if one were opened directly. Not for PDFs -- Chrome
+                // refuses to render a PDF served into a sandbox.
+                ...$attachment->previewKind() === 'image'
+                    ? ['Content-Security-Policy' => 'sandbox']
+                    : [],
             ],
         );
     }
