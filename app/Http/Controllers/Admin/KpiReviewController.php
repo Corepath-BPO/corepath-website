@@ -190,7 +190,8 @@ class KpiReviewController extends Controller
         $this->authorize('delete', $review);
 
         // Scores cascade with the review; their uploaded reports would not.
-        $reports = $review->scores()->whereNotNull('external_report_path')->pluck('external_report_path');
+        $reports = $review->scores()->whereNotNull('external_report_path')->pluck('external_report_path')
+            ->when($review->hasExternalReport(), fn ($paths) => $paths->push($review->external_report_path));
 
         $review->delete();
 

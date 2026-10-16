@@ -27,6 +27,9 @@ use Illuminate\Support\Carbon;
     'overall_score',
     'overall_remarks',
     'self_remarks',
+    'external_score',
+    'external_report_path',
+    'external_report_name',
     'scored_by',
 ])]
 class KpiReview extends Model
@@ -47,6 +50,8 @@ class KpiReview extends Model
             'status' => KpiReviewStatus::class,
             // String, not float: a result that rounds is a result that argues.
             'overall_score' => 'decimal:2',
+            // Whatever scale the external app uses, so no unit is assumed.
+            'external_score' => 'decimal:2',
             'self_assessed_at' => 'datetime',
             'released_at' => 'datetime',
             'acknowledged_at' => 'datetime',
@@ -86,6 +91,15 @@ class KpiReview extends Model
     public function isSelfAssessed(): bool
     {
         return $this->self_assessed_at !== null;
+    }
+
+    /**
+     * Whether the employee submitted an external app's report for the month
+     * rather than rating each KPI.
+     */
+    public function hasExternalReport(): bool
+    {
+        return $this->external_report_path !== null;
     }
 
     public function isAcknowledged(): bool

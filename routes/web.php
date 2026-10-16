@@ -354,6 +354,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::post('my/kpi-reviews/{review}/acknowledge', [KpiReviewController::class, 'acknowledge'])->name('kpi-reviews.acknowledge');
         // An external app's report behind a KPI score, read by the employee
         // and by HR through the same door.
+        Route::get('my/kpi-reviews/{review}/report', [KpiReviewController::class, 'report'])->name('kpi-reviews.report');
         Route::get('my/kpi-reviews/{review}/scores/{score}/report', [KpiReviewController::class, 'externalReport'])->name('kpi-reviews.external-report');
 
         // A staff member's own semi-annual appraisals. Same rule as the

@@ -3,8 +3,6 @@ import { Head, router, useForm } from '@inertiajs/vue3';
 import { Check, Target } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 import InputError from '@/components/InputError.vue';
-import KpiRatingSelect from '@/components/kpis/KpiRatingSelect.vue';
-import type { RatingOption } from '@/components/kpis/KpiRatingSelect.vue';
 import PageHeader from '@/components/PageHeader.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -19,7 +17,6 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
 import { dashboard } from '@/routes';
 import * as kpiReviews from '@/routes/kpi-reviews';
 
@@ -50,6 +47,9 @@ type Review = {
     is_self_assessed: boolean;
     self_assessed_at: string | null;
     self_remarks: string | null;
+    external_score: number | null;
+    external_report_name: string | null;
+    external_report_url: string | null;
     is_acknowledged: boolean;
     acknowledged_at: string | null;
     released_at: string | null;
@@ -64,7 +64,6 @@ const props = defineProps<{
     reviews: Review[];
     awaitingSelfAssessment: number;
     awaitingAcknowledgement: number;
-    ratingOptions: RatingOption[];
 }>();
 
 defineOptions({
@@ -77,18 +76,9 @@ const dialogOpen = ref(false);
 const reading = ref<Review | null>(null);
 
 const form = useForm<{
-    self_remarks: string;
-    scores: {
-        id: number;
-        self_rating: number | null;
-        self_remarks: string;
-        external_score: string;
-        external_report: File | null;
-    }[];
-}>({ self_remarks: '', scores: [] });
-
-/** Which rows the employee has switched to an external app's score. */
-const scoredExternally = ref<Record<number, boolean>>({});
+    external_score: string;
+    external_report: File | null;
+}>({ external_score: '', external_report: null });
 
 /** A draft nobody has submitted yet is the only editable state. */
 const isSelfAssessing = computed(
@@ -100,48 +90,19 @@ const isSelfAssessing = computed(
 
 const open = (review: Review) => {
     reading.value = review;
+    form.reset();
     form.clearErrors();
-    form.self_remarks = review.self_remarks ?? '';
-    form.scores = review.scores.map((score) => ({
-        id: score.id,
-        self_rating: score.self_rating,
-        self_remarks: score.self_remarks ?? '',
-        external_score: '',
-        external_report: null,
-    }));
-    scoredExternally.value = {};
     dialogOpen.value = true;
 };
 
-const unrated = computed(
-    () =>
-        form.scores.filter(
-            (score) =>
-                score.self_rating === null && score.external_score === '',
-        ).length,
-);
-
-/**
- * Switch a row between rating it here and an external app's score. Only one
- * is sent, so switching clears the other.
- */
-const setExternal = (index: number, external: boolean) => {
-    const row = form.scores[index];
-
-    scoredExternally.value[row.id] = external;
-
-    if (external) {
-        row.self_rating = null;
-    } else {
-        row.external_score = '';
-        row.external_report = null;
-    }
-};
-
-const pickReport = (index: number, event: Event) => {
-    form.scores[index].external_report =
+const pickReport = (event: Event) => {
+    form.external_report =
         (event.target as HTMLInputElement).files?.[0] ?? null;
 };
+
+const isComplete = computed(
+    () => form.external_report !== null && form.external_score !== '',
+);
 
 const submitSelfAssessment = () => {
     if (reading.value === null) {
@@ -198,7 +159,7 @@ const statusTone = (tone: string) => {
     <div class="flex flex-1 flex-col gap-6 p-4">
         <PageHeader
             title="My KPI Reviews"
-            description="How you are measured each month, and how the month went. You rate yourself first; HR's ratings appear once the review is released."
+            description="How you are measured each month, and how the month went. You submit your report and final score first; HR's ratings appear once the review is released."
         />
 
         <Card v-if="owed > 0" class="gap-0 border-amber-500/40 p-5">
@@ -208,7 +169,7 @@ const statusTone = (tone: string) => {
             </p>
             <p class="mt-1 text-xs text-muted-foreground">
                 <template v-if="awaitingSelfAssessment > 0">
-                    {{ awaitingSelfAssessment }} awaiting your self-assessment.
+                    {{ awaitingSelfAssessment }} awaiting your report.
                 </template>
                 <template v-if="awaitingAcknowledgement > 0">
                     {{ awaitingAcknowledgement }} awaiting your acknowledgement.
@@ -258,7 +219,7 @@ const statusTone = (tone: string) => {
                                     variant="secondary"
                                     class="bg-primary/10 text-primary"
                                 >
-                                    Rate yourself
+                                    Submit your report
                                 </Badge>
                                 <Badge
                                     v-else-if="
@@ -304,12 +265,13 @@ const statusTone = (tone: string) => {
                     <DialogTitle>{{ reading.period_label }}</DialogTitle>
                     <DialogDescription>
                         <template v-if="isSelfAssessing">
-                            Rate each KPI. This is submitted once and cannot be
-                            changed afterwards.
+                            Upload the report covering all your KPIs and enter
+                            its final score. This is submitted once and cannot
+                            be changed afterwards.
                         </template>
                         <template v-else-if="reading.status === 'draft'">
-                            Your self-assessment is in. HR's ratings appear when
-                            the review is released.
+                            Your report is in. HR's ratings appear when the
+                            review is released.
                         </template>
                         <template v-else>
                             Your review for {{ reading.period_label }}.
@@ -319,9 +281,61 @@ const statusTone = (tone: string) => {
 
                 <div class="grid gap-5">
                     <div
-                        v-for="(score, index) in reading.scores"
+                        v-if="isSelfAssessing"
+                        class="grid gap-4 sm:grid-cols-2"
+                    >
+                        <div class="grid gap-2">
+                            <Label for="external-report">Report (PDF)</Label>
+                            <Input
+                                id="external-report"
+                                type="file"
+                                accept="application/pdf,.pdf"
+                                @change="pickReport"
+                            />
+                            <InputError
+                                :message="form.errors.external_report"
+                            />
+                        </div>
+                        <div class="grid gap-2">
+                            <Label for="external-score">Final score</Label>
+                            <Input
+                                id="external-score"
+                                v-model="form.external_score"
+                                type="number"
+                                step="0.01"
+                                min="0"
+                                placeholder="e.g. 96.4"
+                            />
+                            <InputError :message="form.errors.external_score" />
+                        </div>
+                    </div>
+
+                    <div
+                        v-else-if="reading.external_score !== null"
+                        class="flex items-end justify-between gap-3 rounded-lg border p-4"
+                    >
+                        <div>
+                            <p class="text-xs text-muted-foreground">
+                                Your final score
+                            </p>
+                            <p class="text-2xl font-bold tabular-nums">
+                                {{ reading.external_score }}
+                            </p>
+                        </div>
+                        <a
+                            v-if="reading.external_report_url"
+                            :href="reading.external_report_url"
+                            target="_blank"
+                            rel="noopener"
+                            class="truncate text-sm underline underline-offset-2"
+                            >{{ reading.external_report_name }}</a
+                        >
+                    </div>
+
+                    <div
+                        v-for="score in reading.scores"
                         :key="score.id"
-                        class="grid gap-2 border-b pb-4 last:border-b-0 last:pb-0"
+                        class="grid gap-1 border-b pb-4 last:border-b-0 last:pb-0"
                     >
                         <div
                             class="flex flex-wrap items-start justify-between gap-2"
@@ -342,167 +356,65 @@ const statusTone = (tone: string) => {
                             </Badge>
                         </div>
 
-                        <template v-if="isSelfAssessing">
-                            <div class="flex gap-1">
-                                <Button
-                                    type="button"
-                                    size="sm"
-                                    :variant="
-                                        scoredExternally[score.id]
-                                            ? 'ghost'
-                                            : 'secondary'
-                                    "
-                                    @click="setExternal(index, false)"
+                        <!-- Submitted per KPI, before reports covered the whole month. -->
+                        <p
+                            v-if="score.external_score !== null"
+                            class="text-xs text-muted-foreground"
+                        >
+                            External score
+                            <span class="font-semibold text-foreground">
+                                {{ score.external_score }}
+                            </span>
+                            <template v-if="score.external_report_url">
+                                ·
+                                <a
+                                    :href="score.external_report_url"
+                                    target="_blank"
+                                    rel="noopener"
+                                    class="underline underline-offset-2"
+                                    >{{ score.external_report_name }}</a
                                 >
-                                    Rate it here
-                                </Button>
-                                <Button
-                                    type="button"
-                                    size="sm"
-                                    :variant="
-                                        scoredExternally[score.id]
-                                            ? 'secondary'
-                                            : 'ghost'
-                                    "
-                                    @click="setExternal(index, true)"
-                                >
-                                    External app score
-                                </Button>
-                            </div>
-
-                            <template v-if="scoredExternally[score.id]">
-                                <div class="grid gap-3 sm:grid-cols-2">
-                                    <div class="grid gap-2">
-                                        <Label
-                                            :for="`external-report-${score.id}`"
-                                        >
-                                            Report (PDF)
-                                        </Label>
-                                        <Input
-                                            :id="`external-report-${score.id}`"
-                                            type="file"
-                                            accept="application/pdf,.pdf"
-                                            @change="pickReport(index, $event)"
-                                        />
-                                        <InputError
-                                            :message="
-                                                form.errors[
-                                                    `scores.${index}.external_report`
-                                                ]
-                                            "
-                                        />
-                                    </div>
-                                    <div class="grid gap-2">
-                                        <Label
-                                            :for="`external-score-${score.id}`"
-                                        >
-                                            Score in the report
-                                        </Label>
-                                        <Input
-                                            :id="`external-score-${score.id}`"
-                                            v-model="
-                                                form.scores[index]
-                                                    .external_score
-                                            "
-                                            type="number"
-                                            step="0.01"
-                                            min="0"
-                                            placeholder="e.g. 96.4"
-                                        />
-                                        <InputError
-                                            :message="
-                                                form.errors[
-                                                    `scores.${index}.external_score`
-                                                ]
-                                            "
-                                        />
-                                    </div>
-                                </div>
                             </template>
-
-                            <template v-else>
-                                <Label :for="`self-rating-${score.id}`">
-                                    Your rating
-                                </Label>
-                                <KpiRatingSelect
-                                    :id="`self-rating-${score.id}`"
-                                    v-model="form.scores[index].self_rating"
-                                    :options="ratingOptions"
-                                />
+                        </p>
+                        <p
+                            v-if="
+                                score.self_rating !== null ||
+                                (score.rating !== null &&
+                                    score.rating !== undefined)
+                            "
+                            class="text-xs text-muted-foreground"
+                        >
+                            <template v-if="score.self_rating !== null">
+                                You rated {{ score.self_rating }}
                             </template>
-                            <InputError
-                                :message="
-                                    form.errors[`scores.${index}.self_rating`]
+                            <template
+                                v-if="
+                                    score.rating !== null &&
+                                    score.rating !== undefined
                                 "
-                            />
-                            <Textarea
-                                v-model="form.scores[index].self_remarks"
-                                rows="2"
-                                placeholder="Anything you want noted (optional)"
-                            />
-                        </template>
-
-                        <template v-else>
-                            <p
-                                v-if="score.external_score !== null"
-                                class="text-xs text-muted-foreground"
                             >
-                                External score
-                                <span class="font-semibold text-foreground">
-                                    {{ score.external_score }}
-                                </span>
-                                <template v-if="score.external_report_url">
+                                <template v-if="score.self_rating !== null">
                                     ·
-                                    <a
-                                        :href="score.external_report_url"
-                                        target="_blank"
-                                        rel="noopener"
-                                        class="underline underline-offset-2"
-                                        >{{ score.external_report_name }}</a
-                                    >
                                 </template>
-                            </p>
-                            <p class="text-xs text-muted-foreground">
-                                You rated
-                                {{ score.self_rating ?? '—' }}
-                                <template
-                                    v-if="
-                                        score.rating !== null &&
-                                        score.rating !== undefined
-                                    "
-                                >
-                                    · HR rated
-                                    <span class="font-semibold text-foreground">
-                                        {{ score.rating }}
-                                    </span>
-                                </template>
-                            </p>
-                            <p
-                                v-if="score.self_remarks"
-                                class="text-sm text-muted-foreground"
-                            >
-                                “{{ score.self_remarks }}”
-                            </p>
-                            <p v-if="score.remarks" class="text-sm">
-                                {{ score.remarks }}
-                            </p>
-                        </template>
-                    </div>
-
-                    <div v-if="isSelfAssessing" class="grid gap-1.5">
-                        <Label for="self_remarks">
-                            Anything else about the month?
-                        </Label>
-                        <Textarea
-                            id="self_remarks"
-                            v-model="form.self_remarks"
-                            rows="3"
-                        />
-                        <InputError :message="form.errors.self_remarks" />
+                                HR rated
+                                <span class="font-semibold text-foreground">
+                                    {{ score.rating }}
+                                </span>
+                            </template>
+                        </p>
+                        <p
+                            v-if="score.self_remarks"
+                            class="text-sm text-muted-foreground"
+                        >
+                            “{{ score.self_remarks }}”
+                        </p>
+                        <p v-if="score.remarks" class="text-sm">
+                            {{ score.remarks }}
+                        </p>
                     </div>
 
                     <div
-                        v-else-if="reading.overall_remarks"
+                        v-if="reading.overall_remarks"
                         class="rounded-lg bg-muted/50 p-4"
                     >
                         <p
@@ -538,9 +450,8 @@ const statusTone = (tone: string) => {
 
                 <DialogFooter class="gap-2 sm:justify-between">
                     <p class="text-xs text-muted-foreground">
-                        <template v-if="isSelfAssessing && unrated > 0">
-                            {{ unrated }}
-                            {{ unrated === 1 ? 'KPI' : 'KPIs' }} still to rate.
+                        <template v-if="isSelfAssessing && !isComplete">
+                            Add the report and its final score.
                         </template>
                         <template v-else-if="reading.is_acknowledged">
                             Acknowledged {{ reading.acknowledged_at }}.
@@ -556,7 +467,7 @@ const statusTone = (tone: string) => {
                     <Button
                         v-if="isSelfAssessing"
                         type="button"
-                        :disabled="form.processing || unrated > 0"
+                        :disabled="form.processing || !isComplete"
                         @click="submitSelfAssessment"
                     >
                         {{ form.processing ? 'Submitting…' : 'Submit' }}

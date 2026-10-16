@@ -214,94 +214,67 @@ it('shows the employee everything once released', function (): void {
 
 // --- Self-assessment -------------------------------------------------------
 
-it('lets the employee rate themselves once', function (): void {
+/**
+ * @return array{external_score: string, external_report: UploadedFile}
+ */
+function monthReport(string $score = '96.4'): array
+{
+    return [
+        'external_score' => $score,
+        'external_report' => UploadedFile::fake()->create('kpi-october.pdf', 120, 'application/pdf'),
+    ];
+}
+
+it('lets the employee submit the month as one report and its final score, once', function (): void {
+    Storage::fake('local');
+
     [$employee] = employeeWithKpis();
     $review = openReview($employee);
 
-    $payload = [
-        'self_remarks' => 'A steady month.',
-        'scores' => $review->scores->map(fn (KpiScore $score): array => [
-            'id' => $score->id,
-            'self_rating' => 4,
-            'self_remarks' => 'Met the target.',
-        ])->all(),
-    ];
-
     $this->actingAs($employee->user)
-        ->put(route('kpi-reviews.self-assessment', $review), $payload)
+        ->put(route('kpi-reviews.self-assessment', $review), monthReport())
+        ->assertSessionHasNoErrors()
         ->assertRedirect();
 
     $review->refresh();
     $submittedAt = $review->self_assessed_at;
 
     expect($submittedAt)->not->toBeNull()
-        ->and($review->self_remarks)->toBe('A steady month.')
-        ->and($review->scores->first()->self_rating)->toBe(4);
+        ->and((float) $review->external_score)->toBe(96.4)
+        ->and($review->external_report_name)->toBe('kpi-october.pdf')
+        ->and($review->scores->pluck('self_rating')->filter()->all())->toBe([]);
 
-    // A stale tab reaching the route again must not overwrite the opinion HR
-    // has already read and scored beside.
+    Storage::disk('local')->assertExists($review->external_report_path);
+
+    // A stale tab reaching the route again must not replace what HR has
+    // already read and scored beside.
     $this->travel(1)->hours();
 
     $this->actingAs($employee->user)
-        ->put(route('kpi-reviews.self-assessment', $review), $payload)
+        ->put(route('kpi-reviews.self-assessment', $review), monthReport('10'))
         ->assertForbidden();
 
-    expect($review->fresh()->self_assessed_at->equalTo($submittedAt))->toBeTrue();
+    expect($review->fresh()->self_assessed_at->equalTo($submittedAt))->toBeTrue()
+        ->and((float) $review->fresh()->external_score)->toBe(96.4);
 });
 
-it('requires every KPI to be rated in a self-assessment', function (): void {
-    [$employee] = employeeWithKpis();
-    $review = openReview($employee);
-
-    $this->actingAs($employee->user)
-        ->put(route('kpi-reviews.self-assessment', $review), [
-            'scores' => [['id' => $review->scores->first()->id, 'self_rating' => null]],
-        ])
-        ->assertSessionHasErrors('scores.0.self_rating');
-});
-
-it('never lets HR self-assess on the employee behalf', function (): void {
-    [$employee] = employeeWithKpis();
-    $review = openReview($employee);
-
-    $this->actingAs(reviewOfficer())
-        ->put(route('kpi-reviews.self-assessment', $review), [
-            'scores' => [['id' => $review->scores->first()->id, 'self_rating' => 5]],
-        ])
-        ->assertForbidden();
-});
-
-it('accepts an external app score with its PDF in place of a self rating', function (): void {
+it('serves the month report to the employee and HR only', function (): void {
     Storage::fake('local');
 
     [$employee] = employeeWithKpis();
     $review = openReview($employee);
-    $external = $review->scores->first();
-    $rated = $review->scores->slice(1)->all();
 
     $this->actingAs($employee->user)
-        ->put(route('kpi-reviews.self-assessment', $review), [
-            'scores' => [
-                [
-                    'id' => $external->id,
-                    'external_score' => '96.4',
-                    'external_report' => UploadedFile::fake()->create('sla-october.pdf', 120, 'application/pdf'),
-                ],
-                ...array_map(fn (KpiScore $score): array => ['id' => $score->id, 'self_rating' => 4], $rated),
-            ],
-        ])
-        ->assertSessionHasNoErrors()
-        ->assertRedirect();
+        ->put(route('kpi-reviews.self-assessment', $review), monthReport());
 
-    $external->refresh();
+    $reportUrl = route('kpi-reviews.report', $review);
 
-    expect($external->self_rating)->toBeNull()
-        ->and((float) $external->external_score)->toBe(96.4)
-        ->and($external->external_report_name)->toBe('sla-october.pdf');
-
-    Storage::disk('local')->assertExists($external->external_report_path);
-
-    $reportUrl = route('kpi-reviews.external-report', [$review, $external]);
+    $this->actingAs($employee->user)
+        ->get(route('kpi-reviews.index'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('reviews.0.external_score', 96.4)
+            ->where('reviews.0.external_report_url', $reportUrl),
+        );
 
     $this->actingAs($employee->user)->get($reportUrl)->assertOk()
         ->assertHeader('X-Content-Type-Options', 'nosniff');
@@ -309,30 +282,53 @@ it('accepts an external app score with its PDF in place of a self rating', funct
     $this->actingAs(User::factory()->create())->get($reportUrl)->assertForbidden();
 });
 
-it('requires an external score and its PDF report together', function (): void {
+it('requires both the PDF report and the final score', function (): void {
     Storage::fake('local');
 
     [$employee] = employeeWithKpis();
     $review = openReview($employee);
-    $scoreId = $review->scores->first()->id;
+
+    $this->actingAs($employee->user)
+        ->put(route('kpi-reviews.self-assessment', $review), ['external_score' => '96.4'])
+        ->assertSessionHasErrors('external_report');
+
+    $this->actingAs($employee->user)
+        ->put(route('kpi-reviews.self-assessment', $review), ['external_report' => monthReport()['external_report']])
+        ->assertSessionHasErrors('external_score');
 
     $this->actingAs($employee->user)
         ->put(route('kpi-reviews.self-assessment', $review), [
-            'scores' => [['id' => $scoreId, 'external_score' => '96.4']],
+            'external_score' => '96.4',
+            'external_report' => UploadedFile::fake()->create('report.docx', 50, 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'),
         ])
-        ->assertSessionHasErrors('scores.0.external_report');
-
-    $this->actingAs($employee->user)
-        ->put(route('kpi-reviews.self-assessment', $review), [
-            'scores' => [[
-                'id' => $scoreId,
-                'external_score' => '96.4',
-                'external_report' => UploadedFile::fake()->create('report.docx', 50, 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'),
-            ]],
-        ])
-        ->assertSessionHasErrors('scores.0.external_report');
+        ->assertSessionHasErrors('external_report');
 
     expect($review->fresh()->isSelfAssessed())->toBeFalse();
+});
+
+it('never lets HR submit on the employee behalf', function (): void {
+    Storage::fake('local');
+
+    [$employee] = employeeWithKpis();
+    $review = openReview($employee);
+
+    $this->actingAs(reviewOfficer())
+        ->put(route('kpi-reviews.self-assessment', $review), monthReport())
+        ->assertForbidden();
+});
+
+it('still opens a per-KPI report submitted before reports covered the month', function (): void {
+    Storage::fake('local');
+
+    [$employee] = employeeWithKpis();
+    $review = openReview($employee);
+    $score = $review->scores->first();
+    $path = UploadedFile::fake()->create('old.pdf', 50, 'application/pdf')->store('kpi-reports', 'local');
+    $score->update(['external_score' => 90, 'external_report_path' => $path, 'external_report_name' => 'old.pdf']);
+
+    $this->actingAs($employee->user)
+        ->get(route('kpi-reviews.external-report', [$review, $score]))
+        ->assertOk();
 });
 
 // --- Scoring and release ---------------------------------------------------

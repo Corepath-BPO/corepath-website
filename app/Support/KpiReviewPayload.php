@@ -43,6 +43,12 @@ class KpiReviewPayload
             'is_self_assessed' => $review->isSelfAssessed(),
             'self_assessed_at' => $review->self_assessed_at?->toFormattedDateString(),
             'self_remarks' => $review->self_remarks,
+            // The employee's own entry, so never withheld from them.
+            'external_score' => $review->external_score === null ? null : (float) $review->external_score,
+            'external_report_name' => $review->external_report_name,
+            'external_report_url' => $review->hasExternalReport()
+                ? route('kpi-reviews.report', $review)
+                : null,
             'is_acknowledged' => $review->isAcknowledged(),
             'acknowledged_at' => $review->acknowledged_at?->toFormattedDateString(),
             'released_at' => $review->released_at?->toFormattedDateString(),

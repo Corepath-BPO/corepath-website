@@ -6,7 +6,6 @@ use App\Http\Requests\SubmitKpiSelfAssessmentRequest;
 use App\Models\KpiReview;
 use App\Models\KpiScore;
 use App\Support\KpiReviewPayload;
-use App\Support\KpiScoring;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -43,12 +42,12 @@ class KpiReviewController extends Controller
             'awaitingAcknowledgement' => collect($reviews)
                 ->filter(fn (array $review): bool => $review['status'] === 'released' && ! $review['is_acknowledged'])
                 ->count(),
-            'ratingOptions' => KpiScoring::ratingOptions(),
         ]);
     }
 
     /**
-     * Record the employee's own rating of the month.
+     * Record the employee's submission for the month: the external app's
+     * report and the final score it shows.
      */
     public function selfAssess(SubmitKpiSelfAssessmentRequest $request, KpiReview $review): RedirectResponse
     {
@@ -57,41 +56,50 @@ class KpiReviewController extends Controller
         // the opinion HR has already read and scored beside.
         abort_unless($review->isDraft() && ! $review->isSelfAssessed(), 403);
 
-        DB::transaction(function () use ($request, $review): void {
-            $rows = $review->scores()->get()->keyBy('id');
+        $report = $request->file('external_report');
 
-            foreach ($request->validated('scores') as $submitted) {
-                $score = $rows->get($submitted['id']);
-
-                // Rows are addressed by id, so confirm each belongs to this
-                // review before writing to it.
-                if ($score === null) {
-                    continue;
-                }
-
-                $report = $submitted['external_report'] ?? null;
-
-                $score->update([
-                    'self_rating' => $submitted['self_rating'] ?? null,
-                    'self_remarks' => $submitted['self_remarks'] ?? null,
-                    'external_score' => $report === null ? null : $submitted['external_score'],
-                    // Private disk: how somebody was measured is a personal record.
-                    'external_report_path' => $report?->store('kpi-reports', 'local'),
-                    'external_report_name' => $report?->getClientOriginalName(),
-                ]);
-            }
-
-            $review->update(['self_remarks' => $request->validated('self_remarks')]);
+        DB::transaction(function () use ($request, $review, $report): void {
+            $review->update([
+                'external_score' => $request->validated('external_score'),
+                // Private disk: how somebody was measured is a personal record.
+                'external_report_path' => $report->store('kpi-reports', 'local'),
+                'external_report_name' => $report->getClientOriginalName(),
+            ]);
             $review->markSelfAssessed();
         });
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => __('Self-assessment submitted.')]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Report submitted.')]);
 
         return back();
     }
 
     /**
-     * The external app's report behind a KPI score.
+     * The external app's report behind the month's total score.
+     *
+     * Same door rules as the per-KPI reports below: the review policy decides
+     * who reads it, and it is a PDF, so it is safe to open in place.
+     */
+    public function report(KpiReview $review): StreamedResponse
+    {
+        $this->authorize('view', $review);
+
+        abort_unless($review->hasExternalReport(), SymfonyResponse::HTTP_NOT_FOUND);
+        abort_unless(Storage::disk('local')->exists($review->external_report_path), SymfonyResponse::HTTP_NOT_FOUND);
+
+        return Storage::disk('local')->response(
+            $review->external_report_path,
+            $review->external_report_name,
+            [
+                'Content-Type' => 'application/pdf',
+                'X-Content-Type-Options' => 'nosniff',
+            ],
+        );
+    }
+
+    /**
+     * The external app's report behind a single KPI's score -- how reports
+     * were submitted before they covered the whole month. Kept so those
+     * still open.
      *
      * The one door for these files, used by HR's scoring page as well as the
      * employee's own, so the review policy is the single idea of who may read

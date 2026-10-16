@@ -42,6 +42,9 @@ const props = defineProps<{
         is_self_assessed: boolean;
         self_assessed_at: string | null;
         self_remarks: string | null;
+        external_score: number | null;
+        external_report_name: string | null;
+        external_report_url: string | null;
         is_acknowledged: boolean;
         acknowledged_at: string | null;
         released_at: string | null;
@@ -247,7 +250,7 @@ const statusTone = (tone: string) => {
             class="gap-0 border-amber-500/40 p-5"
         >
             <p class="text-sm">
-                {{ employee.name }} has not submitted a self-assessment.
+                {{ employee.name }} has not submitted their report yet.
             </p>
             <p class="mt-1 text-xs text-muted-foreground">
                 You can score and release without it — a review is not held up
@@ -267,6 +270,33 @@ const statusTone = (tone: string) => {
             <p class="mt-2 text-xs text-muted-foreground">
                 Submitted {{ review.self_assessed_at }}
             </p>
+        </Card>
+
+        <Card
+            v-if="review.external_score !== null"
+            class="flex-row flex-wrap items-end justify-between gap-3 p-5"
+        >
+            <div>
+                <h2
+                    class="text-xs font-bold tracking-wider text-muted-foreground uppercase"
+                >
+                    Their final score
+                </h2>
+                <p class="mt-2 text-2xl font-bold tabular-nums">
+                    {{ review.external_score }}
+                </p>
+                <p class="mt-1 text-xs text-muted-foreground">
+                    Submitted {{ review.self_assessed_at }}
+                </p>
+            </div>
+            <a
+                v-if="review.external_report_url"
+                :href="review.external_report_url"
+                target="_blank"
+                rel="noopener"
+                class="truncate text-sm underline underline-offset-2"
+                >{{ review.external_report_name }}</a
+            >
         </Card>
 
         <Card class="gap-0 p-5">
