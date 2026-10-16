@@ -282,9 +282,9 @@
     "semantic_hash": ""
   },
   "app/Enums/Module.php": {
-    "mtime": 1792075462.309199,
-    "seen": 1792075878.4490838,
-    "ast_hash": "b9cdee7bd40ce29d49ab17358d8854cd",
+    "mtime": 1792177703.024603,
+    "seen": 1792177816.791886,
+    "ast_hash": "c252f538c0946d98560662778bf033c5",
     "semantic_hash": ""
   },
   "app/Enums/OffenseLevel.php": {
@@ -528,9 +528,9 @@
     "semantic_hash": ""
   },
   "app/Http/Controllers/Admin/KpiReviewController.php": {
-    "mtime": 1792073568.4406197,
-    "seen": 1792073709.643283,
-    "ast_hash": "34fa7deda55c96c613dd97777f15be85",
+    "mtime": 1792178122.8412025,
+    "seen": 1792178235.932255,
+    "ast_hash": "286c68a1b1cc904276c1c79ace296fde",
     "semantic_hash": ""
   },
   "app/Http/Controllers/Admin/LeaveController.php": {
@@ -846,9 +846,9 @@
     "semantic_hash": ""
   },
   "app/Http/Controllers/KpiReviewController.php": {
-    "mtime": 1792073568.4399755,
-    "seen": 1792073709.6433122,
-    "ast_hash": "3851be32fa3c0b18a59a8f62505ed4fe",
+    "mtime": 1792178399.3728611,
+    "seen": 1792178445.062231,
+    "ast_hash": "23e9a76192234394a44aa42904a529eb",
     "semantic_hash": ""
   },
   "app/Http/Controllers/LeaveApprovalController.php": {
@@ -1044,9 +1044,9 @@
     "semantic_hash": ""
   },
   "app/Http/Middleware/HandleInertiaRequests.php": {
-    "mtime": 1792072576.9688396,
-    "seen": 1792072625.674334,
-    "ast_hash": "4b4e0419c592a4a5fd7fbdf42b334226",
+    "mtime": 1792177703.0253181,
+    "seen": 1792177816.79196,
+    "ast_hash": "92987d44c2d0c24932a73c59025dda68",
     "semantic_hash": ""
   },
   "app/Http/Middleware/TrackPageView.php": {
@@ -1482,9 +1482,9 @@
     "semantic_hash": ""
   },
   "app/Http/Requests/SubmitKpiSelfAssessmentRequest.php": {
-    "mtime": 1792075943.0143735,
-    "seen": 1792076783.867423,
-    "ast_hash": "1c069797e19b62030025be964df7bd46",
+    "mtime": 1792178399.376992,
+    "seen": 1792178445.0622988,
+    "ast_hash": "531399edeb59b7ba1ba262d72fa51bc6",
     "semantic_hash": ""
   },
   "app/Http/Requests/UpdateAnnouncementRequest.php": {
@@ -1824,9 +1824,9 @@
     "semantic_hash": ""
   },
   "app/Models/DisciplinaryRecord.php": {
-    "mtime": 1792166021.3770592,
-    "seen": 1792166079.700088,
-    "ast_hash": "a2a132109405aca2682be519be8e23e2",
+    "mtime": 1792177703.023781,
+    "seen": 1792177816.792037,
+    "ast_hash": "d337c8f73cf6683cace46fbd2f19b21f",
     "semantic_hash": ""
   },
   "app/Models/DisciplinaryRecordAttachment.php": {
@@ -1998,9 +1998,9 @@
     "semantic_hash": ""
   },
   "app/Models/KpiReview.php": {
-    "mtime": 1786640937.5823412,
-    "seen": 1790797899.721828,
-    "ast_hash": "4bf9dff593e0b0f2e43a8e7537fe9d4d",
+    "mtime": 1792178122.8402143,
+    "seen": 1792178235.932414,
+    "ast_hash": "4e696a4548ec7065b077169200ea2a34",
     "semantic_hash": ""
   },
   "app/Models/KpiScore.php": {
@@ -2364,9 +2364,9 @@
     "semantic_hash": ""
   },
   "app/Support/KpiReviewPayload.php": {
-    "mtime": 1792073568.4403324,
-    "seen": 1792073709.643449,
-    "ast_hash": "4a64262e9ede86bcc026640bf0d6837f",
+    "mtime": 1792178122.8413024,
+    "seen": 1792178235.932461,
+    "ast_hash": "5bfbdbe44458a5e74b33bb590cbfa84a",
     "semantic_hash": ""
   },
   "app/Support/KpiScoring.php": {
@@ -4116,9 +4116,9 @@
     "semantic_hash": ""
   },
   "resources/js/components/NotificationsMenu.vue": {
-    "mtime": 1787752390.4176397,
-    "seen": 1790797899.7219799,
-    "ast_hash": "95b499a0fe388f1aea9ea5782d524b64",
+    "mtime": 1792177762.2375638,
+    "seen": 1792177816.792258,
+    "ast_hash": "ad75004987e84571569d0d5c193a2577",
     "semantic_hash": ""
   },
   "resources/js/components/OvertimeAttendance.vue": {
@@ -6006,9 +6006,9 @@
     "semantic_hash": ""
   },
   "resources/js/pages/admin/kpi-reviews/Show.vue": {
-    "mtime": 1792073602.4835134,
-    "seen": 1792073709.6437812,
-    "ast_hash": "b05189ca0a4df538341ffd82b080193c",
+    "mtime": 1792178421.7741442,
+    "seen": 1792178445.06279,
+    "ast_hash": "72a8a62711e44dd4175c03fac747610f",
     "semantic_hash": ""
   },
   "resources/js/pages/admin/leaves/Credits.vue": {
@@ -6228,9 +6228,9 @@
     "semantic_hash": ""
   },
   "resources/js/pages/kpi-reviews/Index.vue": {
-    "mtime": 1792073595.10852,
-    "seen": 1792073709.643803,
-    "ast_hash": "1a4a133a5c9e4719a9944544df3d0df9",
+    "mtime": 1792178400.1875677,
+    "seen": 1792178445.062815,
+    "ast_hash": "800375a46e2a59b5e390cac863034821",
     "semantic_hash": ""
   },
   "resources/js/pages/leaves/Approvals.vue": {
@@ -6438,9 +6438,9 @@
     "semantic_hash": ""
   },
   "resources/js/types/global.d.ts": {
-    "mtime": 1787752382.5048177,
-    "seen": 1790797899.722131,
-    "ast_hash": "8c2f2f78b2b1baf8d58e18808ca178e2",
+    "mtime": 1792177762.2369554,
+    "seen": 1792177816.792493,
+    "ast_hash": "79864c1cf501b4d543c57476625ad4f7",
     "semantic_hash": ""
   },
   "resources/js/types/index.ts": {
@@ -6708,9 +6708,9 @@
     "semantic_hash": ""
   },
   "routes/web.php": {
-    "mtime": 1792164152.9837086,
-    "seen": 1792164259.244477,
-    "ast_hash": "09ab4703373f61b583777cbfce4dab37",
+    "mtime": 1792178122.8414607,
+    "seen": 1792178235.932928,
+    "ast_hash": "256a23f9d474b1cb21e16e9a38e45c84",
     "semantic_hash": ""
   },
   "tests/Feature/Admin/UserModuleManagementTest.php": {
@@ -7002,9 +7002,9 @@
     "semantic_hash": ""
   },
   "tests/Feature/Hr/DisciplinaryRecordTest.php": {
-    "mtime": 1792166059.460708,
-    "seen": 1792166079.700624,
-    "ast_hash": "39be837dc26073d2ddd76bab92d5022e",
+    "mtime": 1792177800.9848146,
+    "seen": 1792177816.792552,
+    "ast_hash": "e26124dcf3914930a48ebf37dec47a85",
     "semantic_hash": ""
   },
   "tests/Feature/Hr/Employee201AdminRowEditTest.php": {
@@ -7188,9 +7188,9 @@
     "semantic_hash": ""
   },
   "tests/Feature/Hr/KpiReviewTest.php": {
-    "mtime": 1792073637.2745206,
-    "seen": 1792073709.6438909,
-    "ast_hash": "d0eb216273bb41f12a87d2701758ae7f",
+    "mtime": 1792178428.3784788,
+    "seen": 1792178445.0629241,
+    "ast_hash": "d2338bf3853d97c82d7de46a596b053b",
     "semantic_hash": ""
   },
   "tests/Feature/Hr/KpiScoringTest.php": {
@@ -9072,9 +9072,9 @@
     "semantic_hash": ""
   },
   "app/Http/Controllers/TeamDisciplinaryRecordController.php": {
-    "mtime": 1792164177.418566,
-    "seen": 1792164259.243836,
-    "ast_hash": "35c37e46d5d9c75e8d565a3040b866ad",
+    "mtime": 1792177703.0241306,
+    "seen": 1792177816.791955,
+    "ast_hash": "e7d4a3057acb84fc4018acdd0680e6c5",
     "semantic_hash": ""
   },
   "resources/js/pages/disciplinary-records/Team.vue": {
@@ -9084,9 +9084,9 @@
     "semantic_hash": ""
   },
   "app/Notifications/DisciplinaryRecordFiled.php": {
-    "mtime": 1792162144.4691086,
-    "seen": 1792162222.035409,
-    "ast_hash": "de5c5587630bcf357d8ff6373cc11581",
+    "mtime": 1792177273.4705842,
+    "seen": 1792177301.480274,
+    "ast_hash": "8632bebe73ee88a799ab086de62b9020",
     "semantic_hash": ""
   },
   "config/discipline.php": {
@@ -9147,6 +9147,24 @@
     "mtime": 1792164132.5736525,
     "seen": 1792164259.244156,
     "ast_hash": "ab57bfccb2c04cd93d8ae391457f3839",
+    "semantic_hash": ""
+  },
+  "app/Http/Controllers/Admin/DisciplinaryReviewController.php": {
+    "mtime": 1792177703.024247,
+    "seen": 1792177816.791903,
+    "ast_hash": "38c4dc7bcbf8f2b92b9e0f92be5cda88",
+    "semantic_hash": ""
+  },
+  "resources/js/pages/admin/disciplinary-reviews/Index.vue": {
+    "mtime": 1792177763.5627131,
+    "seen": 1792177816.792434,
+    "ast_hash": "8aa964b2c171f604e1a6c5b875822046",
+    "semantic_hash": ""
+  },
+  "database/migrations/2026_10_17_031458_add_external_report_to_kpi_reviews_table.php": {
+    "mtime": 1792178436.4409227,
+    "seen": 1792178445.0625641,
+    "ast_hash": "2c06533aef7a1a19fb28a39443db6374",
     "semantic_hash": ""
   }
 }
