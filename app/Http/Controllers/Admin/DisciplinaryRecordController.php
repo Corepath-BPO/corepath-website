@@ -7,6 +7,7 @@ use App\Http\Requests\StoreDisciplinaryRecordRequest;
 use App\Models\DisciplinaryRecord;
 use App\Models\Employee;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 
 /**
@@ -20,10 +21,18 @@ class DisciplinaryRecordController extends Controller
 {
     public function store(StoreDisciplinaryRecordRequest $request, Employee $employee): RedirectResponse
     {
-        $employee->disciplinaryRecords()->create([
-            ...$request->validated(),
-            'issued_by' => $request->user()->id,
-        ]);
+        DB::transaction(function () use ($request, $employee): void {
+            $record = $employee->disciplinaryRecords()->create([
+                ...$request->safe()->except('files'),
+                'issued_by' => $request->user()->id,
+            ]);
+
+            // Files picked in the filing dialog go up with the record, so the
+            // signed notice does not have to be attached in a second step.
+            foreach ($request->file('files', []) as $file) {
+                $record->attachFile($file);
+            }
+        });
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Disciplinary record filed.')]);
 
@@ -38,7 +47,7 @@ class DisciplinaryRecordController extends Controller
         abort_unless($record->employee_id === $employee->id, 404);
         $this->authorize('update', $record);
 
-        $record->update($request->validated());
+        $record->update($request->safe()->except('files'));
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Disciplinary record updated.')]);
 

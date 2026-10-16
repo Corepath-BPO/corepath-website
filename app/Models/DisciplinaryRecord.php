@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Http\UploadedFile;
 
 #[Fillable([
     'employee_id',
@@ -88,6 +89,20 @@ class DisciplinaryRecord extends Model
         }
 
         return $this->action->label();
+    }
+
+    /**
+     * Stores an upload on the private disk and hangs it off this record.
+     */
+    public function attachFile(UploadedFile $file, ?string $title = null): DisciplinaryRecordAttachment
+    {
+        return $this->attachments()->create([
+            'title' => $title,
+            'file_path' => $file->store('disciplinary-records', 'local'),
+            'original_name' => $file->getClientOriginalName(),
+            'mime_type' => $file->getClientMimeType(),
+            'size' => $file->getSize(),
+        ]);
     }
 
     /**

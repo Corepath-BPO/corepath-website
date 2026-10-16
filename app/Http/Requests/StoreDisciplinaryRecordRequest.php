@@ -38,6 +38,9 @@ class StoreDisciplinaryRecordRequest extends FormRequest
             'description' => ['required', 'string', 'max:5000'],
             'corrective_action' => ['nullable', 'string', 'max:2000'],
             'effective_on' => ['nullable', 'date'],
+            // Optional scans sent with a new record; same limits as attaching later.
+            'files' => ['nullable', 'array', 'max:5'],
+            'files.*' => ['file', 'max:10240', 'mimes:pdf,jpg,jpeg,png,doc,docx'],
         ];
     }
 
@@ -50,6 +53,9 @@ class StoreDisciplinaryRecordRequest extends FormRequest
             'suspension_days.required' => 'Say how many days the suspension runs for.',
             'suspension_days.prohibited' => 'Only a suspension is served in days.',
             'incident_date.before_or_equal' => 'The incident date cannot be in the future.',
+            'files.max' => 'Attach up to 5 files at a time.',
+            'files.*.max' => 'Each file must be 10 MB or smaller.',
+            'files.*.mimes' => 'Files must be PDF, JPG, PNG or Word documents.',
         ];
     }
 }

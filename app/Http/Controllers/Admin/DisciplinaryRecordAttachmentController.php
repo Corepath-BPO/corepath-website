@@ -25,15 +25,7 @@ class DisciplinaryRecordAttachmentController extends Controller
         abort_unless($record->employee_id === $employee->id, 404);
         $this->authorize('update', $record);
 
-        $file = $request->file('file');
-
-        $record->attachments()->create([
-            'title' => $request->validated('title'),
-            'file_path' => $file->store('disciplinary-records', 'local'),
-            'original_name' => $file->getClientOriginalName(),
-            'mime_type' => $file->getClientMimeType(),
-            'size' => $file->getSize(),
-        ]);
+        $record->attachFile($request->file('file'), $request->validated('title'));
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('File attached.')]);
 

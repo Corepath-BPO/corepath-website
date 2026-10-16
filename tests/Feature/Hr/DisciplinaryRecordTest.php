@@ -242,6 +242,53 @@ test('HR attaches a scanned copy and the employee can read it', function () {
         ->assertOk();
 });
 
+test('files picked when filing a record are attached to it', function () {
+    Storage::fake('local');
+
+    $employee = Employee::factory()->create();
+
+    $this->actingAs(hrOfficer())
+        ->post(route('admin.staff.disciplinary-records.store', $employee), [
+            'incident_date' => '2026-08-01',
+            'offense' => DisciplinaryOffense::Attendance->value,
+            'offense_level' => OffenseLevel::First->value,
+            'action' => DisciplinaryAction::WrittenWarning->value,
+            'description' => 'Late on six occasions in July.',
+            'files' => [
+                UploadedFile::fake()->create('nte.pdf', 64, 'application/pdf'),
+                UploadedFile::fake()->image('signed.jpg'),
+            ],
+        ])
+        ->assertRedirect()
+        ->assertSessionHasNoErrors();
+
+    $record = DisciplinaryRecord::sole();
+
+    expect($record->attachments)->toHaveCount(2)
+        ->and($record->attachments->pluck('original_name')->all())->toBe(['nte.pdf', 'signed.jpg']);
+    $record->attachments->each(fn (DisciplinaryRecordAttachment $attachment) => Storage::disk('local')->assertExists($attachment->file_path));
+});
+
+test('a record is not filed when one of its files is refused', function () {
+    Storage::fake('local');
+
+    $employee = Employee::factory()->create();
+
+    $this->actingAs(hrOfficer())
+        ->post(route('admin.staff.disciplinary-records.store', $employee), [
+            'incident_date' => '2026-08-01',
+            'offense' => DisciplinaryOffense::Attendance->value,
+            'offense_level' => OffenseLevel::First->value,
+            'action' => DisciplinaryAction::WrittenWarning->value,
+            'description' => 'Late on six occasions in July.',
+            'files' => [UploadedFile::fake()->create('payload.exe', 10)],
+        ])
+        ->assertSessionHasErrors('files.0');
+
+    expect(DisciplinaryRecord::count())->toBe(0)
+        ->and(Storage::disk('local')->allFiles())->toBeEmpty();
+});
+
 test('an unrelated employee cannot download the file', function () {
     Storage::fake('local');
 

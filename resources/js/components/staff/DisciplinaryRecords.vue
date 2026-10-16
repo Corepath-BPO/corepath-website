@@ -92,7 +92,11 @@ const form = useForm({
     description: '',
     corrective_action: '',
     effective_on: '',
+    files: [] as File[],
 });
+
+/** Bumped to clear the native file input, which v-model cannot reset. */
+const fileInputKey = ref(0);
 
 /** Days only belong to a suspension; the server refuses them on anything else. */
 const isSuspension = computed(() => form.action === 'suspension');
@@ -101,6 +105,7 @@ function openCreate(): void {
     editingId.value = null;
     form.reset();
     form.clearErrors();
+    fileInputKey.value++;
     dialogOpen.value = true;
 }
 
@@ -132,6 +137,8 @@ function submit(): void {
     form.transform((data) => ({
         ...data,
         suspension_days: isSuspension.value ? data.suspension_days : null,
+        // Files only go up with a new record; an edit attaches them per record.
+        files: editingId.value === null ? data.files : [],
     }));
 
     if (editingId.value === null) {
@@ -156,6 +163,20 @@ async function remove(record: DisciplinaryRecordRow): Promise<void> {
         });
     }
 }
+
+function onRecordFilesPicked(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    form.files = Array.from(input.files ?? []);
+}
+
+/** The first message among the files[] rules, keyed per index by Laravel. */
+const recordFilesError = computed(
+    () =>
+        form.errors.files ??
+        Object.entries(form.errors).find(([key]) =>
+            key.startsWith('files.'),
+        )?.[1],
+);
 
 function onFilePicked(event: Event): void {
     const input = event.target as HTMLInputElement;
@@ -564,6 +585,25 @@ function formatSize(bytes: number): string {
                             class="w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-xs outline-none focus-visible:ring-2 focus-visible:ring-ring"
                         />
                         <InputError :message="form.errors.corrective_action" />
+                    </div>
+
+                    <div v-if="editingId === null" class="grid gap-1.5">
+                        <Label for="record_files">
+                            Attach files (optional)
+                        </Label>
+                        <Input
+                            id="record_files"
+                            :key="fileInputKey"
+                            type="file"
+                            multiple
+                            accept=".pdf,.jpg,.jpeg,.png,.doc,.docx"
+                            @change="onRecordFilesPicked"
+                        />
+                        <p class="text-xs text-muted-foreground">
+                            Signed notices or scans. PDF, JPG, PNG or Word, up
+                            to 5 files, 10 MB each.
+                        </p>
+                        <InputError :message="recordFilesError" />
                     </div>
 
                     <DialogFooter>
