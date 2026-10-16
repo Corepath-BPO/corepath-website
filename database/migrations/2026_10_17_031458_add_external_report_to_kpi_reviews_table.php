@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\Schema;
 
 /**
  * One external app report for the whole month, with the total score it
- * shows, in place of rating each KPI. The per-KPI columns on kpi_scores stay
+ * shows, as the alternative to rating each KPI. The per-KPI columns on kpi_scores stay
  * so reports already submitted that way still display.
  */
 return new class extends Migration

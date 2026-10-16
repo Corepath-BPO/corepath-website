@@ -250,7 +250,7 @@ const statusTone = (tone: string) => {
             class="gap-0 border-amber-500/40 p-5"
         >
             <p class="text-sm">
-                {{ employee.name }} has not submitted their report yet.
+                {{ employee.name }} has not submitted a self-assessment.
             </p>
             <p class="mt-1 text-xs text-muted-foreground">
                 You can score and release without it — a review is not held up

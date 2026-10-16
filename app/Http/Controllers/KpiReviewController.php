@@ -6,6 +6,7 @@ use App\Http\Requests\SubmitKpiSelfAssessmentRequest;
 use App\Models\KpiReview;
 use App\Models\KpiScore;
 use App\Support\KpiReviewPayload;
+use App\Support\KpiScoring;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -42,12 +43,13 @@ class KpiReviewController extends Controller
             'awaitingAcknowledgement' => collect($reviews)
                 ->filter(fn (array $review): bool => $review['status'] === 'released' && ! $review['is_acknowledged'])
                 ->count(),
+            'ratingOptions' => KpiScoring::ratingOptions(),
         ]);
     }
 
     /**
-     * Record the employee's submission for the month: the external app's
-     * report and the final score it shows.
+     * Record the employee's side of the month: a rating for each KPI, or an
+     * external app's report covering all of them with its final score.
      */
     public function selfAssess(SubmitKpiSelfAssessmentRequest $request, KpiReview $review): RedirectResponse
     {
@@ -59,16 +61,32 @@ class KpiReviewController extends Controller
         $report = $request->file('external_report');
 
         DB::transaction(function () use ($request, $review, $report): void {
+            // Either path, never both: a report scores the month, so ratings
+            // sent beside it would be a second, competing answer.
+            if ($report === null) {
+                $rows = $review->scores()->get()->keyBy('id');
+
+                foreach ($request->validated('scores') as $submitted) {
+                    // Rows are addressed by id, so confirm each belongs to
+                    // this review before writing to it.
+                    $rows->get($submitted['id'])?->update([
+                        'self_rating' => $submitted['self_rating'],
+                        'self_remarks' => $submitted['self_remarks'] ?? null,
+                    ]);
+                }
+            }
+
             $review->update([
-                'external_score' => $request->validated('external_score'),
+                'self_remarks' => $request->validated('self_remarks'),
+                'external_score' => $report === null ? null : $request->validated('external_score'),
                 // Private disk: how somebody was measured is a personal record.
-                'external_report_path' => $report->store('kpi-reports', 'local'),
-                'external_report_name' => $report->getClientOriginalName(),
+                'external_report_path' => $report?->store('kpi-reports', 'local'),
+                'external_report_name' => $report?->getClientOriginalName(),
             ]);
             $review->markSelfAssessed();
         });
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => __('Report submitted.')]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Self-assessment submitted.')]);
 
         return back();
     }

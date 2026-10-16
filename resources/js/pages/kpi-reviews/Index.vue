@@ -3,6 +3,8 @@ import { Head, router, useForm } from '@inertiajs/vue3';
 import { Check, Target } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 import InputError from '@/components/InputError.vue';
+import KpiRatingSelect from '@/components/kpis/KpiRatingSelect.vue';
+import type { RatingOption } from '@/components/kpis/KpiRatingSelect.vue';
 import PageHeader from '@/components/PageHeader.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -17,6 +19,7 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
 import { dashboard } from '@/routes';
 import * as kpiReviews from '@/routes/kpi-reviews';
 
@@ -64,6 +67,7 @@ const props = defineProps<{
     reviews: Review[];
     awaitingSelfAssessment: number;
     awaitingAcknowledgement: number;
+    ratingOptions: RatingOption[];
 }>();
 
 defineOptions({
@@ -76,9 +80,17 @@ const dialogOpen = ref(false);
 const reading = ref<Review | null>(null);
 
 const form = useForm<{
+    self_remarks: string;
+    scores: { id: number; self_rating: number | null; self_remarks: string }[];
     external_score: string;
     external_report: File | null;
-}>({ external_score: '', external_report: null });
+}>({ self_remarks: '', scores: [], external_score: '', external_report: null });
+
+/**
+ * Two ways to submit the month: rate each KPI assigned to them, or upload an
+ * external app's report covering all of them with its final score.
+ */
+const mode = ref<'rate' | 'report'>('rate');
 
 /** A draft nobody has submitted yet is the only editable state. */
 const isSelfAssessing = computed(
@@ -92,6 +104,12 @@ const open = (review: Review) => {
     reading.value = review;
     form.reset();
     form.clearErrors();
+    form.scores = review.scores.map((score) => ({
+        id: score.id,
+        self_rating: score.self_rating,
+        self_remarks: score.self_remarks ?? '',
+    }));
+    mode.value = 'rate';
     dialogOpen.value = true;
 };
 
@@ -100,8 +118,14 @@ const pickReport = (event: Event) => {
         (event.target as HTMLInputElement).files?.[0] ?? null;
 };
 
-const isComplete = computed(
-    () => form.external_report !== null && form.external_score !== '',
+const unrated = computed(
+    () => form.scores.filter((score) => score.self_rating === null).length,
+);
+
+const isComplete = computed(() =>
+    mode.value === 'report'
+        ? form.external_report !== null && form.external_score !== ''
+        : unrated.value === 0,
 );
 
 const submitSelfAssessment = () => {
@@ -109,17 +133,28 @@ const submitSelfAssessment = () => {
         return;
     }
 
-    // PHP cannot read a multipart PUT, so the files ride a spoofed POST.
-    form.transform((data) => ({ ...data, _method: 'put' })).post(
-        kpiReviews.selfAssessment.url(reading.value.id),
-        {
-            forceFormData: true,
-            preserveScroll: true,
-            onSuccess: () => {
-                dialogOpen.value = false;
-            },
+    // Only the chosen path is sent. PHP cannot read a multipart PUT, so the
+    // report rides a spoofed POST.
+    form.transform((data) =>
+        mode.value === 'report'
+            ? {
+                  _method: 'put',
+                  self_remarks: data.self_remarks,
+                  external_score: data.external_score,
+                  external_report: data.external_report,
+              }
+            : {
+                  _method: 'put',
+                  self_remarks: data.self_remarks,
+                  scores: data.scores,
+              },
+    ).post(kpiReviews.selfAssessment.url(reading.value.id), {
+        forceFormData: true,
+        preserveScroll: true,
+        onSuccess: () => {
+            dialogOpen.value = false;
         },
-    );
+    });
 };
 
 const acknowledge = (review: Review) => {
@@ -159,7 +194,7 @@ const statusTone = (tone: string) => {
     <div class="flex flex-1 flex-col gap-6 p-4">
         <PageHeader
             title="My KPI Reviews"
-            description="How you are measured each month, and how the month went. You submit your report and final score first; HR's ratings appear once the review is released."
+            description="How you are measured each month, and how the month went. You rate your KPIs or submit your external report first; HR's ratings appear once the review is released."
         />
 
         <Card v-if="owed > 0" class="gap-0 border-amber-500/40 p-5">
@@ -169,7 +204,7 @@ const statusTone = (tone: string) => {
             </p>
             <p class="mt-1 text-xs text-muted-foreground">
                 <template v-if="awaitingSelfAssessment > 0">
-                    {{ awaitingSelfAssessment }} awaiting your report.
+                    {{ awaitingSelfAssessment }} awaiting your self-assessment.
                 </template>
                 <template v-if="awaitingAcknowledgement > 0">
                     {{ awaitingAcknowledgement }} awaiting your acknowledgement.
@@ -219,7 +254,7 @@ const statusTone = (tone: string) => {
                                     variant="secondary"
                                     class="bg-primary/10 text-primary"
                                 >
-                                    Submit your report
+                                    Rate yourself
                                 </Badge>
                                 <Badge
                                     v-else-if="
@@ -265,13 +300,13 @@ const statusTone = (tone: string) => {
                     <DialogTitle>{{ reading.period_label }}</DialogTitle>
                     <DialogDescription>
                         <template v-if="isSelfAssessing">
-                            Upload the report covering all your KPIs and enter
+                            Rate each KPI, or upload your external report with
                             its final score. This is submitted once and cannot
                             be changed afterwards.
                         </template>
                         <template v-else-if="reading.status === 'draft'">
-                            Your report is in. HR's ratings appear when the
-                            review is released.
+                            Your self-assessment is in. HR's ratings appear when
+                            the review is released.
                         </template>
                         <template v-else>
                             Your review for {{ reading.period_label }}.
@@ -280,8 +315,27 @@ const statusTone = (tone: string) => {
                 </DialogHeader>
 
                 <div class="grid gap-5">
+                    <div v-if="isSelfAssessing" class="flex gap-1">
+                        <Button
+                            type="button"
+                            size="sm"
+                            :variant="mode === 'rate' ? 'secondary' : 'ghost'"
+                            @click="mode = 'rate'"
+                        >
+                            Rate my KPIs
+                        </Button>
+                        <Button
+                            type="button"
+                            size="sm"
+                            :variant="mode === 'report' ? 'secondary' : 'ghost'"
+                            @click="mode = 'report'"
+                        >
+                            Upload external report
+                        </Button>
+                    </div>
+
                     <div
-                        v-if="isSelfAssessing"
+                        v-if="isSelfAssessing && mode === 'report'"
                         class="grid gap-4 sm:grid-cols-2"
                     >
                         <div class="grid gap-2">
@@ -311,7 +365,9 @@ const statusTone = (tone: string) => {
                     </div>
 
                     <div
-                        v-else-if="reading.external_score !== null"
+                        v-else-if="
+                            !isSelfAssessing && reading.external_score !== null
+                        "
                         class="flex items-end justify-between gap-3 rounded-lg border p-4"
                     >
                         <div>
@@ -333,7 +389,7 @@ const statusTone = (tone: string) => {
                     </div>
 
                     <div
-                        v-for="score in reading.scores"
+                        v-for="(score, index) in reading.scores"
                         :key="score.id"
                         class="grid gap-1 border-b pb-4 last:border-b-0 last:pb-0"
                     >
@@ -355,6 +411,30 @@ const statusTone = (tone: string) => {
                                 {{ score.kpi_weight }}%
                             </Badge>
                         </div>
+
+                        <template v-if="isSelfAssessing && mode === 'rate'">
+                            <Label
+                                :for="`self-rating-${score.id}`"
+                                class="mt-1"
+                            >
+                                Your rating
+                            </Label>
+                            <KpiRatingSelect
+                                :id="`self-rating-${score.id}`"
+                                v-model="form.scores[index].self_rating"
+                                :options="ratingOptions"
+                            />
+                            <InputError
+                                :message="
+                                    form.errors[`scores.${index}.self_rating`]
+                                "
+                            />
+                            <Textarea
+                                v-model="form.scores[index].self_remarks"
+                                rows="2"
+                                placeholder="Anything you want noted (optional)"
+                            />
+                        </template>
 
                         <!-- Submitted per KPI, before reports covered the whole month. -->
                         <p
@@ -413,8 +493,20 @@ const statusTone = (tone: string) => {
                         </p>
                     </div>
 
+                    <div v-if="isSelfAssessing" class="grid gap-1.5">
+                        <Label for="self_remarks">
+                            Anything else about the month?
+                        </Label>
+                        <Textarea
+                            id="self_remarks"
+                            v-model="form.self_remarks"
+                            rows="3"
+                        />
+                        <InputError :message="form.errors.self_remarks" />
+                    </div>
+
                     <div
-                        v-if="reading.overall_remarks"
+                        v-else-if="reading.overall_remarks"
                         class="rounded-lg bg-muted/50 p-4"
                     >
                         <p
@@ -451,7 +543,14 @@ const statusTone = (tone: string) => {
                 <DialogFooter class="gap-2 sm:justify-between">
                     <p class="text-xs text-muted-foreground">
                         <template v-if="isSelfAssessing && !isComplete">
-                            Add the report and its final score.
+                            <template v-if="mode === 'report'">
+                                Add the report and its final score.
+                            </template>
+                            <template v-else>
+                                {{ unrated }}
+                                {{ unrated === 1 ? 'KPI' : 'KPIs' }} still to
+                                rate.
+                            </template>
                         </template>
                         <template v-else-if="reading.is_acknowledged">
                             Acknowledged {{ reading.acknowledged_at }}.

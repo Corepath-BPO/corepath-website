@@ -225,14 +225,65 @@ function monthReport(string $score = '96.4'): array
     ];
 }
 
-it('lets the employee submit the month as one report and its final score, once', function (): void {
+it('lets the employee rate each KPI themselves, once', function (): void {
+    [$employee] = employeeWithKpis();
+    $review = openReview($employee);
+
+    $payload = [
+        'self_remarks' => 'A steady month.',
+        'scores' => $review->scores->map(fn (KpiScore $score): array => [
+            'id' => $score->id,
+            'self_rating' => 4,
+            'self_remarks' => 'Met the target.',
+        ])->all(),
+    ];
+
+    $this->actingAs($employee->user)
+        ->put(route('kpi-reviews.self-assessment', $review), $payload)
+        ->assertSessionHasNoErrors()
+        ->assertRedirect();
+
+    $review->refresh();
+
+    expect($review->isSelfAssessed())->toBeTrue()
+        ->and($review->self_remarks)->toBe('A steady month.')
+        ->and($review->scores->first()->self_rating)->toBe(4)
+        ->and($review->hasExternalReport())->toBeFalse();
+
+    $this->actingAs($employee->user)
+        ->put(route('kpi-reviews.self-assessment', $review), $payload)
+        ->assertForbidden();
+});
+
+it('requires every KPI to be rated when no report is uploaded', function (): void {
+    [$employee] = employeeWithKpis();
+    $review = openReview($employee);
+
+    $this->actingAs($employee->user)
+        ->put(route('kpi-reviews.self-assessment', $review), [
+            'scores' => [['id' => $review->scores->first()->id, 'self_rating' => null]],
+        ])
+        ->assertSessionHasErrors('scores.0.self_rating');
+
+    $this->actingAs($employee->user)
+        ->put(route('kpi-reviews.self-assessment', $review), [])
+        ->assertSessionHasErrors('scores');
+
+    expect($review->fresh()->isSelfAssessed())->toBeFalse();
+});
+
+it('lets the employee submit one report and its final score instead, once', function (): void {
     Storage::fake('local');
 
     [$employee] = employeeWithKpis();
     $review = openReview($employee);
 
+    // Ratings sent alongside a report are dropped: the report scores the month.
     $this->actingAs($employee->user)
-        ->put(route('kpi-reviews.self-assessment', $review), monthReport())
+        ->put(route('kpi-reviews.self-assessment', $review), [
+            ...monthReport(),
+            'scores' => $review->scores->map(fn (KpiScore $score): array => ['id' => $score->id, 'self_rating' => 4])->all(),
+        ])
         ->assertSessionHasNoErrors()
         ->assertRedirect();
 
