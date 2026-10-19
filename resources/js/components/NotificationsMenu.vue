@@ -37,6 +37,7 @@ import * as adminLeaveRequests from '@/routes/admin/leave-requests';
 import * as adminRequests from '@/routes/admin/requests';
 import * as announcementRoutes from '@/routes/announcements';
 import * as disciplinaryRecords from '@/routes/disciplinary-records';
+import * as teamDisciplinaryRecords from '@/routes/team/disciplinary-records';
 
 type Announcement = {
     id: number;
@@ -121,6 +122,10 @@ const newApplications = computed<number>(
 
 const pendingDeclaration = computed<boolean>(
     () => page.props.pendingDeclaration === true,
+);
+
+const disciplineRepliesToRead = computed<number>(
+    () => (page.props.disciplineRepliesToRead as number | undefined) ?? 0,
 );
 
 const disciplineNeedingAttention = computed<number>(
@@ -214,6 +219,19 @@ const approvalItems = computed<ApprovalItem[]>(() => {
             icon: ShieldAlert,
             message: `${disciplineReviews} disciplinary ${disciplineReviews === 1 ? 'reply' : 'replies'} awaiting your review.`,
             href: adminDisciplinaryReviews.index().url,
+        });
+    }
+
+    // For the supervisor or whoever filed it. Cleared by opening the team
+    // screen, where the replies are. A count only, never a name.
+    if (disciplineRepliesToRead.value > 0) {
+        const replies = disciplineRepliesToRead.value;
+
+        items.push({
+            key: 'discipline-replies',
+            icon: Inbox,
+            message: `${replies} new ${replies === 1 ? 'reply' : 'replies'} from your team on an HR record.`,
+            href: teamDisciplinaryRecords.index().url,
         });
     }
 

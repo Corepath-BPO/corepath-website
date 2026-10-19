@@ -9,6 +9,7 @@ use App\Enums\ReplyOutcome;
 use App\Models\DisciplinaryRecord;
 use App\Models\Employee;
 use App\Models\User;
+use App\Notifications\DisciplinaryReplyReceived;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -30,6 +31,12 @@ class TeamDisciplinaryRecordController extends Controller
         $viewer = $request->user();
 
         $this->authorize('viewAny', DisciplinaryRecord::class);
+
+        // The replies are on this screen, so opening it is reading them: it
+        // clears the bell item that pointed here.
+        $viewer->unreadNotifications()
+            ->where('type', DisciplinaryReplyReceived::class)
+            ->update(['read_at' => now()]);
 
         $team = $this->reportsOf($viewer)
             ->with([

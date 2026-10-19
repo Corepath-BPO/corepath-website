@@ -17,6 +17,7 @@ use App\Models\JobApplication;
 use App\Models\LeaveMonetization;
 use App\Models\LeaveRequest;
 use App\Models\TimeEntry;
+use App\Notifications\DisciplinaryReplyReceived;
 use App\Support\AnnouncementFeed;
 use App\Support\AssetRequestApproval;
 use App\Support\AwardFeed;
@@ -75,6 +76,7 @@ class HandleInertiaRequests extends Middleware
             'disciplineNeedingAttention' => fn () => $this->disciplineNeedingAttention($request),
             'unresolvedDiscipline' => fn () => $this->unresolvedDiscipline($request),
             'unacknowledgedDiscipline' => fn () => $this->unacknowledgedDiscipline($request),
+            'disciplineRepliesToRead' => fn () => $this->disciplineRepliesToRead($request),
             'kpiReviewsAwaitingMe' => fn () => $this->kpiReviewsAwaitingMe($request),
             'evaluationsAwaitingMe' => fn () => $this->evaluationsAwaitingMe($request),
             'awardFeed' => fn () => $this->awardFeed($request),
@@ -281,6 +283,24 @@ class HandleInertiaRequests extends Middleware
 
         return $employee === null ? 0 : $employee->disciplinaryRecords()
             ->unresolved()
+            ->count();
+    }
+
+    /**
+     * Replies to disciplinary records that the current user -- the supervisor,
+     * or whoever filed the record -- has not yet opened the team screen to
+     * read. HR is left out: its bell already counts replies awaiting review.
+     */
+    private function disciplineRepliesToRead(Request $request): int
+    {
+        $user = $request->user();
+
+        if ($user === null || $user->canAccessModule(Module::Hr)) {
+            return 0;
+        }
+
+        return $user->unreadNotifications()
+            ->where('type', DisciplinaryReplyReceived::class)
             ->count();
     }
 

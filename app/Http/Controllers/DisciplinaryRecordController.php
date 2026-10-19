@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\Module;
 use App\Http\Requests\StoreDisciplinaryReplyRequest;
 use App\Models\DisciplinaryRecord;
 use App\Models\DisciplinaryRecordAttachment;
@@ -95,17 +96,20 @@ class DisciplinaryRecordController extends Controller
     }
 
     /**
-     * The supervisor on the team screen, and HR's list on the staff record.
+     * The supervisor on the team screen, whoever filed the record, and HR's
+     * list on the staff record.
      */
     private function notifyReplied(DisciplinaryRecord $record): void
     {
-        $record->load('employee.user', 'employee.supervisor');
+        $record->load('employee.user', 'employee.supervisor', 'issuer');
         $employee = $record->employee;
 
         $employee->supervisor?->notify(new DisciplinaryReplyReceived(
             $record,
             route('team.disciplinary-records.index'),
         ));
+
+        $this->notifyIssuer($record);
 
         $hr = collect(config('discipline.cc_emails'))
             ->reject(fn (string $address): bool => strcasecmp($address, (string) $employee->supervisor?->email) === 0)
@@ -119,6 +123,36 @@ class DisciplinaryRecordController extends Controller
             new DisciplinaryReplyReceived($record, route('admin.staff.show', $employee), $hr->slice(1)->values()->all()),
             ['mail'],
         );
+    }
+
+    /**
+     * Whoever filed the record wants to know it was answered -- unless they
+     * are already told as the supervisor or as an address on HR's list.
+     *
+     * Sent to the staff record when they have HR access, otherwise to the
+     * team screen, which is where each of them can read the reply.
+     */
+    private function notifyIssuer(DisciplinaryRecord $record): void
+    {
+        $issuer = $record->issuer;
+
+        if ($issuer === null || $issuer->is($record->employee->supervisor)) {
+            return;
+        }
+
+        $toldAsHr = collect(config('discipline.cc_emails'))
+            ->contains(fn (string $address): bool => strcasecmp($address, $issuer->email) === 0);
+
+        if ($toldAsHr) {
+            return;
+        }
+
+        $issuer->notify(new DisciplinaryReplyReceived(
+            $record,
+            $issuer->canAccessModule(Module::Hr)
+                ? route('admin.staff.show', $record->employee)
+                : route('team.disciplinary-records.index'),
+        ));
     }
 
     /**

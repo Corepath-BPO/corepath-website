@@ -887,3 +887,72 @@ test('the sidebar badge holds a reply until HR concludes on it', function () {
             ->where('unresolvedDiscipline', 2)
             ->where('disciplineNeedingAttention', 1));
 });
+
+test('whoever filed the record is told of the reply, once', function () {
+    Storage::fake('local');
+    Notification::fake();
+    config(['discipline.cc_emails' => ['hr@corepathbpo.com']]);
+
+    $supervisor = User::factory()->staff()->create();
+    $issuer = hrOfficer();
+    $employee = reportOf($supervisor);
+    $filedByHr = DisciplinaryRecord::factory()->for($employee)->create(['issued_by' => $issuer->id]);
+    $filedBySupervisor = DisciplinaryRecord::factory()->for($employee)->create(['issued_by' => $supervisor->id]);
+
+    foreach ([$filedByHr, $filedBySupervisor] as $record) {
+        $this->actingAs($employee->user)
+            ->post(route('disciplinary-records.reply', $record), [
+                'files' => [UploadedFile::fake()->create('explanation.pdf', 64, 'application/pdf')],
+            ])
+            ->assertRedirect();
+    }
+
+    Notification::assertSentTo($issuer, DisciplinaryReplyReceived::class, fn (DisciplinaryReplyReceived $notification): bool => $notification->record->is($filedByHr)
+        && $notification->link === route('admin.staff.show', $employee));
+    Notification::assertSentToTimes($issuer, DisciplinaryReplyReceived::class, 1);
+
+    // The supervisor who filed one hears once per reply, not twice.
+    Notification::assertSentToTimes($supervisor, DisciplinaryReplyReceived::class, 2);
+});
+
+test('a reply waits in the supervisor\'s bell until they open the team screen', function () {
+    Storage::fake('local');
+    config(['discipline.cc_emails' => []]);
+
+    $supervisor = User::factory()->staff()->create();
+    $employee = reportOf($supervisor);
+    $record = DisciplinaryRecord::factory()->for($employee)->create(['issued_by' => $supervisor->id]);
+
+    $this->actingAs($employee->user)
+        ->post(route('disciplinary-records.reply', $record), [
+            'files' => [UploadedFile::fake()->create('explanation.pdf', 64, 'application/pdf')],
+        ]);
+
+    $this->actingAs($supervisor)
+        ->get(route('dashboard'))
+        ->assertInertia(fn (Assert $page) => $page->where('disciplineRepliesToRead', 1));
+
+    $this->actingAs($supervisor)
+        ->get(route('team.disciplinary-records.index'))
+        ->assertInertia(fn (Assert $page) => $page->where('disciplineRepliesToRead', 0));
+});
+
+test('HR is not given a second bell item for replies it already reviews', function () {
+    Storage::fake('local');
+    config(['discipline.cc_emails' => []]);
+
+    $hr = hrOfficer();
+    $employee = Employee::factory()->create();
+    $record = DisciplinaryRecord::factory()->for($employee)->create(['issued_by' => $hr->id]);
+
+    $this->actingAs($employee->user)
+        ->post(route('disciplinary-records.reply', $record), [
+            'files' => [UploadedFile::fake()->create('explanation.pdf', 64, 'application/pdf')],
+        ]);
+
+    expect($hr->unreadNotifications()->count())->toBe(1);
+
+    $this->actingAs($hr)
+        ->get(route('dashboard'))
+        ->assertInertia(fn (Assert $page) => $page->where('disciplineRepliesToRead', 0));
+});
