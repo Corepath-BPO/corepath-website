@@ -1,66 +1,66 @@
 # Graph Report - corepath-website  (2026-10-20)
 
 ## Corpus Check
-- 1509 files · ~725,939 words
+- 1509 files · ~726,164 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 43 file(s) not represented in the graph (top: (none) 20, .Identifier 11, .example 3)
 
 ## Summary
-- 8676 nodes · 20520 edges · 499 communities (260 shown, 239 thin omitted)
+- 8677 nodes · 20526 edges · 454 communities (232 shown, 222 thin omitted)
 - Extraction: 98% EXTRACTED · 2% INFERRED · 0% AMBIGUOUS · INFERRED: 393 edges (avg confidence: 0.93)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `991bb2f0`
+- Built from commit: `63b7052f`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
 - awards/Index.vue
 - Illuminate\Database\Eloquent\Relations\HasMany
-- .show
+- CompanyProfile
 - Award
 - User
-- posts/Index.vue
+- PageHeader.vue
 - devDependencies
 - staff/Show.vue
 - Employee
-- CashAdvance
+- CashAdvanceStatus
 - AppSidebar.vue
 - KpiReview
 - vue
 - lucide-vue-next
-- NotificationsMenu.vue
-- ToolUsage
-- resources_js_components_ui_button_index_button
-- select/index.ts
-- dialog/index.ts
+- positions/Index.vue
+- pages/kpi-reviews/Index.vue
+- DisciplinaryRecords.vue
+- Employee201Form.vue
+- resources_js_components_ui_dialog_index_dialogheader
 - navigation-menu/index.ts
-- Consultation
-- Symfony\Component\HttpFoundation\Response
-- button/index.ts
-- EducationLevel
+- StoreConsultationNoteRequest
+- Illuminate\Http\Request
+- staff/Index.vue
+- File Map
 - Position
 - careers/Index.vue
 - PerformanceEvaluation
-- AttendanceController
-- NavBottom.vue
-- card/index.ts
-- DisciplinaryRecords.vue
+- Illuminate\Http\Response
+- settings/Security.vue
+- PostForm.vue
+- confirm
 - LeaveCredit
 - reka-ui
-- @vueuse/core
+- select/index.ts
 - resources_js_routes_index_dashboard
 - HrCalendarController
-- bootstrap/app.php
+- Per-Admin Module Access — Design
 - Required Documents — Design
 - JobApplication
-- Illuminate\Database\Eloquent\Builder
-- Illuminate\Support\Str
+- LeaveController.php
+- Consultation
 - assets/Index.vue
 - OvertimeRequest
 - package.json
-- EvaluationStatus
+- PerformanceEvaluationFactory
 - Welcome.vue
 - Apply.vue
 - AppHeader.vue
@@ -75,112 +75,112 @@
 - pages/leaves/Index.vue
 - AlbumShow.vue
 - Tailwind CSS Development
-- staff/Index.vue
+- resources_js_components_ui_input_index_input
 - users/Index.vue
 - RichTextEditor.vue
 - CareerController
-- Illuminate\Database\Eloquent\Factories\HasFactory
+- IssuanceFactory
 - Migrating the running production deployment
-- JobPosting
-- LogsFileHistory
-- Illuminate\Http\RedirectResponse
+- PageSeo
+- EmployeeSkill
+- Controller
 - Illuminate\Database\Migrations\Migration
-- BookingHost
-- marketing/ReadinessAssessment.vue
-- DisciplinaryRecord
+- Illuminate\Http\RedirectResponse
+- competencies/Index.vue
+- DisciplinaryRecordPolicy
 - dependencies
-- BookingSlotPicker.vue
+- document-types/Index.vue
 - PasswordValidationRules
-- Booking
+- MicrosoftGraphCalendar
 - CLAUDE.md
 - Post
-- HandleInertiaRequests
-- SidebarMenuButton.vue
+- admin/announcements/Index.vue
+- TooltipContent.vue
 - LeaveRequest
 - TwoFactorSetupModal.vue
 - LearningMaterialController
 - AGENTS.md
 - components.json
 - JobDescriptionEditor.vue
-- InputOTPSlot.vue
-- Review Focus
+- UpdateUserRequest
+- Employee 201 File (CSC PDS 2026) Implementation Plan
 - SidebarProvider.vue
 - FileHistory.vue
 - BookingManage.vue
 - compilerOptions
-- Data
-- HrBreakdown
+- Learning & Development — Design
+- SalaryHistory.vue
 - LearningMaterial
-- .file
+- CompanyPolicyFactory
 - AppSidebarLayout.vue
-- Competency
-- Illuminate\Support\Facades\Route
-- AccountSystem
-- admin/announcements/Index.vue
+- StoreCompetencyRequest
+- Report.vue
+- Inventory & Company Issuance Module — Design Spec
+- ProfileController.php
 - Endpoint Tests
 - AssetRequest
 - BarChart.vue
 - UpdateCompanyPolicyRequest
-- PostTag
-- WorkShift
-- useAppearance.ts
-- LearningMaterialAttachment
+- ConsultationBoard.vue
+- TimeEntry
+- StoreLearningMaterialRequest.php
+- PostCategoryController.php
 - departments/Index.vue
-- documents/Index.vue
+- NotificationsMenu.vue
 - CelebrationBanner.vue
-- MeetingMethod
-- Illuminate\Contracts\Validation\ValidationRule
+- StoreBookingRequest
+- Illuminate\Validation\Rule
 - Laravel Fortify Development
 - Endpoint Tests
 - optionalDependencies
 - Detection Checklist
 - StoreAttendanceChangeRequestRequest
-- GalleryAlbum
+- ImageStorage
 - Assertions
-- AttendanceChangeRequestController
-- settings/Security.vue
+- ConsultationRows.vue
+- WorkShiftController
 - PartnerLogoController
 - PopoverContent.vue
-- PunchSummary
+- TrustIcon
 - require
 - .agents/skills/testing-best-practices/SKILL.md
-- TimeClockCard.vue
-- ImageStorage
-- tabs/index.ts
+- AttendanceChangeRequest
+- Illuminate\Support\Facades\Http
+- ConsultationGroups.vue
 - Fakes, Mocks, and Determinism
 - Illuminate\Database\Eloquent\Relations\BelongsTo
-- Illuminate\Notifications\Messages\MailMessage
-- InputError.vue
+- DisciplinaryRecord
+- button/index.ts
 - scripts
 - Inertia v3 Features
 - Process
 - Architecture Best Practices
 - Queue and Job Best Practices
 - Security Best Practices
-- .update
+- Collapsible.vue
 - Test Suite Performance
 - Announcement
 - Employee 201 File (CSC PDS 2026) — Design Spec
 - HrMetric
 - Reviewing Tests
 - Detection Checklist
-- Process
+- value
 - Architecture Best Practices
 - Queue and Job Best Practices
 - Security Best Practices
 - composer.json
 - require-dev
-- Book.vue
-- .update
-- Timesheet
-- BookingSetting
+- .show
+- AppServiceProvider
+- TwoFactorAuthenticationRequest
+- RescheduleBookingRequest
 - Advanced Query Best Practices
 - Database Performance Best Practices
 - Events and Notifications Best Practices
 - Wayfinder Development
 - .agents/skills/laravel-best-practices/SKILL.md
-- Illuminate\Validation\Rules\Enum
-- UserFactory
+- StoreCashAdvanceRequest
+- .admin
 - Assertions
 - Advanced Query Best Practices
 - Database Performance Best Practices
@@ -188,7 +188,7 @@
 - Wayfinder Development
 - TimeClockController
 - PostFactory
-- ApplicationStatus
+- LeaveMonetization
 - .claude/skills/testing-best-practices/SKILL.md
 - Fakes, Mocks, and Determinism
 - Inertia Vue Development
@@ -196,28 +196,27 @@
 - Eloquent Best Practices
 - Migration Best Practices
 - Test Suite Performance
-- global.d.ts
+- StoreEvaluationRatingsRequest
 - MicrosoftGraphTransport
 - Error Handling Best Practices
 - Inertia Vue Development
-- Support
+- StoreKpiRequest
 - Eloquent Best Practices
 - Migration Best Practices
 - Error Handling Best Practices
 - Reviewing Tests
-- ReviewDisciplinaryReplyRequest
-- ArticleChecklist
+- StoreKpiScoresRequest
+- SubmitKpiSelfAssessmentRequest
 - KpiScoring
 - Inertia v3 Features
 - Blade and View Best Practices
-- EvaluationScoring
+- UpdateEmployeePdsRequest
 - Task Scheduling Best Practices
-- PerformanceEvaluationController
 - AdjustLeaveCreditsRequest
 - scripts
-- Carbon\CarbonInterface
+- Booking
 - Convention and Style Best Practices
-- .update
+- StoreTrustSectionRequest
 - Blade and View Best Practices
 - ServiceLinks
 - Task Scheduling Best Practices
@@ -237,34 +236,27 @@
 - Collection Best Practices
 - HTTP Client Best Practices
 - Mail Best Practices
-- UpdateEmployeePdsRequest
+- StoreDisciplinaryReplyRequest
 - Configuration Best Practices
 - Convention and Style Best Practices
 - Validation and Forms Best Practices
 - shadcn-vue Development
 - config
 - Contact.vue
-- PolicyCategory
 - laravel-boost
 - StoreToolResultsRequest
 - UploadLimitsTest.php
-- KpiScore
-- CompanyPolicyAttachment
 - StoreDisciplinaryRecordRequest
 - UpdateJobDescriptionRequest
-- KpiReview.php
+- KpiReviewFactory
 - Module
 - StoreArticleChecklistRequest
 - Factories and Test Data
-- PartnerLogoSeeder
 - Testing Best Practices
 - Client-Side Navigation
 - Form Handling
 - Mail Best Practices
-- Task 1: Data layer — enums, migrations, models, factories
 - Admin / HR side
-- Asset & Account Request Workflow — Design Spec
-- DisciplinaryRecordAttachment
 - careers/Show.vue
 - Caching Best Practices
 - 2026_10_15_000002_link_employee_documents_to_document_types.php
@@ -275,84 +267,46 @@
 - psr-4
 - logging.php
 - 2026_08_10_230920_store_work_experience_periods_as_month_and_year.php
-- trust/Index.vue
+- PolicyForm.vue
 - StorePostRequest
 - Illuminate\Database\Eloquent\Factories\Factory
-- SubmitEvaluationSelfAssessmentRequest
-- .admin
-- KpiReviewPolicy
-- HowItWorks.vue
-- CompanyPolicyController
-- StoreLearningMaterialRequest
-- table/utils.ts
-- AudiencePicker.vue
-- OvertimeRequestController
+- PolicyCategory
 - CompanyPolicyController
 - 2026_08_10_212807_create_leave_credits_table.php
 - CompanyPolicy
 - console.php
 - StoreOvertimeRequest
-- consultations/Show.vue
-- DialogContent.vue
+- consultations/Index.vue
+- dialog/index.ts
 - artisan
 - extra
 - purify.php
 - Illuminate\Support\Facades\Schema
 - Illuminate\Foundation\Http\FormRequest
-- SalaryChangeType
-- AttendanceChangeRequest
-- JobApplicationActivity.php
-- JobPosting.php
-- WorkShift.php
-- PerformanceEvaluationSeeder
-- DocumentFrame.vue
-- Configuration Best Practices
+- consultations/Show.vue
 - Generation
-- .update
 - StoreIndustryStaffingRequest
-- StoreSampleProfileRequest
 - PublicImage
 - ConsultationActivity
 - Models
-- Routing and Controller Best Practices
-- UpdateAssetRequest.php
-- BookingController
-- .update
+- Inertia\Response
 - PostStatus
-- SitemapController
 - PostController
-- WallOfFameController
 - attendance/Index.vue
-- StoreLeaveMonetizationRequest
-- TimeEntry.php
-- JobPostingSeeder
 - ArticleBody
-- KpiReviewSeeder
-- Controllers
-- WallOfFameSeeder
 - FieldValue.vue
-- OvertimeRequestSubmitted
-- AppServiceProvider
-- StoreCompanyPolicyAttachmentRequest
+- FortifyServiceProvider.php
 - deploy.sh
 - laravel-boost
-- Employment status: two terminations, and never print the raw value
 - index.md
 - entrypoint.sh
 - healthcheck-fpm.sh
-- DialogScrollContent.vue
 - CorePath BPO
-- AttendanceRequestStatus
-- HomeController
-- .update
-- AwardController
-- Job Description & KPI Roadmap
-- Careers/Index.vue
+- UpdateAwardRequest
 - Laravel Fortify Development
 - Toggle.vue
 - SignaturePad.vue
 - MailMarkdown
-- ConsultationSeeder
 
 ## God Nodes (most connected - your core abstractions)
 1. `User` - 409 edges
@@ -367,6 +321,8 @@
 10. `LeaveRequest` - 71 edges
 
 ## Surprising Connections (you probably didn't know these)
+- `Task 2: The profile payload builder` --references--> `AppointmentStatus`  [INFERRED]
+  docs/superpowers/plans/2026-10-02-employee-profile.md → app/Enums/AppointmentStatus.php
 - ``employee_document_marks` (new)` --references--> `DocumentMark`  [INFERRED]
   docs/superpowers/specs/2026-10-15-required-documents-design.md → app/Enums/DocumentMark.php
 - ``App\Enums\ApplicationStatus` (string-backed enum)` --references--> `UserRole`  [INFERRED]
@@ -375,37 +331,35 @@
   docs/superpowers/plans/2026-10-15-required-documents.md → app/Http/Controllers/Employee/My201FileController.php
 - `Testing (Pest feature tests)` --references--> `NewJobApplicationMail`  [INFERRED]
   docs/superpowers/specs/2026-07-09-careers-applications-design.md → app/Mail/NewJobApplicationMail.php
-- `Approving a correction must land on the day's existing shift, never beside it` --references--> `AttendanceChangeRequest`  [INFERRED]
-  .ai/rules/controllers.md → app/Models/AttendanceChangeRequest.php
 
 ## Import Cycles
 - None detected.
 
-## Communities (499 total, 239 thin omitted)
+## Communities (454 total, 222 thin omitted)
 
 ### Community 0 - "awards/Index.vue"
-Cohesion: 0.09
-Nodes (26): resources_js_actions_app_http_controllers_admin_awardcontroller, resources_js_actions_app_http_controllers_admin_awardcontroller_destroy, resources_js_actions_app_http_controllers_admin_awardcontroller_store, resources_js_actions_app_http_controllers_admin_awardcontroller_update, Award, clearPhoto(), clearPickedPhoto(), { confirm } (+18 more)
+Cohesion: 0.08
+Nodes (27): resources_js_actions_app_http_controllers_admin_awardcontroller, resources_js_actions_app_http_controllers_admin_awardcontroller_destroy, resources_js_actions_app_http_controllers_admin_awardcontroller_store, resources_js_actions_app_http_controllers_admin_awardcontroller_update, Award, clearPhoto(), clearPickedPhoto(), { confirm } (+19 more)
 
 ### Community 1 - "Illuminate\Database\Eloquent\Relations\HasMany"
 Cohesion: 0.05
-Nodes (17): Child Section Recipe (apply once per table below), Employee 201 File (CSC PDS 2026) Implementation Plan, Phase 2 — Repeating child sections, Phase 3 — Attachments, Phase 5 — Frontend UI, Phase 7 — Final verification, Self-Review Notes (author), Task 14: `ResolvesEmployeeFile` trait + centralized routes (+9 more)
+Nodes (12): EmployeePds, Self-Review Notes (author), Task 14: `ResolvesEmployeeFile` trait + centralized routes, Task 2: `employee_pds` 1:1 table, model, relation, factory, Tasks 5–13: remaining child sections (apply Child Section Recipe), Illuminate\Database\Eloquent\Attributes\Hidden, Illuminate\Database\Eloquent\Casts\Attribute, Illuminate\Database\Eloquent\Relations\HasMany (+4 more)
 
-### Community 2 - ".show"
+### Community 2 - "CompanyProfile"
 Cohesion: 0.06
-Nodes (12): DisciplinaryAction, DisciplinaryOffense, OffenseLevel, ReplyOutcome, CompanyProfileController, TeamDisciplinaryRecordController, CompanyProfile, self (+4 more)
+Nodes (11): DisciplinaryAction, DisciplinaryOffense, OffenseLevel, ReplyOutcome, CompanyProfile, self, DisciplinaryRecordFactory, static (+3 more)
 
 ### Community 3 - "Award"
-Cohesion: 0.14
-Nodes (3): WallOfFameController, Award, AwardFeed
+Cohesion: 0.10
+Nodes (5): AwardController, WallOfFameController, WallOfFameController, Award, AwardFeed
 
 ### Community 4 - "User"
-Cohesion: 0.02
-Nodes (46): ConsultationEvent, ConsultationRequestType, EmploymentStatus, self, TimeEntry, User, WorkShiftAssignment, AttendanceReport (+38 more)
+Cohesion: 0.03
+Nodes (37): EmploymentStatus, LeaveStatus, UserRole, User, Carbon\Carbon, AttendanceChangeRequestFactory, static, CashAdvanceFactory (+29 more)
 
-### Community 5 - "posts/Index.vue"
-Cohesion: 0.05
-Nodes (49): resources_js_actions_app_http_controllers_admin_postcategorycontroller, resources_js_actions_app_http_controllers_admin_postcategorycontroller_destroy, resources_js_actions_app_http_controllers_admin_postcategorycontroller_store, resources_js_actions_app_http_controllers_admin_postcategorycontroller_update, resources_js_actions_app_http_controllers_admin_postcontroller, resources_js_actions_app_http_controllers_admin_postcontroller_destroy, resources_js_actions_app_http_controllers_admin_postcontroller_index, resources_js_actions_app_http_controllers_admin_postcontroller_toggle (+41 more)
+### Community 5 - "PageHeader.vue"
+Cohesion: 0.03
+Nodes (77): resources_js_actions_app_http_controllers_admin_postcategorycontroller, resources_js_actions_app_http_controllers_admin_postcategorycontroller_destroy, resources_js_actions_app_http_controllers_admin_postcategorycontroller_store, resources_js_actions_app_http_controllers_admin_postcategorycontroller_update, resources_js_actions_app_http_controllers_admin_postcontroller, resources_js_actions_app_http_controllers_admin_postcontroller_destroy, resources_js_actions_app_http_controllers_admin_postcontroller_index, resources_js_actions_app_http_controllers_admin_postcontroller_toggle (+69 more)
 
 ### Community 6 - "devDependencies"
 Cohesion: 0.10
@@ -413,151 +367,139 @@ Nodes (21): devDependencies, concurrently, eslint, eslint-config-prettier, eslin
 
 ### Community 7 - "staff/Show.vue"
 Cohesion: 0.02
-Nodes (84): resources_js_actions_app_http_controllers_admin_positioncontroller, resources_js_actions_app_http_controllers_admin_positioncontroller_destroy, resources_js_actions_app_http_controllers_admin_positioncontroller_store, resources_js_actions_app_http_controllers_admin_positioncontroller_update, resources_js_actions_app_http_controllers_admin_staffcontroller_pdf, resources_js_actions_app_http_controllers_admin_staffcontroller_pds201pdf, resources_js_actions_app_http_controllers_employee_employeechangerequestcontroller, resources_js_actions_app_http_controllers_employee_employeechangerequestcontroller_store (+76 more)
+Nodes (109): resources_js_actions_app_http_controllers_admin_staffcontroller, resources_js_actions_app_http_controllers_admin_staffcontroller_copyjobdescriptionfromposition, resources_js_actions_app_http_controllers_admin_staffcontroller_pdf, resources_js_actions_app_http_controllers_admin_staffcontroller_pds201pdf, Analytics, ChecklistEntry, emit, outstanding (+101 more)
 
 ### Community 8 - "Employee"
 Cohesion: 0.02
-Nodes (35): DocumentMark, DocumentStatus, DocumentController, EmployeeDocumentMarkController, EmployeeJobDescriptionController, EmployeeSalaryController, StaffController, EmployeeDocumentController (+27 more)
-
-### Community 9 - "CashAdvance"
-Cohesion: 0.11
-Nodes (5): CashAdvanceStatus, CashAdvanceApprovalController, CashAdvance, CashAdvanceReviewed, CashAdvanceSubmitted
+Nodes (48): AppointmentStatus, DocumentMark, DocumentStatus, LdType, DocumentType, Employee, EmployeeDocument, EmployeeDocumentMark (+40 more)
 
 ### Community 10 - "AppSidebar.vue"
 Cohesion: 0.03
-Nodes (70): activeWorkspace, adminNavGroups, assetApprovalsAwaitingMe, availableWorkspaces, canAccess(), careersNavItems, cashAdvanceNavGroup, cashAdvancesAwaitingMe (+62 more)
+Nodes (75): resources_js_actions_app_http_controllers_employee_my201filecontroller_show, activeWorkspace, adminNavGroups, assetApprovalsAwaitingMe, availableWorkspaces, canAccess(), careersNavItems, cashAdvanceNavGroup (+67 more)
 
 ### Community 11 - "KpiReview"
-Cohesion: 0.09
-Nodes (4): KpiReviewController, SubmitKpiSelfAssessmentRequest, KpiReview, scoreEvery()
+Cohesion: 0.05
+Nodes (10): KpiReviewStatus, KpiReview, KpiScore, KpiReviewPolicy, KpiReviewOpener, KpiReviewSeeder, openReview(), reviewOfficer() (+2 more)
 
 ### Community 12 - "vue"
 Cohesion: 0.03
-Nodes (72): vue, TONES, delegatedProps, props, BadgeVariants, props, props, props (+64 more)
+Nodes (67): vue, TONES, props, props, props, props, props, props (+59 more)
 
 ### Community 13 - "lucide-vue-next"
-Cohesion: 0.03
-Nodes (75): @inertiajs/vue3, lucide-vue-next, resources_js_actions_app_http_controllers_admin_postcontroller_store, resources_js_actions_app_http_controllers_admin_postcontroller_update, resources_js_actions_app_http_controllers_admin_postimagecontroller, resources_js_actions_app_http_controllers_admin_postimagecontroller_store, Props, AlbumCard (+67 more)
+Cohesion: 0.05
+Nodes (55): @inertiajs/vue3, lucide-vue-next, PolicyFormData, AlbumCard, heroPhoto, props, ArticleAuthorData, ArticleCaseStudyData (+47 more)
 
-### Community 14 - "NotificationsMenu.vue"
-Cohesion: 0.09
-Nodes (21): Announcement, announcements, ApprovalItem, approvalItems, approvals, award, awardHref, awardMessage (+13 more)
+### Community 14 - "positions/Index.vue"
+Cohesion: 0.06
+Nodes (30): resources_js_actions_app_http_controllers_admin_positioncontroller, resources_js_actions_app_http_controllers_admin_positioncontroller_destroy, resources_js_actions_app_http_controllers_admin_positioncontroller_store, resources_js_actions_app_http_controllers_admin_positioncontroller_update, KpiRow, props, totalWeight, closeDialog() (+22 more)
 
-### Community 15 - "ToolUsage"
-Cohesion: 0.13
-Nodes (5): MarketingTool, ToolUsageController, ToolUsage, static, ToolUsageFactory
-
-### Community 16 - "resources_js_components_ui_button_index_button"
+### Community 15 - "pages/kpi-reviews/Index.vue"
 Cohesion: 0.04
-Nodes (43): Company Policies, The handbook never leaves the screen: no download, no print, no Save as PDF, caption(), formatSize(), openId, props, page, unacknowledged (+35 more)
+Nodes (35): RatingOption, emits, modelValue, props, band, BANDS, { confirm }, form (+27 more)
 
-### Community 17 - "select/index.ts"
+### Community 16 - "DisciplinaryRecords.vue"
+Cohesion: 0.03
+Nodes (62): Company Policies, The handbook never leaves the screen: no download, no print, no Save as PDF, caption(), formatSize(), openId, props, open, PreviewableFile (+54 more)
+
+### Community 17 - "Employee201Form.vue"
 Cohesion: 0.02
-Nodes (127): resources_js_actions_app_http_controllers_admin_accountcontroller, resources_js_actions_app_http_controllers_admin_accountcontroller_revoke, resources_js_actions_app_http_controllers_admin_accountcontroller_store, resources_js_actions_app_http_controllers_admin_issuancecontroller, resources_js_actions_app_http_controllers_admin_issuancecontroller_destroy, resources_js_actions_app_http_controllers_admin_issuancecontroller_returnitem, resources_js_actions_app_http_controllers_admin_issuancecontroller_store, currentYear (+119 more)
+Nodes (122): resources_js_actions_app_http_controllers_admin_accountcontroller, resources_js_actions_app_http_controllers_admin_accountcontroller_revoke, resources_js_actions_app_http_controllers_admin_accountcontroller_store, resources_js_actions_app_http_controllers_admin_issuancecontroller_store, currentYear, emit, MONTHS, Parts (+114 more)
 
-### Community 18 - "dialog/index.ts"
-Cohesion: 0.01
-Nodes (167): resources_js_actions_app_http_controllers_admin_overtimerequestcontroller, resources_js_actions_app_http_controllers_admin_overtimerequestcontroller_approve, resources_js_actions_app_http_controllers_admin_overtimerequestcontroller_process, resources_js_actions_app_http_controllers_admin_overtimerequestcontroller_reject, resources_js_actions_app_http_controllers_admin_testimonialcontroller, resources_js_actions_app_http_controllers_admin_testimonialcontroller_destroy, resources_js_actions_app_http_controllers_admin_testimonialcontroller_store, resources_js_actions_app_http_controllers_assetrequestapprovalcontroller (+159 more)
+### Community 18 - "resources_js_components_ui_dialog_index_dialogheader"
+Cohesion: 0.02
+Nodes (98): resources_js_actions_app_http_controllers_admin_overtimerequestcontroller, resources_js_actions_app_http_controllers_admin_overtimerequestcontroller_approve, resources_js_actions_app_http_controllers_admin_overtimerequestcontroller_process, resources_js_actions_app_http_controllers_admin_overtimerequestcontroller_reject, resources_js_actions_app_http_controllers_admin_testimonialcontroller, resources_js_actions_app_http_controllers_admin_testimonialcontroller_destroy, resources_js_actions_app_http_controllers_admin_testimonialcontroller_store, resources_js_actions_app_http_controllers_cashadvanceapprovalcontroller (+90 more)
 
 ### Community 19 - "navigation-menu/index.ts"
 Cohesion: 0.06
 Nodes (27): navigationMenuTriggerStyle, delegatedProps, emits, forwarded, props, delegatedProps, emits, forwarded (+19 more)
 
-### Community 20 - "Consultation"
-Cohesion: 0.13
-Nodes (7): ConsultationController, NewConsultationMail, Consultation, Task 7: Admin application review (backend), renderedConsultationMail(), sampleApplication(), sampleConsultation()
-
-### Community 21 - "Symfony\Component\HttpFoundation\Response"
-Cohesion: 0.08
-Nodes (14): CompanyDashboardController, EnsureCashAdvanceApprover, Response, EnsureOnboarded, HandleAppearance, TrackPageView, PageView, PartnerLogo (+6 more)
-
-### Community 22 - "button/index.ts"
-Cohesion: 0.03
-Nodes (63): resources_js_actions_app_http_controllers_admin_staffcontroller, resources_js_actions_app_http_controllers_admin_staffcontroller_copyjobdescriptionfromposition, resources_js_actions_app_http_controllers_employee_my201filecontroller, resources_js_actions_app_http_controllers_employee_my201filecontroller_submit, allAccepted, Block, form, keys (+55 more)
-
-### Community 23 - "EducationLevel"
+### Community 21 - "Illuminate\Http\Request"
 Cohesion: 0.04
-Nodes (32): AppointmentStatus, EducationLevel, LdType, RecordsAMonthLongPeriod, EmployeePds, EmployeeTraining, EmployeeVoluntaryWork, EmployeeEducationFactory (+24 more)
+Nodes (31): OvertimeRequestController, AnnouncementController, CashAdvanceController, LearningMaterialController, OvertimeRequestController, EnsureCashAdvanceApprover, Response, EnsureModuleAccess (+23 more)
+
+### Community 22 - "staff/Index.vue"
+Cohesion: 0.07
+Nodes (22): Employment status: two terminations, and never print the raw value, Enums, resources_js_actions_app_http_controllers_admin_staffcontroller_store, resources_js_actions_app_http_controllers_admin_staffcontroller_update, employmentStatusLabel(), employmentStatusLabels, employmentStatusOptions, employmentStatusTone() (+14 more)
+
+### Community 23 - "File Map"
+Cohesion: 0.18
+Nodes (10): Employee Profile Implementation Plan, File Map, Global Constraints, Review Focus, Task 1: Schema, model fields, and the profile policy, Task 2: The profile payload builder, Task 3: Updating the profile fields, Task 5: Profile props on both pages (+2 more)
 
 ### Community 24 - "Position"
-Cohesion: 0.04
-Nodes (21): KpiReviewStatus, UserRole, KpiController, PositionController, UpdatePostCategoryRequest, Department, Kpi, Position (+13 more)
+Cohesion: 0.05
+Nodes (16): PositionController, Department, Kpi, PartnerLogo, Position, KpiPolicy, up(), DatabaseSeeder (+8 more)
 
 ### Community 25 - "careers/Index.vue"
-Cohesion: 0.08
-Nodes (21): resources_js_actions_app_http_controllers_admin_careercontroller, resources_js_actions_app_http_controllers_admin_careercontroller_destroy, resources_js_actions_app_http_controllers_admin_careercontroller_store, resources_js_actions_app_http_controllers_admin_careercontroller_update, closeDialog(), { confirm }, departmentFilter, departmentValue (+13 more)
+Cohesion: 0.03
+Nodes (53): resources_js_actions_app_http_controllers_admin_careercontroller, resources_js_actions_app_http_controllers_admin_careercontroller_destroy, resources_js_actions_app_http_controllers_admin_careercontroller_store, resources_js_actions_app_http_controllers_admin_careercontroller_update, resources_js_actions_app_http_controllers_admin_jobapplicationcontroller, resources_js_actions_app_http_controllers_admin_jobapplicationcontroller_destroy, resources_js_actions_app_http_controllers_admin_jobapplicationcontroller_storenote, resources_js_actions_app_http_controllers_admin_jobapplicationcontroller_update (+45 more)
 
 ### Community 26 - "PerformanceEvaluation"
-Cohesion: 0.11
-Nodes (3): PerformanceEvaluation, PerformanceEvaluationPolicy, rateEvery()
+Cohesion: 0.03
+Nodes (22): EvaluationRecommendation, EvaluationStatus, CompetencyController, PerformanceEvaluationController, Competency, EvaluationCompetency, PerformanceEvaluation, CompetencyPolicy (+14 more)
 
-### Community 27 - "AttendanceController"
-Cohesion: 0.15
-Nodes (4): AttendanceController, PunchSequence, ShiftSchedule, DateTimeInterface
-
-### Community 28 - "NavBottom.vue"
+### Community 27 - "Illuminate\Http\Response"
 Cohesion: 0.07
-Nodes (36): resources_js_actions_app_http_controllers_employee_my201filecontroller_show, Props, isAdmin, { isCurrentUrl }, items, page, showBottomNavigation, { workspace } (+28 more)
+Nodes (8): AttendanceController, StaffController, My201FileController, MyAttendanceReportController, MyTimeController, ShiftSchedule, Task 4: The five-page profile PDF, Illuminate\Http\Response
 
-### Community 29 - "card/index.ts"
-Cohesion: 0.02
-Nodes (97): resources_js_actions_app_http_controllers_admin_walloffamecontroller, resources_js_actions_app_http_controllers_admin_walloffamecontroller_publish, resources_js_actions_app_http_controllers_admin_walloffamecontroller_unpublish, resources_js_actions_app_http_controllers_admin_workshiftcontroller, resources_js_actions_app_http_controllers_admin_workshiftcontroller_destroy, resources_js_actions_app_http_controllers_admin_workshiftcontroller_store, resources_js_actions_app_http_controllers_admin_workshiftcontroller_update, Analytics (+89 more)
+### Community 28 - "settings/Security.vue"
+Cohesion: 0.05
+Nodes (42): resources_js_actions_app_http_controllers_settings_securitycontroller, Props, isActive(), inputRef, props, showPassword, resources_js_components_ui_separator_index_separator, delegatedProps (+34 more)
 
-### Community 30 - "DisciplinaryRecords.vue"
+### Community 29 - "PostForm.vue"
+Cohesion: 0.06
+Nodes (34): resources_js_actions_app_http_controllers_admin_postcontroller_store, resources_js_actions_app_http_controllers_admin_postcontroller_update, resources_js_actions_app_http_controllers_admin_postimagecontroller, resources_js_actions_app_http_controllers_admin_postimagecontroller_store, afterSave(), authorMode, availableTagSuggestions, bylinePreview (+26 more)
+
+### Community 30 - "confirm"
 Cohesion: 0.02
-Nodes (84): resources_js_actions_app_http_controllers_admin_jobapplicationcontroller, resources_js_actions_app_http_controllers_admin_jobapplicationcontroller_destroy, resources_js_actions_app_http_controllers_admin_jobapplicationcontroller_storenote, resources_js_actions_app_http_controllers_admin_jobapplicationcontroller_update, remove(), { confirm }, fileInput, form (+76 more)
+Nodes (87): Concept, Fixed JD sections (order), Job Description & KPI Roadmap, Other notes, Phase 1 — DONE, Phase 3 — NEXT (KPI scoring), resources_js_actions_app_http_controllers_admin_issuancecontroller, resources_js_actions_app_http_controllers_admin_issuancecontroller_destroy (+79 more)
 
 ### Community 31 - "LeaveCredit"
-Cohesion: 0.06
-Nodes (19): Accrual grants a flat month; the ledger, not arithmetic, prevents double-granting, Leave accrual is a flat 0.83 a month with a December true-up, AccrueLeaveCredits, CheckHealth, CorrectPrematureAccrual, GrantLeaveMonth, RealignLeaveAccrual, LeaveCreditType (+11 more)
+Cohesion: 0.04
+Nodes (28): A leave keeps the days it was filed for; charged_days says what it cost, Accrual grants a flat month; the ledger, not arithmetic, prevents double-granting, Against Schedule reads the same on four screens, Company policy uploads are PDF-only, on purpose, Leave accrual is a flat 0.83 a month with a December true-up, Leave balances may go negative — which paths overdraw, which are floored, Support, The staff profile is HR's summary of existing data only (+20 more)
 
 ### Community 32 - "reka-ui"
 Cohesion: 0.03
-Nodes (55): reka-ui, props, delegatedProps, props, props, emits, forwarded, props (+47 more)
+Nodes (64): reka-ui, @vueuse/core, delegatedProps, props, delegatedProps, emits, forwarded, props (+56 more)
 
-### Community 33 - "@vueuse/core"
-Cohesion: 0.04
-Nodes (43): @vueuse/core, delegatedProps, emits, forwarded, props, delegatedProps, forwardedProps, props (+35 more)
+### Community 33 - "select/index.ts"
+Cohesion: 0.05
+Nodes (27): resources_js_components_ui_select_index_selectscrolldownbutton, resources_js_components_ui_select_index_selectscrollupbutton, emits, forwarded, props, delegatedProps, emits, forwarded (+19 more)
 
 ### Community 34 - "resources_js_routes_index_dashboard"
 Cohesion: 0.05
 Nodes (43): Task 4: Admin screens (frontend), resources_js_actions_app_http_controllers_admin_learningmaterialattachmentcontroller, resources_js_actions_app_http_controllers_admin_learningmaterialattachmentcontroller_destroy, resources_js_actions_app_http_controllers_admin_learningmaterialattachmentcontroller_show, resources_js_actions_app_http_controllers_admin_learningmaterialattachmentcontroller_store, resources_js_actions_app_http_controllers_admin_learningmaterialcontroller, resources_js_actions_app_http_controllers_admin_learningmaterialcontroller_create, resources_js_actions_app_http_controllers_admin_learningmaterialcontroller_destroy (+35 more)
 
-### Community 36 - "bootstrap/app.php"
-Cohesion: 0.12
-Nodes (16): EnsureAdmin, EnsureModuleAccess, Data model, Edge cases, Enforcement (server-side), Out of scope (YAGNI), Per-Admin Module Access — Design, Problem (+8 more)
+### Community 36 - "Per-Admin Module Access — Design"
+Cohesion: 0.22
+Nodes (9): EnsureAdmin, Data model, Edge cases, Enforcement (server-side), Out of scope (YAGNI), Per-Admin Module Access — Design, Problem, Scope decisions (+1 more)
 
 ### Community 37 - "Required Documents — Design"
 Cohesion: 0.11
 Nodes (17): Access, Data, Decisions already made, `document_types` (new), `employee_document_marks` (new), `employee_documents` (changed), Employees page, HR → Documents → Manage types (`admin.document-types.index`) (+9 more)
 
 ### Community 38 - "JobApplication"
-Cohesion: 0.04
-Nodes (26): ApplicationActivity, JobApplicationController, StoreJobApplicationNoteRequest, StoreJobApplicationRequest, UpdateJobApplicationStatusRequest, ScreenJobApplication, NewJobApplicationMail, JobApplication (+18 more)
+Cohesion: 0.02
+Nodes (48): ApplicationDocumentType, ApplicationSource, ApplicationStatus, PreferredContactMethod, JobApplicationController, StoreJobApplicationNoteRequest, StoreJobApplicationRequest, ScreenJobApplication (+40 more)
 
-### Community 39 - "Illuminate\Database\Eloquent\Builder"
-Cohesion: 0.04
-Nodes (21): BookingStatus, BookingFactory, BookingHostFactory, static, DocumentTypeFactory, static, EmployeeFactory, static (+13 more)
+### Community 39 - "LeaveController.php"
+Cohesion: 0.09
+Nodes (9): LeaveType, LeaveController, LeaveApprovalController, LeaveFormController, LeaveRequestController, ApproveLeaveRequest, LeaveApproval, LeaveCreditPayload (+1 more)
 
-### Community 40 - "Illuminate\Support\Str"
-Cohesion: 0.10
-Nodes (17): ApplicationReceivedMail, ApplicationStatusChangedMail, ClientBookingMail, ConsultationReceivedMail, HostBookingMail, RoleScorecardMail, ToolResultsMail, BookingInvite (+9 more)
+### Community 40 - "Consultation"
+Cohesion: 0.04
+Nodes (34): ConsultationEvent, ConsultationRequestType, ConsultationStatus, MarketingTool, ArticleChecklistController, ConsultationController, RoleScorecardController, ToolUsageController (+26 more)
 
 ### Community 41 - "assets/Index.vue"
 Cohesion: 0.10
 Nodes (19): resources_js_actions_app_http_controllers_admin_assetcontroller, resources_js_actions_app_http_controllers_admin_assetcontroller_destroy, resources_js_actions_app_http_controllers_admin_assetcontroller_store, resources_js_actions_app_http_controllers_admin_assetcontroller_update, Asset, closeDialog(), { confirm }, dialogOpen (+11 more)
 
 ### Community 42 - "OvertimeRequest"
-Cohesion: 0.08
-Nodes (7): OvertimeStatus, OvertimeApprovalController, OvertimeRequest, OvertimeReviewed, OvertimeApproval, OvertimePayload, OvertimeReview
+Cohesion: 0.06
+Nodes (8): OvertimeStatus, OvertimeApprovalController, OvertimeRequest, OvertimeRequestSubmitted, OvertimeReviewed, OvertimeApproval, OvertimePayload, OvertimeReview
 
 ### Community 43 - "package.json"
 Cohesion: 0.05
-Nodes (41): controlStatements, paddingAroundControl, private, $schema, type, clsx, concurrently, eslint (+33 more)
-
-### Community 44 - "EvaluationStatus"
-Cohesion: 0.18
-Nodes (3): EvaluationStatus, PerformanceEvaluationFactory, static
+Nodes (42): controlStatements, paddingAroundControl, private, $schema, type, clsx, concurrently, eslint (+34 more)
 
 ### Community 45 - "Welcome.vue"
 Cohesion: 0.05
@@ -565,47 +507,47 @@ Nodes (34): Block, faqItems, photos, practiceAreas, processSteps, roles, Choice,
 
 ### Community 46 - "Apply.vue"
 Cohesion: 0.06
-Nodes (38): Phase 4 — 1:1 section controllers + show endpoints, Task 16: Personal / Family / Declarations update + show controllers, addReference(), back(), canAddDocument, clientErrors, declarations, discardDraft() (+30 more)
+Nodes (35): addReference(), canAddDocument, clientErrors, declarations, discardDraft(), DocumentInput, draftRestored, emptyReference() (+27 more)
 
 ### Community 47 - "AppHeader.vue"
-Cohesion: 0.08
-Nodes (26): auth, { isCurrentUrl, whenCurrentUrl }, mainNavItems, page, Props, rightNavItems, initials, resources_js_components_ui_avatar_index_avatar (+18 more)
+Cohesion: 0.05
+Nodes (38): auth, { isCurrentUrl, whenCurrentUrl }, mainNavItems, page, Props, rightNavItems, Props, initials (+30 more)
 
 ### Community 48 - "AppServiceProvider.php"
-Cohesion: 0.09
-Nodes (12): ClaudeResumeScreener, OpenAiResumeScreener, ResumeScreener, ScreeningResult, Illuminate\Auth\Events\Verified, Illuminate\Foundation\Events\DiagnosingHealth, Illuminate\Support\Facades\Date, Illuminate\Support\Facades\Event (+4 more)
+Cohesion: 0.14
+Nodes (7): ClaudeResumeScreener, OpenAiResumeScreener, ResumeScreener, ScreeningResult, Illuminate\Support\Facades\Date, Inertia\ExceptionResponse, screen()
 
 ### Community 49 - "partner-logos/Index.vue"
 Cohesion: 0.13
 Nodes (19): resources_js_actions_app_http_controllers_admin_partnerlogocontroller, resources_js_actions_app_http_controllers_admin_partnerlogocontroller_destroy, resources_js_actions_app_http_controllers_admin_partnerlogocontroller_store, resources_js_actions_app_http_controllers_admin_partnerlogocontroller_update, closeDialog(), { confirm }, dialogOpen, editingId (+11 more)
 
 ### Community 50 - "marketing/SavingsCalculator.vue"
-Cohesion: 0.09
-Nodes (30): recordRun(), annualHours, annualSavings, baseSalary, benefitsCost, consultationLink, corePathRate, employeeCount (+22 more)
+Cohesion: 0.04
+Nodes (55): resources_js_actions_app_http_controllers_toolusagecontroller, resources_js_actions_app_http_controllers_toolusagecontroller_emailresults, resources_js_actions_app_http_controllers_toolusagecontroller_store, answeredCount, answers, band, bandCta, consultationLink (+47 more)
 
 ### Community 51 - "Employee Profile — design"
-Cohesion: 0.12
-Nodes (13): Audience and access, Awards visibility, Building the data, Editing, Employee Profile — design, Goal, New data, Out of scope (+5 more)
+Cohesion: 0.15
+Nodes (12): Awards visibility, Building the data, Editing, Employee Profile — design, Goal, New data, Out of scope, PDF (+4 more)
 
 ### Community 52 - "Illuminate\Support\Collection"
-Cohesion: 0.11
-Nodes (5): A chart slice and the list it opens must be one definition, HR figures: a snapshot counts who is here, a period counts what happened, HrAnalytics, Illuminate\Support\Collection, scores()
+Cohesion: 0.04
+Nodes (10): A chart slice and the list it opens must be one definition, HR figures: a snapshot counts who is here, a period counts what happened, EducationLevel, EmployeeSalary, HrAnalytics, HrBreakdown, EmployeeEducationFactory, ConsultationSeeder (+2 more)
 
 ### Community 53 - "MyAssets.vue"
-Cohesion: 0.04
-Nodes (40): resources_js_actions_app_http_controllers_admin_assetrequestcontroller, resources_js_actions_app_http_controllers_admin_assetrequestcontroller_approve, resources_js_actions_app_http_controllers_admin_assetrequestcontroller_reject, resources_js_actions_app_http_controllers_assetrequestcommentcontroller, resources_js_actions_app_http_controllers_assetrequestcommentcontroller_store, resources_js_actions_app_http_controllers_assetrequestcontroller, resources_js_actions_app_http_controllers_assetrequestcontroller_cancel, resources_js_actions_app_http_controllers_assetrequestcontroller_store (+32 more)
+Cohesion: 0.03
+Nodes (57): resources_js_actions_app_http_controllers_admin_assetrequestcontroller, resources_js_actions_app_http_controllers_admin_assetrequestcontroller_approve, resources_js_actions_app_http_controllers_admin_assetrequestcontroller_reject, resources_js_actions_app_http_controllers_assetrequestapprovalcontroller, resources_js_actions_app_http_controllers_assetrequestapprovalcontroller_endorse, resources_js_actions_app_http_controllers_assetrequestapprovalcontroller_reject, resources_js_actions_app_http_controllers_assetrequestcommentcontroller, resources_js_actions_app_http_controllers_assetrequestcommentcontroller_store (+49 more)
 
 ### Community 54 - "MarketingLayout.vue"
-Cohesion: 0.05
-Nodes (36): resources_js_components_ui_navigation_menu_index_navigationmenucontent, resources_js_components_ui_navigation_menu_index_navigationmenulink, resources_js_components_ui_navigation_menu_index_navigationmenutrigger, canonicalUrl, currentPath, isActive(), isAtTop, isEntryActive() (+28 more)
+Cohesion: 0.04
+Nodes (44): resources_js_components_ui_navigation_menu_index_navigationmenucontent, resources_js_components_ui_navigation_menu_index_navigationmenulink, resources_js_components_ui_navigation_menu_index_navigationmenutrigger, canonicalUrl, currentPath, isActive(), isAtTop, isEntryActive() (+36 more)
 
 ### Community 55 - "TrustSection"
-Cohesion: 0.10
-Nodes (7): TrustIcon, self, TrustPage, TrustSection, TrustDefaults, static, TrustSectionFactory
+Cohesion: 0.11
+Nodes (9): TrustController, TrustSectionController, SecurityController, UpdateTrustSectionRequest, self, TrustPage, TrustSection, RichText (+1 more)
 
 ### Community 56 - "pages/leaves/Index.vue"
 Cohesion: 0.02
-Nodes (82): resources_js_actions_app_http_controllers_admin_leavecontroller, resources_js_actions_app_http_controllers_admin_leavecontroller_approve, resources_js_actions_app_http_controllers_admin_leavecontroller_reject, resources_js_actions_app_http_controllers_admin_leavemonetizationcontroller, resources_js_actions_app_http_controllers_admin_leavemonetizationcontroller_approve, resources_js_actions_app_http_controllers_admin_leavemonetizationcontroller_reject, resources_js_actions_app_http_controllers_leaveapprovalcontroller, resources_js_actions_app_http_controllers_leaveapprovalcontroller_approve (+74 more)
+Nodes (77): resources_js_actions_app_http_controllers_admin_leavecontroller, resources_js_actions_app_http_controllers_admin_leavecontroller_approve, resources_js_actions_app_http_controllers_admin_leavecontroller_reject, resources_js_actions_app_http_controllers_admin_leavemonetizationcontroller, resources_js_actions_app_http_controllers_admin_leavemonetizationcontroller_approve, resources_js_actions_app_http_controllers_admin_leavemonetizationcontroller_reject, resources_js_actions_app_http_controllers_leaveapprovalcontroller, resources_js_actions_app_http_controllers_leaveapprovalcontroller_approve (+69 more)
 
 ### Community 57 - "AlbumShow.vue"
 Cohesion: 0.11
@@ -615,89 +557,77 @@ Nodes (15): Album, close(), columnCount, columns, current, fullLoaded, heroPhoto
 Cohesion: 0.07
 Nodes (23): Basic Usage, Common Pitfalls, CSS-First Configuration, Dark Mode, Documentation, Import Syntax, Replaced Utilities, Spacing (+15 more)
 
-### Community 59 - "staff/Index.vue"
-Cohesion: 0.08
-Nodes (20): resources_js_actions_app_http_controllers_admin_staffcontroller_store, resources_js_actions_app_http_controllers_admin_staffcontroller_update, employmentStatusLabel(), employmentStatusLabels, employmentStatusOptions, employmentStatusTone(), activeFilter, allExpanded (+12 more)
+### Community 59 - "resources_js_components_ui_input_index_input"
+Cohesion: 0.06
+Nodes (24): resources_js_actions_app_http_controllers_admin_trustcontroller, resources_js_actions_app_http_controllers_admin_trustcontroller_restoredefaults, resources_js_actions_app_http_controllers_admin_trustcontroller_update, resources_js_actions_app_http_controllers_admin_trustsectioncontroller, resources_js_actions_app_http_controllers_admin_trustsectioncontroller_destroy, resources_js_actions_app_http_controllers_admin_trustsectioncontroller_reorder, resources_js_actions_app_http_controllers_admin_trustsectioncontroller_store, resources_js_actions_app_http_controllers_admin_trustsectioncontroller_toggle (+16 more)
 
 ### Community 60 - "users/Index.vue"
 Cohesion: 0.10
 Nodes (17): resources_js_actions_app_http_controllers_admin_usercontroller, resources_js_actions_app_http_controllers_admin_usercontroller_destroy, resources_js_actions_app_http_controllers_admin_usercontroller_store, resources_js_actions_app_http_controllers_admin_usercontroller_update, closeDialog(), { confirm }, currentUserId, dialogOpen (+9 more)
 
 ### Community 61 - "RichTextEditor.vue"
-Cohesion: 0.10
-Nodes (21): @tiptap/core, @tiptap/extensions, @tiptap/starter-kit, @tiptap/vue-3, canUploadImages, counts, editor, fileInput (+13 more)
+Cohesion: 0.07
+Nodes (29): @tiptap/core, @tiptap/extensions, @tiptap/starter-kit, @tiptap/vue-3, chosen, props, search, selected (+21 more)
 
 ### Community 62 - "CareerController"
 Cohesion: 0.21
-Nodes (4): CareerController, StoreJobPostingRequest, UpdateJobPostingRequest, Files touched (summary)
-
-### Community 63 - "Illuminate\Database\Eloquent\Factories\HasFactory"
-Cohesion: 0.05
-Nodes (15): ApplicationDocumentType, AssetRequestComment, JobApplicationDocument, JobApplicationReference, LearningMaterialLink, AssetRequestCommentFactory, IssuanceFactory, static (+7 more)
+Nodes (3): CareerController, StoreJobPostingRequest, UpdateJobPostingRequest
 
 ### Community 64 - "Migrating the running production deployment"
 Cohesion: 0.07
 Nodes (27): 1. Prepare the host — no downtime, nothing restarted, 2. Clone separately and build the env files, 3. Copy uploads into the volume — no downtime, 4. Build and verify against live data — still serving from bare metal, 5. Cut over — one file, one reload, 6. Rollback, Decisions, Docker deployment (+19 more)
 
-### Community 65 - "JobPosting"
+### Community 66 - "EmployeeSkill"
+Cohesion: 0.18
+Nodes (4): EmployeeSkillController, StoreEmployeeSkillRequest, UpdateEmployeeSkillRequest, EmployeeSkill
+
+### Community 67 - "Controller"
+Cohesion: 0.03
+Nodes (35): ChangeRequestStatus, CompanyDashboardController, CompanyPolicyAttachmentController, CompanyProfileController, DisciplinaryRecordAttachmentController, DisciplinaryReviewController, DocumentController, EmployeeChangeRequestController (+27 more)
+
+### Community 69 - "Illuminate\Http\RedirectResponse"
+Cohesion: 0.03
+Nodes (28): AccountController, AnnouncementController, BookingSettingsController, DepartmentController, DocumentTypeController, EmployeeJobDescriptionController, KpiController, UserController (+20 more)
+
+### Community 70 - "competencies/Index.vue"
 Cohesion: 0.07
-Nodes (7): ApplicationSource, PreferredContactMethod, CareerController, JobPosting, PageSeo, JobApplicationFactory, static
-
-### Community 66 - "LogsFileHistory"
-Cohesion: 0.08
-Nodes (9): LogsFileHistory, EmployeeChild, EmployeeEligibility, EmployeeReference, EmployeeSkill, EmployeeChildFactory, EmployeeEligibilityFactory, EmployeeReferenceFactory (+1 more)
-
-### Community 67 - "Illuminate\Http\RedirectResponse"
-Cohesion: 0.02
-Nodes (65): ConsultationIndustry, EngagementType, AccountController, AnnouncementController, DepartmentController, DisciplinaryRecordAttachmentController, DisciplinaryReviewController, DocumentTypeController (+57 more)
-
-### Community 69 - "BookingHost"
-Cohesion: 0.16
-Nodes (4): BookingSettingsController, SaveBookingHostRequest, BookingHost, bookingHost()
-
-### Community 70 - "marketing/ReadinessAssessment.vue"
-Cohesion: 0.08
-Nodes (25): resources_js_actions_app_http_controllers_toolusagecontroller, resources_js_actions_app_http_controllers_toolusagecontroller_emailresults, resources_js_actions_app_http_controllers_toolusagecontroller_store, answeredCount, answers, band, bandCta, consultationLink (+17 more)
-
-### Community 71 - "DisciplinaryRecord"
-Cohesion: 0.09
-Nodes (3): DisciplinaryRecord, DisciplinaryRecordPolicy, DisciplinaryRecordPayload
+Nodes (22): closeDialog(), Competency, { confirm }, dialogOpen, editingId, form, props, remove() (+14 more)
 
 ### Community 72 - "dependencies"
 Cohesion: 0.07
 Nodes (27): dependencies, class-variance-authority, clsx, @inertiajs/vite, @inertiajs/vue3, laravel-vite-plugin, @lucide/vue, lucide-vue-next (+19 more)
 
-### Community 73 - "BookingSlotPicker.vue"
-Cohesion: 0.13
-Nodes (15): byDay, cells, dayHeading, dayKey(), emit, monthLabel, props, selected (+7 more)
+### Community 73 - "document-types/Index.vue"
+Cohesion: 0.12
+Nodes (14): resources_js_actions_app_http_controllers_admin_documenttypecontroller, resources_js_actions_app_http_controllers_admin_documenttypecontroller_destroy, resources_js_actions_app_http_controllers_admin_documenttypecontroller_store, resources_js_actions_app_http_controllers_admin_documenttypecontroller_update, closeDialog(), { confirm }, deleteError, dialogOpen (+6 more)
 
 ### Community 74 - "PasswordValidationRules"
-Cohesion: 0.06
-Nodes (16): CreateNewUser, ResetUserPassword, PasswordValidationRules, ProfileValidationRules, ProfileController, SecurityController, PasswordUpdateRequest, ProfileDeleteRequest (+8 more)
+Cohesion: 0.11
+Nodes (10): CreateNewUser, ResetUserPassword, PasswordValidationRules, ProfileValidationRules, PasswordUpdateRequest, ProfileDeleteRequest, ProfileUpdateRequest, Illuminate\Support\Facades\Validator (+2 more)
 
-### Community 75 - "Booking"
-Cohesion: 0.10
-Nodes (6): Booking, self, MicrosoftGraphCalendar, NullCalendar, AccessToken, Illuminate\Http\Client\PendingRequest
+### Community 75 - "MicrosoftGraphCalendar"
+Cohesion: 0.32
+Nodes (3): MicrosoftGraphCalendar, AccessToken, Illuminate\Http\Client\PendingRequest
 
 ### Community 76 - "CLAUDE.md"
 Cohesion: 0.06
 Nodes (30): APIs & Eloquent Resources, Application Structure & Architecture, Artisan, Conventions, Deployment, Do Things the Laravel Way, Documentation Files, Foundational Context (+22 more)
 
-### Community 78 - "HandleInertiaRequests"
-Cohesion: 0.19
-Nodes (3): HandleInertiaRequests, Task 5: Sidebar — filter workspaces to accessible modules, Inertia\Middleware
+### Community 78 - "admin/announcements/Index.vue"
+Cohesion: 0.13
+Nodes (13): resources_js_actions_app_http_controllers_admin_announcementcontroller, resources_js_actions_app_http_controllers_admin_announcementcontroller_destroy, resources_js_actions_app_http_controllers_admin_announcementcontroller_store, resources_js_actions_app_http_controllers_admin_announcementcontroller_update, Announcement, closeDialog(), { confirm }, dialogOpen (+5 more)
 
-### Community 79 - "SidebarMenuButton.vue"
-Cohesion: 0.10
-Nodes (15): SidebarMenuButtonVariants, delegatedProps, { isMobile, state }, props, props, SidebarMenuButtonProps, emits, forwarded (+7 more)
+### Community 79 - "TooltipContent.vue"
+Cohesion: 0.14
+Nodes (9): emits, forwarded, props, delegatedProps, emits, forwarded, props, props (+1 more)
 
 ### Community 80 - "LeaveRequest"
-Cohesion: 0.04
-Nodes (22): LeaveDayPortion, LeavePayStatus, LeaveStatus, LeaveType, HrDashboardController, LeaveController, LeaveMonetizationController, LeaveApprovalController (+14 more)
+Cohesion: 0.07
+Nodes (8): LeaveDayPortion, LeavePayStatus, HrDashboardController, LeaveRequest, LeaveReviewed, LeaveReview, LeaveRequestFactory, static
 
 ### Community 81 - "TwoFactorSetupModal.vue"
-Cohesion: 0.09
-Nodes (19): code, { copy, copied }, isOpen, modalConfig, pinInputContainerRef, Props, { qrCodeSvg, manualSetupKey, clearSetupData, fetchSetupData, errors }, { resolvedAppearance } (+11 more)
+Cohesion: 0.04
+Nodes (44): vue-input-otp, code, { copy, copied }, isOpen, modalConfig, pinInputContainerRef, Props, { qrCodeSvg, manualSetupKey, clearSetupData, fetchSetupData, errors } (+36 more)
 
 ### Community 83 - "AGENTS.md"
 Cohesion: 0.06
@@ -708,104 +638,108 @@ Cohesion: 0.09
 Nodes (22): aliases, components, composables, lib, ui, utils, font, iconLibrary (+14 more)
 
 ### Community 85 - "JobDescriptionEditor.vue"
-Cohesion: 0.14
+Cohesion: 0.13
 Nodes (8): activeId, buildSections(), cancel(), editingIndex, form, props, Section, SECTION_TITLES
 
-### Community 86 - "InputOTPSlot.vue"
-Cohesion: 0.11
-Nodes (15): vue-input-otp, delegatedProps, emits, forwarded, props, delegatedProps, forwarded, props (+7 more)
+### Community 86 - "UpdateUserRequest"
+Cohesion: 0.12
+Nodes (6): OnboardingPasswordRequest, StoreUserRequest, UpdateUserRequest, Task 3: Backend — user create/update persistence, validation, guards, Users admin page (UI), Illuminate\Validation\Rules\Password
 
-### Community 87 - "Review Focus"
-Cohesion: 0.07
-Nodes (15): StoreDepartmentRequest, StoreDocumentTypeRequest, UpdateDocumentTypeRequest, Task 6: Admin posting CRUD (backend, sanitization, banner), Global Constraints, Required Documents Implementation Plan, Review Focus, Task 10: Whole-suite check and graph refresh (+7 more)
+### Community 87 - "Employee 201 File (CSC PDS 2026) Implementation Plan"
+Cohesion: 0.12
+Nodes (16): Child Section Recipe (apply once per table below), Employee 201 File (CSC PDS 2026) Implementation Plan, Phase 2 — Repeating child sections, Phase 3 — Attachments, Phase 4 — 1:1 section controllers + show endpoints, Phase 5 — Frontend UI, Phase 6 — PDF export, Phase 7 — Final verification (+8 more)
 
 ### Community 88 - "SidebarProvider.vue"
-Cohesion: 0.15
-Nodes (17): emits, isMobile, open, openMobile, props, setOpen(), setOpenMobile(), state (+9 more)
+Cohesion: 0.14
+Nodes (18): emits, isMobile, open, openMobile, props, setOpen(), setOpenMobile(), state (+10 more)
 
 ### Community 89 - "FileHistory.vue"
-Cohesion: 0.07
-Nodes (19): collapsed, emit, groups, props, statusClasses(), actionStyles, expanded, LogEntry (+11 more)
+Cohesion: 0.14
+Nodes (7): actionStyles, expanded, LogEntry, props, sectionLabels, visible, resources_js_components_ui_collapsible_index_collapsibletrigger
 
 ### Community 90 - "BookingManage.vue"
-Cohesion: 0.12
-Nodes (16): resources_js_actions_app_http_controllers_bookingcontroller_cancel, resources_js_actions_app_http_controllers_bookingcontroller_reschedule, cancelForm, changeMonth(), day, format(), loading, ManagedBooking (+8 more)
+Cohesion: 0.05
+Nodes (43): resources_js_actions_app_http_controllers_bookingcontroller, resources_js_actions_app_http_controllers_bookingcontroller_cancel, resources_js_actions_app_http_controllers_bookingcontroller_reschedule, resources_js_actions_app_http_controllers_bookingcontroller_store, byDay, cells, dayHeading, dayKey() (+35 more)
 
 ### Community 91 - "compilerOptions"
 Cohesion: 0.10
 Nodes (20): compilerOptions, allowJs, esModuleInterop, forceConsistentCasingInFileNames, isolatedModules, jsx, jsxImportSource, lib (+12 more)
 
-### Community 92 - "Data"
-Cohesion: 0.17
-Nodes (11): Admin side, Components, Data, Intent, Learning & Development — Design, `learning_material_attachments`, `learning_material_links`, `learning_materials` (+3 more)
+### Community 92 - "Learning & Development — Design"
+Cohesion: 0.33
+Nodes (5): Components, Intent, Learning & Development — Design, Staff side, Tests (Pest, feature)
 
-### Community 95 - ".file"
-Cohesion: 0.16
-Nodes (10): Use Cache Tags to Invalidate Related Groups, LearningMaterialController, Use Cache Tags to Invalidate Related Groups, Global Constraints, Learning & Development Implementation Plan, Review Focus, Task 1: Schema, models and factories, Task 2: Admin management (backend) (+2 more)
+### Community 93 - "SalaryHistory.vue"
+Cohesion: 0.12
+Nodes (11): { confirm }, current, dialogOpen, editing, form, formatDate(), props, remove() (+3 more)
+
+### Community 95 - "CompanyPolicyFactory"
+Cohesion: 0.15
+Nodes (9): CompanyPolicyFactory, static, Global Constraints, Learning & Development Implementation Plan, Review Focus, Task 1: Schema, models and factories, Task 2: Admin management (backend), Task 3: Staff library (backend) (+1 more)
 
 ### Community 96 - "AppSidebarLayout.vue"
-Cohesion: 0.09
-Nodes (24): className, Props, Props, Props, resources_js_components_ui_breadcrumb_index_breadcrumb, resources_js_components_ui_breadcrumb_index_breadcrumbitem, resources_js_components_ui_breadcrumb_index_breadcrumblink, resources_js_components_ui_breadcrumb_index_breadcrumblist (+16 more)
-
-### Community 97 - "Competency"
-Cohesion: 0.13
-Nodes (5): CompetencyController, StoreCompetencyRequest, Competency, CompetencyPolicy, CompetencySeeder
-
-### Community 98 - "Illuminate\Support\Facades\Route"
-Cohesion: 0.25
-Nodes (3): MobileConfigController, Illuminate\Http\JsonResponse, Illuminate\Support\Facades\Route
-
-### Community 99 - "AccountSystem"
 Cohesion: 0.05
-Nodes (30): AccountSystem, AssetCondition, AssetType, AccountFactory, static, AssetFactory, static, AssetRequestItemFactory (+22 more)
+Nodes (47): vue-sonner, className, Props, { appearance, updateAppearance }, tabs, Props, Props, resources_js_components_ui_breadcrumb_index_breadcrumb (+39 more)
 
-### Community 100 - "admin/announcements/Index.vue"
-Cohesion: 0.14
-Nodes (12): resources_js_actions_app_http_controllers_admin_announcementcontroller, resources_js_actions_app_http_controllers_admin_announcementcontroller_destroy, resources_js_actions_app_http_controllers_admin_announcementcontroller_store, resources_js_actions_app_http_controllers_admin_announcementcontroller_update, Announcement, closeDialog(), { confirm }, dialogOpen (+4 more)
+### Community 98 - "Report.vue"
+Cohesion: 0.15
+Nodes (12): expanded, from, minutes(), props, Punch, Row, rowKey(), to (+4 more)
+
+### Community 99 - "Inventory & Company Issuance Module — Design Spec"
+Cohesion: 0.11
+Nodes (16): static, Admin (Inventory workspace → Requests), Flows & Pages, Issuance Create (extended), Staff (My Assets portal), Admin (Inventory workspace — 3 nav items), Agreement PDF, Edge case — employee without a User account (+8 more)
+
+### Community 100 - "ProfileController.php"
+Cohesion: 0.16
+Nodes (5): ProfileController, SecurityController, Illuminate\Contracts\Auth\MustVerifyEmail, Illuminate\Routing\Controllers\HasMiddleware, Illuminate\Routing\Controllers\Middleware
 
 ### Community 101 - "Endpoint Tests"
 Cohesion: 0.25
 Nodes (7): Endpoint Coverage, Endpoint Tests, How to Write the Test, Tenant Isolation, Test Authorization at the Policy Level, Testing Validation, Which Layer Owns Which Case
 
 ### Community 102 - "AssetRequest"
-Cohesion: 0.04
-Nodes (22): AssetStatus, IssuanceStatus, RequestItemKind, RequestStatus, AssetController, AssetRequestController, InventoryDashboardController, IssuanceController (+14 more)
+Cohesion: 0.03
+Nodes (53): AccountSystem, AssetCondition, AssetStatus, AssetType, IssuanceStatus, RequestItemKind, RequestStatus, AssetController (+45 more)
 
 ### Community 103 - "BarChart.vue"
 Cohesion: 0.03
 Nodes (64): @unovis/ts, @unovis/vue, BarDatum, barTooltip(), clickable, config, emit, events (+56 more)
 
 ### Community 104 - "UpdateCompanyPolicyRequest"
-Cohesion: 0.08
-Nodes (6): Learning files: inline only for PDF/images, downloads allowed, StoreCompanyPolicyRequest, StoreLearningMaterialFileRequest, UpdateCompanyPolicyRequest, LearningFileRules, PolicyBodyRules
-
-### Community 105 - "PostTag"
-Cohesion: 0.08
-Nodes (7): PostTag, AnnouncementFactory, static, LearningMaterialFactory, static, PostTagFactory, Illuminate\Database\Eloquent\Relations\BelongsToMany
-
-### Community 106 - "WorkShift"
-Cohesion: 0.09
-Nodes (6): A punch is judged against the shift in force on its work date, WorkShiftController, StoreWorkShiftRequest, WorkShift, self, ShiftVariance
-
-### Community 107 - "useAppearance.ts"
 Cohesion: 0.11
-Nodes (22): vue-sonner, { appearance, updateAppearance }, tabs, { appearance }, appearance, getStoredAppearance(), handleSystemThemeChange(), initializeTheme() (+14 more)
+Nodes (4): StoreCompanyPolicyAttachmentRequest, StoreCompanyPolicyRequest, UpdateCompanyPolicyRequest, PolicyBodyRules
+
+### Community 105 - "ConsultationBoard.vue"
+Cohesion: 0.19
+Nodes (11): assign(), columns, dragging, drop(), emit, endDrag(), moveTo(), over (+3 more)
+
+### Community 106 - "TimeEntry"
+Cohesion: 0.03
+Nodes (23): A departure is dated by HR, not by when the form was saved, Admin, The attendance report's headline hours are the punch detail's own total, A punch is judged against the shift in force on its work date, DashboardController, self, TimeEntry, WorkShift (+15 more)
+
+### Community 107 - "StoreLearningMaterialRequest.php"
+Cohesion: 0.20
+Nodes (3): Learning files: inline only for PDF/images, downloads allowed, StoreLearningMaterialFileRequest, LearningFileRules
+
+### Community 108 - "PostCategoryController.php"
+Cohesion: 0.24
+Nodes (3): PostCategoryController, StorePostCategoryRequest, UpdatePostCategoryRequest
 
 ### Community 109 - "departments/Index.vue"
 Cohesion: 0.13
 Nodes (13): resources_js_actions_app_http_controllers_admin_departmentcontroller, resources_js_actions_app_http_controllers_admin_departmentcontroller_destroy, resources_js_actions_app_http_controllers_admin_departmentcontroller_store, resources_js_actions_app_http_controllers_admin_departmentcontroller_update, closeDialog(), { confirm }, Department, dialogOpen (+5 more)
 
-### Community 110 - "documents/Index.vue"
-Cohesion: 0.06
-Nodes (31): assign(), columns, dragging, drop(), emit, endDrag(), moveTo(), over (+23 more)
+### Community 110 - "NotificationsMenu.vue"
+Cohesion: 0.05
+Nodes (42): { isMobile, state }, page, user, Announcement, announcements, ApprovalItem, approvalItems, approvals (+34 more)
 
 ### Community 111 - "CelebrationBanner.vue"
 Cohesion: 0.16
 Nodes (16): bunting, celebrate(), greeting, HORNS, ordinal(), PENNANTS, props, reducedMotion() (+8 more)
 
-### Community 113 - "Illuminate\Contracts\Validation\ValidationRule"
+### Community 113 - "Illuminate\Validation\Rule"
 Cohesion: 0.04
-Nodes (13): OnboardingProfileRequest, StoreConsultationRequest, StoreEmployeeSalaryRequest, StoreEvaluationRatingsRequest, StoreGalleryAlbumRequest, StoreRoleScorecardRequest, StoreRoleStaffingRequest, StoreWorkShiftAssignmentRequest (+5 more)
+Nodes (11): LogToolUsageRequest, OnboardingProfileRequest, StoreRoleScorecardRequest, StoreRoleStaffingRequest, StoreSampleProfileRequest, StoreWorkShiftAssignmentRequest, SubmitEmployeeFileRequest, UpdateConsultationRequest (+3 more)
 
 ### Community 114 - "Laravel Fortify Development"
 Cohesion: 0.12
@@ -824,20 +758,20 @@ Cohesion: 0.17
 Nodes (11): A. Validation & HTTP input, B. Controllers & routing, C. Authorization, D. Eloquent & models, Detection Checklist, E. Architecture & organization, F. Frontend & views, G. Database & migrations (+3 more)
 
 ### Community 118 - "StoreAttendanceChangeRequestRequest"
-Cohesion: 0.10
-Nodes (8): A correction is anchored to the day the shift began, not the day the employee picked, A half day covers one date, and both filing screens enforce it identically, Requests, Staff may date a correction's punches, but only within the shift, AdminStoreLeaveRequest, StoreAttendanceChangeRequestRequest, StoreLeaveRequest, Illuminate\Validation\Validator
+Cohesion: 0.09
+Nodes (9): A correction is anchored to the day the shift began, not the day the employee picked, A half day covers one date, and both filing screens enforce it identically, Requests, Staff may date a correction's punches, but only within the shift, AdminStoreLeaveRequest, SaveBookingHostRequest, StoreAttendanceChangeRequestRequest, StoreLeaveRequest (+1 more)
 
-### Community 119 - "GalleryAlbum"
-Cohesion: 0.06
-Nodes (14): GalleryCategory, GalleryImageController, AlbumPageController, CommunityController, LifeController, StoreGalleryImageRequest, GalleryAlbum, GalleryImage (+6 more)
+### Community 119 - "ImageStorage"
+Cohesion: 0.04
+Nodes (17): GalleryCategory, GalleryAlbumController, GalleryImageController, PostImageController, AlbumPageController, CommunityController, LifeController, MobileConfigController (+9 more)
 
 ### Community 120 - "Assertions"
 Cohesion: 0.29
 Nodes (6): Arrange, Act, Assert, Assert a Known Value, Assert the Complete Result, Assertions, How to Find the Correct Assertion, Named Response Assertions
 
-### Community 122 - "settings/Security.vue"
-Cohesion: 0.10
-Nodes (19): resources_js_actions_app_http_controllers_settings_securitycontroller, errors, hasSetupData, manualSetupKey, qrCodeSvg, recoveryCodesList, useTwoFactorAuth(), UseTwoFactorAuthReturn (+11 more)
+### Community 121 - "ConsultationRows.vue"
+Cohesion: 0.38
+Nodes (7): emit, emit, Change, Consultation, OwnerOption, StatusOption, resources_js_routes_admin_consultations_index
 
 ### Community 123 - "PartnerLogoController"
 Cohesion: 0.13
@@ -847,9 +781,9 @@ Nodes (5): PartnerLogoController, StorePartnerLogoRequest, StorePositionRequest,
 Cohesion: 0.10
 Nodes (12): emits, forwarded, props, props, delegatedProps, emits, forwarded, props (+4 more)
 
-### Community 125 - "PunchSummary"
-Cohesion: 0.18
-Nodes (4): A departure is dated by HR, not by when the form was saved, Admin, The attendance report's headline hours are the punch detail's own total, PunchSummary
+### Community 125 - "TrustIcon"
+Cohesion: 0.28
+Nodes (3): TrustIcon, static, TrustSectionFactory
 
 ### Community 126 - "require"
 Cohesion: 0.13
@@ -859,17 +793,17 @@ Nodes (15): require, barryvdh/laravel-dompdf, ext-calendar, ext-exif, ext-gd, ex
 Cohesion: 0.29
 Nodes (3): Built-in Laravel Assertion Methods, How to Find Test Framework Features, Security Tests
 
-### Community 128 - "TimeClockCard.vue"
-Cohesion: 0.12
-Nodes (15): A punch right after the last one is a repeated tap, not a punch, clockDate, clockTime, now, props, { punching, punch }, statusMeta, TimeClockStatus (+7 more)
+### Community 128 - "AttendanceChangeRequest"
+Cohesion: 0.06
+Nodes (25): A punch right after the last one is a repeated tap, not a punch, Approving a correction must land on the day's existing shift, never beside it, Approving a correction never stacks two shifts on the same hours, Controllers, Handbook attachments: staff read in place, only admins download, Serving a stored upload inline: PDFs and images only, Staff never edit their own attendance — corrections go through AttendanceChangeRequest, A correction keeps the punches it replaced (+17 more)
 
-### Community 129 - "ImageStorage"
-Cohesion: 0.14
-Nodes (4): OptimizeStoredImages, ImageStorage, Illuminate\Support\Facades\Image, InvalidArgumentException
+### Community 129 - "Illuminate\Support\Facades\Http"
+Cohesion: 0.29
+Nodes (4): Illuminate\Support\Facades\Http, Illuminate\Support\Facades\Image, InvalidArgumentException, RuntimeException
 
-### Community 130 - "tabs/index.ts"
-Cohesion: 0.12
-Nodes (11): delegatedProps, emits, forwarded, props, delegatedProps, props, delegatedProps, props (+3 more)
+### Community 130 - "ConsultationGroups.vue"
+Cohesion: 0.22
+Nodes (6): collapsed, emit, groups, props, resources_js_components_ui_collapsible_index_collapsible, resources_js_components_ui_collapsible_index_collapsiblecontent
 
 ### Community 131 - "Fakes, Mocks, and Determinism"
 Cohesion: 0.29
@@ -877,15 +811,15 @@ Nodes (7): Database, Fakes, Mocks, and Determinism, Framework Fakes, How to Isol
 
 ### Community 132 - "Illuminate\Database\Eloquent\Relations\BelongsTo"
 Cohesion: 0.03
-Nodes (17): ChangeRequestStatus, BookingAvailabilityWindow, BookingDateOverride, ConsultationNote, EmployeeChangeRequest, EmployeeDeclaration, EmployeeDocumentMark, EmployeeFileLog (+9 more)
+Nodes (29): ApplicationActivity, AssetRequestComment, BookingAvailabilityWindow, BookingDateOverride, LogsFileHistory, RecordsAMonthLongPeriod, ConsultationNote, EmployeeChangeRequest (+21 more)
 
-### Community 133 - "Illuminate\Notifications\Messages\MailMessage"
-Cohesion: 0.07
-Nodes (10): AssetRequestSubmitted, DisciplinaryRecordFiled, DisciplinaryReplyReceived, DisciplinaryReplyReviewed, LeaveMonetizationReviewed, LeaveMonetizationSubmitted, StaffWelcomeNotification, Illuminate\Mail\Attachment (+2 more)
+### Community 133 - "DisciplinaryRecord"
+Cohesion: 0.04
+Nodes (19): CashAdvance, DisciplinaryRecord, DisciplinaryRecordAttachment, AssetRequestSubmitted, CashAdvanceReviewed, CashAdvanceSubmitted, DisciplinaryRecordFiled, DisciplinaryReplyReceived (+11 more)
 
-### Community 134 - "InputError.vue"
+### Community 134 - "button/index.ts"
 Cohesion: 0.02
-Nodes (88): ref_inertiajs_core, resources_js_actions_app_http_controllers_admin_bookingsettingscontroller, resources_js_actions_app_http_controllers_admin_bookingsettingscontroller_destroyhost, resources_js_actions_app_http_controllers_admin_bookingsettingscontroller_destroyoverride, resources_js_actions_app_http_controllers_admin_bookingsettingscontroller_storehost, resources_js_actions_app_http_controllers_admin_bookingsettingscontroller_storeoverride, resources_js_actions_app_http_controllers_admin_bookingsettingscontroller_updatehost, resources_js_actions_app_http_controllers_admin_bookingsettingscontroller_updatesettings (+80 more)
+Nodes (93): ref_inertiajs_core, resources_js_actions_app_http_controllers_admin_bookingsettingscontroller, resources_js_actions_app_http_controllers_admin_bookingsettingscontroller_destroyhost, resources_js_actions_app_http_controllers_admin_bookingsettingscontroller_destroyoverride, resources_js_actions_app_http_controllers_admin_bookingsettingscontroller_storehost, resources_js_actions_app_http_controllers_admin_bookingsettingscontroller_storeoverride, resources_js_actions_app_http_controllers_admin_bookingsettingscontroller_updatehost, resources_js_actions_app_http_controllers_admin_bookingsettingscontroller_updatesettings (+85 more)
 
 ### Community 135 - "scripts"
 Cohesion: 0.17
@@ -896,11 +830,11 @@ Cohesion: 0.25
 Nodes (8): Deferred Props, HTTP Requests, Inertia v3 Features, InfiniteScroll, Instant Visits, Layout Props, Optimistic Updates, WhenVisible
 
 ### Community 137 - "Process"
-Cohesion: 0.14
-Nodes (12): Edge cases, Glob mapping, Ground Rules (read before you start), Infer Conventions, Process, Step 0: Orient, Step 1: Predefined sweep, Step 2: Open-ended pass (+4 more)
+Cohesion: 0.18
+Nodes (10): Edge cases, Glob mapping, Ground Rules (read before you start), Infer Conventions, Process, Step 0: Orient, Step 1: Predefined sweep, Step 2: Open-ended pass (+2 more)
 
 ### Community 138 - "Architecture Best Practices"
-Cohesion: 0.18
+Cohesion: 0.17
 Nodes (11): Architecture Best Practices, Depend on Contracts at Boundaries, Extract Focused Business Operations, Follow Framework Conventions, Inject Required Dependencies, Specify a Deterministic Sort Order, Use Atomic Locks for Race Conditions, Use `Concurrency::run()` for Parallel Execution (+3 more)
 
 ### Community 139 - "Queue and Job Best Practices"
@@ -908,16 +842,16 @@ Cohesion: 0.20
 Nodes (9): Back Off Transient Failures, Batch Jobs for Group Coordination, Configure Time-Based Retry Limits Deliberately, Handle Terminal Failure When Needed, Keep Reservation Time Longer Than Execution Time, Queue and Job Best Practices, Rate Limit External Calls, Use Horizon for Redis Queue Operations (+1 more)
 
 ### Community 140 - "Security Best Practices"
-Cohesion: 0.18
+Cohesion: 0.17
 Nodes (11): Apply Cross-Site Request Forgery Protection, Audit Dependencies, Authorize Protected Actions, Bind Query Parameters, Control Mass Assignment, Encrypt Sensitive Attributes When Appropriate, Escape Output in Its Context, Keep Secrets Out of Application Code (+3 more)
+
+### Community 141 - "Collapsible.vue"
+Cohesion: 0.22
+Nodes (5): emits, forwarded, props, props, props
 
 ### Community 142 - "Test Suite Performance"
 Cohesion: 0.29
 Nodes (6): Common Errors, Global Fakes, How to Find a Slow Test, How to Run the Suite in Parallel, Test Environment, Test Suite Performance
-
-### Community 143 - "Announcement"
-Cohesion: 0.16
-Nodes (3): DashboardController, Announcement, AnnouncementFeed
 
 ### Community 144 - "Employee 201 File (CSC PDS 2026) — Design Spec"
 Cohesion: 0.25
@@ -931,9 +865,9 @@ Nodes (6): Assertions, Coverage, Data and Determinism, Names and Structure, Revi
 Cohesion: 0.17
 Nodes (11): A. Validation & HTTP input, B. Controllers & routing, C. Authorization, D. Eloquent & models, Detection Checklist, E. Architecture & organization, F. Frontend & views, G. Database & migrations (+3 more)
 
-### Community 148 - "Process"
-Cohesion: 0.18
-Nodes (10): Edge cases, Glob mapping, Ground Rules (read before you start), Infer Conventions, Process, Step 0: Orient, Step 1: Predefined sweep, Step 2: Open-ended pass (+2 more)
+### Community 148 - "value"
+Cohesion: 0.12
+Nodes (14): Step 3: Confirm, Edge cases, Glob mapping, Ground Rules (read before you start), Infer Conventions, Process, Step 0: Orient, Step 1: Predefined sweep (+6 more)
 
 ### Community 149 - "Architecture Best Practices"
 Cohesion: 0.18
@@ -944,7 +878,7 @@ Cohesion: 0.20
 Nodes (9): Back Off Transient Failures, Batch Jobs for Group Coordination, Configure Time-Based Retry Limits Deliberately, Handle Terminal Failure When Needed, Keep Reservation Time Longer Than Execution Time, Queue and Job Best Practices, Rate Limit External Calls, Use Horizon for Redis Queue Operations (+1 more)
 
 ### Community 151 - "Security Best Practices"
-Cohesion: 0.18
+Cohesion: 0.17
 Nodes (11): Apply Cross-Site Request Forgery Protection, Audit Dependencies, Authorize Protected Actions, Bind Query Parameters, Control Mass Assignment, Encrypt Sensitive Attributes When Appropriate, Escape Output in Its Context, Keep Secrets Out of Application Code (+3 more)
 
 ### Community 152 - "composer.json"
@@ -954,14 +888,6 @@ Nodes (10): autoload-dev, psr-4, description, keywords, license, minimum-stabili
 ### Community 153 - "require-dev"
 Cohesion: 0.18
 Nodes (11): require-dev, fakerphp/faker, laravel/boost, laravel/pail, laravel/pint, laravel/sail, mockery/mockery, nunomaduro/collision (+3 more)
-
-### Community 154 - "Book.vue"
-Cohesion: 0.17
-Nodes (12): resources_js_actions_app_http_controllers_bookingcontroller, resources_js_actions_app_http_controllers_bookingcontroller_store, changeMonth(), day, form, loading, props, selected (+4 more)
-
-### Community 157 - "BookingSetting"
-Cohesion: 0.22
-Nodes (3): BookingSetting, self, BookingScheduler
 
 ### Community 158 - "Advanced Query Best Practices"
 Cohesion: 0.20
@@ -980,16 +906,12 @@ Cohesion: 0.20
 Nodes (9): Common Methods, Common Pitfalls, Documentation, Generate Routes, Import Patterns, Quick Reference, Verification, Wayfinder Development (+1 more)
 
 ### Community 162 - ".agents/skills/laravel-best-practices/SKILL.md"
-Cohesion: 0.25
-Nodes (5): Consistency First, Decision Rules, How to Apply, Laravel Best Practices, Rule Index
+Cohesion: 0.17
+Nodes (10): Configuration Best Practices, Name Repeated Domain Values, Protect Production Secrets, Read Environment Variables in Configuration Files, Use `App::environment()` for Environment Checks, Consistency First, Decision Rules, How to Apply (+2 more)
 
-### Community 163 - "Illuminate\Validation\Rules\Enum"
-Cohesion: 0.04
-Nodes (13): ReturnIssuanceItemRequest, StoreAccountRequest, StoreAssetRequest, StoreAssetRequestRequest, StoreEmployeeTrainingRequest, StoreEmployeeWorkExperienceRequest, StoreIssuanceRequest, UpdateEmployeeDocumentMarkRequest (+5 more)
-
-### Community 164 - "UserFactory"
-Cohesion: 0.26
-Nodes (3): static, UserFactory, Task 1: `Module` enum, `User` model, migration, factory
+### Community 164 - ".admin"
+Cohesion: 0.14
+Nodes (13): static, UserFactory, Follow-ups (out of scope, noted), Global Constraints, Per-Admin Module Access Implementation Plan, Self-Review notes, Task 1: `Module` enum, `User` model, migration, factory, Task 2: `EnsureModuleAccess` middleware + wiring (+5 more)
 
 ### Community 165 - "Assertions"
 Cohesion: 0.29
@@ -1011,9 +933,9 @@ Nodes (9): Cache Event Discovery During Production Deployment, Dispatch Queued N
 Cohesion: 0.20
 Nodes (9): Common Methods, Common Pitfalls, Documentation, Generate Routes, Import Patterns, Quick Reference, Verification, Wayfinder Development (+1 more)
 
-### Community 172 - "ApplicationStatus"
-Cohesion: 0.17
-Nodes (5): ApplicationStatus, LeaveMonetizationFormController, MyAttendanceReportController, Barryvdh\DomPDF\Facade\Pdf, Illuminate\Http\Response
+### Community 172 - "LeaveMonetization"
+Cohesion: 0.15
+Nodes (5): LeaveMonetizationController, LeaveMonetizationController, LeaveMonetizationFormController, LeaveMonetization, LeaveMonetizationReviewed
 
 ### Community 173 - ".claude/skills/testing-best-practices/SKILL.md"
 Cohesion: 0.29
@@ -1028,8 +950,8 @@ Cohesion: 0.22
 Nodes (8): Basic Usage, Common Pitfalls, Documentation, Inertia Vue Development, Page Component Structure, Page Components Location, Server-Side Patterns, When to Apply
 
 ### Community 176 - "Caching Best Practices"
-Cohesion: 0.25
-Nodes (7): Caching Best Practices, Configure Failover Cache Stores in Production, Consider `Cache::flexible()` for Stale-While-Revalidate, Use `Cache::add()` for Atomic Conditional Writes, Use `Cache::memo()` to Avoid Redundant Hits Within an Execution, Use `Cache::remember()` for Cache-Aside Reads, Use `once()` for In-Process Memoization
+Cohesion: 0.22
+Nodes (8): Caching Best Practices, Configure Failover Cache Stores in Production, Consider `Cache::flexible()` for Stale-While-Revalidate, Use `Cache::add()` for Atomic Conditional Writes, Use `Cache::memo()` to Avoid Redundant Hits Within an Execution, Use `Cache::remember()` for Cache-Aside Reads, Use Cache Tags to Invalidate Related Groups, Use `once()` for In-Process Memoization
 
 ### Community 177 - "Eloquent Best Practices"
 Cohesion: 0.22
@@ -1043,13 +965,9 @@ Nodes (9): Define Foreign-Key Constraints Deliberately, Design Indexes for Real 
 Cohesion: 0.29
 Nodes (6): Common Errors, Global Fakes, How to Find a Slow Test, How to Run the Suite in Parallel, Test Environment, Test Suite Performance
 
-### Community 180 - "global.d.ts"
-Cohesion: 0.22
-Nodes (9): Auth, TwoFactorConfigContent, ComponentCustomProperties, ImportMeta, ImportMetaEnv, InertiaConfig, @inertiajs/core, vite/client (+1 more)
-
 ### Community 181 - "MicrosoftGraphTransport"
-Cohesion: 0.18
-Nodes (6): MicrosoftGraphTransport, Illuminate\Support\Facades\Cache, Illuminate\Support\Facades\Http, RuntimeException, Symfony\Component\Mailer\SentMessage, Symfony\Component\Mailer\Transport\AbstractTransport
+Cohesion: 0.36
+Nodes (3): MicrosoftGraphTransport, Symfony\Component\Mailer\SentMessage, Symfony\Component\Mailer\Transport\AbstractTransport
 
 ### Community 182 - "Error Handling Best Practices"
 Cohesion: 0.25
@@ -1058,10 +976,6 @@ Nodes (7): Add Context to Exception Classes, Choose Where to Report and Render E
 ### Community 183 - "Inertia Vue Development"
 Cohesion: 0.22
 Nodes (8): Basic Usage, Common Pitfalls, Documentation, Inertia Vue Development, Page Component Structure, Page Components Location, Server-Side Patterns, When to Apply
-
-### Community 184 - "Support"
-Cohesion: 0.29
-Nodes (6): A leave keeps the days it was filed for; charged_days says what it cost, Against Schedule reads the same on four screens, Company policy uploads are PDF-only, on purpose, Leave balances may go negative — which paths overdraw, which are floored, Support, The staff profile is HR's summary of existing data only
 
 ### Community 185 - "Eloquent Best Practices"
 Cohesion: 0.22
@@ -1079,13 +993,9 @@ Nodes (7): Add Context to Exception Classes, Choose Where to Report and Render E
 Cohesion: 0.29
 Nodes (6): Assertions, Coverage, Data and Determinism, Names and Structure, Reviewing Tests, Test Value
 
-### Community 190 - "ArticleChecklist"
-Cohesion: 0.18
-Nodes (4): An offer hides itself until the thing it offers exists, ArticleChecklistMail, ArticleChecklist, RoleScorecard
-
 ### Community 191 - "KpiScoring"
-Cohesion: 0.15
-Nodes (3): KpiReviewController, KpiReviewPayload, KpiScoring
+Cohesion: 0.09
+Nodes (5): KpiReviewController, KpiReviewController, PerformanceEvaluationController, KpiReviewPayload, KpiScoring
 
 ### Community 192 - "Inertia v3 Features"
 Cohesion: 0.25
@@ -1103,17 +1013,13 @@ Nodes (7): Bound Work Inside the Task, Group Shared Configuration, Prevent Unwan
 Cohesion: 0.22
 Nodes (9): scripts, build, build:ssr, dev, format, format:check, lint, lint:check (+1 more)
 
-### Community 199 - "Carbon\CarbonInterface"
-Cohesion: 0.13
-Nodes (8): CalendarGateway, BookingSlots, Carbon\CarbonImmutable, Carbon\CarbonInterface, bookingAnswers(), bookThroughPage(), busy(), manila()
+### Community 199 - "Booking"
+Cohesion: 0.05
+Nodes (21): BookingStatus, MeetingMethod, ClientBookingMail, HostBookingMail, Booking, self, BookingHost, BookingSetting (+13 more)
 
 ### Community 200 - "Convention and Style Best Practices"
 Cohesion: 0.29
 Nodes (6): Convention and Style Best Practices, Follow Project Naming Conventions, Keep Presentation Code Maintainable, Prefer Clear, Idiomatic Syntax, Use Utilities When They Clarify Intent, Write Comments That Explain Why
-
-### Community 201 - ".update"
-Cohesion: 0.22
-Nodes (3): TrustSectionController, StoreTrustSectionRequest, UpdateTrustSectionRequest
 
 ### Community 202 - "Blade and View Best Practices"
 Cohesion: 0.25
@@ -1140,19 +1046,19 @@ Cohesion: 0.29
 Nodes (6): Fake HTTP Requests in Tests, Handle Errors Explicitly, HTTP Client Best Practices, Pool Independent Requests, Retry Only Safe Operations, Set Explicit Timeouts
 
 ### Community 210 - "SheetContent.vue"
-Cohesion: 0.08
-Nodes (17): emits, forwarded, props, props, delegatedProps, emits, forwarded, props (+9 more)
+Cohesion: 0.10
+Nodes (13): emits, forwarded, props, props, delegatedProps, emits, forwarded, props (+5 more)
 
 ### Community 211 - "Routing and Controller Best Practices"
-Cohesion: 0.22
-Nodes (7): Keep Controllers Focused on HTTP Concerns, Organize Controllers Around Resources, Routing and Controller Best Practices, Scope Nested Bindings, Use Implicit Route Model Binding, Use Resource Routes for Resourceful Actions, Organize Controllers Around Resources
+Cohesion: 0.13
+Nodes (12): Keep Controllers Focused on HTTP Concerns, Organize Controllers Around Resources, Routing and Controller Best Practices, Scope Nested Bindings, Use Implicit Route Model Binding, Use Resource Routes for Resourceful Actions, Keep Controllers Focused on HTTP Concerns, Organize Controllers Around Resources (+4 more)
 
 ### Community 212 - "Careers & Applications — Design"
-Cohesion: 0.14
+Cohesion: 0.15
 Nodes (12): `App\Enums\ApplicationStatus` (string-backed enum), Careers & Applications — Design, Data model, Decisions (from brainstorming), Dependencies to add (approved), Goal, `job_application_notes`, `job_applications` (+4 more)
 
 ### Community 213 - "AwardType"
-Cohesion: 0.23
+Cohesion: 0.24
 Nodes (3): AwardType, AwardFactory, static
 
 ### Community 214 - "Validation and Forms Best Practices"
@@ -1160,7 +1066,7 @@ Cohesion: 0.29
 Nodes (6): Add Cross-Field Validation After Base Rules, Express Conditional Rules Clearly, Extract Validation When It Improves the Boundary, Prefer Readable Rule Syntax, Use Only Intended Validated Data, Validation and Forms Best Practices
 
 ### Community 215 - ".claude/skills/laravel-best-practices/SKILL.md"
-Cohesion: 0.25
+Cohesion: 0.29
 Nodes (5): Consistency First, Decision Rules, How to Apply, Laravel Best Practices, Rule Index
 
 ### Community 216 - "Factories and Test Data"
@@ -1182,10 +1088,6 @@ Nodes (6): Fake HTTP Requests in Tests, Handle Errors Explicitly, HTTP Client Be
 ### Community 220 - "Mail Best Practices"
 Cohesion: 0.29
 Nodes (6): Assert the Delivery Mode, Dispatch Queued Mail After Commit, Mail Best Practices, Queue Slow Mail Delivery, Separate Content and Delivery Tests, Use Markdown Mailables When They Fit
-
-### Community 221 - "UpdateEmployeePdsRequest"
-Cohesion: 0.11
-Nodes (3): StoreDisciplinaryReplyRequest, StoreEmployeeChangeRequestRequest, UpdateEmployeePdsRequest
 
 ### Community 222 - "Configuration Best Practices"
 Cohesion: 0.33
@@ -1209,31 +1111,27 @@ Nodes (7): pestphp/pest-plugin, php-http/discovery, config, allow-plugins, optim
 
 ### Community 227 - "Contact.vue"
 Cohesion: 0.05
-Nodes (49): resources_js_actions_app_http_controllers_articlechecklistcontroller, resources_js_actions_app_http_controllers_articlechecklistcontroller_store, resources_js_actions_app_http_controllers_consultationcontroller, resources_js_actions_app_http_controllers_consultationcontroller_store, resources_js_actions_app_http_controllers_industrystaffingcontroller, resources_js_actions_app_http_controllers_industrystaffingcontroller_store, resources_js_actions_app_http_controllers_rolescorecardcontroller, resources_js_actions_app_http_controllers_rolescorecardcontroller_store (+41 more)
-
-### Community 229 - "PolicyCategory"
-Cohesion: 0.22
-Nodes (3): PolicyCategory, CompanyPolicyFactory, static
+Nodes (47): resources_js_actions_app_http_controllers_articlechecklistcontroller, resources_js_actions_app_http_controllers_articlechecklistcontroller_store, resources_js_actions_app_http_controllers_consultationcontroller, resources_js_actions_app_http_controllers_consultationcontroller_store, resources_js_actions_app_http_controllers_industrystaffingcontroller, resources_js_actions_app_http_controllers_industrystaffingcontroller_store, resources_js_actions_app_http_controllers_rolescorecardcontroller, resources_js_actions_app_http_controllers_rolescorecardcontroller_store (+39 more)
 
 ### Community 230 - "laravel-boost"
 Cohesion: 0.29
 Nodes (6): command, enabled, type, mcp, laravel-boost, $schema
 
-### Community 231 - "StoreToolResultsRequest"
-Cohesion: 0.15
-Nodes (3): ToolUsageController, LogToolUsageRequest, StoreToolResultsRequest
-
 ### Community 232 - "UploadLimitsTest.php"
 Cohesion: 0.43
 Nodes (4): Symfony\Component\Finder\Finder, fileRulesByRequest(), repeatCount(), ruleMaximum()
 
-### Community 233 - "KpiScore"
-Cohesion: 0.17
-Nodes (3): KpiScore, KpiScoreFactory, static
+### Community 235 - "StoreDisciplinaryRecordRequest"
+Cohesion: 0.13
+Nodes (3): DisciplinaryRecordController, ReviewDisciplinaryReplyRequest, StoreDisciplinaryRecordRequest
 
 ### Community 239 - "Module"
 Cohesion: 0.04
-Nodes (23): Module, self, OnboardingPasswordRequest, StoreJobDescriptionFileRequest, StoreUserRequest, UpdateCompanyProfileRequest, UpdateGalleryAlbumRequest, UpdateUserRequest (+15 more)
+Nodes (14): Module, self, StoreAwardRequest, StoreDepartmentRequest, StoreDocumentTypeRequest, StoreGalleryAlbumRequest, StoreGalleryImageRequest, StoreJobDescriptionFileRequest (+6 more)
+
+### Community 240 - "StoreArticleChecklistRequest"
+Cohesion: 0.11
+Nodes (3): StoreArticleChecklistRequest, StoreLeaveMonetizationRequest, SubmitEvaluationSelfAssessmentRequest
 
 ### Community 241 - "Factories and Test Data"
 Cohesion: 0.40
@@ -1255,25 +1153,17 @@ Nodes (5): Form Component (Recommended), Form Component Reset Props, Form Compon
 Cohesion: 0.29
 Nodes (6): Assert the Delivery Mode, Dispatch Queued Mail After Commit, Mail Best Practices, Queue Slow Mail Delivery, Separate Content and Delivery Tests, Use Markdown Mailables When They Fit
 
-### Community 248 - "Task 1: Data layer — enums, migrations, models, factories"
-Cohesion: 0.29
-Nodes (4): AssetRequestFactory, static, Task 1: Data layer — enums, migrations, models, factories, `asset_requests` — the request header
-
 ### Community 250 - "Admin / HR side"
 Cohesion: 0.29
 Nodes (7): Admin / HR side, Email, Pages, Resume streaming, Rich text + sanitization, Routes (add to the admin group in `routes/web.php`), Sidebar
 
-### Community 251 - "Asset & Account Request Workflow — Design Spec"
-Cohesion: 0.14
-Nodes (13): Task 5: Notifications badge + module wiring, Admin (Inventory workspace → Requests), Asset & Account Request Workflow — Design Spec, Data Model, Flows & Pages, Issuance Create (extended), Key Decisions, Notifications (+5 more)
-
 ### Community 254 - "careers/Show.vue"
-Cohesion: 0.09
-Nodes (26): qrcode, loadLogo(), PosterDetails, renderPostingPoster(), renderPostingQr(), roundedRect(), wrap(), download() (+18 more)
+Cohesion: 0.10
+Nodes (24): qrcode, loadLogo(), PosterDetails, renderPostingPoster(), renderPostingQr(), roundedRect(), wrap(), download() (+16 more)
 
 ### Community 255 - "Caching Best Practices"
-Cohesion: 0.25
-Nodes (7): Caching Best Practices, Configure Failover Cache Stores in Production, Consider `Cache::flexible()` for Stale-While-Revalidate, Use `Cache::add()` for Atomic Conditional Writes, Use `Cache::memo()` to Avoid Redundant Hits Within an Execution, Use `Cache::remember()` for Cache-Aside Reads, Use `once()` for In-Process Memoization
+Cohesion: 0.22
+Nodes (8): Caching Best Practices, Configure Failover Cache Stores in Production, Consider `Cache::flexible()` for Stale-While-Revalidate, Use `Cache::add()` for Atomic Conditional Writes, Use `Cache::memo()` to Avoid Redundant Hits Within an Execution, Use `Cache::remember()` for Cache-Aside Reads, Use Cache Tags to Invalidate Related Groups, Use `once()` for In-Process Memoization
 
 ### Community 256 - "2026_10_15_000002_link_employee_documents_to_document_types.php"
 Cohesion: 0.83
@@ -1303,113 +1193,65 @@ Nodes (4): Monolog\Handler\NullHandler, Monolog\Handler\StreamHandler, Monolog\H
 Cohesion: 0.60
 Nodes (3): restoreDateColumnsFromYears(), storedAsYear(), up()
 
-### Community 266 - "trust/Index.vue"
-Cohesion: 0.02
-Nodes (71): resources_js_actions_app_http_controllers_admin_companypolicyattachmentcontroller, resources_js_actions_app_http_controllers_admin_companypolicyattachmentcontroller_destroy, resources_js_actions_app_http_controllers_admin_companypolicyattachmentcontroller_store, resources_js_actions_app_http_controllers_admin_companypolicycontroller, resources_js_actions_app_http_controllers_admin_companypolicycontroller_create, resources_js_actions_app_http_controllers_admin_companypolicycontroller_destroy, resources_js_actions_app_http_controllers_admin_companypolicycontroller_edit, resources_js_actions_app_http_controllers_admin_companypolicycontroller_reorder (+63 more)
+### Community 266 - "PolicyForm.vue"
+Cohesion: 0.03
+Nodes (58): resources_js_actions_app_http_controllers_admin_companypolicyattachmentcontroller, resources_js_actions_app_http_controllers_admin_companypolicyattachmentcontroller_destroy, resources_js_actions_app_http_controllers_admin_companypolicyattachmentcontroller_store, resources_js_actions_app_http_controllers_admin_companypolicycontroller, resources_js_actions_app_http_controllers_admin_companypolicycontroller_create, resources_js_actions_app_http_controllers_admin_companypolicycontroller_destroy, resources_js_actions_app_http_controllers_admin_companypolicycontroller_edit, resources_js_actions_app_http_controllers_admin_companypolicycontroller_reorder (+50 more)
 
 ### Community 270 - "Illuminate\Database\Eloquent\Factories\Factory"
-Cohesion: 0.04
-Nodes (21): CashAdvanceFactory, static, CompanyPolicyAttachmentFactory, CompanyProfileFactory, static, CompetencyFactory, static, ConsultationFactory (+13 more)
+Cohesion: 0.02
+Nodes (61): SalaryChangeType, AccountFactory, static, AnnouncementFactory, static, AssetFactory, AssetRequestCommentFactory, BookingHostFactory (+53 more)
 
-### Community 272 - ".admin"
-Cohesion: 0.27
-Nodes (7): Asset & Account Request Workflow Implementation Plan, Global Constraints, Notes for the implementer, Task 2: Staff request submission, cancel, and portal display, Task 3: Admin request queue — index, reject, approve, `issuances` — the agreement event, submitRequest()
-
-### Community 278 - "HowItWorks.vue"
+### Community 289 - "CompanyPolicy"
 Cohesion: 0.10
-Nodes (15): parts, props, List, Note, openFaq, riskIcons, Step, Industry (+7 more)
-
-### Community 282 - "AudiencePicker.vue"
-Cohesion: 0.20
-Nodes (8): chosen, props, search, selected, visible, resources_js_components_ui_popover_index_popover, resources_js_components_ui_popover_index_popovercontent, resources_js_components_ui_popover_index_popovertrigger
+Nodes (8): CompanyPolicy, CompanyPolicyAttachment, CompanyPolicyAttachmentFactory, Data, `learning_material_attachments`, `learning_material_links`, `learning_materials`, Validation
 
 ### Community 290 - "console.php"
 Cohesion: 0.50
 Nodes (3): Illuminate\Foundation\Inspiring, Illuminate\Support\Facades\Artisan, Illuminate\Support\Facades\Schedule
 
-### Community 293 - "consultations/Show.vue"
-Cohesion: 0.05
-Nodes (46): resources_js_actions_app_http_controllers_admin_consultationcontroller, resources_js_actions_app_http_controllers_admin_consultationcontroller_destroy, resources_js_actions_app_http_controllers_admin_consultationcontroller_storenote, resources_js_actions_app_http_controllers_admin_consultationcontroller_update, emit, emit, Change, Consultation (+38 more)
+### Community 293 - "consultations/Index.vue"
+Cohesion: 0.10
+Nodes (22): resources_js_actions_app_http_controllers_admin_consultationcontroller, resources_js_actions_app_http_controllers_admin_consultationcontroller_destroy, resources_js_actions_app_http_controllers_admin_consultationcontroller_update, ConsultationView, isConsultationView(), useConsultationView(), view, VIEWS (+14 more)
 
-### Community 295 - "DialogContent.vue"
-Cohesion: 0.25
-Nodes (6): delegatedProps, emits, forwarded, props, delegatedProps, props
+### Community 295 - "dialog/index.ts"
+Cohesion: 0.07
+Nodes (21): emits, forwarded, props, props, delegatedProps, emits, forwarded, props (+13 more)
 
 ### Community 298 - "extra"
 Cohesion: 0.67
 Nodes (3): extra, laravel, dont-discover
 
 ### Community 303 - "Illuminate\Foundation\Http\FormRequest"
-Cohesion: 0.02
-Nodes (27): AcknowledgeIssuanceRequest, DestroyEmployeeDocumentMarkRequest, RejectAssetRequestRequest, StoreAnnouncementRequest, StoreBookingDateOverrideRequest, StoreCashAdvanceRequest, StoreConsultationNoteRequest, StoreDisciplinaryRecordAttachmentRequest (+19 more)
+Cohesion: 0.03
+Nodes (29): AcknowledgeIssuanceRequest, DestroyEmployeeDocumentMarkRequest, ReturnIssuanceItemRequest, UpdateEmployeeDetailsRequest, StoreAccountRequest, StoreAnnouncementRequest, StoreAssetRequest, StoreBookingDateOverrideRequest (+21 more)
 
-### Community 308 - "JobApplicationActivity.php"
-Cohesion: 0.33
-Nodes (3): JobApplicationActivityFactory, static, Status of one document for one employee
-
-### Community 330 - "DocumentFrame.vue"
-Cohesion: 0.29
-Nodes (6): frame, frameStyle, props, renderWidth, scale, { width, height }
-
-### Community 332 - "Configuration Best Practices"
-Cohesion: 0.33
-Nodes (5): Configuration Best Practices, Name Repeated Domain Values, Protect Production Secrets, Read Environment Variables in Configuration Files, Use `App::environment()` for Environment Checks
-
-### Community 342 - "ConsultationActivity"
-Cohesion: 0.10
-Nodes (4): ConsultationStatus, ConsultationActivity, ConsultationActivityFactory, self
+### Community 330 - "consultations/Show.vue"
+Cohesion: 0.08
+Nodes (23): resources_js_actions_app_http_controllers_admin_consultationcontroller_storenote, frame, frameStyle, props, renderWidth, scale, { width, height }, Activity (+15 more)
 
 ### Community 343 - "Models"
 Cohesion: 0.33
-Nodes (4): A correction keeps the punches it replaced, A learning material always has content, HR lists print names as SURNAME, FIRST MIDDLE JR/SR, A→Z, Models
+Nodes (4): A learning material always has content, HR lists print names as SURNAME, FIRST MIDDLE JR/SR, A→Z, Models, Task 6: Verify end to end and record the rules
 
-### Community 345 - "Routing and Controller Best Practices"
-Cohesion: 0.33
-Nodes (5): Keep Controllers Focused on HTTP Concerns, Routing and Controller Best Practices, Scope Nested Bindings, Use Implicit Route Model Binding, Use Resource Routes for Resourceful Actions
-
-### Community 348 - "BookingController"
-Cohesion: 0.18
-Nodes (3): HiringTimeline, BookingController, RescheduleBookingRequest
+### Community 348 - "Inertia\Response"
+Cohesion: 0.06
+Nodes (15): An offer hides itself until the thing it offers exists, ConsultationIndustry, EngagementType, HiringTimeline, BookingController, CareerController, ContactController, FaqController (+7 more)
 
 ### Community 362 - "attendance/Index.vue"
 Cohesion: 0.03
-Nodes (44): EditableTimeEntry, Schedule, Punch, { confirm }, Detail, editing, Entry, expanded (+36 more)
-
-### Community 379 - "Controllers"
-Cohesion: 0.29
-Nodes (6): Approving a correction must land on the day's existing shift, never beside it, Approving a correction never stacks two shifts on the same hours, Controllers, Handbook attachments: staff read in place, only admins download, Serving a stored upload inline: PDFs and images only, Staff never edit their own attendance — corrections go through AttendanceChangeRequest
+Nodes (44): EditableTimeEntry, marks, props, Schedule, addDays(), emit, fields, followWorkDate() (+36 more)
 
 ### Community 382 - "FieldValue.vue"
 Cohesion: 0.40
 Nodes (5): display, formatDate(), MONTHS, Option, props
 
-### Community 384 - "AppServiceProvider"
-Cohesion: 0.17
-Nodes (6): AppServiceProvider, FortifyServiceProvider, Illuminate\Cache\RateLimiting\Limit, Illuminate\Support\Facades\RateLimiter, Illuminate\Support\ServiceProvider, Laravel\Fortify\Fortify
-
-### Community 452 - "DialogScrollContent.vue"
-Cohesion: 0.40
-Nodes (4): delegatedProps, emits, forwarded, props
+### Community 384 - "FortifyServiceProvider.php"
+Cohesion: 0.25
+Nodes (4): FortifyServiceProvider, Illuminate\Cache\RateLimiting\Limit, Illuminate\Support\ServiceProvider, Laravel\Fortify\Fortify
 
 ### Community 463 - "CorePath BPO"
 Cohesion: 0.18
 Nodes (9): Attendance, in brief, Conventions, CorePath BPO, Deployment, Layout, Local development, Modules, Stack (+1 more)
-
-### Community 466 - "AttendanceRequestStatus"
-Cohesion: 0.22
-Nodes (3): AttendanceRequestStatus, AttendanceChangeRequestFactory, static
-
-### Community 494 - "AwardController"
-Cohesion: 0.20
-Nodes (3): AwardController, StoreAwardRequest, UpdateAwardRequest
-
-### Community 500 - "Job Description & KPI Roadmap"
-Cohesion: 0.22
-Nodes (7): Concept, Fixed JD sections (order), Job Description & KPI Roadmap, Other notes, Phase 1 — DONE, Phase 2 — IN PROGRESS (Job Posting ↔ Position), Phase 3 — NEXT (KPI scoring)
-
-### Community 503 - "Careers/Index.vue"
-Cohesion: 0.22
-Nodes (8): department, departments, filteredJobs, hasActiveFilters, Job, props, search, uniqueSorted()
 
 ### Community 504 - "Laravel Fortify Development"
 Cohesion: 0.12
@@ -1426,22 +1268,22 @@ Nodes (10): Polling, Polling, canvas, clear(), emit, end(), hasInk, move() (+2 m
 ## Knowledge Gaps
 - **2352 isolated node(s):** `php`, `$schema`, `style`, `config`, `css` (+2347 more)
   These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 4143 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **239 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **222 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `useConfirm()` connect `DisciplinaryRecords.vue` to `awards/Index.vue`, `posts/Index.vue`, `InputError.vue`, `staff/Show.vue`, `trust/Index.vue`, `AppSidebar.vue`, `lucide-vue-next`, `resources_js_components_ui_button_index_button`, `select/index.ts`, `dialog/index.ts`, `button/index.ts`, `careers/Index.vue`, `card/index.ts`, `resources_js_routes_index_dashboard`, `consultations/Show.vue`, `assets/Index.vue`, `partner-logos/Index.vue`, `pages/leaves/Index.vue`, `users/Index.vue`, `Review Focus`, `admin/announcements/Index.vue`, `attendance/Index.vue`, `departments/Index.vue`, `Job Description & KPI Roadmap`?**
+- **Why does `useConfirm()` connect `confirm` to `awards/Index.vue`, `PageHeader.vue`, `button/index.ts`, `staff/Show.vue`, `PolicyForm.vue`, `positions/Index.vue`, `pages/kpi-reviews/Index.vue`, `DisciplinaryRecords.vue`, `Employee201Form.vue`, `resources_js_components_ui_dialog_index_dialogheader`, `careers/Index.vue`, `PostForm.vue`, `resources_js_routes_index_dashboard`, `consultations/Index.vue`, `assets/Index.vue`, `partner-logos/Index.vue`, `pages/leaves/Index.vue`, `resources_js_components_ui_input_index_input`, `users/Index.vue`, `competencies/Index.vue`, `document-types/Index.vue`, `consultations/Show.vue`, `admin/announcements/Index.vue`, `SalaryHistory.vue`, `attendance/Index.vue`, `departments/Index.vue`, `Module`?**
   _High betweenness centrality (0.251) - this node is a cross-community bridge._
-- **Why does `Task 5: Manage document types` connect `Review Focus` to `Employee`, `Illuminate\Http\RedirectResponse`, `DisciplinaryRecords.vue`, `Module`?**
+- **Why does `Task 5: Manage document types` connect `Module` to `Employee`, `Illuminate\Http\RedirectResponse`, `JobApplication`, `confirm`?**
   _High betweenness centrality (0.251) - this node is a cross-community bridge._
-- **Why does `Employee` connect `Employee` to `Illuminate\Database\Eloquent\Relations\HasMany`, `.show`, `Illuminate\Database\Schema\Blueprint`, `Illuminate\Database\Eloquent\Relations\BelongsTo`, `User`, `.update`, `Illuminate\Database\Eloquent\Factories\Factory`, `.admin`, `KpiReviewPolicy`, `EducationLevel`, `Position`, `PerformanceEvaluation`, `.update`, `AttendanceController`, `LeaveCredit`, `Illuminate\Validation\Rules\Enum`, `Illuminate\Database\Eloquent\Builder`, `ApplicationStatus`, `EvaluationStatus`, `Illuminate\Support\Facades\Schema`, `Illuminate\Foundation\Http\FormRequest`, `SalaryChangeType`, `Employee Profile — design`, `Illuminate\Support\Collection`, `ReviewDisciplinaryReplyRequest`, `KpiScoring`, `Illuminate\Database\Eloquent\Factories\HasFactory`, `2026_07_28_041358_create_employee_file_logs_table.php`, `LogsFileHistory`, `Illuminate\Http\RedirectResponse`, `PerformanceEvaluationController`, `EvaluationScoring`, `2026_07_23_020808_create_employee_pds_table.php`, `DisciplinaryRecord`, `Carbon\CarbonInterface`, `2026_07_23_022240_create_employee_educations_table.php`, `2026_07_23_033100_create_employee_work_experiences_table.php`, `2026_07_23_070000_create_employee_children_table.php`, `2026_07_23_040000_create_employee_trainings_table.php`, `Illuminate\Database\Migrations\Migration`, `PerformanceEvaluationSeeder`, `.update`, `LeaveRequest`, `LearningMaterialController`, `Review Focus`, `UpdateEmployeePdsRequest`, `HrBreakdown`, `AccountSystem`, `AssetRequest`, `KpiScore`, `WorkShift`, `StoreDisciplinaryRecordRequest`, `2026_07_23_050000_create_employee_eligibilities_table.php`, `AwardController`, `KpiReview.php`, `2026_07_23_060000_create_employee_voluntary_works_table.php`, `2026_07_28_041254_create_employee_change_requests_table.php`, `Task 1: Data layer — enums, migrations, models, factories`, `KpiReviewSeeder`, `WallOfFameSeeder`?**
-  _High betweenness centrality (0.129) - this node is a cross-community bridge._
+- **Why does `vue` connect `vue` to `AttendanceChangeRequest`, `awards/Index.vue`, `ConsultationGroups.vue`, `PageHeader.vue`, `button/index.ts`, `staff/Show.vue`, `Toggle.vue`, `AppSidebar.vue`, `PolicyForm.vue`, `lucide-vue-next`, `positions/Index.vue`, `pages/kpi-reviews/Index.vue`, `DisciplinaryRecords.vue`, `Employee201Form.vue`, `resources_js_components_ui_dialog_index_dialogheader`, `SignaturePad.vue`, `navigation-menu/index.ts`, `staff/Index.vue`, `careers/Index.vue`, `settings/Security.vue`, `PostForm.vue`, `confirm`, `reka-ui`, `select/index.ts`, `resources_js_routes_index_dashboard`, `consultations/Index.vue`, `dialog/index.ts`, `assets/Index.vue`, `package.json`, `Welcome.vue`, `Apply.vue`, `AppHeader.vue`, `partner-logos/Index.vue`, `marketing/SavingsCalculator.vue`, `MyAssets.vue`, `MarketingLayout.vue`, `pages/leaves/Index.vue`, `AlbumShow.vue`, `Tailwind CSS Development`, `resources_js_components_ui_input_index_input`, `users/Index.vue`, `RichTextEditor.vue`, `competencies/Index.vue`, `document-types/Index.vue`, `consultations/Show.vue`, `admin/announcements/Index.vue`, `TooltipContent.vue`, `TwoFactorSetupModal.vue`, `SheetContent.vue`, `JobDescriptionEditor.vue`, `SidebarProvider.vue`, `FileHistory.vue`, `BookingManage.vue`, `SalaryHistory.vue`, `AppSidebarLayout.vue`, `Report.vue`, `Contact.vue`, `BarChart.vue`, `ConsultationBoard.vue`, `attendance/Index.vue`, `departments/Index.vue`, `NotificationsMenu.vue`, `CelebrationBanner.vue`, `careers/Show.vue`, `PopoverContent.vue`, `FieldValue.vue`?**
+  _High betweenness centrality (0.132) - this node is a cross-community bridge._
 - **What connects `php`, `$schema`, `style` to the rest of the system?**
   _2352 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `awards/Index.vue` be split into smaller, more focused modules?**
-  _Cohesion score 0.08831908831908832 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.08465608465608465 - nodes in this community are weakly interconnected._
 - **Should `Illuminate\Database\Eloquent\Relations\HasMany` be split into smaller, more focused modules?**
-  _Cohesion score 0.04935064935064935 - nodes in this community are weakly interconnected._
-- **Should `.show` be split into smaller, more focused modules?**
-  _Cohesion score 0.058823529411764705 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.05411764705882353 - nodes in this community are weakly interconnected._
+- **Should `CompanyProfile` be split into smaller, more focused modules?**
+  _Cohesion score 0.061170212765957445 - nodes in this community are weakly interconnected._
