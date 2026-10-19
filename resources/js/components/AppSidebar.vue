@@ -139,8 +139,8 @@ const unreadAnnouncements = computed<number>(
     () => (page.props.unreadAnnouncements as number | undefined) ?? 0,
 );
 
-const unacknowledgedDiscipline = computed<number>(
-    () => (page.props.unacknowledgedDiscipline as number | undefined) ?? 0,
+const unresolvedDiscipline = computed<number>(
+    () => (page.props.unresolvedDiscipline as number | undefined) ?? 0,
 );
 
 const kpiReviewsAwaitingMe = computed<number>(
@@ -363,7 +363,7 @@ const personalNavGroups = computed<{ label: string; items: NavItem[] }[]>(
                         title: 'Disciplinary Records',
                         href: disciplinaryRecords.index(),
                         icon: ShieldAlert,
-                        badge: unacknowledgedDiscipline.value || undefined,
+                        badge: unresolvedDiscipline.value || undefined,
                     },
                 ],
             },

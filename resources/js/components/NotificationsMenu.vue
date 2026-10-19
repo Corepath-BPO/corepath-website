@@ -36,6 +36,7 @@ import * as adminLeaveMonetizations from '@/routes/admin/leave-monetizations';
 import * as adminLeaveRequests from '@/routes/admin/leave-requests';
 import * as adminRequests from '@/routes/admin/requests';
 import * as announcementRoutes from '@/routes/announcements';
+import * as disciplinaryRecords from '@/routes/disciplinary-records';
 
 type Announcement = {
     id: number;
@@ -122,6 +123,10 @@ const pendingDeclaration = computed<boolean>(
     () => page.props.pendingDeclaration === true,
 );
 
+const disciplineNeedingAttention = computed<number>(
+    () => (page.props.disciplineNeedingAttention as number | undefined) ?? 0,
+);
+
 /** Only the queues with something waiting, so the bell never lists empty work. */
 const approvalItems = computed<ApprovalItem[]>(() => {
     const {
@@ -152,6 +157,17 @@ const approvalItems = computed<ApprovalItem[]>(() => {
             icon: FileSignature,
             message: `${pendingAgreements.value} agreement${pendingAgreements.value === 1 ? '' : 's'} awaiting your signature.`,
             href: myAssets().url,
+        });
+    }
+
+    // Worded as "HR record" with no count and a neutral icon: the bell is
+    // read over someone's shoulder, and "disciplinary" would tell the room.
+    if (disciplineNeedingAttention.value > 0) {
+        items.push({
+            key: 'discipline',
+            icon: AlertCircle,
+            message: 'An HR record needs your attention.',
+            href: disciplinaryRecords.index().url,
         });
     }
 

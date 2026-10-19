@@ -72,6 +72,8 @@ class HandleInertiaRequests extends Middleware
             'timeClock' => fn () => $this->timeClock($request),
             'announcementFeed' => fn () => $this->announcementFeed($request),
             'unreadAnnouncements' => fn () => $this->unreadAnnouncements($request),
+            'disciplineNeedingAttention' => fn () => $this->disciplineNeedingAttention($request),
+            'unresolvedDiscipline' => fn () => $this->unresolvedDiscipline($request),
             'unacknowledgedDiscipline' => fn () => $this->unacknowledgedDiscipline($request),
             'kpiReviewsAwaitingMe' => fn () => $this->kpiReviewsAwaitingMe($request),
             'evaluationsAwaitingMe' => fn () => $this->evaluationsAwaitingMe($request),
@@ -253,11 +255,38 @@ class HandleInertiaRequests extends Middleware
     }
 
     /**
-     * Disciplinary records the current user has not yet confirmed reading.
+     * Disciplinary records still waiting on the current user: not yet
+     * acknowledged, or still owed their written explanation.
      *
-     * Counted for the sidebar badge only. Never surfaced in the header bell:
-     * the bell is read over someone's shoulder in an open office, and a red
-     * count beside the word "discipline" tells the room something private.
+     * Drives the bell item. The bell is read over someone's shoulder in an
+     * open office, so it says only "an HR record" -- never "discipline",
+     * never a count.
+     */
+    private function disciplineNeedingAttention(Request $request): int
+    {
+        $employee = $request->user()?->employee;
+
+        return $employee === null ? 0 : $employee->disciplinaryRecords()
+            ->needsAttention()
+            ->count();
+    }
+
+    /**
+     * Disciplinary records the current user has that are not yet closed,
+     * including replies still awaiting HR's conclusion. For the sidebar badge.
+     */
+    private function unresolvedDiscipline(Request $request): int
+    {
+        $employee = $request->user()?->employee;
+
+        return $employee === null ? 0 : $employee->disciplinaryRecords()
+            ->unresolved()
+            ->count();
+    }
+
+    /**
+     * Disciplinary records the current user has not yet confirmed reading.
+     * For the banner on every page, which asks for the acknowledgement only.
      */
     private function unacknowledgedDiscipline(Request $request): int
     {
@@ -272,10 +301,10 @@ class HandleInertiaRequests extends Middleware
      * KPI reviews waiting on the current user: a self-assessment they have not
      * submitted, or a released review they have not confirmed reading.
      *
-     * Counted for the sidebar badge only, and kept out of the header bell for
-     * the same reason as discipline: the bell is read over someone's shoulder
-     * in an open office, and a count beside the word "review" tells the room
-     * that somebody's performance is being discussed.
+     * Counted for the sidebar badge only, and kept out of the header bell: the
+     * bell is read over someone's shoulder in an open office, and a count
+     * beside the word "review" tells the room that somebody's performance is
+     * being discussed.
      */
     private function kpiReviewsAwaitingMe(Request $request): int
     {

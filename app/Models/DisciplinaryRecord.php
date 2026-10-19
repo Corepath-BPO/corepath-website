@@ -72,6 +72,37 @@ class DisciplinaryRecord extends Model
     }
 
     /**
+     * Still waiting on the employee: not yet acknowledged, or still owed the
+     * written explanation it asks for. Acknowledging alone does not clear it.
+     *
+     * @param  Builder<DisciplinaryRecord>  $query
+     */
+    public function scopeNeedsAttention(Builder $query): void
+    {
+        $query->where(fn (Builder $waiting) => $waiting
+            ->whereNull('acknowledged_at')
+            ->orWhere(fn (Builder $unanswered) => $unanswered
+                ->whereNull('replied_at')
+                ->where('action', '!=', DisciplinaryAction::Termination->value)));
+    }
+
+    /**
+     * Not yet closed: still waiting on the employee, or answered and still
+     * waiting on HR's conclusion. A termination closes once acknowledged, as
+     * it asks for no reply.
+     *
+     * @param  Builder<DisciplinaryRecord>  $query
+     */
+    public function scopeUnresolved(Builder $query): void
+    {
+        $query->where(fn (Builder $open) => $open
+            ->whereNull('acknowledged_at')
+            ->orWhere(fn (Builder $unconcluded) => $unconcluded
+                ->whereNull('reviewed_at')
+                ->where('action', '!=', DisciplinaryAction::Termination->value)));
+    }
+
+    /**
      * Whether the employee has confirmed they have seen it.
      */
     public function isAcknowledged(): bool

@@ -6,6 +6,7 @@ import AppShell from '@/components/AppShell.vue';
 import AppSidebar from '@/components/AppSidebar.vue';
 import AppSidebarHeader from '@/components/AppSidebarHeader.vue';
 import ConfirmDialog from '@/components/ConfirmDialog.vue';
+import DisciplineAttentionBanner from '@/components/DisciplineAttentionBanner.vue';
 import NavBottom from '@/components/NavBottom.vue';
 import { Toaster } from '@/components/ui/sonner';
 import { useWorkspace } from '@/composables/useWorkspace';
@@ -36,6 +37,7 @@ const showBottomNavigation = computed(
             :class="showBottomNavigation ? 'pb-24 md:pb-0' : ''"
         >
             <AppSidebarHeader :breadcrumbs="breadcrumbs" />
+            <DisciplineAttentionBanner />
             <slot />
         </AppContent>
         <NavBottom />

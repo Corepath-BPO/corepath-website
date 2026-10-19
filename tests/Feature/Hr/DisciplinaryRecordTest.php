@@ -850,3 +850,40 @@ test('only HR gets the review count or the queue', function () {
         ->get(route('admin.disciplinary-reviews.index'))
         ->assertForbidden();
 });
+
+test('the bell holds a record until it is acknowledged and answered; the banner only until acknowledged', function () {
+    $employee = Employee::factory()->create();
+
+    // Counted: never acknowledged, and acknowledged but still owed a reply.
+    DisciplinaryRecord::factory()->for($employee)->create();
+    DisciplinaryRecord::factory()->for($employee)->acknowledged()->create();
+    DisciplinaryRecord::factory()->for($employee)->create(['action' => DisciplinaryAction::Termination]);
+
+    // Not counted: answered, and a termination that asks for no reply.
+    DisciplinaryRecord::factory()->for($employee)->acknowledged()->create(['replied_at' => now()]);
+    DisciplinaryRecord::factory()->for($employee)->acknowledged()->create(['action' => DisciplinaryAction::Termination]);
+
+    $this->actingAs($employee->user)
+        ->get(route('disciplinary-records.index'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('disciplineNeedingAttention', 3)
+            ->where('unacknowledgedDiscipline', 2));
+});
+
+test('the sidebar badge holds a reply until HR concludes on it', function () {
+    $employee = Employee::factory()->create();
+
+    // Open: owed a reply, and replied but not yet concluded by HR.
+    DisciplinaryRecord::factory()->for($employee)->acknowledged()->create();
+    DisciplinaryRecord::factory()->for($employee)->acknowledged()->create(['replied_at' => now()]);
+
+    // Closed: concluded by HR, and an acknowledged termination.
+    DisciplinaryRecord::factory()->for($employee)->acknowledged()->create(['replied_at' => now(), 'reviewed_at' => now()]);
+    DisciplinaryRecord::factory()->for($employee)->acknowledged()->create(['action' => DisciplinaryAction::Termination]);
+
+    $this->actingAs($employee->user)
+        ->get(route('disciplinary-records.index'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('unresolvedDiscipline', 2)
+            ->where('disciplineNeedingAttention', 1));
+});

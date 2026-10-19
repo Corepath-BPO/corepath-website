@@ -9,6 +9,7 @@ import {
     ShieldAlert,
 } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
+import { toast } from 'vue-sonner';
 import InputError from '@/components/InputError.vue';
 import PageHeader from '@/components/PageHeader.vue';
 import DisciplinaryFilePreview from '@/components/staff/DisciplinaryFilePreview.vue';
@@ -26,6 +27,7 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Spinner } from '@/components/ui/spinner';
 import { useConfirm } from '@/composables/useConfirm';
 import { dashboard } from '@/routes';
 import * as disciplinaryRecords from '@/routes/disciplinary-records';
@@ -155,10 +157,26 @@ async function sendReply(record: Record): Promise<void> {
         return;
     }
 
+    // Failures are said out loud: a reply that silently does not arrive leaves
+    // the employee unable to tell whether they have answered.
     replyForm.post(disciplinaryRecords.reply.url(record.id), {
         preserveScroll: true,
         preserveState: true,
         forceFormData: true,
+        onHttpException: (response) => {
+            toast.error(
+                response.status === 413
+                    ? 'Your files are too large to send. Please send smaller files.'
+                    : 'Your reply could not be sent. Please try again, or tell HR if it keeps failing.',
+            );
+
+            return false;
+        },
+        onNetworkError: () => {
+            toast.error(
+                'Your reply could not be sent. Check your connection and try again.',
+            );
+        },
     });
 }
 
@@ -508,12 +526,32 @@ function openFile(
                             replyForm.processing || replyForm.files.length === 0
                         "
                     >
-                        <Send class="h-4 w-4" />
-                        Send reply
+                        <template v-if="replyForm.processing">
+                            <Spinner />
+                            Sending…
+                            <template v-if="replyForm.progress">
+                                {{ replyForm.progress.percentage }}%
+                            </template>
+                        </template>
+                        <template v-else>
+                            <Send class="h-4 w-4" />
+                            Send reply
+                        </template>
                     </Button>
                 </form>
 
-                <DialogFooter class="sm:justify-between">
+                <!--
+                    Until acknowledged, the footer is an amber call to action
+                    with a solid button, so it cannot be scrolled past unseen.
+                -->
+                <DialogFooter
+                    class="sm:items-center sm:justify-between"
+                    :class="
+                        reading.is_acknowledged
+                            ? ''
+                            : 'rounded-lg border border-amber-500/40 bg-amber-500/10 p-4'
+                    "
+                >
                     <!--
                         Acknowledging says it was received and read. It is not
                         agreement, and saying so here stops the button being
@@ -525,17 +563,23 @@ function openFile(
                     >
                         Acknowledged {{ reading.acknowledged_at }}.
                     </p>
-                    <p v-else class="text-xs text-muted-foreground">
-                        Acknowledging confirms you have read this record. It is
-                        not an admission.
-                    </p>
+                    <div v-else class="space-y-1">
+                        <p class="text-sm font-medium">
+                            Please confirm you have read this record.
+                        </p>
+                        <p class="text-xs text-muted-foreground">
+                            Acknowledging confirms you have read this record. It
+                            is not an admission.
+                        </p>
+                    </div>
                     <Button
                         v-if="!reading.is_acknowledged"
                         type="button"
-                        variant="outline"
+                        size="lg"
+                        class="shrink-0 font-semibold"
                         @click="acknowledge(reading)"
                     >
-                        <Check class="h-4 w-4" />
+                        <Check class="h-5 w-5" />
                         I have read this
                     </Button>
                 </DialogFooter>
