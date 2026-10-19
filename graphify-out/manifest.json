@@ -762,9 +762,9 @@
     "semantic_hash": ""
   },
   "app/Http/Controllers/Employee/EmployeeDocumentController.php": {
-    "mtime": 1792005745.1132617,
-    "seen": 1792006003.1887202,
-    "ast_hash": "2d112154b689da179236c4ad50d5016b",
+    "mtime": 1792428918.48618,
+    "seen": 1792429005.997777,
+    "ast_hash": "587d5be226cc6948925ea607efb703b1",
     "semantic_hash": ""
   },
   "app/Http/Controllers/Employee/EmployeeEducationController.php": {
@@ -1830,9 +1830,9 @@
     "semantic_hash": ""
   },
   "app/Models/DisciplinaryRecordAttachment.php": {
-    "mtime": 1792166021.3768952,
-    "seen": 1792166079.700088,
-    "ast_hash": "ffea764c3ba760e1409ebae3bb7568a0",
+    "mtime": 1792428752.683951,
+    "seen": 1792429005.997889,
+    "ast_hash": "dd1375d9824f48d78c90f5393f2b57fd",
     "semantic_hash": ""
   },
   "app/Models/Employee.php": {
@@ -1860,9 +1860,9 @@
     "semantic_hash": ""
   },
   "app/Models/EmployeeDocument.php": {
-    "mtime": 1792003849.5117624,
-    "seen": 1792005164.353693,
-    "ast_hash": "15767740c53a2b9cb28bb3da03d20910",
+    "mtime": 1792428879.174335,
+    "seen": 1792429005.9978921,
+    "ast_hash": "3c3457672615c6fe879be1d92a163ac8",
     "semantic_hash": ""
   },
   "app/Models/EmployeeEducation.php": {
@@ -2304,9 +2304,9 @@
     "semantic_hash": ""
   },
   "app/Support/EmployeeFilePayload.php": {
-    "mtime": 1792007001.0259237,
-    "seen": 1792007093.1605499,
-    "ast_hash": "3a4da10bcbcda4d8e37362ea192d7736",
+    "mtime": 1792428764.680822,
+    "seen": 1792429005.997944,
+    "ast_hash": "5c460f5dccfcb2e54b183635813714f3",
     "semantic_hash": ""
   },
   "app/Support/EvaluationOpener.php": {
@@ -4344,15 +4344,15 @@
     "semantic_hash": ""
   },
   "resources/js/components/employee-201/DocumentsSection.vue": {
-    "mtime": 1792005821.9811294,
-    "seen": 1792006003.1890712,
-    "ast_hash": "e190058f9b6a2de2c53de01d07704bec",
+    "mtime": 1792428840.8592308,
+    "seen": 1792429005.998168,
+    "ast_hash": "dadff205c86e698cdf0eb30c821f38ca",
     "semantic_hash": ""
   },
   "resources/js/components/employee-201/Employee201Form.vue": {
-    "mtime": 1792005860.9921024,
-    "seen": 1792006003.189072,
-    "ast_hash": "2cc0354bfc56cb4608f6472ec67ec0ce",
+    "mtime": 1792428810.4235897,
+    "seen": 1792429005.9981692,
+    "ast_hash": "53e41d0ed88d1b491af10a6af5964c77",
     "semantic_hash": ""
   },
   "resources/js/components/employee-201/FieldValue.vue": {
@@ -6222,9 +6222,9 @@
     "semantic_hash": ""
   },
   "resources/js/pages/employee-201/Show.vue": {
-    "mtime": 1792005860.9922726,
-    "seen": 1792006003.189258,
-    "ast_hash": "f2478278a1c388d026e0644fef6a694f",
+    "mtime": 1792428810.40512,
+    "seen": 1792429005.998355,
+    "ast_hash": "1f3923013ea881c8e0d2b7c87f2ce62c",
     "semantic_hash": ""
   },
   "resources/js/pages/kpi-reviews/Index.vue": {
@@ -6708,9 +6708,9 @@
     "semantic_hash": ""
   },
   "routes/web.php": {
-    "mtime": 1792178122.8414607,
-    "seen": 1792178235.932928,
-    "ast_hash": "256a23f9d474b1cb21e16e9a38e45c84",
+    "mtime": 1792428918.4864264,
+    "seen": 1792429005.998409,
+    "ast_hash": "b22e33ff24dc5b9ee5bfd3d6b84e9135",
     "semantic_hash": ""
   },
   "tests/Feature/Admin/UserModuleManagementTest.php": {
@@ -7056,9 +7056,9 @@
     "semantic_hash": ""
   },
   "tests/Feature/Hr/EmployeeDocumentTest.php": {
-    "mtime": 1792005764.9382539,
-    "seen": 1792006003.189344,
-    "ast_hash": "275f71e287532e2283c668be101c15a1",
+    "mtime": 1792428896.1288893,
+    "seen": 1792429005.9984472,
+    "ast_hash": "d900bc4533e4d346dfc8cb4c248dc925",
     "semantic_hash": ""
   },
   "tests/Feature/Hr/EmployeeEducationTest.php": {
@@ -8592,9 +8592,9 @@
     "semantic_hash": ""
   },
   "app/Http/Controllers/Admin/DocumentController.php": {
-    "mtime": 1792005565.693578,
-    "seen": 1792006003.188684,
-    "ast_hash": "98ebb7f7ad299caeea16019685dc72b6",
+    "mtime": 1792428764.6810884,
+    "seen": 1792429005.9977422,
+    "ast_hash": "9fd6bf8406ea688161c159821498c8f9",
     "semantic_hash": ""
   },
   "app/Http/Controllers/Admin/DocumentTypeController.php": {
@@ -8688,9 +8688,9 @@
     "semantic_hash": ""
   },
   "resources/js/pages/admin/documents/Index.vue": {
-    "mtime": 1792004785.374272,
-    "seen": 1792005164.354111,
-    "ast_hash": "5e96aa81b2e22dcd6ec9eb386f29a49e",
+    "mtime": 1792428802.6776297,
+    "seen": 1792429005.998323,
+    "ast_hash": "05064c0413283a1e9a3903215cf81b2e",
     "semantic_hash": ""
   },
   "tests/Feature/Hr/DocumentChecklistTest.php": {
@@ -9171,6 +9171,18 @@
     "mtime": 1792426581.172966,
     "seen": 1792426606.753741,
     "ast_hash": "71fbcf659467f61985172293b01001ea",
+    "semantic_hash": ""
+  },
+  "app/Models/Concerns/PreviewsInline.php": {
+    "mtime": 1792428752.4147587,
+    "seen": 1792429005.997885,
+    "ast_hash": "760133a1920cc3c70827f950f6c9a5b4",
+    "semantic_hash": ""
+  },
+  "resources/js/components/FilePreviewDialog.vue": {
+    "mtime": 1792428776.502792,
+    "seen": 1792429005.998139,
+    "ast_hash": "7773ccf682f12024895fa510125bb712",
     "semantic_hash": ""
   }
 }
