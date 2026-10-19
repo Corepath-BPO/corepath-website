@@ -149,6 +149,8 @@ class EmployeeFilePayload
                     'size' => $document->size,
                     'uploaded_at' => $document->created_at?->toFormattedDateString(),
                     'download_url' => route($prefix.'documents.download', $params, absolute: false),
+                    'preview_url' => route($prefix.'documents.preview', $params, absolute: false),
+                    'preview_kind' => $document->previewKind(),
                     'delete_url' => route($prefix.'documents.destroy', $params, absolute: false),
                     'update_url' => $mode === 'admin'
                         ? route('admin.staff.documents.update', $params, absolute: false)

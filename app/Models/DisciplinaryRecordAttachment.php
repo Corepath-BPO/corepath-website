@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\PreviewsInline;
 use Database\Factories\DisciplinaryRecordAttachmentFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -31,6 +32,8 @@ class DisciplinaryRecordAttachment extends Model
     /** @use HasFactory<DisciplinaryRecordAttachmentFactory> */
     use HasFactory;
 
+    use PreviewsInline;
+
     protected static function booted(): void
     {
         static::deleting(function (DisciplinaryRecordAttachment $attachment): void {
@@ -57,39 +60,6 @@ class DisciplinaryRecordAttachment extends Model
         $title = trim((string) $this->title);
 
         return $title !== '' ? $title : $this->original_name;
-    }
-
-    /**
-     * The types a browser may render in place, each mapped to the exact
-     * Content-Type it is served with. Matched exactly, never by prefix: a
-     * stored "image/svg+xml; charset=utf-8" must not pass as an image.
-     *
-     * @var array<string, array{kind: string, content_type: string}>
-     */
-    private const PREVIEWABLE = [
-        'application/pdf' => ['kind' => 'pdf', 'content_type' => 'application/pdf'],
-        'image/png' => ['kind' => 'image', 'content_type' => 'image/png'],
-        'image/jpeg' => ['kind' => 'image', 'content_type' => 'image/jpeg'],
-    ];
-
-    /**
-     * How the file may be shown in place: 'pdf', 'image', or 'none' --
-     * everything else is only ever downloaded. Serving an arbitrary upload
-     * inline from the app's own origin is how a file becomes a script running
-     * as the signed-in reader.
-     */
-    public function previewKind(): string
-    {
-        return self::PREVIEWABLE[$this->mime_type]['kind'] ?? 'none';
-    }
-
-    /**
-     * The Content-Type an inline preview is served with: a fixed value from
-     * the allowlist, never the stored string. Null when it is not previewable.
-     */
-    public function previewContentType(): ?string
-    {
-        return self::PREVIEWABLE[$this->mime_type]['content_type'] ?? null;
     }
 
     /**

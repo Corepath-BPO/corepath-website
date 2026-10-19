@@ -72,6 +72,8 @@ type DocumentRow = {
     size: number;
     uploaded_at: string | null;
     download_url: string;
+    preview_url: string;
+    preview_kind: string;
     delete_url: string;
     update_url: string | null;
 };

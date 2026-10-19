@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\LogsFileHistory;
+use App\Models\Concerns\PreviewsInline;
 use Database\Factories\EmployeeDocumentFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -17,6 +18,7 @@ class EmployeeDocument extends Model
     use HasFactory;
 
     use LogsFileHistory;
+    use PreviewsInline;
 
     protected static function booted(): void
     {
@@ -49,5 +51,17 @@ class EmployeeDocument extends Model
     public function employee(): BelongsTo
     {
         return $this->belongsTo(Employee::class);
+    }
+
+    /**
+     * The Content-Type to preview with, from the file's own bytes.
+     *
+     * Older uploads stored the type the uploader's browser claimed, so the
+     * stored value is only a hint for the screen; what is served inline is
+     * decided from the file itself.
+     */
+    public function detectedPreviewContentType(): ?string
+    {
+        return self::previewContentTypeFor(Storage::disk('local')->mimeType($this->file_path) ?: null);
     }
 }

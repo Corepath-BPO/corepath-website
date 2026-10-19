@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import { router } from '@inertiajs/vue3';
-import { Download, FileText, Plus, Trash2 } from 'lucide-vue-next';
+import { Download, Eye, FileText, Plus, Trash2 } from 'lucide-vue-next';
 import { ref } from 'vue';
 import DocumentUploadDialog from '@/components/employee-201/DocumentUploadDialog.vue';
 import RequiredDocuments from '@/components/employee-201/RequiredDocuments.vue';
 import type { ChecklistEntry } from '@/components/employee-201/RequiredDocuments.vue';
+import FilePreviewDialog from '@/components/FilePreviewDialog.vue';
+import type { ViewableFile } from '@/components/FilePreviewDialog.vue';
 import { Button } from '@/components/ui/button';
 import {
     Select,
@@ -27,6 +29,9 @@ type DocumentRow = {
     size: number;
     uploaded_at: string | null;
     download_url: string;
+    preview_url: string;
+    /** 'pdf' or 'image' when it can be viewed in place, else 'none'. */
+    preview_kind: string;
     delete_url: string;
     /** Only present for HR; its presence makes the type editable. */
     update_url: string | null;
@@ -43,6 +48,19 @@ defineProps<{
 
 const dialogOpen = ref(false);
 const presetTypeId = ref<string | undefined>();
+
+const viewing = ref<ViewableFile | null>(null);
+const viewerOpen = ref(false);
+
+function view(document: DocumentRow): void {
+    viewing.value = {
+        name: document.title || document.original_name,
+        preview_url: document.preview_url,
+        download_url: document.download_url,
+        preview_kind: document.preview_kind,
+    };
+    viewerOpen.value = true;
+}
 
 function openUpload(typeId?: number): void {
     presetTypeId.value = typeId === undefined ? undefined : String(typeId);
@@ -170,8 +188,19 @@ function formatSize(bytes: number): string {
                             </SelectItem>
                         </SelectContent>
                     </Select>
+                    <Button
+                        v-if="document.preview_kind !== 'none'"
+                        size="icon"
+                        variant="ghost"
+                        title="View"
+                        @click="view(document)"
+                    >
+                        <Eye class="size-4" />
+                        <span class="sr-only">View</span>
+                    </Button>
                     <a
                         :href="document.download_url"
+                        title="Download"
                         class="inline-flex size-9 items-center justify-center rounded-md text-muted-foreground hover:bg-accent"
                     >
                         <Download class="size-4" />
@@ -187,6 +216,8 @@ function formatSize(bytes: number): string {
                 </div>
             </li>
         </ul>
+
+        <FilePreviewDialog v-model:open="viewerOpen" :file="viewing" />
 
         <DocumentUploadDialog
             v-model:open="dialogOpen"

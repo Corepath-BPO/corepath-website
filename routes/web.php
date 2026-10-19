@@ -409,7 +409,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::put('my/201-file/skills/{skill}', [EmployeeSkillController::class, 'updateOwn'])->name('my.skills.update');
         Route::delete('my/201-file/skills/{skill}', [EmployeeSkillController::class, 'destroyOwn'])->name('my.skills.destroy');
         Route::post('my/201-file/documents', [EmployeeDocumentController::class, 'store'])->name('my.documents.store');
-        Route::get('my/201-file/documents/{document}/download', [EmployeeDocumentController::class, 'download'])->name('my.documents.download');
+        Route::get('my/201-file/documents/{document}/download', [EmployeeDocumentController::class, 'downloadOwn'])->name('my.documents.download');
+        Route::get('my/201-file/documents/{document}/preview', [EmployeeDocumentController::class, 'previewOwn'])->name('my.documents.preview');
         Route::delete('my/201-file/documents/{document}', [EmployeeDocumentController::class, 'destroyOwn'])->name('my.documents.destroy');
 
         Route::prefix('admin')->name('admin.')->middleware(['admin', 'module'])->group(function () {
@@ -689,6 +690,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::delete('staff/{employee}/skills/{skill}', [EmployeeSkillController::class, 'destroy'])->name('staff.skills.destroy');
             Route::post('staff/{employee}/documents', [EmployeeDocumentController::class, 'store'])->name('staff.documents.store');
             Route::get('staff/{employee}/documents/{document}/download', [EmployeeDocumentController::class, 'download'])->name('staff.documents.download');
+            Route::get('staff/{employee}/documents/{document}/preview', [EmployeeDocumentController::class, 'preview'])->name('staff.documents.preview');
             Route::patch('staff/{employee}/documents/{document}', [EmployeeDocumentController::class, 'update'])->name('staff.documents.update');
             Route::delete('staff/{employee}/documents/{document}', [EmployeeDocumentController::class, 'destroy'])->name('staff.documents.destroy');
 

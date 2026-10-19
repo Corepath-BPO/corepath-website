@@ -29,21 +29,69 @@ class EmployeeDocumentController extends Controller
             'title' => $request->validated('title'),
             'file_path' => $file->store('employee-documents', 'local'),
             'original_name' => $file->getClientOriginalName(),
-            'mime_type' => $file->getClientMimeType(),
+            // Detected from the bytes, not what the uploader's browser claimed.
+            'mime_type' => $file->getMimeType(),
             'size' => $file->getSize(),
         ]);
 
         return back();
     }
 
-    public function download(EmployeeDocument $document, ?Employee $employee = null): StreamedResponse
+    /**
+     * HR's download, from the staff record. The employee comes first because
+     * route parameters are handed over in URL order.
+     */
+    public function download(Employee $employee, EmployeeDocument $document): StreamedResponse
     {
-        $employee ??= $document->employee;
         $this->authorize('view', $employee);
         abort_unless($document->employee_id === $employee->id, 404);
         abort_unless(Storage::disk('local')->exists($document->file_path), 404);
 
         return Storage::disk('local')->download($document->file_path, $document->original_name);
+    }
+
+    /**
+     * The owner's download, from their own Information Sheet. Authorised
+     * against the document's employee, so anyone else is refused.
+     */
+    public function downloadOwn(EmployeeDocument $document): StreamedResponse
+    {
+        return $this->download($document->employee, $document);
+    }
+
+    /**
+     * The same file shown in place, for the view window -- PDFs and images
+     * only, judged by the file's own bytes.
+     */
+    public function preview(Employee $employee, EmployeeDocument $document): StreamedResponse
+    {
+        $this->authorize('view', $employee);
+        abort_unless($document->employee_id === $employee->id, 404);
+        abort_unless(Storage::disk('local')->exists($document->file_path), 404);
+
+        $contentType = $document->detectedPreviewContentType();
+
+        abort_if($contentType === null, 404);
+
+        return Storage::disk('local')->response(
+            $document->file_path,
+            $document->original_name,
+            [
+                'Content-Type' => $contentType,
+                'X-Content-Type-Options' => 'nosniff',
+                // No script, no same-origin access for images even if opened
+                // directly. Not for PDFs -- Chrome refuses to render a PDF
+                // served into a sandbox.
+                ...EmployeeDocument::previewKindFor($contentType) === 'image'
+                    ? ['Content-Security-Policy' => 'sandbox']
+                    : [],
+            ],
+        );
+    }
+
+    public function previewOwn(EmployeeDocument $document): StreamedResponse
+    {
+        return $this->preview($document->employee, $document);
     }
 
     /**

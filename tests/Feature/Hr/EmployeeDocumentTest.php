@@ -248,3 +248,63 @@ it('gives only admins the re-file url on a document row', function (): void {
         ->assertInertia(fn ($page) => $page
             ->where('documents.0.update_url', null));
 });
+
+/**
+ * A stored document whose bytes are $contents but whose recorded type is
+ * whatever the uploader's browser claimed.
+ */
+function documentWithBytes(Employee $employee, string $contents, string $claimedType): EmployeeDocument
+{
+    Storage::disk('local')->put('employee-documents/sample', $contents);
+
+    return $employee->documents()->create([
+        'document_type_id' => DocumentType::factory()->create()->id,
+        'file_path' => 'employee-documents/sample',
+        'original_name' => 'sample.pdf',
+        'mime_type' => $claimedType,
+        'size' => strlen($contents),
+    ]);
+}
+
+it('shows a PDF in place to the owner and to an admin', function (): void {
+    $employee = Employee::factory()->newHire()->create();
+    $document = documentWithBytes($employee, "%PDF-1.4\n%âãÏÓ\n1 0 obj\n<<>>\nendobj\n", 'application/pdf');
+
+    $this->actingAs($employee->user)
+        ->get(route('my.documents.preview', $document))
+        ->assertOk()
+        ->assertHeader('Content-Type', 'application/pdf')
+        ->assertHeader('X-Content-Type-Options', 'nosniff');
+
+    $this->actingAs(User::factory()->create(['is_admin' => true]))
+        ->get(route('admin.staff.documents.preview', [$employee, $document]))
+        ->assertOk();
+});
+
+it('never previews a file whose bytes are not an allowed type, whatever was claimed', function (): void {
+    $employee = Employee::factory()->newHire()->create();
+    $document = documentWithBytes($employee, '<html><script>alert(1)</script></html>', 'application/pdf');
+
+    $this->actingAs($employee->user)
+        ->get(route('my.documents.preview', $document))
+        ->assertNotFound();
+});
+
+it('blocks previewing a document that belongs to someone else', function (): void {
+    $owner = Employee::factory()->newHire()->create();
+    $document = documentWithBytes($owner, "%PDF-1.4\n", 'application/pdf');
+
+    $this->actingAs(User::factory()->staff()->create())
+        ->get(route('my.documents.preview', $document))
+        ->assertForbidden();
+});
+
+it('lets an admin download an employee document', function (): void {
+    $employee = Employee::factory()->newHire()->create();
+    $document = documentWithBytes($employee, "%PDF-1.4\n", 'application/pdf');
+
+    $this->actingAs(User::factory()->create(['is_admin' => true]))
+        ->get(route('admin.staff.documents.download', [$employee, $document]))
+        ->assertOk()
+        ->assertDownload('sample.pdf');
+});

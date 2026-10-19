@@ -55,6 +55,8 @@ class DocumentController extends Controller
                             ->map(fn (EmployeeDocument $document): array => [
                                 'name' => $document->original_name,
                                 'download_url' => route('admin.staff.documents.download', [$employee, $document], absolute: false),
+                                'preview_url' => route('admin.staff.documents.preview', [$employee, $document], absolute: false),
+                                'preview_kind' => $document->previewKind(),
                             ])
                             ->values()
                             ->all(),

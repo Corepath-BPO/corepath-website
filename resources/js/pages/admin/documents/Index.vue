@@ -4,6 +4,7 @@ import {
     Check,
     CircleDashed,
     Download,
+    Eye,
     FileStack,
     Settings2,
     Upload,
@@ -11,6 +12,8 @@ import {
 import { ref } from 'vue';
 import DocumentUploadDialog from '@/components/employee-201/DocumentUploadDialog.vue';
 import EmptyState from '@/components/EmptyState.vue';
+import FilePreviewDialog from '@/components/FilePreviewDialog.vue';
+import type { ViewableFile } from '@/components/FilePreviewDialog.vue';
 import PageHeader from '@/components/PageHeader.vue';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -33,7 +36,7 @@ type Cell = {
     status: Status;
     marked_by: string | null;
     marked_at: string | null;
-    files: { name: string; download_url: string }[];
+    files: ViewableFile[];
     mark_url: string;
 };
 type Row = {
@@ -51,6 +54,14 @@ defineProps<{
     rows: Row[];
     onlyMissing: boolean;
 }>();
+
+const viewing = ref<ViewableFile | null>(null);
+const viewerOpen = ref(false);
+
+function view(file: ViewableFile): void {
+    viewing.value = file;
+    viewerOpen.value = true;
+}
 
 const uploadOpen = ref(false);
 const uploadUrl = ref('');
@@ -222,16 +233,24 @@ defineOptions({
                                         </span>
                                     </DropdownMenuLabel>
                                     <DropdownMenuSeparator />
-                                    <DropdownMenuItem
+                                    <template
                                         v-for="file in row.cells[type.id].files"
                                         :key="file.download_url"
-                                        as-child
                                     >
-                                        <a :href="file.download_url"
-                                            ><Download class="size-4" />
-                                            {{ file.name }}</a
+                                        <DropdownMenuItem
+                                            v-if="file.preview_kind !== 'none'"
+                                            @select="view(file)"
                                         >
-                                    </DropdownMenuItem>
+                                            <Eye class="size-4" />
+                                            {{ file.name }}
+                                        </DropdownMenuItem>
+                                        <DropdownMenuItem v-else as-child>
+                                            <a :href="file.download_url"
+                                                ><Download class="size-4" />
+                                                {{ file.name }}</a
+                                            >
+                                        </DropdownMenuItem>
+                                    </template>
                                     <DropdownMenuItem
                                         v-if="
                                             row.cells[type.id].status !==
@@ -294,6 +313,8 @@ defineOptions({
                 </tbody>
             </table>
         </Card>
+
+        <FilePreviewDialog v-model:open="viewerOpen" :file="viewing" />
 
         <DocumentUploadDialog
             v-model:open="uploadOpen"
