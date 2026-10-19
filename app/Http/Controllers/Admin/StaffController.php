@@ -44,6 +44,7 @@ use App\Support\Employee201Pdf;
 use App\Support\EmployeeFilePayload;
 use App\Support\EmployeeProfile;
 use App\Support\ImageStorage;
+use App\Support\JobDescriptionFiles;
 use App\Support\KpiPayload;
 use App\Support\LeaveAccrual;
 use App\Support\LeaveCreditPayload;
@@ -199,7 +200,7 @@ class StaffController extends Controller
 
     public function show(Request $request, Employee $employee): Response
     {
-        $employee->load(['user:id,name,email,photo_path,onboarded_at,created_at', 'department:id,name', 'position:id,title,job_description']);
+        $employee->load(['user:id,name,email,photo_path,onboarded_at,created_at', 'department:id,name', 'position:id,title,job_description', 'jobDescriptionFiles']);
         $user = $employee->user;
 
         $attendanceWindow = $this->historyWindow($request, 'attendance');
@@ -255,13 +256,10 @@ class StaffController extends Controller
                 'pagibig_number' => $employee->pagibig_number,
                 'tin' => $employee->tin,
                 'job_description' => $employee->job_description ?? [],
-                'position_has_job_description' => filled($employee->position?->job_description),
+                'position_has_job_description' => (bool) $employee->position?->hasWrittenJobDescription(),
                 // Written on the job descriptions screen; shown here so the
                 // Employment tab is the whole picture in one place.
-                'job_description_file' => $employee->job_description_path === null ? null : [
-                    'name' => $employee->job_description_name,
-                    'uploaded_at' => $employee->job_description_uploaded_at?->diffForHumans(),
-                ],
+                'job_description_files' => JobDescriptionFiles::payload($employee),
             ],
             // Read from the position, not the person: everyone in a role is
             // measured the same way. Empty for someone between roles.
@@ -507,11 +505,20 @@ class StaffController extends Controller
 
     public function copyJobDescriptionFromPosition(Employee $employee): RedirectResponse
     {
-        $template = $employee->position?->job_description;
+        $template = $employee->position?->writtenJobDescriptionSections() ?? [];
 
-        abort_if(blank($template), 404, 'This position has no job description template.');
+        abort_if($template === [], 404, 'This position has no job description template.');
 
-        $employee->update(['job_description' => $template]);
+        // Section by section: the template replaces what it has written and
+        // leaves the employee's other sections as they were.
+        $sections = collect($employee->job_description ?? [])
+            ->keyBy(fn (array $section): string => mb_strtolower(trim($section['title'])));
+
+        foreach ($template as $section) {
+            $sections->put(mb_strtolower(trim($section['title'])), $section);
+        }
+
+        $employee->update(['job_description' => $sections->values()->all()]);
 
         return back();
     }

@@ -4,8 +4,6 @@ import {
     ArrowLeft,
     CalendarClock,
     Camera,
-    Download,
-    Paperclip,
     Pencil,
     PenLine,
     UserMinus,
@@ -26,6 +24,8 @@ import EmployeeProfile from '@/components/employee-profile/EmployeeProfile.vue';
 import EvaluationHistory from '@/components/evaluations/EvaluationHistory.vue';
 import type { EvaluationRow } from '@/components/evaluations/EvaluationHistory.vue';
 import JobDescriptionEditor from '@/components/JobDescriptionEditor.vue';
+import JobDescriptionFileCard from '@/components/JobDescriptionFileCard.vue';
+import type { JobDescriptionFile } from '@/components/JobDescriptionFileCard.vue';
 import type { KpiRow } from '@/components/kpis/KpiList.vue';
 import KpiReviewHistory from '@/components/kpis/KpiReviewHistory.vue';
 import type { KpiReviewRow } from '@/components/kpis/KpiReviewHistory.vue';
@@ -228,10 +228,7 @@ const props = defineProps<{
         onboarded: boolean;
         job_description: { title: string; body: string }[];
         position_has_job_description: boolean;
-        job_description_file: {
-            name: string | null;
-            uploaded_at: string | null;
-        } | null;
+        job_description_files: JobDescriptionFile[];
     };
     /** Null for an admin without HR access: they are not sent these at all. */
     discipline: DisciplinaryRecordRow[] | null;
@@ -702,7 +699,7 @@ const requestTone = (status: string) => {
                     :leading-sections="[
                         {
                             id: 'job-description-file',
-                            title: 'Uploaded Job Description',
+                            title: 'Uploaded Documents',
                         },
                         {
                             id: 'employment-details',
@@ -733,7 +730,7 @@ const requestTone = (status: string) => {
                                 class="mb-3 flex flex-wrap items-center justify-between gap-3"
                             >
                                 <h3 class="font-semibold">
-                                    Uploaded Job Description
+                                    Uploaded Documents
                                 </h3>
                                 <Button variant="outline" size="sm" as-child>
                                     <Link
@@ -746,50 +743,12 @@ const requestTone = (status: string) => {
                                     </Link>
                                 </Button>
                             </div>
-                            <div
-                                v-if="staff.job_description_file"
-                                class="flex flex-wrap items-center justify-between gap-3 rounded-lg border bg-muted/40 px-4 py-3"
-                            >
-                                <div class="flex min-w-0 items-center gap-3">
-                                    <Paperclip
-                                        class="size-4 shrink-0 text-primary"
-                                    />
-                                    <div class="min-w-0">
-                                        <p class="truncate text-sm font-medium">
-                                            {{
-                                                staff.job_description_file.name
-                                            }}
-                                        </p>
-                                        <p
-                                            class="text-xs text-muted-foreground"
-                                        >
-                                            Uploaded
-                                            {{
-                                                staff.job_description_file
-                                                    .uploaded_at
-                                            }}
-                                        </p>
-                                    </div>
-                                </div>
-                                <Button variant="outline" size="sm" as-child>
-                                    <a
-                                        :href="
-                                            adminJobDescriptions.download.url(
-                                                staff.id,
-                                            )
-                                        "
-                                    >
-                                        <Download class="size-4" />
-                                        Download
-                                    </a>
-                                </Button>
-                            </div>
-                            <p
-                                v-else
-                                class="rounded-lg border border-dashed px-4 py-6 text-center text-sm text-muted-foreground"
-                            >
-                                No document uploaded.
-                            </p>
+                            <JobDescriptionFileCard
+                                bare
+                                :files="staff.job_description_files"
+                                title=""
+                                description=""
+                            />
                         </section>
 
                         <section

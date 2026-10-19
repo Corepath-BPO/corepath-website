@@ -20,7 +20,6 @@ type Row = {
     position: string | null;
     has_written: boolean;
     has_file: boolean;
-    file_name: string | null;
     updated_at: string | null;
 };
 

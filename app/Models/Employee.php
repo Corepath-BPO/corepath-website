@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Support\Str;
 
 #[Fillable([
@@ -218,6 +219,16 @@ class Employee extends Model
             'parts' => 2,
             'syntax' => CarbonInterface::DIFF_ABSOLUTE,
         ]);
+    }
+
+    /**
+     * Documents filed with this job description: the signed copy, SOPs.
+     *
+     * @return MorphMany<JobDescriptionFile, $this>
+     */
+    public function jobDescriptionFiles(): MorphMany
+    {
+        return $this->morphMany(JobDescriptionFile::class, 'owner')->orderBy('id');
     }
 
     /**
@@ -498,7 +509,7 @@ class Employee extends Model
     {
         $query->currentlyEmployed()
             ->whereNull('job_description')
-            ->whereNull('job_description_path');
+            ->whereDoesntHave('jobDescriptionFiles');
     }
 
     /**

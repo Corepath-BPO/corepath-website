@@ -5,20 +5,15 @@ import { ref } from 'vue';
 import { copyJobDescriptionFromPosition } from '@/actions/App/Http/Controllers/Admin/StaffController';
 import JobDescriptionEditor from '@/components/JobDescriptionEditor.vue';
 import JobDescriptionFileCard from '@/components/JobDescriptionFileCard.vue';
+import type { JobDescriptionFile } from '@/components/JobDescriptionFileCard.vue';
 import type { KpiRow } from '@/components/kpis/KpiList.vue';
 import PageHeader from '@/components/PageHeader.vue';
 import StaffIdentity from '@/components/StaffIdentity.vue';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
-import {
-    Tooltip,
-    TooltipContent,
-    TooltipProvider,
-    TooltipTrigger,
-} from '@/components/ui/tooltip';
 import { dashboard } from '@/routes';
 import * as adminJobDescriptions from '@/routes/admin/job-descriptions';
-import * as adminJobDescriptionFile from '@/routes/admin/job-descriptions/file';
+import * as adminJobDescriptionFiles from '@/routes/admin/job-descriptions/files';
 import * as positionKpis from '@/routes/admin/positions/kpis';
 import * as adminStaff from '@/routes/admin/staff';
 
@@ -33,7 +28,8 @@ const props = defineProps<{
         position_id: number | null;
         job_description: { title: string; body: string }[];
         position_has_job_description: boolean;
-        file: { name: string | null; uploaded_at: string | null } | null;
+        files: JobDescriptionFile[];
+        position_files: JobDescriptionFile[];
     };
     kpis: KpiRow[];
 }>();
@@ -119,54 +115,63 @@ defineOptions({
                     : ''
             "
             :leading-sections="[
-                { id: 'uploaded-document', title: 'Uploaded Document' },
+                { id: 'uploaded-documents', title: 'Uploaded Documents' },
+                ...(employee.position_files.length
+                    ? [
+                          {
+                              id: 'position-documents',
+                              title: 'Position Documents',
+                          },
+                      ]
+                    : []),
             ]"
         >
             <!--
-                The signed copy opens the document, ahead of the sections HR
-                writes. Same card and scroll-margin as those, so the navigator
-                lands on it identically.
+                The documents open the page, ahead of the sections HR writes.
+                Same card and scroll-margin as those, so the navigator lands on
+                them identically.
             -->
             <template #leading>
                 <section
-                    id="uploaded-document"
+                    id="uploaded-documents"
                     class="scroll-mt-4 rounded-xl border bg-card p-5"
                 >
                     <JobDescriptionFileCard
                         bare
-                        :file="employee.file"
+                        :files="employee.files"
                         :upload-url="
-                            adminJobDescriptions.upload.url(employee.id)
+                            adminJobDescriptionFiles.store.url(employee.id)
                         "
-                        :download-url="
-                            adminJobDescriptions.download.url(employee.id)
-                        "
-                        :destroy-url="
-                            adminJobDescriptionFile.destroy.url(employee.id)
-                        "
+                    />
+                </section>
+                <section
+                    v-if="employee.position_files.length"
+                    id="position-documents"
+                    class="scroll-mt-4 rounded-xl border bg-card p-5"
+                >
+                    <JobDescriptionFileCard
+                        bare
+                        :files="employee.position_files"
+                        title="From the position template"
+                        :description="`Shared by everyone in ${employee.position ?? 'this position'}. Managed on the position's job description.`"
                     />
                 </section>
             </template>
             <template #action>
-                <TooltipProvider
+                <!--
+                    Fills in the sections the position's template has written;
+                    sections the template leaves blank keep what is here.
+                -->
+                <Button
                     v-if="employee.position_has_job_description"
-                    :delay-duration="200"
+                    variant="outline"
+                    size="sm"
+                    :disabled="copying"
+                    @click="copyFromPosition"
                 >
-                    <Tooltip>
-                        <TooltipTrigger as-child>
-                            <Button
-                                variant="link"
-                                size="icon"
-                                class="size-6"
-                                :disabled="copying"
-                                @click="copyFromPosition"
-                            >
-                                <Copy class="size-4" />
-                            </Button>
-                        </TooltipTrigger>
-                        <TooltipContent>Copy from position</TooltipContent>
-                    </Tooltip>
-                </TooltipProvider>
+                    <Copy class="size-4" />
+                    Copy from position template
+                </Button>
             </template>
         </JobDescriptionEditor>
     </div>

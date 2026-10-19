@@ -156,7 +156,7 @@ onBeforeUnmount(() => observer?.disconnect());
         <nav
             class="sticky top-4 z-10 mb-4 max-h-[calc(100vh-2rem)] overflow-y-auto lg:mb-0"
         >
-            <div v-if="$slots.action" class="mb-2 flex items-center px-3">
+            <div v-if="$slots.action" class="mb-2 flex items-center">
                 <slot name="action" />
             </div>
 

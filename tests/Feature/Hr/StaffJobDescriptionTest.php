@@ -135,3 +135,56 @@ it('exposes the job description and copy availability on the staff page', functi
             ->where('staff.job_description.0.title', 'Role')
         );
 });
+
+it('keeps the employee\'s own sections where the position template is blank', function (): void {
+    $position = Position::factory()->create([
+        'job_description' => [
+            ['title' => 'Overview', 'body' => '<p>Template overview</p>'],
+            ['title' => 'Duties & Responsibilities', 'body' => '<p></p>'],
+            ['title' => 'Minimum Qualifications', 'body' => ''],
+        ],
+    ]);
+    $employee = Employee::factory()->create([
+        'position_id' => $position->id,
+        'job_description' => [
+            ['title' => 'Overview', 'body' => '<p>Her overview</p>'],
+            ['title' => 'Duties & Responsibilities', 'body' => '<p>Her duties</p>'],
+            ['title' => 'Minimum Qualifications', 'body' => '<p>Her qualifications</p>'],
+        ],
+    ]);
+    $admin = User::factory()->create(['is_admin' => true]);
+
+    $this->actingAs($admin)
+        ->post(route('admin.staff.job-description.copy', $employee))
+        ->assertRedirect();
+
+    $bodies = collect($employee->fresh()->job_description)->pluck('body', 'title');
+
+    expect($bodies['Overview'])->toBe('<p>Template overview</p>')
+        ->and($bodies['Duties & Responsibilities'])->toBe('<p>Her duties</p>')
+        ->and($bodies['Minimum Qualifications'])->toBe('<p>Her qualifications</p>');
+});
+
+it('treats a position template with only blank sections as no template', function (): void {
+    $position = Position::factory()->create([
+        'job_description' => [
+            ['title' => 'Overview', 'body' => '<p></p>'],
+            ['title' => 'Duties & Responsibilities', 'body' => ''],
+        ],
+    ]);
+    $employee = Employee::factory()->create([
+        'position_id' => $position->id,
+        'job_description' => [['title' => 'Overview', 'body' => '<p>Her overview</p>']],
+    ]);
+    $admin = User::factory()->create(['is_admin' => true]);
+
+    $this->actingAs($admin)
+        ->post(route('admin.staff.job-description.copy', $employee))
+        ->assertNotFound();
+
+    expect($employee->fresh()->job_description[0]['body'])->toBe('<p>Her overview</p>');
+
+    $this->actingAs($admin)
+        ->get(route('admin.job-descriptions.edit', $employee))
+        ->assertInertia(fn ($page) => $page->where('employee.position_has_job_description', false));
+});

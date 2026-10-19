@@ -2,6 +2,7 @@
 
 use App\Enums\EmploymentStatus;
 use App\Models\Employee;
+use App\Models\JobDescriptionFile;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -70,7 +71,7 @@ test('the dashboard counts staff with no job description on file', function () {
 
     Employee::factory()->create();
     Employee::factory()->create(['job_description' => [['title' => 'Overview', 'body' => '<p>Runs the desk.</p>']]]);
-    Employee::factory()->create(['job_description_path' => 'job-descriptions/x.pdf']);
+    JobDescriptionFile::factory()->create();
 
     $this->actingAs($admin)
         ->get(route('admin.hr.dashboard'))

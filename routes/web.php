@@ -573,9 +573,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::get('positions', [PositionController::class, 'index'])->name('positions.index');
             Route::get('positions/{position}/job-description', [PositionController::class, 'editJobDescription'])->name('positions.job-description.edit');
             Route::put('positions/{position}/job-description', [PositionController::class, 'updateJobDescription'])->name('positions.job-description.update');
-            Route::post('positions/{position}/job-description/file', [PositionController::class, 'uploadJobDescription'])->name('positions.job-description.upload');
-            Route::get('positions/{position}/job-description/file', [PositionController::class, 'downloadJobDescription'])->name('positions.job-description.download');
-            Route::delete('positions/{position}/job-description/file', [PositionController::class, 'destroyJobDescriptionFile'])->name('positions.job-description.file.destroy');
+            Route::post('positions/{position}/job-description/files', [PositionController::class, 'uploadJobDescription'])->name('positions.job-description.files.store');
+            Route::get('positions/{position}/job-description/files/{file}', [PositionController::class, 'downloadJobDescription'])->name('positions.job-description.files.download');
+            Route::get('positions/{position}/job-description/files/{file}/preview', [PositionController::class, 'previewJobDescription'])->name('positions.job-description.files.preview');
+            Route::delete('positions/{position}/job-description/files/{file}', [PositionController::class, 'destroyJobDescriptionFile'])->name('positions.job-description.files.destroy');
             // KPIs, defined against the position. Named under "positions" so
             // module access routes them to HR automatically -- an unmapped
             // admin route group fails open, and this one is already claimed.
@@ -628,9 +629,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
             // for a tab inside somebody's 201 file.
             Route::get('job-descriptions', [EmployeeJobDescriptionController::class, 'index'])->name('job-descriptions.index');
             Route::get('job-descriptions/{employee}', [EmployeeJobDescriptionController::class, 'edit'])->name('job-descriptions.edit');
-            Route::post('job-descriptions/{employee}/file', [EmployeeJobDescriptionController::class, 'upload'])->name('job-descriptions.upload');
-            Route::get('job-descriptions/{employee}/file', [EmployeeJobDescriptionController::class, 'download'])->name('job-descriptions.download');
-            Route::delete('job-descriptions/{employee}/file', [EmployeeJobDescriptionController::class, 'destroyFile'])->name('job-descriptions.file.destroy');
+            Route::post('job-descriptions/{employee}/files', [EmployeeJobDescriptionController::class, 'upload'])->name('job-descriptions.files.store');
+            Route::get('job-descriptions/{employee}/files/{file}', [EmployeeJobDescriptionController::class, 'download'])->name('job-descriptions.files.download');
+            Route::get('job-descriptions/{employee}/files/{file}/preview', [EmployeeJobDescriptionController::class, 'preview'])->name('job-descriptions.files.preview');
+            Route::delete('job-descriptions/{employee}/files/{file}', [EmployeeJobDescriptionController::class, 'destroyFile'])->name('job-descriptions.files.destroy');
 
             // Salary history. Gated by the hr module like the rest of the staff
             // record, so whoever manages a 201 File also sees pay.

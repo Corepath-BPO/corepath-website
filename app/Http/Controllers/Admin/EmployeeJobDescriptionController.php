@@ -5,10 +5,11 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreJobDescriptionFileRequest;
 use App\Models\Employee;
+use App\Models\JobDescriptionFile;
+use App\Support\JobDescriptionFiles;
 use App\Support\KpiPayload;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Response;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -39,6 +40,7 @@ class EmployeeJobDescriptionController extends Controller
             'employees' => Employee::query()
                 ->currentlyEmployed()
                 ->with(['user:id,name,photo_path', 'department:id,name', 'position:id,title,job_description', 'pds:id,employee_id,surname,first_name,middle_name,name_extension'])
+                ->withExists('jobDescriptionFiles')
                 ->when($search !== '', fn ($query) => $query->where(fn ($names) => $names
                     ->whereHas('user', fn ($user) => $user->where('name', 'like', "%{$search}%"))
                     ->orWhere(Employee::displayNameQuery((new Employee)->qualifyColumn('user_id')), 'like', "%{$search}%")))
@@ -55,8 +57,7 @@ class EmployeeJobDescriptionController extends Controller
                     'department' => $employee->department?->name,
                     'position' => $employee->position?->title,
                     'has_written' => filled($employee->job_description),
-                    'has_file' => filled($employee->job_description_path),
-                    'file_name' => $employee->job_description_name,
+                    'has_file' => $employee->job_description_files_exists,
                     'updated_at' => $employee->updated_at?->diffForHumans(),
                 ]),
             'filters' => ['search' => $search, 'missing' => $missingOnly],
@@ -70,7 +71,7 @@ class EmployeeJobDescriptionController extends Controller
                     ->currentlyEmployed()
                     ->where(fn ($query) => $query
                         ->whereNotNull('job_description')
-                        ->orWhereNotNull('job_description_path'))
+                        ->orWhereHas('jobDescriptionFiles'))
                     ->count(),
             ],
         ]);
@@ -85,7 +86,9 @@ class EmployeeJobDescriptionController extends Controller
             'user:id,name,email,photo_path',
             'department:id,name',
             'position:id,title,job_description',
+            'position.jobDescriptionFiles',
             'pds:id,employee_id,surname,first_name,middle_name,name_extension',
+            'jobDescriptionFiles',
         ]);
 
         return Inertia::render('admin/job-descriptions/Edit', [
@@ -98,11 +101,11 @@ class EmployeeJobDescriptionController extends Controller
                 'position' => $employee->position?->title,
                 'position_id' => $employee->position_id,
                 'job_description' => $employee->job_description ?? [],
-                'position_has_job_description' => filled($employee->position?->job_description),
-                'file' => $employee->job_description_path === null ? null : [
-                    'name' => $employee->job_description_name,
-                    'uploaded_at' => $employee->job_description_uploaded_at?->diffForHumans(),
-                ],
+                'position_has_job_description' => (bool) $employee->position?->hasWrittenJobDescription(),
+                'files' => JobDescriptionFiles::payload($employee),
+                // The position's documents reach everyone who holds it; shown
+                // here read-only, managed on the position's own page.
+                'position_files' => $employee->position === null ? [] : JobDescriptionFiles::payload($employee->position),
             ],
             // Built by the same payload the 201 file uses. Hand-rolling the
             // shape here shipped a weight as a decimal string, and the list
@@ -113,57 +116,31 @@ class EmployeeJobDescriptionController extends Controller
 
     public function upload(StoreJobDescriptionFileRequest $request, Employee $employee): RedirectResponse
     {
-        $this->deleteStoredFile($employee);
+        $files = $request->file('files');
 
-        $file = $request->file('file');
+        JobDescriptionFiles::store($employee, $files, $request->user()?->id);
 
-        $employee->update([
-            // The local disk, like every other employee document: a job
-            // description names duties and reporting lines, and has no
-            // business being publicly reachable.
-            'job_description_path' => $file->store('job-descriptions', 'local'),
-            'job_description_name' => $file->getClientOriginalName(),
-            'job_description_uploaded_at' => now(),
-        ]);
-
-        Inertia::flash('toast', ['type' => 'success', 'message' => __('Job description uploaded.')]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => trans_choice('{1} Document uploaded.|[2,*] :count documents uploaded.', count($files))]);
 
         return back();
     }
 
-    public function download(Employee $employee): StreamedResponse
+    public function download(Employee $employee, JobDescriptionFile $file): StreamedResponse
     {
-        abort_if($employee->job_description_path === null, 404);
-
-        return Storage::disk('local')->download(
-            $employee->job_description_path,
-            $employee->job_description_name ?? 'job-description',
-        );
+        return JobDescriptionFiles::download($employee, $file);
     }
 
-    public function destroyFile(Employee $employee): RedirectResponse
+    public function preview(Employee $employee, JobDescriptionFile $file): StreamedResponse
     {
-        $this->deleteStoredFile($employee);
+        return JobDescriptionFiles::preview($employee, $file);
+    }
 
-        $employee->update([
-            'job_description_path' => null,
-            'job_description_name' => null,
-            'job_description_uploaded_at' => null,
-        ]);
+    public function destroyFile(Employee $employee, JobDescriptionFile $file): RedirectResponse
+    {
+        JobDescriptionFiles::destroy($employee, $file);
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => __('Uploaded job description removed.')]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Document removed.')]);
 
         return back();
-    }
-
-    /**
-     * Replacing or removing a file takes the old one with it, so a deleted
-     * job description does not linger on disk.
-     */
-    private function deleteStoredFile(Employee $employee): void
-    {
-        if ($employee->job_description_path !== null) {
-            Storage::disk('local')->delete($employee->job_description_path);
-        }
     }
 }

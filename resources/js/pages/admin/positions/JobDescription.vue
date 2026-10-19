@@ -2,18 +2,19 @@
 import { Head } from '@inertiajs/vue3';
 import JobDescriptionEditor from '@/components/JobDescriptionEditor.vue';
 import JobDescriptionFileCard from '@/components/JobDescriptionFileCard.vue';
+import type { JobDescriptionFile } from '@/components/JobDescriptionFileCard.vue';
 import type { KpiRow } from '@/components/kpis/KpiList.vue';
 import PageHeader from '@/components/PageHeader.vue';
 import { dashboard } from '@/routes';
 import * as adminPositions from '@/routes/admin/positions';
 import * as positionJobDescription from '@/routes/admin/positions/job-description';
-import * as positionJobDescriptionFile from '@/routes/admin/positions/job-description/file';
+import * as positionJobDescriptionFiles from '@/routes/admin/positions/job-description/files';
 import * as positionKpis from '@/routes/admin/positions/kpis';
 
 defineProps<{
     position: { id: number; title: string; department_name: string | null };
     jobDescription: { title: string; body: string }[];
-    file: { name: string | null; uploaded_at: string | null } | null;
+    files: JobDescriptionFile[];
     kpis: KpiRow[];
 }>();
 
@@ -47,32 +48,26 @@ defineOptions({
             :kpis="kpis"
             :kpis-manage-url="positionKpis.index(position.id).url"
             :leading-sections="[
-                { id: 'uploaded-document', title: 'Uploaded Document' },
+                { id: 'uploaded-documents', title: 'Uploaded Documents' },
             ]"
         >
             <!--
-                The signed copy opens the document, ahead of the sections HR
-                writes. Same card and scroll-margin as those, so the navigator
-                lands on it identically.
+                The documents open the page, ahead of the sections HR writes.
+                Same card and scroll-margin as those, so the navigator lands on
+                them identically.
             -->
             <template #leading>
                 <section
-                    id="uploaded-document"
+                    id="uploaded-documents"
                     class="scroll-mt-4 rounded-xl border bg-card p-5"
                 >
                     <JobDescriptionFileCard
                         bare
-                        :file="file"
+                        :files="files"
                         :upload-url="
-                            positionJobDescription.upload.url(position.id)
+                            positionJobDescriptionFiles.store.url(position.id)
                         "
-                        :download-url="
-                            positionJobDescription.download.url(position.id)
-                        "
-                        :destroy-url="
-                            positionJobDescriptionFile.destroy.url(position.id)
-                        "
-                        subject="job description for this position"
+                        description="The signed job description, SOPs, or anything else that belongs with it. Everyone in this position sees them. PDF or Word, up to 5 MB each, up to 10 at a time."
                     />
                 </section>
             </template>
