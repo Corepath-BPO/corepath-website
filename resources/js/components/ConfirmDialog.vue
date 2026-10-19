@@ -16,7 +16,13 @@ import { confirmState, resolveConfirm } from '@/composables/useConfirm';
         :open="confirmState.open"
         @update:open="(v) => (v ? null : resolveConfirm(false))"
     >
-        <DialogContent class="sm:max-w-md">
+        <!--
+            One layer above every other dialog. This host is mounted once with
+            the layout, so a dialog a page opens later sits after it in the DOM
+            and, at the same z-index, would cover it -- leaving a confirmation
+            asked from inside a dialog hidden and the screen frozen behind it.
+        -->
+        <DialogContent class="z-[60] sm:max-w-md" overlay-class="z-[60]">
             <DialogHeader>
                 <DialogTitle>{{ confirmState.title }}</DialogTitle>
                 <DialogDescription v-if="confirmState.message">
