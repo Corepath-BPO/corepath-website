@@ -15,6 +15,7 @@ const SECTION_TITLES = [
     'Duties & Responsibilities',
     'Key Performance Indicators',
     'Minimum Qualifications',
+    'Standard Operating Procedures',
 ] as const;
 
 /**
