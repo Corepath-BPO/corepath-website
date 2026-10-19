@@ -456,9 +456,9 @@
     "semantic_hash": ""
   },
   "app/Http/Controllers/Admin/EmployeeJobDescriptionController.php": {
-    "mtime": 1790282231.3106616,
-    "seen": 1790797899.721729,
-    "ast_hash": "69aa696f71be4965ec97b128ccc024a7",
+    "mtime": 1792439303.600821,
+    "seen": 1792439707.164551,
+    "ast_hash": "5e0908a7ed09b70dc1dd8f24807c297b",
     "semantic_hash": ""
   },
   "app/Http/Controllers/Admin/EmployeeSalaryController.php": {
@@ -570,9 +570,9 @@
     "semantic_hash": ""
   },
   "app/Http/Controllers/Admin/PositionController.php": {
-    "mtime": 1787678955.4682868,
-    "seen": 1790797899.721737,
-    "ast_hash": "60c757db16bd2261188621aa2d9fba8e",
+    "mtime": 1792439322.8181057,
+    "seen": 1792439707.164563,
+    "ast_hash": "5774a501c8962bade88059830d4be929",
     "semantic_hash": ""
   },
   "app/Http/Controllers/Admin/PostCategoryController.php": {
@@ -600,9 +600,9 @@
     "semantic_hash": ""
   },
   "app/Http/Controllers/Admin/StaffController.php": {
-    "mtime": 1792164177.4184167,
-    "seen": 1792164259.243799,
-    "ast_hash": "b4c98b702f0d69b827b8c0be951c2555",
+    "mtime": 1792439330.6865044,
+    "seen": 1792439707.164566,
+    "ast_hash": "6bcc1668013d03aedf91d188abab3ca5",
     "semantic_hash": ""
   },
   "app/Http/Controllers/Admin/TestimonialController.php": {
@@ -1344,9 +1344,9 @@
     "semantic_hash": ""
   },
   "app/Http/Requests/StoreJobDescriptionFileRequest.php": {
-    "mtime": 1787677269.233026,
-    "seen": 1790797899.721786,
-    "ast_hash": "bd07dfd090a7bc844f8dd3ddccf3c31c",
+    "mtime": 1792439280.2439265,
+    "seen": 1792439707.16464,
+    "ast_hash": "b8750a8a608c048c649f4750a4e85260",
     "semantic_hash": ""
   },
   "app/Http/Requests/StoreJobPostingRequest.php": {
@@ -1836,9 +1836,9 @@
     "semantic_hash": ""
   },
   "app/Models/Employee.php": {
-    "mtime": 1792004015.443611,
-    "seen": 1792005164.3536901,
-    "ast_hash": "35d14f4eac04cb0fc5817dcfadf3f6da",
+    "mtime": 1792439331.742846,
+    "seen": 1792439707.164691,
+    "ast_hash": "d6d6cbbfd74d815f926d2b1865be048d",
     "semantic_hash": ""
   },
   "app/Models/EmployeeChangeRequest.php": {
@@ -2052,9 +2052,9 @@
     "semantic_hash": ""
   },
   "app/Models/Position.php": {
-    "mtime": 1787678954.4275472,
-    "seen": 1790797899.721833,
-    "ast_hash": "0d201cbf998bf098599b158329cb6a60",
+    "mtime": 1792439253.7408001,
+    "seen": 1792439707.164711,
+    "ast_hash": "1fa2bc3fc7e527043002736734fe8c7a",
     "semantic_hash": ""
   },
   "app/Models/Post.php": {
@@ -4080,15 +4080,15 @@
     "semantic_hash": ""
   },
   "resources/js/components/JobDescriptionEditor.vue": {
-    "mtime": 1786637827.4874232,
-    "seen": 1790797899.721975,
-    "ast_hash": "7b8076485ac60e09a35ba632b7bc5b3d",
+    "mtime": 1792437851.921359,
+    "seen": 1792439707.164931,
+    "ast_hash": "6ddf38ba4d20d70de1bf03c81c1be5c8",
     "semantic_hash": ""
   },
   "resources/js/components/JobDescriptionFileCard.vue": {
-    "mtime": 1787679569.8451097,
-    "seen": 1790797899.721975,
-    "ast_hash": "5ffe44b538372b372b37adcafbedfd42",
+    "mtime": 1792439403.9938684,
+    "seen": 1792439707.164931,
+    "ast_hash": "fec335307641314ee12d91caac3af038",
     "semantic_hash": ""
   },
   "resources/js/components/NavBottom.vue": {
@@ -5988,15 +5988,15 @@
     "semantic_hash": ""
   },
   "resources/js/pages/admin/job-descriptions/Edit.vue": {
-    "mtime": 1787679569.8452764,
-    "seen": 1790797899.722102,
-    "ast_hash": "2e6162c344b5a480c2780697ab2a5163",
+    "mtime": 1792439404.1108506,
+    "seen": 1792439707.165121,
+    "ast_hash": "3bd35382052ef4167ead657403a36b51",
     "semantic_hash": ""
   },
   "resources/js/pages/admin/job-descriptions/Index.vue": {
-    "mtime": 1788976796.79162,
-    "seen": 1790797899.722102,
-    "ast_hash": "cc07445667792c2daf1f5a21ccc25980",
+    "mtime": 1792439403.4952567,
+    "seen": 1792439707.165121,
+    "ast_hash": "4dbec71144767d711ce49b9d18b13b8c",
     "semantic_hash": ""
   },
   "resources/js/pages/admin/kpi-reviews/Index.vue": {
@@ -6060,9 +6060,9 @@
     "semantic_hash": ""
   },
   "resources/js/pages/admin/positions/JobDescription.vue": {
-    "mtime": 1787679633.7419033,
-    "seen": 1790797899.722107,
-    "ast_hash": "6cb7d8b47a39002374dc4b2413756832",
+    "mtime": 1792439375.0432281,
+    "seen": 1792439707.165129,
+    "ast_hash": "052865b6e886fbc9dbb377a4979f6304",
     "semantic_hash": ""
   },
   "resources/js/pages/admin/positions/Kpis.vue": {
@@ -6114,9 +6114,9 @@
     "semantic_hash": ""
   },
   "resources/js/pages/admin/staff/Show.vue": {
-    "mtime": 1792164177.418783,
-    "seen": 1792164259.24441,
-    "ast_hash": "c353b65b1b55b9fa5406e6ca1cf9f811",
+    "mtime": 1792439428.5442839,
+    "seen": 1792439707.165133,
+    "ast_hash": "60b7a1dac95a3a92bb91c4a349fdf830",
     "semantic_hash": ""
   },
   "resources/js/pages/admin/testimonials/Index.vue": {
@@ -6708,9 +6708,9 @@
     "semantic_hash": ""
   },
   "routes/web.php": {
-    "mtime": 1792428918.4864264,
-    "seen": 1792429005.998409,
-    "ast_hash": "b22e33ff24dc5b9ee5bfd3d6b84e9135",
+    "mtime": 1792439322.8186212,
+    "seen": 1792439707.165191,
+    "ast_hash": "a63faec4b2d5c417da7e4a02a4b02314",
     "semantic_hash": ""
   },
   "tests/Feature/Admin/UserModuleManagementTest.php": {
@@ -6990,9 +6990,9 @@
     "semantic_hash": ""
   },
   "tests/Feature/Hr/DashboardTest.php": {
-    "mtime": 1789062249.6406703,
-    "seen": 1790797899.722168,
-    "ast_hash": "150728ba3bbc1c42f0676d0de3c344a4",
+    "mtime": 1792439544.60785,
+    "seen": 1792439707.165217,
+    "ast_hash": "142d60ec05f43d062284184cf1d6e16a",
     "semantic_hash": ""
   },
   "tests/Feature/Hr/DepartmentPositionTest.php": {
@@ -7074,9 +7074,9 @@
     "semantic_hash": ""
   },
   "tests/Feature/Hr/EmployeeJobDescriptionPageTest.php": {
-    "mtime": 1790282200.6054788,
-    "seen": 1790797899.722174,
-    "ast_hash": "3078e5495d0efc6b3545c334c06e948a",
+    "mtime": 1792439544.6073267,
+    "seen": 1792439707.165226,
+    "ast_hash": "6495b7a144dde19521dd1dedc436b437",
     "semantic_hash": ""
   },
   "tests/Feature/Hr/EmployeePdsRecordTest.php": {
@@ -7308,9 +7308,9 @@
     "semantic_hash": ""
   },
   "tests/Feature/Hr/PositionJobDescriptionTest.php": {
-    "mtime": 1785256222.1964524,
-    "seen": 1790797899.722189,
-    "ast_hash": "cf72677ef510cb8f4988a0ec517c091f",
+    "mtime": 1792439577.8290296,
+    "seen": 1792439707.165248,
+    "ast_hash": "d8ec90aa5631cb6d70829a88fef351f6",
     "semantic_hash": ""
   },
   "tests/Feature/Hr/ProfileDetailsTest.php": {
@@ -7350,9 +7350,9 @@
     "semantic_hash": ""
   },
   "tests/Feature/Hr/StaffJobDescriptionTest.php": {
-    "mtime": 1785256267.1357477,
-    "seen": 1790797899.7221918,
-    "ast_hash": "4bbd8fafe075f3c588af1f6495b8c641",
+    "mtime": 1792437741.0752995,
+    "seen": 1792439707.1652522,
+    "ast_hash": "1448bd6c26505912dd42adeaf957e420",
     "semantic_hash": ""
   },
   "tests/Feature/Hr/StaffPdfTest.php": {
@@ -9183,6 +9183,30 @@
     "mtime": 1792428776.502792,
     "seen": 1792429005.998139,
     "ast_hash": "7773ccf682f12024895fa510125bb712",
+    "semantic_hash": ""
+  },
+  "app/Models/JobDescriptionFile.php": {
+    "mtime": 1792439236.1220818,
+    "seen": 1792439707.164703,
+    "ast_hash": "0edcf1130ef4edccb9e950df4f328769",
+    "semantic_hash": ""
+  },
+  "app/Support/JobDescriptionFiles.php": {
+    "mtime": 1792439280.241773,
+    "seen": 1792439707.1647449,
+    "ast_hash": "182c42239256fa1585dd8652501826cf",
+    "semantic_hash": ""
+  },
+  "database/factories/JobDescriptionFileFactory.php": {
+    "mtime": 1792439236.1249046,
+    "seen": 1792439707.1648052,
+    "ast_hash": "e8dac719f51553f6b656b4068ae593ea",
+    "semantic_hash": ""
+  },
+  "database/migrations/2026_10_20_034650_create_job_description_files_table.php": {
+    "mtime": 1792439210.77751,
+    "seen": 1792439707.164903,
+    "ast_hash": "8f9a695c5c47a54891bbe529ef16b858",
     "semantic_hash": ""
   }
 }
