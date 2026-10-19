@@ -4080,9 +4080,9 @@
     "semantic_hash": ""
   },
   "resources/js/components/JobDescriptionEditor.vue": {
-    "mtime": 1792437851.921359,
-    "seen": 1792439707.164931,
-    "ast_hash": "6ddf38ba4d20d70de1bf03c81c1be5c8",
+    "mtime": 1792441776.9187555,
+    "seen": 1792441857.164804,
+    "ast_hash": "21c33f8378742635b284a20b4b6e2e63",
     "semantic_hash": ""
   },
   "resources/js/components/JobDescriptionFileCard.vue": {

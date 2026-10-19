@@ -1,7 +1,7 @@
 # Graph Report - corepath-website  (2026-10-20)
 
 ## Corpus Check
-- 1515 files · ~728,899 words
+- 1515 files · ~728,902 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 43 file(s) not represented in the graph (top: (none) 20, .Identifier 11, .example 3)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `a13da7a5`
+- Built from commit: `4335fd2e`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -1412,9 +1412,9 @@ Nodes (10): Polling, Polling, canvas, clear(), emit, end(), hasInk, move() (+2 m
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `useConfirm()` connect `useConfirm` to `awards/Index.vue`, `PageHeader.vue`, `input/index.ts`, `staff/Show.vue`, `AppSidebar.vue`, `consultations/Show.vue`, `MyAssets.vue`, `button/index.ts`, `DisciplinaryRecords.vue`, `careers/Index.vue`, `LearningMaterialForm.vue`, `consultations/Index.vue`, `PostForm.vue`, `partner-logos/Index.vue`, `pages/leaves/Index.vue`, `resources_js_routes_index_dashboard`, `Review Focus`, `badge/index.ts`, `booking/Index.vue`, `assets/Index.vue`, `attendance/Index.vue`?**
-  _High betweenness centrality (0.244) - this node is a cross-community bridge._
+  _High betweenness centrality (0.247) - this node is a cross-community bridge._
 - **Why does `Task 5: Manage document types` connect `Review Focus` to `Employee`, `Illuminate\Http\RedirectResponse`, `useConfirm`, `Module`?**
-  _High betweenness centrality (0.244) - this node is a cross-community bridge._
+  _High betweenness centrality (0.246) - this node is a cross-community bridge._
 - **Why does `Employee` connect `Employee` to `EmployeeSkill`, `.show`, `Illuminate\Database\Migrations\Migration`, `User`, `Illuminate\Database\Eloquent\Relations\BelongsTo`, `PerformanceEvaluationSeeder.php`, `KpiReview`, `Illuminate\Database\Eloquent\Factories\Factory`, `.__invoke`, `Issuance`, `Position`, `KpiReviewStatus`, `EmploymentStatus`, `EmployeeTraining`, `JobApplication`, `AssetRequest`, `PerformanceEvaluationFactory`, `Illuminate\Foundation\Http\FormRequest`, `PerformanceEvaluation`, `Illuminate\Database\Seeder`, `Employee Profile — design`, `Illuminate\Support\Collection`, `TrustSection`, `Symfony\Component\HttpFoundation\StreamedResponse`, `UpdateEmployeePdsRequest`, `2026_07_28_041358_create_employee_file_logs_table.php`, `Review Focus`, `Illuminate\Http\RedirectResponse`, `Illuminate\Support\Facades\DB`, `AdjustLeaveCreditsRequest`, `2026_07_23_020808_create_employee_pds_table.php`, `StaffController`, `2026_07_23_022240_create_employee_educations_table.php`, `2026_07_23_033100_create_employee_work_experiences_table.php`, `2026_07_23_070000_create_employee_children_table.php`, `2026_07_23_040000_create_employee_trainings_table.php`, `.run`, `LeaveRequest`, `StoreEmployeeChildRequest`, `LeaveMonetization`, `Employee 201 File (CSC PDS 2026) Implementation Plan`, `Kpi`, `2026_07_23_080000_create_employee_references_table.php`, `Carbon\CarbonInterface`, `DisciplinaryRecord`, `2026_07_23_050000_create_employee_eligibilities_table.php`, `Competency`, `AwardController`, `KpiReviewFactory`, `2026_07_23_060000_create_employee_voluntary_works_table.php`, `2026_07_28_040443_create_employee_declarations_table.php`, `2026_07_28_041254_create_employee_change_requests_table.php`, `Illuminate\Contracts\Validation\ValidationRule`, `Illuminate\Support\Carbon`?**
   _High betweenness centrality (0.138) - this node is a cross-community bridge._
 - **What connects `php`, `$schema`, `style` to the rest of the system?**
