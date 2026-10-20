@@ -8,7 +8,8 @@
 # ones. Traefik and nginx both pick up the change from Docker's DNS, so
 # traffic moves over without a gap.
 #
-# Rolled this way:   web, app   (user-facing)
+# Rolled this way:   app        (user-facing)
+# One at a time:     web-standby, then web (user-facing; see below)
 # Plainly recreated: queue, scheduler
 #   Two schedulers running at once would double-fire scheduled commands, and a
 #   few seconds without a background worker is not user-visible.
@@ -18,17 +19,19 @@ cd "$(dirname "$0")/.."
 
 COMPOSE="docker compose"
 
-# Only `app` can be rolled by scaling. `web` publishes a fixed host port
-# (127.0.0.1:8080, which the VPS's nginx proxies to), and a second replica
-# cannot bind a port the first one already holds -- Docker fails with
-# "port is already allocated". It is recreated instead, which costs a second
-# or two of 502s.
+# Only `app` can be rolled by scaling. `web` publishes a fixed host port, and a
+# second replica cannot bind a port the first one already holds -- Docker fails
+# with "port is already allocated". Instead there are two web services on
+# separate ports (127.0.0.1:8080 and 8090), both in the VPS nginx's upstream,
+# recreated one after the other: nginx fails over to whichever is up, so the
+# recreate costs no 502s. Standby goes first so that on the deploy that
+# introduces it, it is up before `web` goes down.
 #
 # This is a phase-1 constraint, not a design choice. In phase 2 Traefik routes
-# by container rather than by published port, the `ports:` block disappears,
+# by container rather than by published port, the `ports:` blocks disappear,
 # and `web` rolls exactly like `app`.
 ROLLING_SERVICES=(app)
-RECREATE_SERVICES=(web)
+RECREATE_SERVICES=(web-standby web)
 HEALTH_TIMEOUT=120
 
 log() { printf '\n\033[1m==> %s\033[0m\n' "$1"; }
@@ -143,14 +146,11 @@ for service in "${RECREATE_SERVICES[@]}"; do
     # renders HTML referencing asset hashes only the new web image contains.
     $COMPOSE up -d --no-deps --force-recreate "$service"
 
-    # Do not report success until it is actually serving again.
-    for _ in $(seq 1 30); do
-        state=$(docker inspect -f '{{if .State.Health}}{{.State.Health.Status}}{{else}}{{.State.Status}}{{end}}' \
-            "$($COMPOSE ps -q "$service")" 2>/dev/null || echo starting)
-        [[ "$state" == "healthy" || "$state" == "running" ]] && break
-        sleep 2
-    done
-    echo "$service: $state"
+    # Must be healthy before the next one goes down, or both web services are
+    # out at once and nginx has nowhere to fail over to. Fails the deploy on
+    # timeout rather than carrying on regardless.
+    wait_for_ready "$service" 1
+    echo "$service: $(ready_count "$service") ready"
 done
 
 log "Recreating background services"

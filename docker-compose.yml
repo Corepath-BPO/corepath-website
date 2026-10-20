@@ -97,6 +97,39 @@ services:
       - traefik.http.routers.${APP_SLUG:-corepath}.tls.certresolver=letsencrypt
       - traefik.http.services.${APP_SLUG:-corepath}.loadbalancer.server.port=80
 
+  # A second, identical web container on its own port. The VPS's nginx lists
+  # both as one upstream, and bin/deploy.sh recreates them one at a time, so
+  # one is always accepting connections. With `web` alone, recreating it left
+  # nothing listening on 8080 for a second or two on every deploy, and nginx
+  # answered 502. Keep this block identical to `web` apart from the port. The
+  # labels are identical too: Traefik merges containers that declare the same
+  # router and service into one load balancer, which is what phase 2 wants.
+  web-standby:
+    build:
+      context: .
+      target: web
+    image: ${APP_SLUG:-corepath}/web:${APP_VERSION:-latest}
+    restart: unless-stopped
+    depends_on:
+      app:
+        condition: service_healthy
+    volumes:
+      # Read-only, for the same reason as `web`.
+      - storage-app:/var/www/html/storage/app:ro
+    ports:
+      # Loopback only, for the same reason as `web`.
+      - '127.0.0.1:${HTTP_STANDBY_PORT:-8090}:80'
+    networks:
+      - internal
+      - edge
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=edge
+      - traefik.http.routers.${APP_SLUG:-corepath}.rule=Host(`${APP_HOST:?APP_HOST is required}`) || Host(`www.${APP_HOST}`)
+      - traefik.http.routers.${APP_SLUG:-corepath}.entrypoints=websecure
+      - traefik.http.routers.${APP_SLUG:-corepath}.tls.certresolver=letsencrypt
+      - traefik.http.services.${APP_SLUG:-corepath}.loadbalancer.server.port=80
+
   # One-shot, run by bin/deploy.sh before the rollout. Not started by
   # `docker compose up` -- the profile keeps it out of the default set, so
   # several replicas can never race each other on the schema.
