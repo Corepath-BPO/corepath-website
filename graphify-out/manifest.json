@@ -954,9 +954,9 @@
     "semantic_hash": ""
   },
   "app/Http/Controllers/RoleStaffingController.php": {
-    "mtime": 1787675777.1697776,
-    "seen": 1790797899.721761,
-    "ast_hash": "0cd2c2d0cb8e87a5fca365a87269e925",
+    "mtime": 1792594083.2638338,
+    "seen": 1792594162.116331,
+    "ast_hash": "616e33acf4b85089e4851b88d84d3850",
     "semantic_hash": ""
   },
   "app/Http/Controllers/SampleProfileController.php": {
@@ -2634,9 +2634,9 @@
     "semantic_hash": ""
   },
   "config/industries.php": {
-    "mtime": 1787680837.0124815,
-    "seen": 1790797899.7218702,
-    "ast_hash": "1bb0bcdcc2f198c98c756c475e7f4269",
+    "mtime": 1792594297.3724475,
+    "seen": 1792594358.977076,
+    "ast_hash": "512bc4a883bb184db7c153229e11d819",
     "semantic_hash": ""
   },
   "config/inertia.php": {
@@ -2694,15 +2694,15 @@
     "semantic_hash": ""
   },
   "config/roles.php": {
-    "mtime": 1787680837.0129616,
-    "seen": 1790797899.7218728,
-    "ast_hash": "f821d076a69de86dbb289ba5e3926ce1",
+    "mtime": 1792594067.5255136,
+    "seen": 1792594162.116512,
+    "ast_hash": "8893610235fd92ac652e842360c1c3a5",
     "semantic_hash": ""
   },
   "config/seo.php": {
-    "mtime": 1792592316.0963244,
-    "seen": 1792592489.852438,
-    "ast_hash": "aa110c637a9a51f651a12f8bcf9d16e4",
+    "mtime": 1792594083.2641838,
+    "seen": 1792594162.116512,
+    "ast_hash": "0fa43a3a68baa91344b1ea0410376c38",
     "semantic_hash": ""
   },
   "config/services.php": {
@@ -4470,9 +4470,9 @@
     "semantic_hash": ""
   },
   "resources/js/components/marketing/IndustryStaffingForm.vue": {
-    "mtime": 1787674690.462249,
-    "seen": 1790797899.722003,
-    "ast_hash": "b6d42d421db087c3cb04c276d73cdd14",
+    "mtime": 1792593874.5418236,
+    "seen": 1792594162.116713,
+    "ast_hash": "fbc44528b9977da96e27a9b604c7b0ad",
     "semantic_hash": ""
   },
   "resources/js/components/marketing/PostCard.vue": {
@@ -6336,9 +6336,9 @@
     "semantic_hash": ""
   },
   "resources/js/pages/public/IndustryStaffing.vue": {
-    "mtime": 1787681020.3747904,
-    "seen": 1790797899.722124,
-    "ast_hash": "c58059a004c46fe4355c3075a633c4e3",
+    "mtime": 1792594300.9162724,
+    "seen": 1792594358.9774358,
+    "ast_hash": "c8cdfe6759b26a37f390c9d6a358e69b",
     "semantic_hash": ""
   },
   "resources/js/pages/public/Life/Index.vue": {
@@ -6366,9 +6366,9 @@
     "semantic_hash": ""
   },
   "resources/js/pages/public/RoleStaffing.vue": {
-    "mtime": 1787681103.8455386,
-    "seen": 1790797899.722126,
-    "ast_hash": "e4cc494586a5ed8422edaa7d4c9df17a",
+    "mtime": 1792594083.2643032,
+    "seen": 1792594162.1169012,
+    "ast_hash": "429b45f322c56e48058697c904ae79e0",
     "semantic_hash": ""
   },
   "resources/js/pages/public/SavingsCalculator.vue": {
@@ -6708,9 +6708,9 @@
     "semantic_hash": ""
   },
   "routes/web.php": {
-    "mtime": 1792592865.9688644,
-    "seen": 1792592996.829716,
-    "ast_hash": "33cb6f40a7d7c1e9f9254400317af757",
+    "mtime": 1792594083.264036,
+    "seen": 1792594162.116936,
+    "ast_hash": "73885ff35977732498258991a1b97bb2",
     "semantic_hash": ""
   },
   "tests/Feature/Admin/UserModuleManagementTest.php": {
@@ -7410,9 +7410,9 @@
     "semantic_hash": ""
   },
   "tests/Feature/IndustryStaffingTest.php": {
-    "mtime": 1787680860.6448677,
-    "seen": 1790797899.7221959,
-    "ast_hash": "382c0e317a543ebd6b35eb5e2857697e",
+    "mtime": 1792594318.106985,
+    "seen": 1792594358.977545,
+    "ast_hash": "652695e359ce6664699d8c3d8a3b6fb9",
     "semantic_hash": ""
   },
   "tests/Feature/Inventory/AccountManagementTest.php": {
@@ -7512,15 +7512,15 @@
     "semantic_hash": ""
   },
   "tests/Feature/RoleStaffingTest.php": {
-    "mtime": 1787680860.6468377,
-    "seen": 1790797899.722202,
-    "ast_hash": "bd58045001e7c1a94ffc406b848ab90a",
+    "mtime": 1792594125.4511838,
+    "seen": 1792594162.117017,
+    "ast_hash": "b60fd7c014c620256fd9481686ad75b5",
     "semantic_hash": ""
   },
   "tests/Feature/SeoTest.php": {
-    "mtime": 1787688708.154854,
-    "seen": 1790797899.7222028,
-    "ast_hash": "cf5b210bd04f68ed18821148c648d2ce",
+    "mtime": 1792594105.1430876,
+    "seen": 1792594162.117017,
+    "ast_hash": "cd6ddc65de9ef86397b069f5d31a27b9",
     "semantic_hash": ""
   },
   "tests/Feature/Settings/ProfileUpdateTest.php": {
