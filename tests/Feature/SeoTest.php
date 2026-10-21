@@ -213,6 +213,7 @@ test('each industry and role page carries its own Service schema', function (str
     ['services.property-management', 'Property Management Offshore Staffing'],
     ['services.home-services', 'Home Services Offshore Staffing'],
     ['roles.construction-estimator', 'Offshore Construction Estimator Staffing'],
+    ['roles.offshore-cad-drafting', 'Offshore CAD Drafting Staffing'],
     ['roles.offshore-bookkeeper', 'Offshore Bookkeeping Staffing'],
     ['roles.executive-assistant', 'Offshore Executive Assistant Staffing'],
 ]);

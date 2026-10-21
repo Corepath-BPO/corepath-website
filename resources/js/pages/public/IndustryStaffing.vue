@@ -2,9 +2,13 @@
 import { Link } from '@inertiajs/vue3';
 import {
     ArrowRight,
+    Calculator,
     Check,
     ChevronRight,
+    ClipboardList,
+    Info,
     Minus,
+    PencilRuler,
     Phone,
     Plus,
     Target,
@@ -32,7 +36,45 @@ type Industry = {
     };
     pain: { heading: string; text: string | null; points: string[] };
     solution: { heading: string; paragraphs: string[] };
-    roles: { heading: string; groups: { title: string; roles: string[] }[] };
+    roles: {
+        heading: string;
+        /** 'list' stacks the groups as rows in one card; columns otherwise. */
+        layout?: 'list';
+        groups: {
+            title: string;
+            roles: string[];
+            icon?: 'calculator' | 'clipboard' | 'drafting';
+            /** The group's own page, where it has one. */
+            href?: string;
+        }[];
+    };
+    /** A specialty with a section of its own; only some pages have one. */
+    specialty?: {
+        id: string;
+        eyebrow: string;
+        heading: string;
+        subheading: string;
+        paragraphs: string[];
+        roles: { heading: string; items: string[] };
+        support: {
+            heading: string;
+            text: string;
+            items: string[];
+            note: string;
+        };
+        compliance_note: string;
+        benefits: {
+            heading: string;
+            items: { title: string; text: string }[];
+        };
+        cta: {
+            heading: string;
+            paragraphs: string[];
+            button: string;
+            learn_more: { label: string; href: string };
+            position: string;
+        };
+    };
     workflows: { heading: string; items: string[] };
     systems: {
         heading: string;
@@ -81,6 +123,15 @@ const openFaq = ref<number | null>(0);
 const toggleFaq = (index: number) => {
     openFaq.value = openFaq.value === index ? null : index;
 };
+
+const groupIcons = {
+    calculator: Calculator,
+    clipboard: ClipboardList,
+    drafting: PencilRuler,
+} as const;
+
+/** Handed to the enquiry form when a specialty's button sends a visitor there. */
+const presetPosition = ref<string | null>(null);
 
 const heroPhoto = '/services.jpg';
 </script>
@@ -271,7 +322,61 @@ const heroPhoto = '/services.jpg';
                     >
                         {{ industry.roles.heading }}
                     </h2>
-                    <div class="mt-10 grid gap-5 md:grid-cols-2">
+                    <ul
+                        v-if="industry.roles.layout === 'list'"
+                        class="mt-10 divide-y divide-[#eceee6] overflow-hidden rounded-2xl border border-[#eceee6] bg-white"
+                    >
+                        <li
+                            v-for="group in industry.roles.groups"
+                            :key="group.title"
+                        >
+                            <component
+                                :is="group.href ? Link : 'div'"
+                                :href="group.href"
+                                :class="[
+                                    'flex items-start gap-5 px-6 py-6 sm:px-8',
+                                    group.href
+                                        ? 'group transition hover:bg-[#fafbf8]'
+                                        : '',
+                                ]"
+                            >
+                                <span
+                                    v-if="group.icon"
+                                    class="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[#edf7e8] text-[#7bc043]"
+                                >
+                                    <component
+                                        :is="groupIcons[group.icon]"
+                                        class="h-5 w-5"
+                                    />
+                                </span>
+                                <div class="min-w-0 flex-1">
+                                    <h3
+                                        class="text-base font-black text-[#0b2545] md:text-lg"
+                                    >
+                                        {{ group.title }}
+                                    </h3>
+                                    <p
+                                        class="mt-1.5 text-sm leading-6 text-[#4b6074]"
+                                    >
+                                        {{ group.roles.join(', ') }}
+                                    </p>
+                                </div>
+                                <ArrowRight
+                                    v-if="group.href"
+                                    class="mt-3 h-4 w-4 shrink-0 text-[#7bc043] transition group-hover:translate-x-0.5"
+                                />
+                            </component>
+                        </li>
+                    </ul>
+                    <div
+                        v-else
+                        :class="[
+                            'mt-10 grid gap-5 md:grid-cols-2',
+                            industry.roles.groups.length === 3
+                                ? 'lg:grid-cols-3'
+                                : '',
+                        ]"
+                    >
                         <article
                             v-for="group in industry.roles.groups"
                             :key="group.title"
@@ -297,6 +402,168 @@ const heroPhoto = '/services.jpg';
                                 </li>
                             </ul>
                         </article>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SPECIALTY -->
+            <section
+                v-if="industry.specialty"
+                :id="industry.specialty.id"
+                class="relative scroll-mt-24 overflow-hidden bg-[#0b2545] py-16 text-white lg:py-20"
+            >
+                <DecorShape
+                    variant="rings"
+                    color="#7bc043"
+                    class="mk-spin-slow pointer-events-none absolute -top-16 -right-16 h-72 w-72 opacity-15"
+                />
+                <div class="relative mx-auto max-w-7xl px-5 lg:px-8">
+                    <p
+                        class="text-xs font-bold tracking-wider text-[#7bc043] uppercase"
+                    >
+                        {{ industry.specialty.eyebrow }}
+                    </p>
+                    <h2
+                        class="mt-3 max-w-3xl text-3xl font-black tracking-tight md:text-4xl"
+                    >
+                        {{ industry.specialty.heading }}
+                    </h2>
+                    <p
+                        class="mt-3 max-w-3xl text-lg font-bold text-white/90 md:text-xl"
+                    >
+                        {{ industry.specialty.subheading }}
+                    </p>
+                    <div class="mt-6 max-w-3xl space-y-4">
+                        <p
+                            v-for="paragraph in industry.specialty.paragraphs"
+                            :key="paragraph"
+                            class="text-sm leading-7 text-white/75 md:text-base md:leading-8"
+                        >
+                            {{ paragraph }}
+                        </p>
+                    </div>
+
+                    <div class="mt-12 grid gap-6 lg:grid-cols-[1fr_2fr]">
+                        <div
+                            class="rounded-xl border border-white/10 bg-white/5 p-7"
+                        >
+                            <h3 class="text-lg font-black">
+                                {{ industry.specialty.roles.heading }}
+                            </h3>
+                            <ul class="mt-5 space-y-2.5">
+                                <li
+                                    v-for="role in industry.specialty.roles
+                                        .items"
+                                    :key="role"
+                                    class="flex gap-3 text-sm leading-6 text-white/85"
+                                >
+                                    <span
+                                        class="mt-1 grid h-4 w-4 shrink-0 place-items-center rounded-full bg-[#7bc043]/20 text-[#7bc043]"
+                                    >
+                                        <Check class="h-2.5 w-2.5" />
+                                    </span>
+                                    {{ role }}
+                                </li>
+                            </ul>
+                        </div>
+                        <div
+                            class="rounded-xl border border-white/10 bg-white/5 p-7"
+                        >
+                            <h3 class="text-lg font-black">
+                                {{ industry.specialty.support.heading }}
+                            </h3>
+                            <p class="mt-2 text-sm leading-6 text-white/70">
+                                {{ industry.specialty.support.text }}
+                            </p>
+                            <ul
+                                class="mt-5 grid gap-x-6 gap-y-2.5 sm:grid-cols-2"
+                            >
+                                <li
+                                    v-for="item in industry.specialty.support
+                                        .items"
+                                    :key="item"
+                                    class="flex gap-3 text-sm leading-6 text-white/85"
+                                >
+                                    <span
+                                        class="mt-1 grid h-4 w-4 shrink-0 place-items-center rounded-full bg-[#7bc043]/20 text-[#7bc043]"
+                                    >
+                                        <Check class="h-2.5 w-2.5" />
+                                    </span>
+                                    {{ item }}
+                                </li>
+                            </ul>
+                            <p class="mt-6 text-sm leading-6 text-white/70">
+                                {{ industry.specialty.support.note }}
+                            </p>
+                        </div>
+                    </div>
+
+                    <div
+                        class="mt-6 flex gap-4 rounded-xl border border-[#e4d9b8]/30 bg-[#fdf8e9]/10 px-6 py-5"
+                    >
+                        <Info class="mt-0.5 h-5 w-5 shrink-0 text-[#e8c766]" />
+                        <p class="text-sm leading-7 text-white/80">
+                            {{ industry.specialty.compliance_note }}
+                        </p>
+                    </div>
+
+                    <h3 class="mt-14 max-w-3xl text-2xl font-black md:text-3xl">
+                        {{ industry.specialty.benefits.heading }}
+                    </h3>
+                    <div class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-5">
+                        <article
+                            v-for="benefit in industry.specialty.benefits.items"
+                            :key="benefit.title"
+                            class="rounded-xl border border-white/10 bg-white/5 p-6"
+                        >
+                            <h4 class="text-base font-black text-[#7bc043]">
+                                {{ benefit.title }}
+                            </h4>
+                            <p class="mt-2 text-sm leading-6 text-white/75">
+                                {{ benefit.text }}
+                            </p>
+                        </article>
+                    </div>
+
+                    <div
+                        class="mt-14 rounded-2xl bg-white px-8 py-10 text-[#0b2545] sm:px-10 lg:flex lg:items-center lg:justify-between lg:gap-10"
+                    >
+                        <div class="max-w-3xl">
+                            <h3 class="text-2xl font-black md:text-3xl">
+                                {{ industry.specialty.cta.heading }}
+                            </h3>
+                            <p
+                                v-for="paragraph in industry.specialty.cta
+                                    .paragraphs"
+                                :key="paragraph"
+                                class="mt-3 text-sm leading-7 text-[#4b6074]"
+                            >
+                                {{ paragraph }}
+                            </p>
+                        </div>
+                        <div
+                            class="mt-6 flex shrink-0 flex-col items-stretch gap-3 lg:mt-0 lg:items-center"
+                        >
+                            <a
+                                href="#enquiry"
+                                class="group inline-flex items-center justify-center gap-2 rounded-md bg-[#7bc043] px-6 py-3.5 text-sm font-bold whitespace-nowrap text-white transition hover:bg-[#69a935]"
+                                @click="
+                                    presetPosition =
+                                        industry.specialty.cta.position
+                                "
+                            >
+                                {{ industry.specialty.cta.button }}
+                                <ArrowRight
+                                    class="h-4 w-4 transition group-hover:translate-x-0.5"
+                                />
+                            </a>
+                            <Link
+                                :href="industry.specialty.cta.learn_more.href"
+                                class="text-center text-sm font-bold text-[#7bc043] transition hover:text-[#69a935]"
+                            >
+                                {{ industry.specialty.cta.learn_more.label }} →
+                            </Link>
+                        </div>
                     </div>
                 </div>
             </section>
@@ -645,6 +912,7 @@ const heroPhoto = '/services.jpg';
                         :text="shared.form.text"
                         :submit-label="shared.form.submit"
                         :confirmation="shared.form.confirmation"
+                        :preset-position="presetPosition"
                     />
                 </div>
             </section>

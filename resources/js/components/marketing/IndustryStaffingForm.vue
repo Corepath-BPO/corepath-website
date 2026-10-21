@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useForm } from '@inertiajs/vue3';
 import { Send } from 'lucide-vue-next';
+import { watch } from 'vue';
 import { store as storeEnquiry } from '@/actions/App/Http/Controllers/IndustryStaffingController';
 import InputError from '@/components/InputError.vue';
 import { publicFieldClass, publicLabelClass } from '@/lib/forms';
@@ -15,6 +16,12 @@ const props = defineProps<{
     text: string;
     submitLabel: string;
     confirmation: string;
+    /**
+     * A position chosen elsewhere on the page, e.g. by a "Hire an Offshore
+     * CAD Drafter" button. Fills the field only while it is still empty, so
+     * nothing the visitor typed is overwritten.
+     */
+    presetPosition?: string | null;
 }>();
 
 const form = useForm({
@@ -33,6 +40,15 @@ const form = useForm({
     message: '',
     tool_tokens: [] as string[],
 });
+
+watch(
+    () => props.presetPosition,
+    (position) => {
+        if (position && form.position_wanted.trim() === '') {
+            form.position_wanted = position;
+        }
+    },
+);
 
 const submit = () => {
     form.tool_tokens = toolTokens();

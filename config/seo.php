@@ -172,7 +172,7 @@ return [
 
         'services.construction' => [
             'title' => 'Construction Offshore Staffing Services | CorePathBPO',
-            'description' => 'Build an offshore construction support team for estimating, takeoffs, bid coordination, project administration, accounting, and documentation. Dedicated staff working U.S. hours.',
+            'description' => 'Build an offshore construction support team for estimating, project coordination, and CAD drafting — dedicated offshore AutoCAD drafters, CAD technicians, and estimators working U.S. hours.',
             'breadcrumb' => ['label' => 'Construction', 'parent' => 'services'],
             'service' => [
                 'name' => 'Construction Offshore Staffing',
@@ -202,6 +202,18 @@ return [
                 'name' => 'Offshore Construction Estimator Staffing',
                 'service_type' => 'Dedicated offshore construction estimator staffing',
                 'audience' => 'Construction companies',
+            ],
+            'sitemap' => ['priority' => 0.8, 'changefreq' => 'monthly'],
+        ],
+
+        'roles.offshore-cad-drafting' => [
+            'title' => 'Offshore CAD Drafting Services | Hire an AutoCAD Drafter | CorePathBPO',
+            'description' => 'Hire a dedicated offshore AutoCAD drafter or CAD technician for 2D drawings, architectural and civil drafting, revisions, and as-builts — working your CAD standards and U.S. hours.',
+            'breadcrumb' => ['label' => 'CAD & Drafting', 'parent' => 'services'],
+            'service' => [
+                'name' => 'Offshore CAD Drafting Staffing',
+                'service_type' => 'Dedicated offshore CAD and drafting staffing',
+                'audience' => 'Construction, architectural, and engineering companies',
             ],
             'sitemap' => ['priority' => 0.8, 'changefreq' => 'monthly'],
         ],

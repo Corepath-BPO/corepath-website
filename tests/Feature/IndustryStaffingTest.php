@@ -178,3 +178,28 @@ test('every industry hero names the word printed in the brand green', function (
         expect($page['hero']['headline'])->toContain($page['hero']['highlight']);
     }
 });
+
+test('the construction page carries its CAD and drafting section', function () {
+    $this
+        ->get(route('services.construction'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('industry.specialty.heading', 'Offshore CAD & Drafting Support')
+            ->where('industry.specialty.cta.button', 'Hire an Offshore CAD Drafter')
+            ->has('industry.specialty.roles.items', 7)
+            ->has('industry.roles.groups', 3)
+            ->where('industry.roles.groups.2.title', 'CAD & Drafting Support')
+        );
+});
+
+test('only construction has a specialty section', function () {
+    $this
+        ->get(route('services.property-management'))
+        ->assertInertia(fn (Assert $page) => $page->missing('industry.specialty'));
+});
+
+test('each construction category links to a page that exists', function () {
+    foreach (config('industries.pages.construction.roles.groups') as $group) {
+        $this->get($group['href'])->assertOk();
+    }
+});

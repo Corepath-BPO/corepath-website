@@ -12,7 +12,7 @@ use Inertia\Response;
 
 /**
  * One landing page per position CorePathBPO staffs, and the enquiry each one
- * collects. All six render from the same component; the content that makes
+ * collects. All of them render from the same component; the content that makes
  * them distinct lives in config/roles.php.
  */
 class RoleStaffingController extends Controller
@@ -25,6 +25,11 @@ class RoleStaffingController extends Controller
     public function projectCoordinator(): Response
     {
         return $this->page('project-coordinator');
+    }
+
+    public function cadDrafting(): Response
+    {
+        return $this->page('offshore-cad-drafting');
     }
 
     public function workOrderCoordinator(): Response

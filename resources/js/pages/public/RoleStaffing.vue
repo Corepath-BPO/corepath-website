@@ -36,6 +36,8 @@ type Role = {
         primary_cta: string;
         secondary_cta: string;
     };
+    /** The positions the page staffs, where it covers more than one title. */
+    titles?: Listed;
     problem: { heading: string; text: string | null; points: string[] };
     responsibilities: Listed;
     qualifications: Listed;
@@ -162,6 +164,29 @@ const heroPhoto = '/services.jpg';
                             {{ role.hero.secondary_cta }}
                         </Link>
                     </div>
+                </div>
+            </section>
+
+            <!-- TITLES -->
+            <section
+                v-if="role.titles"
+                class="border-b border-[#eceee6] bg-white pt-12 pb-4 lg:pt-14"
+            >
+                <div class="mx-auto max-w-7xl px-5 lg:px-8">
+                    <h2
+                        class="text-xs font-bold tracking-wider text-[#7d8a9a] uppercase"
+                    >
+                        {{ role.titles.heading }}
+                    </h2>
+                    <ul class="mt-4 flex flex-wrap gap-2.5 pb-8">
+                        <li
+                            v-for="title in role.titles.items"
+                            :key="title"
+                            class="rounded-full border border-[#7bc043]/30 bg-[#edf7e8] px-4 py-2 text-sm font-bold text-[#2b415b]"
+                        >
+                            {{ title }}
+                        </li>
+                    </ul>
                 </div>
             </section>
 

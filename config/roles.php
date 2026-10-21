@@ -304,6 +304,109 @@ return [
             ],
         ],
 
+        'offshore-cad-drafting' => [
+            'slug' => 'offshore-cad-drafting',
+            'label' => 'CAD Drafter',
+            'consultation_industry' => 'construction',
+            'industry_page' => 'construction-offshore-staffing',
+            'industry_label' => 'Construction',
+            'related' => ['construction-estimator', 'project-coordinator'],
+            'card' => [
+                'description' => 'Expand drafting capacity with dedicated AutoCAD, architectural, civil, and construction drafters working to your CAD standards.',
+                'cta' => 'Explore CAD & Drafting Support',
+            ],
+            'hero' => [
+                'eyebrow' => 'Offshore CAD & Drafting Services',
+                'headline' => 'Expand Your Drafting Capacity With Dedicated Offshore CAD Professionals',
+                // Printed in the brand green.
+                'highlight' => 'Drafting Capacity',
+                'text' => 'CorePathBPO.com Corp helps U.S. construction, architectural, and engineering companies build dedicated offshore CAD and drafting teams in the Philippines — office-based professionals who work exclusively for your business, following your drafting standards, software requirements, project workflows, and preferred U.S. working hours.',
+                'primary_cta' => 'Hire an Offshore CAD Drafter',
+                'secondary_cta' => 'Request a Sample Candidate Profile',
+            ],
+            // The positions this page staffs, printed as chips under the hero.
+            'titles' => [
+                'heading' => 'Offshore CAD & Drafting Roles We Support',
+                'items' => [
+                    'AutoCAD Drafter',
+                    'CAD Drafter',
+                    'CAD Technician',
+                    'Drafting Technician',
+                    'Construction Drafter',
+                    'Architectural Drafter',
+                    'Civil Drafter',
+                ],
+            ],
+            'problem' => [
+                'heading' => 'Is Drafting Work Holding Up Your Projects?',
+                'text' => 'Whether you need additional drafting support for construction plans, architectural drawings, civil engineering projects, or technical documentation, a dedicated offshore drafter expands your team’s capacity without the overhead of hiring additional U.S.-based employees.',
+                'points' => [
+                    'Drawing revisions queue up behind new design work.',
+                    'Engineers and architects spend hours on routine drafting.',
+                    'As-built drawings are delayed until long after closeout.',
+                    'CAD standards drift from one drafter to the next.',
+                    'Drawing files and layouts are hard to find and keep current.',
+                    'Local drafting hires are slow and expensive to fill.',
+                ],
+            ],
+            'responsibilities' => [
+                'heading' => 'How Our Offshore CAD & Drafting Professionals Can Support Your Business',
+                'items' => [
+                    'Preparing and updating 2D CAD drawings',
+                    'Revising architectural and construction drawings',
+                    'Supporting civil and site development drafting',
+                    'Preparing as-built drawings and technical documentation',
+                    'Updating drawings based on approved design changes',
+                    'Organizing drawing files, layouts, and project documentation',
+                    'Supporting drawing coordination and quality-control reviews',
+                    'Maintaining client-specific CAD standards and templates',
+                ],
+            ],
+            'qualifications' => [
+                'heading' => 'Ideal Qualifications',
+                'items' => [
+                    'Degree or diploma in drafting, architecture, civil engineering, or a related field',
+                    'Hands-on experience producing 2D construction or architectural drawings',
+                    'Working knowledge of drafting conventions, layers, and title blocks',
+                    'Ability to read and interpret construction plans and redlines',
+                    'Experience following a client’s CAD standards and templates',
+                    'Written English communication skills',
+                    'High attention to detail',
+                ],
+            ],
+            'systems' => [
+                'heading' => 'Your Software, Your Standards',
+                'items' => ['AutoCAD', 'AutoCAD Civil 3D', 'Revit', 'MicroStation', 'SketchUp', 'Bluebeam', 'Autodesk Construction Cloud', 'Procore'],
+            ],
+            'kpis' => [
+                'heading' => 'Role-Specific KPIs',
+                'items' => [
+                    'Drawing turnaround time',
+                    'Revisions completed per week',
+                    'Drawings returned for correction',
+                    'Adherence to CAD standards and templates',
+                    'As-built completion after closeout',
+                    'File and layout organization accuracy',
+                    'On-time task completion rate',
+                ],
+            ],
+            'reporting' => [
+                'heading' => 'Suggested Reporting Structure',
+                'text' => 'Drafting works best under the person who owns the design and signs the drawings.',
+                'points' => [
+                    'Reports to your Design Manager, Project Engineer, or CAD Manager',
+                    'Works from redlines and approved design changes, never independent design decisions',
+                    'Coordinates with project managers and estimators on drawing needs and deadlines',
+                    'Flags unclear markups and conflicting information before drafting around them',
+                ],
+            ],
+            'compliance_note' => 'Technical drawings requiring professional approval, certification, or stamping remain subject to review by appropriately licensed professionals.',
+            'cta' => [
+                'heading' => 'Need a Dedicated Offshore CAD Drafter?',
+                'button' => 'Hire an Offshore CAD Drafter',
+            ],
+        ],
+
         'work-order-coordinator' => [
             'slug' => 'work-order-coordinator',
             'label' => 'Work Order Coordinator',

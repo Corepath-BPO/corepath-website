@@ -320,7 +320,7 @@ return [
                 'headline' => 'Expand Your Construction Team Without Adding Local Overhead',
                 // Printed in the brand green.
                 'highlight' => 'Expand',
-                'text' => 'Dedicated professionals supporting estimating, preconstruction, project coordination, documentation, accounting, and administrative operations during your U.S. business hours.',
+                'text' => 'Dedicated professionals supporting estimating, preconstruction, project coordination, CAD drafting, documentation, accounting, and administrative operations during your U.S. business hours.',
                 'primary_cta' => 'Discuss Your Construction Role',
                 'secondary_cta' => 'View Construction Roles',
             ],
@@ -349,40 +349,113 @@ return [
 
             'roles' => [
                 'heading' => 'Construction Roles You Can Build Through CorePathBPO',
+                // One stacked card, a row per category, rather than a grid
+                // of columns. Each row may carry an icon and a page of its own.
+                'layout' => 'list',
                 'groups' => [
                     [
-                        'title' => 'Estimating and preconstruction',
+                        'title' => 'Construction Estimating & Preconstruction',
+                        'icon' => 'calculator',
+                        'href' => '/services/construction-estimator',
                         'roles' => [
-                            'Construction Estimator',
-                            'Junior Estimator',
-                            'Takeoff Specialist',
-                            'Bid Coordinator',
-                            'Preconstruction Coordinator',
-                            'Subcontractor Outreach Specialist',
+                            'Construction Estimators',
+                            'Senior Estimators',
+                            'Project Estimators',
+                            'Preconstruction Estimators',
                         ],
                     ],
                     [
-                        'title' => 'Project support',
+                        'title' => 'Project Coordination & Administration',
+                        'icon' => 'clipboard',
+                        'href' => '/services/project-coordinator',
                         'roles' => [
-                            'Project Coordinator',
-                            'Project Administrator',
-                            'Document Control Specialist',
-                            'Purchasing Coordinator',
-                            'Change Order Coordinator',
-                            'Closeout Coordinator',
+                            'Preconstruction Coordinators',
+                            'Project Coordinators',
+                            'Construction Project Coordinators',
+                            'Project Administrators',
+                            'Project Support Specialists',
                         ],
                     ],
                     [
-                        'title' => 'Accounting and administration',
+                        'title' => 'CAD & Drafting Support',
+                        'icon' => 'drafting',
+                        'href' => '/services/offshore-cad-drafting',
                         'roles' => [
-                            'Construction Bookkeeper',
-                            'Accounts Payable Specialist',
-                            'Job Costing Assistant',
-                            'Payroll Administrative Assistant',
-                            'Executive Assistant',
-                            'CRM and Data Specialist',
+                            'AutoCAD Drafters',
+                            'CAD Drafters',
+                            'CAD Technicians',
+                            'Drafting Technicians',
+                            'Construction Drafters',
+                            'Architectural Drafters',
+                            'Civil Drafters',
                         ],
                     ],
+                ],
+            ],
+
+            // A specialty with a section of its own on this page, below the
+            // roles. Optional: only construction has one.
+            'specialty' => [
+                'id' => 'cad-drafting',
+                'eyebrow' => 'CAD & Drafting Support',
+                'heading' => 'Offshore CAD & Drafting Support',
+                'subheading' => 'Expand Your Drafting Capacity With Dedicated Offshore CAD Professionals',
+                'paragraphs' => [
+                    'CorePathBPO.com Corp helps U.S. construction, architectural, and engineering companies build dedicated offshore CAD and drafting teams in the Philippines.',
+                    'Our office-based professionals work exclusively for your business, following your drafting standards, software requirements, project workflows, and preferred U.S. working hours.',
+                    'Whether you need additional drafting support for construction plans, architectural drawings, civil engineering projects, or technical documentation, our staffing model provides a cost-effective way to expand your team’s capacity without the overhead of hiring additional U.S.-based employees.',
+                ],
+                'roles' => [
+                    'heading' => 'Offshore CAD & Drafting Roles We Support',
+                    'items' => [
+                        'AutoCAD Drafter',
+                        'CAD Drafter',
+                        'CAD Technician',
+                        'Drafting Technician',
+                        'Construction Drafter',
+                        'Architectural Drafter',
+                        'Civil Drafter',
+                    ],
+                ],
+                'support' => [
+                    'heading' => 'How Our Offshore CAD & Drafting Professionals Can Support Your Business',
+                    'text' => 'Depending on their qualifications and your project requirements, dedicated offshore drafting professionals can assist with:',
+                    'items' => [
+                        'Preparing and updating 2D CAD drawings',
+                        'Revising architectural and construction drawings',
+                        'Supporting civil and site development drafting',
+                        'Preparing as-built drawings and technical documentation',
+                        'Updating drawings based on approved design changes',
+                        'Organizing drawing files, layouts, and project documentation',
+                        'Supporting drawing coordination and quality-control reviews',
+                        'Maintaining client-specific CAD standards and templates',
+                    ],
+                    'note' => 'Our professionals can work with your existing CAD software, project management tools, and documentation systems, based on the qualifications required for each position.',
+                ],
+                'compliance_note' => 'Technical drawings requiring professional approval, certification, or stamping remain subject to review by appropriately licensed professionals.',
+                'benefits' => [
+                    'heading' => 'Why Choose CorePathBPO for Offshore CAD & Drafting Staffing?',
+                    'items' => [
+                        ['title' => 'Dedicated Team Members', 'text' => 'Your offshore professional works exclusively for your company.'],
+                        ['title' => 'Office-Based Operations', 'text' => 'Employees work from CorePathBPO’s office in the Philippines, supported by reliable connectivity and backup infrastructure.'],
+                        ['title' => 'U.S. Business Hours Alignment', 'text' => 'Coordinate with your offshore team during your preferred U.S. working hours.'],
+                        ['title' => 'Your Software, Your Standards', 'text' => 'Our professionals follow your established drafting procedures, software requirements, and project specifications.'],
+                        ['title' => 'Cost-Efficient Team Expansion', 'text' => 'Build additional drafting capacity while potentially reducing overall staffing costs compared with equivalent U.S.-based positions.'],
+                    ],
+                ],
+                'cta' => [
+                    'heading' => 'Need a Dedicated Offshore CAD Drafter?',
+                    'paragraphs' => [
+                        'Whether you need an AutoCAD Drafter, Architectural Drafter, Civil Drafter, or an entire CAD support team, CorePathBPO can help you identify qualified offshore professionals suited to your business requirements.',
+                        'Build your offshore CAD and drafting team with CorePathBPO. Contact us today to discuss your staffing needs and request a customized staffing proposal.',
+                    ],
+                    'button' => 'Hire an Offshore CAD Drafter',
+                    // The dedicated page for this specialty, for the visitor
+                    // who wants the full detail before enquiring.
+                    'learn_more' => ['label' => 'Explore offshore CAD drafting', 'href' => '/services/offshore-cad-drafting'],
+                    // Filled into the enquiry form's position field when the
+                    // button takes the visitor there.
+                    'position' => 'CAD Drafter',
                 ],
             ],
 

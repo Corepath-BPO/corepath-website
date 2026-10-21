@@ -34,6 +34,7 @@ test('every role has a landing page of its own', function (string $routeName, st
 })->with([
     'estimator' => ['roles.construction-estimator', 'Construction Estimator'],
     'project coordinator' => ['roles.project-coordinator', 'Project Coordinator'],
+    'cad drafter' => ['roles.offshore-cad-drafting', 'CAD Drafter'],
     'work order coordinator' => ['roles.work-order-coordinator', 'Work Order Coordinator'],
     'bookkeeper' => ['roles.offshore-bookkeeper', 'Bookkeeper'],
     'senior accountant' => ['roles.senior-accountant', 'Senior Accountant'],
@@ -57,14 +58,28 @@ test('no two roles share their pain points, responsibilities, or KPIs', function
     }
 })->with(['problem', 'responsibilities', 'qualifications', 'systems', 'kpis']);
 
-test('only the senior accountant carries the licensing note', function () {
+test('only the roles whose work needs a licensed sign-off carry the note', function () {
     $withNote = collect(config('roles.pages'))
         ->filter(fn (array $role): bool => $role['compliance_note'] !== null)
-        ->keys();
+        ->keys()
+        ->sort()
+        ->values();
 
-    expect($withNote->all())->toBe(['senior-accountant']);
+    expect($withNote->all())->toBe(['offshore-cad-drafting', 'senior-accountant']);
     expect(config('roles.pages.senior-accountant.compliance_note'))
         ->toContain('licensed CPA');
+    expect(config('roles.pages.offshore-cad-drafting.compliance_note'))
+        ->toContain('appropriately licensed professionals');
+});
+
+test('the CAD drafting page lists the drafting titles it staffs', function () {
+    $this
+        ->get('/services/offshore-cad-drafting')
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('role.titles.items.0', 'AutoCAD Drafter')
+            ->has('role.titles.items', 7)
+            ->where('role.cta.button', 'Hire an Offshore CAD Drafter'));
 });
 
 /**
@@ -98,7 +113,7 @@ test('the services page lists every role', function () {
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
             ->component('public/Services')
-            ->has('roles', 6)
+            ->has('roles', 7)
             ->where('roles.0.label', 'Construction Estimator')
             ->has('closing.heading')
         );

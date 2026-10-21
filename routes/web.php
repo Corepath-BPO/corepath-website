@@ -147,6 +147,7 @@ Route::middleware('track.pageview')->group(function () {
     // shared component, with the content that makes each distinct in config.
     Route::get('/services/construction-estimator', [RoleStaffingController::class, 'constructionEstimator'])->name('roles.construction-estimator');
     Route::get('/services/project-coordinator', [RoleStaffingController::class, 'projectCoordinator'])->name('roles.project-coordinator');
+    Route::get('/services/offshore-cad-drafting', [RoleStaffingController::class, 'cadDrafting'])->name('roles.offshore-cad-drafting');
     Route::get('/services/work-order-coordinator', [RoleStaffingController::class, 'workOrderCoordinator'])->name('roles.work-order-coordinator');
     Route::get('/services/offshore-bookkeeper', [RoleStaffingController::class, 'bookkeeper'])->name('roles.offshore-bookkeeper');
     Route::get('/services/senior-accountant', [RoleStaffingController::class, 'seniorAccountant'])->name('roles.senior-accountant');
