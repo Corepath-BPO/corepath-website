@@ -2634,9 +2634,9 @@
     "semantic_hash": ""
   },
   "config/industries.php": {
-    "mtime": 1792594297.3724475,
-    "seen": 1792594358.977076,
-    "ast_hash": "512bc4a883bb184db7c153229e11d819",
+    "mtime": 1792594391.1775873,
+    "seen": 1792594466.074107,
+    "ast_hash": "4f67e9fbace51567256005049f312d2d",
     "semantic_hash": ""
   },
   "config/inertia.php": {
@@ -6336,9 +6336,9 @@
     "semantic_hash": ""
   },
   "resources/js/pages/public/IndustryStaffing.vue": {
-    "mtime": 1792594300.9162724,
-    "seen": 1792594358.9774358,
-    "ast_hash": "c8cdfe6759b26a37f390c9d6a358e69b",
+    "mtime": 1792594429.7912908,
+    "seen": 1792594466.074495,
+    "ast_hash": "6410d9bf248be08313d936e32c1d8add",
     "semantic_hash": ""
   },
   "resources/js/pages/public/Life/Index.vue": {
@@ -7410,9 +7410,9 @@
     "semantic_hash": ""
   },
   "tests/Feature/IndustryStaffingTest.php": {
-    "mtime": 1792594318.106985,
-    "seen": 1792594358.977545,
-    "ast_hash": "652695e359ce6664699d8c3d8a3b6fb9",
+    "mtime": 1792594391.1781373,
+    "seen": 1792594466.074603,
+    "ast_hash": "17fb6de3f42c584e372e9935237a3908",
     "semantic_hash": ""
   },
   "tests/Feature/Inventory/AccountManagementTest.php": {

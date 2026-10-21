@@ -1457,7 +1457,7 @@
       "file_type": "code",
       "norm_label": "industry",
       "source_file": "resources/js/pages/public/IndustryStaffing.vue",
-      "source_location": "L25"
+      "source_location": "L24"
     },
     {
       "id": "resources_js_pages_public_rolestaffing_listed",
@@ -16032,7 +16032,7 @@
       "file_type": "code",
       "norm_label": "togglefaq()",
       "source_file": "resources/js/pages/public/IndustryStaffing.vue",
-      "source_location": "L123"
+      "source_location": "L109"
     },
     {
       "id": "resources_js_pages_public_life_index_showurl",
@@ -56994,7 +56994,7 @@
       "file_type": "code",
       "norm_label": "groupicons",
       "source_file": "resources/js/pages/public/IndustryStaffing.vue",
-      "source_location": "L127"
+      "source_location": "L113"
     },
     {
       "id": "resources_js_pages_public_industrystaffing_openfaq",
@@ -57005,7 +57005,7 @@
       "file_type": "code",
       "norm_label": "openfaq",
       "source_file": "resources/js/pages/public/IndustryStaffing.vue",
-      "source_location": "L122"
+      "source_location": "L108"
     },
     {
       "id": "resources_js_pages_public_industrystaffing_presetposition",
@@ -57016,7 +57016,7 @@
       "file_type": "code",
       "norm_label": "presetposition",
       "source_file": "resources/js/pages/public/IndustryStaffing.vue",
-      "source_location": "L134"
+      "source_location": "L120"
     },
     {
       "id": "resources_js_pages_public_life_index",
@@ -192954,7 +192954,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "resources/js/pages/public/IndustryStaffing.vue",
-      "source_location": "L22",
+      "source_location": "L21",
       "weight": 1.0
     },
     {
@@ -192966,7 +192966,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "resources/js/pages/public/IndustryStaffing.vue",
-      "source_location": "L23",
+      "source_location": "L22",
       "weight": 1.0
     },
     {
@@ -192978,7 +192978,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "resources/js/pages/public/IndustryStaffing.vue",
-      "source_location": "L23",
+      "source_location": "L22",
       "weight": 1.0
     },
     {
@@ -192990,7 +192990,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "resources/js/pages/public/IndustryStaffing.vue",
-      "source_location": "L23",
+      "source_location": "L22",
       "weight": 1.0
     },
     {
@@ -193002,7 +193002,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "resources/js/pages/public/IndustryStaffing.vue",
-      "source_location": "L23",
+      "source_location": "L22",
       "weight": 1.0
     },
     {
@@ -238748,7 +238748,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "resources/js/pages/public/IndustryStaffing.vue",
-      "source_location": "L17",
+      "source_location": "L16",
       "weight": 1.0
     },
     {
@@ -238760,12 +238760,24 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "resources/js/pages/public/IndustryStaffing.vue",
-      "source_location": "L18",
+      "source_location": "L17",
       "weight": 1.0
     },
     {
       "source": "resources_js_pages_public_industrystaffing",
       "target": "resources_js_components_marketing_heroheadline",
+      "relation": "imports_from",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "resources/js/pages/public/IndustryStaffing.vue",
+      "source_location": "L18",
+      "weight": 1.0
+    },
+    {
+      "source": "resources_js_pages_public_industrystaffing",
+      "target": "resources_js_components_marketing_industrystaffingform",
       "relation": "imports_from",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -238789,7 +238801,7 @@
     },
     {
       "source": "resources_js_pages_public_industrystaffing",
-      "target": "resources_js_components_marketing_industrystaffingform",
+      "target": "resources_js_layouts_marketinglayout",
       "relation": "imports_from",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -238801,18 +238813,6 @@
     },
     {
       "source": "resources_js_pages_public_industrystaffing",
-      "target": "resources_js_layouts_marketinglayout",
-      "relation": "imports_from",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "source_file": "resources/js/pages/public/IndustryStaffing.vue",
-      "source_location": "L21",
-      "weight": 1.0
-    },
-    {
-      "source": "resources_js_pages_public_industrystaffing",
       "target": "resources_js_lib_forms",
       "relation": "imports_from",
       "_origin": "ast",
@@ -238820,7 +238820,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "resources/js/pages/public/IndustryStaffing.vue",
-      "source_location": "L22",
+      "source_location": "L21",
       "type_only": true,
       "weight": 1.0
     },
@@ -238833,7 +238833,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "resources/js/pages/public/IndustryStaffing.vue",
-      "source_location": "L23",
+      "source_location": "L22",
       "weight": 1.0
     },
     {
@@ -310943,7 +310943,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "resources/js/pages/public/IndustryStaffing.vue",
-      "source_location": "L122",
+      "source_location": "L108",
       "weight": 1.0
     },
     {
@@ -310954,7 +310954,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "resources/js/pages/public/IndustryStaffing.vue",
-      "source_location": "L123",
+      "source_location": "L109",
       "weight": 1.0
     },
     {
@@ -310965,7 +310965,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "resources/js/pages/public/IndustryStaffing.vue",
-      "source_location": "L127",
+      "source_location": "L113",
       "weight": 1.0
     },
     {
@@ -310976,7 +310976,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "resources/js/pages/public/IndustryStaffing.vue",
-      "source_location": "L134",
+      "source_location": "L120",
       "weight": 1.0
     },
     {
@@ -310987,7 +310987,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "resources/js/pages/public/IndustryStaffing.vue",
-      "source_location": "L25",
+      "source_location": "L24",
       "weight": 1.0
     },
     {
@@ -350021,5 +350021,5 @@
     }
   ],
   "hyperedges": [],
-  "built_at_commit": "d8fa02e794fa3d29a781ed0089ae564224c3473a"
+  "built_at_commit": "506261a3c6f38d26e395e793cb80b7fa28a75b02"
 }
