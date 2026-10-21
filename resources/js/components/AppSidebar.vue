@@ -34,6 +34,7 @@ import {
     Scale,
     ShieldAlert,
     ShieldCheck,
+    Sparkles,
     Target,
     Timer,
     Trophy,
@@ -98,6 +99,7 @@ import * as adminPostCategories from '@/routes/admin/post-categories';
 import * as adminPosts from '@/routes/admin/posts';
 import * as adminRequests from '@/routes/admin/requests';
 import * as adminShifts from '@/routes/admin/shifts';
+import * as adminSpotlights from '@/routes/admin/spotlights';
 import * as adminStaff from '@/routes/admin/staff';
 import * as adminTestimonials from '@/routes/admin/testimonials';
 import * as adminToolUsage from '@/routes/admin/tool-usage';
@@ -587,6 +589,11 @@ const websiteNavGroups: { label: string; items: NavItem[] }[] = [
                 title: 'Wall of Fame',
                 href: adminWallOfFame.index(),
                 icon: Trophy,
+            },
+            {
+                title: 'Employee Spotlight',
+                href: adminSpotlights.index(),
+                icon: Sparkles,
             },
         ],
     },

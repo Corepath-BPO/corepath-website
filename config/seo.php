@@ -317,6 +317,12 @@ return [
             'sitemap' => ['priority' => 0.6, 'changefreq' => 'monthly'],
         ],
 
+        'spotlight' => [
+            'title' => 'Employee Spotlight | CorePathBPO',
+            'description' => 'Meet the people of CorePathBPO — the colleagues we feature, their roles, and the work they do for our clients.',
+            'sitemap' => ['priority' => 0.6, 'changefreq' => 'monthly'],
+        ],
+
         'life.index' => [
             'title' => 'Life at CorePath | CorePathBPO',
             'description' => 'Inside CorePathBPO — our people, our office, and the moments that make up a working year. Team events, celebrations, and everyday life on the floor.',

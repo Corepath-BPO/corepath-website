@@ -32,7 +32,7 @@ enum Module: string
         return match ($this) {
             self::Hr => ['hr', 'staff', 'job-descriptions', 'change-requests', 'leave-requests', 'leave-monetizations', 'attendance', 'attendance-requests', 'overtime-requests', 'announcements', 'awards', 'departments', 'positions', 'shifts', 'kpi-reviews', 'competencies', 'performance-evaluations', 'disciplinary-reviews', 'learning', 'document-types', 'documents'],
             self::Recruitment => ['recruitment', 'careers', 'applications'],
-            self::Company => ['company', 'company-policies', 'wall-of-fame', 'consultations', 'booking', 'testimonials', 'partner-logos', 'trust', 'tool-usage', 'users', 'posts', 'post-categories', 'post-images', 'gallery'],
+            self::Company => ['company', 'company-policies', 'wall-of-fame', 'consultations', 'booking', 'testimonials', 'partner-logos', 'trust', 'tool-usage', 'users', 'posts', 'post-categories', 'post-images', 'gallery', 'spotlights'],
             self::Inventory => ['inventory', 'assets', 'accounts', 'issuances', 'requests'],
         };
     }

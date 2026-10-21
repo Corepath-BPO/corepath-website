@@ -30,6 +30,7 @@ import {
     savingsCalculator,
     security,
     services,
+    spotlight,
     wallOfFame,
 } from '@/routes';
 import * as blog from '@/routes/blog';
@@ -105,6 +106,11 @@ const navItems = computed<NavEntry[]>(() => [
                 label: 'Wall of Fame',
                 href: wallOfFame.url(),
                 description: 'The colleagues we recognise, month after month.',
+            },
+            {
+                label: 'Employee Spotlight',
+                href: spotlight.url(),
+                description: 'Meet the people behind the work, one at a time.',
             },
             {
                 label: 'Community Services',
@@ -506,6 +512,9 @@ onUnmounted(() => {
                                 >Life at CorePath</Link
                             >
                             <Link :href="wallOfFame.url()">Wall of Fame</Link>
+                            <Link :href="spotlight.url()"
+                                >Employee Spotlight</Link
+                            >
                             <Link :href="community.index.url()"
                                 >Community Services</Link
                             >

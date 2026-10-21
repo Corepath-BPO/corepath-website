@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\GalleryAlbum;
 use App\Models\JobPosting;
 use App\Models\Post;
+use App\Models\Spotlight;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
@@ -54,6 +55,7 @@ class SitemapController extends Controller
             ...$this->postUrls($siteUrl),
             ...$this->jobPostingUrls($siteUrl),
             ...$this->albumUrls($siteUrl),
+            ...$this->spotlightUrls($siteUrl),
         ];
 
         $xml = view('sitemap', ['urls' => $urls])->render();
@@ -141,6 +143,31 @@ class SitemapController extends Controller
             ->map(fn (GalleryAlbum $album): array => [
                 'loc' => $siteUrl.parse_url($album->publicUrl(false), PHP_URL_PATH),
                 'lastmod' => $album->updated_at?->toDateString() ?? now()->toDateString(),
+                'changefreq' => 'yearly',
+                'priority' => '0.5',
+            ])
+            ->values()
+            ->all();
+    }
+
+    /**
+     * One entry per published Employee Spotlight, at its own address.
+     *
+     * @return list<array{loc: string, lastmod: string, changefreq: string, priority: string}>
+     */
+    private function spotlightUrls(string $siteUrl): array
+    {
+        if (! Route::has('spotlight.show') || ! Schema::hasTable('spotlights')) {
+            return [];
+        }
+
+        return Spotlight::query()
+            ->published()
+            ->inFeatureOrder()
+            ->get(['slug', 'updated_at'])
+            ->map(fn (Spotlight $spotlight): array => [
+                'loc' => $siteUrl.$spotlight->publicPath(),
+                'lastmod' => $spotlight->updated_at?->toDateString() ?? now()->toDateString(),
                 'changefreq' => 'yearly',
                 'priority' => '0.5',
             ])

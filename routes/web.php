@@ -49,6 +49,7 @@ use App\Http\Controllers\Admin\PostCategoryController;
 use App\Http\Controllers\Admin\PostController;
 use App\Http\Controllers\Admin\PostImageController;
 use App\Http\Controllers\Admin\RecruitmentDashboardController;
+use App\Http\Controllers\Admin\SpotlightController as AdminSpotlightController;
 use App\Http\Controllers\Admin\StaffController;
 use App\Http\Controllers\Admin\TestimonialController;
 use App\Http\Controllers\Admin\ToolUsageController as AdminToolUsageController;
@@ -115,6 +116,7 @@ use App\Http\Controllers\SampleProfileController;
 use App\Http\Controllers\SecurityController;
 use App\Http\Controllers\ServicesController;
 use App\Http\Controllers\SitemapController;
+use App\Http\Controllers\SpotlightController;
 use App\Http\Controllers\TeamDisciplinaryRecordController;
 use App\Http\Controllers\TimeClockController;
 use App\Http\Controllers\ToolUsageController;
@@ -171,6 +173,10 @@ Route::middleware('track.pageview')->group(function () {
     Route::get('/offshore-readiness-assessment', ReadinessAssessmentController::class)->name('readiness-assessment');
     Route::inertia('/offshore-savings-calculator', 'public/SavingsCalculator')->name('savings-calculator');
     Route::get('/wall-of-fame', WallOfFameController::class)->name('wall-of-fame');
+    Route::get('/spotlight', [SpotlightController::class, 'index'])->name('spotlight');
+    // One spotlight's own address: the link that is shared, and the path its
+    // views are counted under.
+    Route::get('/spotlight/{spotlight:slug}', [SpotlightController::class, 'show'])->name('spotlight.show');
     Route::get('/life-at-corepath', [LifeController::class, 'index'])->name('life.index');
     Route::get('/life-at-corepath/{album:slug}', [LifeController::class, 'show'])->name('life.show');
     Route::get('/community-services', [CommunityController::class, 'index'])->name('community.index');
@@ -480,6 +486,13 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::post('partner-logos', [PartnerLogoController::class, 'store'])->name('partner-logos.store');
             Route::put('partner-logos/{partnerLogo}', [PartnerLogoController::class, 'update'])->name('partner-logos.update');
             Route::delete('partner-logos/{partnerLogo}', [PartnerLogoController::class, 'destroy'])->name('partner-logos.destroy');
+
+            // Employee Spotlight: a title and a finished graphic, published
+            // with one switch. Not an award -- see App\Models\Spotlight.
+            Route::get('spotlights', [AdminSpotlightController::class, 'index'])->name('spotlights.index');
+            Route::post('spotlights', [AdminSpotlightController::class, 'store'])->name('spotlights.store');
+            Route::put('spotlights/{spotlight}', [AdminSpotlightController::class, 'update'])->name('spotlights.update');
+            Route::delete('spotlights/{spotlight}', [AdminSpotlightController::class, 'destroy'])->name('spotlights.destroy');
 
             // The public Security, Reliability & Compliance page. The page's
             // own copy and the sections beneath it are edited together, so

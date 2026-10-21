@@ -41,6 +41,11 @@ class ImageStorage
         // retina card, small enough that an album of sixty photos arrives in
         // a few hundred KB rather than tens of megabytes.
         'gallery-thumbs' => [640, 640],
+        // Employee Spotlight graphics. Designed images with text on them, so
+        // the full size is kept generous enough for the lettering to stay
+        // crisp when opened; the grid loads the thumbnail.
+        'spotlights' => [2048, 2048],
+        'spotlight-thumbs' => [800, 800],
     ];
 
     /**
