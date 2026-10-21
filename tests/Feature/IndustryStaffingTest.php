@@ -186,7 +186,8 @@ test('the construction page carries its CAD and drafting section', function () {
         ->assertInertia(fn (Assert $page) => $page
             ->where('industry.specialty.heading', 'Offshore CAD & Drafting Support')
             ->where('industry.specialty.cta.button', 'Hire an Offshore CAD Drafter')
-            ->has('industry.specialty.roles.items', 7)
+            ->has('industry.specialty.roles', 7)
+            ->where('industry.specialty.cta.learn_more.href', '/services/offshore-cad-drafting')
             ->has('industry.roles.groups', 3)
             ->where('industry.roles.groups.2.title', 'CAD & Drafting Support')
         );

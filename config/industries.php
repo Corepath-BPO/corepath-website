@@ -394,68 +394,30 @@ return [
             ],
 
             // A specialty with a section of its own on this page, below the
-            // roles. Optional: only construction has one.
+            // roles. Optional: only construction has one. Kept to a summary on
+            // purpose -- the full detail lives on the specialty's own page, so
+            // the two do not compete for the same searches.
             'specialty' => [
                 'id' => 'cad-drafting',
                 'eyebrow' => 'CAD & Drafting Support',
                 'heading' => 'Offshore CAD & Drafting Support',
                 'subheading' => 'Expand Your Drafting Capacity With Dedicated Offshore CAD Professionals',
-                'paragraphs' => [
-                    'CorePathBPO.com Corp helps U.S. construction, architectural, and engineering companies build dedicated offshore CAD and drafting teams in the Philippines.',
-                    'Our office-based professionals work exclusively for your business, following your drafting standards, software requirements, project workflows, and preferred U.S. working hours.',
-                    'Whether you need additional drafting support for construction plans, architectural drawings, civil engineering projects, or technical documentation, our staffing model provides a cost-effective way to expand your team’s capacity without the overhead of hiring additional U.S.-based employees.',
-                ],
+                'text' => 'Add office-based drafters who work only for your company — producing and revising 2D construction, architectural, and civil drawings to your CAD standards, in your software, during your U.S. hours.',
                 'roles' => [
-                    'heading' => 'Offshore CAD & Drafting Roles We Support',
-                    'items' => [
-                        'AutoCAD Drafter',
-                        'CAD Drafter',
-                        'CAD Technician',
-                        'Drafting Technician',
-                        'Construction Drafter',
-                        'Architectural Drafter',
-                        'Civil Drafter',
-                    ],
-                ],
-                'support' => [
-                    'heading' => 'How Our Offshore CAD & Drafting Professionals Can Support Your Business',
-                    'text' => 'Depending on their qualifications and your project requirements, dedicated offshore drafting professionals can assist with:',
-                    'items' => [
-                        'Preparing and updating 2D CAD drawings',
-                        'Revising architectural and construction drawings',
-                        'Supporting civil and site development drafting',
-                        'Preparing as-built drawings and technical documentation',
-                        'Updating drawings based on approved design changes',
-                        'Organizing drawing files, layouts, and project documentation',
-                        'Supporting drawing coordination and quality-control reviews',
-                        'Maintaining client-specific CAD standards and templates',
-                    ],
-                    'note' => 'Our professionals can work with your existing CAD software, project management tools, and documentation systems, based on the qualifications required for each position.',
-                ],
-                'compliance_note' => 'Technical drawings requiring professional approval, certification, or stamping remain subject to review by appropriately licensed professionals.',
-                'benefits' => [
-                    'heading' => 'Why Choose CorePathBPO for Offshore CAD & Drafting Staffing?',
-                    'items' => [
-                        ['title' => 'Dedicated Team Members', 'text' => 'Your offshore professional works exclusively for your company.'],
-                        ['title' => 'Office-Based Operations', 'text' => 'Employees work from CorePathBPO’s office in the Philippines, supported by reliable connectivity and backup infrastructure.'],
-                        ['title' => 'U.S. Business Hours Alignment', 'text' => 'Coordinate with your offshore team during your preferred U.S. working hours.'],
-                        ['title' => 'Your Software, Your Standards', 'text' => 'Our professionals follow your established drafting procedures, software requirements, and project specifications.'],
-                        ['title' => 'Cost-Efficient Team Expansion', 'text' => 'Build additional drafting capacity while potentially reducing overall staffing costs compared with equivalent U.S.-based positions.'],
-                    ],
+                    'AutoCAD Drafter',
+                    'CAD Drafter',
+                    'CAD Technician',
+                    'Drafting Technician',
+                    'Construction Drafter',
+                    'Architectural Drafter',
+                    'Civil Drafter',
                 ],
                 'cta' => [
-                    'heading' => 'Need a Dedicated Offshore CAD Drafter?',
-                    'paragraphs' => [
-                        'Whether you need an AutoCAD Drafter, Architectural Drafter, Civil Drafter, or an entire CAD support team, CorePathBPO can help you identify qualified offshore professionals suited to your business requirements.',
-                        'Build your offshore CAD and drafting team with CorePathBPO. Contact us today to discuss your staffing needs and request a customized staffing proposal.',
-                    ],
                     'button' => 'Hire an Offshore CAD Drafter',
-                    // The dedicated page for this specialty, for the visitor
-                    // who wants the full detail before enquiring.
-                    'learn_more' => ['label' => 'Explore offshore CAD drafting', 'href' => '/services/offshore-cad-drafting'],
                     // Filled into the enquiry form's position field when the
                     // button takes the visitor there.
                     'position' => 'CAD Drafter',
+                    'learn_more' => ['label' => 'Explore offshore CAD drafting', 'href' => '/services/offshore-cad-drafting'],
                 ],
             ],
 
