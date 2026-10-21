@@ -40,6 +40,7 @@ const sectionLabels: Record<string, string> = {
     EmployeeEducation: 'Education',
     EmployeeWorkExperience: 'Work Experience',
     EmployeeTraining: 'Training',
+    EmployeeTrainingCertificate: 'Training Certificate',
     EmployeeEligibility: 'Eligibility',
     EmployeeVoluntaryWork: 'Voluntary Work',
     EmployeeChild: 'Children',

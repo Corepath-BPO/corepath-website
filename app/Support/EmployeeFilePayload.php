@@ -11,6 +11,8 @@ use App\Models\EmployeeChangeRequest;
 use App\Models\EmployeeDocument;
 use App\Models\EmployeeEducation;
 use App\Models\EmployeeFileLog;
+use App\Models\EmployeeTraining;
+use App\Models\EmployeeTrainingCertificate;
 use DateTimeInterface;
 
 class EmployeeFilePayload
@@ -24,7 +26,7 @@ class EmployeeFilePayload
     public static function for(Employee $employee, bool $canEdit, string $mode = 'self'): array
     {
         $employee->loadMissing([
-            'user', 'educations', 'workExperiences', 'trainings',
+            'user', 'educations', 'workExperiences', 'trainings.certificates',
             'eligibilities', 'voluntaryWorks', 'children', 'references', 'skills', 'documents.documentType',
         ]);
 
@@ -75,7 +77,7 @@ class EmployeeFilePayload
                 ->sortByDesc('date_from')
                 ->sortByDesc('is_current')
                 ->values(),
-            'trainings' => $employee->trainings->sortByDesc('date_from')->values(),
+            'trainings' => self::trainings($employee, $mode),
             'eligibilities' => $employee->eligibilities->sortByDesc('exam_date')->values(),
             'voluntaryWorks' => $employee->voluntaryWorks->sortByDesc('date_from')->values(),
             'children' => $employee->children->sortBy('date_of_birth')->values(),
@@ -157,6 +159,45 @@ class EmployeeFilePayload
                         : null,
                 ];
             })
+            ->all();
+    }
+
+    /**
+     * Training rows, each with its certificates and their view, download
+     * and delete URLs resolved for the active mode.
+     *
+     * @param  'self'|'admin'  $mode
+     * @return list<array<string, mixed>>
+     */
+    private static function trainings(Employee $employee, string $mode): array
+    {
+        $prefix = $mode === 'admin' ? 'admin.staff.trainings.' : 'my.trainings.';
+        $base = $mode === 'admin' ? ['employee' => $employee] : [];
+
+        return $employee->trainings
+            ->sortByDesc('date_from')
+            ->map(fn (EmployeeTraining $training): array => [
+                ...$training->withoutRelations()->toArray(),
+                'certificates_url' => route($prefix.'certificates.store', [...$base, 'training' => $training], absolute: false),
+                'certificates' => $training->certificates
+                    ->map(function (EmployeeTrainingCertificate $certificate) use ($prefix, $base, $training): array {
+                        $params = [...$base, 'training' => $training, 'certificate' => $certificate];
+
+                        return [
+                            'id' => $certificate->id,
+                            'original_name' => $certificate->original_name,
+                            'size' => $certificate->size,
+                            'uploaded_at' => $certificate->created_at?->toFormattedDateString(),
+                            'download_url' => route($prefix.'certificates.download', $params, absolute: false),
+                            'preview_url' => route($prefix.'certificates.preview', $params, absolute: false),
+                            'preview_kind' => $certificate->previewKind(),
+                            'delete_url' => route($prefix.'certificates.destroy', $params, absolute: false),
+                        ];
+                    })
+                    ->values()
+                    ->all(),
+            ])
+            ->values()
             ->all();
     }
 

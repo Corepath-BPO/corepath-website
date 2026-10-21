@@ -8,6 +8,8 @@ import FieldValue from '@/components/employee-201/FieldValue.vue';
 import RepeatingSection from '@/components/employee-201/RepeatingSection.vue';
 import type { ChecklistEntry } from '@/components/employee-201/RequiredDocuments.vue';
 import SectionEditToggle from '@/components/employee-201/SectionEditToggle.vue';
+import TrainingCertificates from '@/components/employee-201/TrainingCertificates.vue';
+import type { TrainingCertificate } from '@/components/employee-201/TrainingCertificates.vue';
 import InputError from '@/components/InputError.vue';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -979,7 +981,17 @@ onBeforeUnmount(() => {
                         :fields="trainingFields as unknown as any[]"
                         :can-edit="canEdit"
                         :base-url="endpoints.trainings"
-                    />
+                    >
+                        <template #row="{ row }">
+                            <TrainingCertificates
+                                :certificates="
+                                    row.certificates as TrainingCertificate[]
+                                "
+                                :store-url="row.certificates_url as string"
+                                :can-edit="canEdit"
+                            />
+                        </template>
+                    </RepeatingSection>
                 </div>
                 <div id="voluntary" class="scroll-mt-4">
                     <RepeatingSection

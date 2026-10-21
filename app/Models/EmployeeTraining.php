@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 #[Fillable(['employee_id', 'title', 'date_from', 'date_to', 'hours', 'ld_type', 'conducted_by'])]
 class EmployeeTraining extends Model
@@ -21,6 +22,17 @@ class EmployeeTraining extends Model
     use RecordsAMonthLongPeriod;
 
     protected $table = 'employee_trainings';
+
+    /**
+     * Certificates go one by one, so each file leaves storage and the 201
+     * File history; the database cascade would do neither.
+     */
+    protected static function booted(): void
+    {
+        static::deleting(function (EmployeeTraining $training): void {
+            $training->certificates->each->delete();
+        });
+    }
 
     /**
      * @return array<string, string>
@@ -44,5 +56,13 @@ class EmployeeTraining extends Model
     public function employee(): BelongsTo
     {
         return $this->belongsTo(Employee::class);
+    }
+
+    /**
+     * @return HasMany<EmployeeTrainingCertificate, $this>
+     */
+    public function certificates(): HasMany
+    {
+        return $this->hasMany(EmployeeTrainingCertificate::class);
     }
 }

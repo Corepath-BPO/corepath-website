@@ -240,20 +240,26 @@ function toDateInput(value: unknown): string {
                 :key="row.id"
                 class="flex items-start justify-between gap-4 p-4"
             >
-                <dl class="grid flex-1 gap-x-4 gap-y-2 sm:grid-cols-2">
-                    <div
-                        v-for="field in fields"
-                        :key="field.key"
-                        :class="field.span ? 'sm:col-span-2' : ''"
-                    >
-                        <dt
-                            class="text-xs tracking-wide text-muted-foreground uppercase"
+                <div class="grid flex-1 gap-3">
+                    <dl class="grid gap-x-4 gap-y-2 sm:grid-cols-2">
+                        <div
+                            v-for="field in fields"
+                            :key="field.key"
+                            :class="field.span ? 'sm:col-span-2' : ''"
                         >
-                            {{ field.label }}
-                        </dt>
-                        <dd class="text-sm">{{ displayValue(row, field) }}</dd>
-                    </div>
-                </dl>
+                            <dt
+                                class="text-xs tracking-wide text-muted-foreground uppercase"
+                            >
+                                {{ field.label }}
+                            </dt>
+                            <dd class="text-sm">
+                                {{ displayValue(row, field) }}
+                            </dd>
+                        </div>
+                    </dl>
+                    <!-- Extra content under a row, e.g. a training's certificates. -->
+                    <slot name="row" :row="row" />
+                </div>
                 <div v-if="canEdit" class="flex shrink-0 gap-1">
                     <Button size="icon" variant="ghost" @click="openEdit(row)">
                         <Pencil class="size-4" />
