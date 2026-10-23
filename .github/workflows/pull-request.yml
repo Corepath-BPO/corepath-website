@@ -1,0 +1,148 @@
+name: pull request
+
+# Runs the same checks deploy.yml gates production on, plus a full image build,
+# so a change can be judged before it merges. deploy.yml only runs on a push to
+# the default branch, at which point a green suite also means a rollout.
+on:
+  pull_request:
+
+# A new push to the same PR supersedes the run in flight. Deliberately not the
+# deploy-production group, so a PR check never queues behind or holds up a
+# rollout.
+concurrency:
+  group: pull-request-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+
+    # The suite runs on MySQL, not SQLite. SQLite does not enforce rules MySQL
+    # does -- a migration that dropped an index a foreign key relied on passed
+    # the whole suite and then failed the production deploy with errno 1553.
+    # A throwaway service, matching phpunit.xml.
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ALLOW_EMPTY_PASSWORD: "yes"
+          MYSQL_DATABASE: corepath_testing
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping --silent"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v6
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.5"
+          tools: composer:v2
+          # Must satisfy the ext-* requirements in composer.json, or the
+          # install below fails its platform check. pdo_mysql is listed
+          # explicitly because the suite now runs against the MySQL service.
+          extensions: calendar, exif, gd, zip, pdo_mysql
+
+      - name: Setup Node
+        uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+          cache: "npm"
+
+      - name: Locate the Composer cache
+        id: composer-cache
+        run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
+
+      # Restore and save are split deliberately. The combined action only
+      # saves on a green job, which is backwards here: a run that dies partway
+      # through the downloads is exactly the one whose archives are worth
+      # keeping. Saved on failure too, each attempt leaves less to fetch and
+      # the cache converges on complete instead of restarting from empty.
+      - name: Restore the Composer cache
+        id: composer-restore
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ steps.composer-cache.outputs.dir }}
+          restore-keys: |
+            composer-${{ hashFiles('composer.lock') }}-
+            composer-
+          # Unique per run so save is never refused for an existing key; the
+          # restore-keys above are what actually match a previous run.
+          key: composer-${{ hashFiles('composer.lock') }}-${{ github.run_id }}
+
+      - name: Install Composer dependencies
+        env:
+          # Anonymous codeload downloads are rate limited by source IP and
+          # hosted runners share theirs. The token is minted for the run, so
+          # no secret is stored, and it lifts the ceiling a long way -- but
+          # codeload still throttles archive fetches under it, so the retry
+          # below is what actually makes this reliable.
+          COMPOSER_AUTH: '{"github-oauth":{"github.com":"${{ secrets.GITHUB_TOKEN }}"}}'
+        run: |
+          for attempt in 1 2 3 4; do
+            if composer install --no-interaction --prefer-dist --optimize-autoloader; then
+              exit 0
+            fi
+            echo "::warning::Composer attempt $attempt hit codeload throttling; retrying."
+            # Whatever did come down stays in the cache directory, so each
+            # attempt asks for strictly less than the one before it.
+            sleep $((attempt * 20))
+          done
+
+          # Nothing left to try over HTTPS archives. Cloning is slower and
+          # rate limited separately, which is the entire point of falling
+          # back to it rather than failing the build.
+          echo "::warning::Falling back to installing from source."
+          composer install --no-interaction --prefer-source --optimize-autoloader
+
+      - name: Save the Composer cache
+        # Including the failure path: see the restore step above.
+        if: always() && steps.composer-restore.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ steps.composer-cache.outputs.dir }}
+          key: composer-${{ hashFiles('composer.lock') }}-${{ github.run_id }}
+
+      - name: Install npm dependencies
+        run: npm ci
+
+      - name: Prepare environment
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+
+      - name: Generate Wayfinder types
+        run: php artisan wayfinder:generate
+
+      - name: Build assets
+        run: npm run build
+
+      - name: Run tests
+        run: php artisan test --compact
+
+  # The Dockerfile installs Node through NodeSource rather than setup-node, so
+  # the job above never exercises it. Building the image is the only check that
+  # the production toolchain still installs and runs the asset build.
+  image:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v6
+
+      # Both runtime targets, explicitly: a plain build stops at the last stage
+      # and skips any stage it does not copy from.
+      - name: Build the app image
+        run: docker build --pull --target app .
+
+      - name: Build the web image
+        run: docker build --target web .
