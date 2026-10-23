@@ -5,6 +5,7 @@ namespace App\Http\Requests;
 use App\Enums\DisciplinaryAction;
 use App\Enums\DisciplinaryOffense;
 use App\Enums\OffenseLevel;
+use App\Enums\SuspensionLength;
 use App\Models\DisciplinaryRecord;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -51,11 +52,11 @@ class StoreDisciplinaryRecordRequest extends FormRequest
             'offense_level' => ['required', Rule::enum(OffenseLevel::class)],
             'action' => ['required', Rule::enum(DisciplinaryAction::class)],
             // Required for a suspension and refused for anything else, so the
-            // column cannot end up holding days against a verbal warning.
-            'suspension_days' => [
+            // column cannot end up holding a length against a verbal warning.
+            'suspension_length' => [
                 Rule::requiredIf(fn (): bool => $this->input('action') === DisciplinaryAction::Suspension->value),
                 Rule::prohibitedIf(fn (): bool => $this->input('action') !== DisciplinaryAction::Suspension->value),
-                'nullable', 'integer', 'min:1', 'max:365',
+                'nullable', Rule::enum(SuspensionLength::class),
             ],
             // A summary, needed only when nothing documents the incident:
             // no file sent with a new record, and none already on an old one.
@@ -96,8 +97,8 @@ class StoreDisciplinaryRecordRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'suspension_days.required' => 'Say how many days the suspension runs for.',
-            'suspension_days.prohibited' => 'Only a suspension is served in days.',
+            'suspension_length.required' => 'Say how long the suspension runs for.',
+            'suspension_length.prohibited' => 'Only a suspension is served for a length of time.',
             'incident_date.before_or_equal' => 'The incident date cannot be in the future.',
             'description.required' => 'Summarise what happened, or attach the document that does.',
             'files.max' => 'Attach up to 5 files at a time.',

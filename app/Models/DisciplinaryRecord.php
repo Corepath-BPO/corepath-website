@@ -6,6 +6,7 @@ use App\Enums\DisciplinaryAction;
 use App\Enums\DisciplinaryOffense;
 use App\Enums\OffenseLevel;
 use App\Enums\ReplyOutcome;
+use App\Enums\SuspensionLength;
 use Database\Factories\DisciplinaryRecordFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
@@ -21,7 +22,7 @@ use Illuminate\Http\UploadedFile;
     'offense',
     'offense_level',
     'action',
-    'suspension_days',
+    'suspension_length',
     'description',
     'corrective_action',
     'effective_on',
@@ -43,7 +44,7 @@ class DisciplinaryRecord extends Model
             'offense' => DisciplinaryOffense::class,
             'offense_level' => OffenseLevel::class,
             'action' => DisciplinaryAction::class,
-            'suspension_days' => 'integer',
+            'suspension_length' => SuspensionLength::class,
             'acknowledged_at' => 'datetime',
             'replied_at' => 'datetime',
             'review_outcome' => ReplyOutcome::class,
@@ -142,13 +143,12 @@ class DisciplinaryRecord extends Model
     }
 
     /**
-     * The decision in one line -- "Suspension (3 days)", or just the action.
+     * The decision in one line -- "Suspension (1–3 days)", or just the action.
      */
     public function actionLabel(): string
     {
-        if ($this->action->isServedInDays() && $this->suspension_days !== null) {
-            return "{$this->action->label()} ({$this->suspension_days} ".
-                ($this->suspension_days === 1 ? 'day' : 'days').')';
+        if ($this->action->isServedForATime() && $this->suspension_length !== null) {
+            return "{$this->action->label()} ({$this->suspension_length->label()})";
         }
 
         return $this->action->label();

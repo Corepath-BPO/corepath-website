@@ -5,6 +5,7 @@ namespace Database\Factories;
 use App\Enums\DisciplinaryAction;
 use App\Enums\DisciplinaryOffense;
 use App\Enums\OffenseLevel;
+use App\Enums\SuspensionLength;
 use App\Models\DisciplinaryRecord;
 use App\Models\Employee;
 use App\Models\User;
@@ -26,7 +27,7 @@ class DisciplinaryRecordFactory extends Factory
             'offense' => DisciplinaryOffense::Attendance,
             'offense_level' => OffenseLevel::First,
             'action' => DisciplinaryAction::WrittenWarning,
-            'suspension_days' => null,
+            'suspension_length' => null,
             'description' => fake()->paragraph(),
             'corrective_action' => fake()->sentence(),
             'effective_on' => fake()->dateTimeBetween('now', '+1 month')->format('Y-m-d'),
@@ -45,11 +46,11 @@ class DisciplinaryRecordFactory extends Factory
         ]);
     }
 
-    public function suspension(int $days = 3): static
+    public function suspension(SuspensionLength $length = SuspensionLength::OneToThreeDays): static
     {
         return $this->state(fn (array $attributes) => [
             'action' => DisciplinaryAction::Suspension,
-            'suspension_days' => $days,
+            'suspension_length' => $length,
         ]);
     }
 }

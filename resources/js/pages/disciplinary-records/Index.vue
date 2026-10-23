@@ -48,7 +48,6 @@ type Record = {
     offense_level: string;
     action: string;
     tone: string;
-    suspension_days: number | null;
     description: string | null;
     corrective_action: string | null;
     effective_on: string | null;
@@ -295,7 +294,9 @@ function openFile(
                             :class="
                                 record.tone === 'severe'
                                     ? 'bg-destructive/10 text-destructive'
-                                    : 'bg-amber-500/10 text-amber-600'
+                                    : record.tone === 'notice'
+                                      ? 'bg-sky-500/10 text-sky-600'
+                                      : 'bg-amber-500/10 text-amber-600'
                             "
                         >
                             {{ record.action }}

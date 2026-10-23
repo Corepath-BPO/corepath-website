@@ -8,6 +8,7 @@ namespace App\Enums;
  */
 enum DisciplinaryAction: string
 {
+    case Nte = 'nte';
     case VerbalWarning = 'verbal_warning';
     case WrittenWarning = 'written_warning';
     case FinalWarning = 'final_warning';
@@ -17,18 +18,15 @@ enum DisciplinaryAction: string
     public function label(): string
     {
         return match ($this) {
+            self::Nte => 'NTE',
             self::VerbalWarning => 'Verbal Warning',
             self::WrittenWarning => 'Written Warning',
-            self::FinalWarning => 'Final Warning',
+            self::FinalWarning => 'Final Written Warning',
             self::Suspension => 'Suspension',
             self::Termination => 'Termination',
         };
     }
 
-    /**
-     * Whether a number of days belongs on this record. Only a suspension is
-     * served for a length of time.
-     */
     /**
      * The standard "what is expected now" for this action, which the filing
      * form starts from. HR or the supervisor adjusts it to the case.
@@ -36,10 +34,11 @@ enum DisciplinaryAction: string
     public function defaultExpectation(): string
     {
         return match ($this) {
+            self::Nte => 'This is a Notice to Explain. You are asked to explain in writing, within five (5) days of receiving this notice, why no disciplinary action should be taken against you for the incident described.',
             self::VerbalWarning => 'This is a verbal warning. You are expected to correct this behavior immediately and follow company policy. A repeat may lead to a written warning.',
             self::WrittenWarning => 'This is a formal written warning. You are expected to correct this behavior immediately and comply with company policy. A repeat offense may lead to a final warning or suspension.',
             self::FinalWarning => 'This is your final warning. Any further violation of company policy may result in suspension or termination of employment.',
-            self::Suspension => 'You are suspended for the days stated. Report back to work on the first working day after the suspension ends. Any further violation may result in termination of employment.',
+            self::Suspension => 'You are suspended for the period stated. Report back to work on the first working day after the suspension ends. Any further violation may result in termination of employment.',
             self::Termination => 'Your employment is terminated effective the date stated. HR will contact you about your final pay, clearance and the return of company property.',
         };
     }
@@ -63,18 +62,24 @@ enum DisciplinaryAction: string
         return $this !== self::Termination;
     }
 
-    public function isServedInDays(): bool
+    /**
+     * Whether a length belongs on this record. Only a suspension is served
+     * for a length of time.
+     */
+    public function isServedForATime(): bool
     {
         return $this === self::Suspension;
     }
 
     /**
      * How heavily to mark it on screen. A verbal warning and a termination
-     * should not look the same in a list.
+     * should not look the same in a list, and a notice to explain is not yet
+     * a sanction at all.
      */
     public function tone(): string
     {
         return match ($this) {
+            self::Nte => 'notice',
             self::VerbalWarning, self::WrittenWarning => 'warning',
             self::FinalWarning, self::Suspension, self::Termination => 'severe',
         };

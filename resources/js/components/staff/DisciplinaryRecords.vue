@@ -44,7 +44,6 @@ export type DisciplinaryRecordRow = {
     offense_level: string;
     action: string;
     tone: string;
-    suspension_days: number | null;
     description: string | null;
     corrective_action: string | null;
     effective_on: string | null;
@@ -89,7 +88,7 @@ export type DisciplinaryRecordRow = {
         offense: string;
         offense_level: string;
         action: string;
-        suspension_days: number | null;
+        suspension_length: string | null;
         description: string | null;
         corrective_action: string | null;
         effective_on: string | null;
@@ -105,6 +104,8 @@ const props = withDefaults(
             offenses: Option[];
             levels: Option[];
             actions: Option[];
+            /** The brackets a suspension is served in. */
+            suspension_lengths: Option[];
             /** Who the filing email copies unless an admin changes it. */
             cc_emails: string[];
             /** The standard "what is expected now" per action value. */
@@ -135,7 +136,7 @@ const form = useForm({
     offense: 'attendance',
     offense_level: 'first',
     action: 'written_warning',
-    suspension_days: '' as string | number,
+    suspension_length: '',
     description: '',
     corrective_action: '',
     effective_on: '',
@@ -162,7 +163,7 @@ const ccError = computed(
 /** Bumped to clear the native file input, which v-model cannot reset. */
 const fileInputKey = ref(0);
 
-/** Days only belong to a suspension; the server refuses them on anything else. */
+/** A length only belongs to a suspension; the server refuses it on anything else. */
 const isSuspension = computed(() => form.action === 'suspension');
 
 /**
@@ -217,7 +218,7 @@ function openEdit(record: DisciplinaryRecordRow): void {
     form.offense = record.form.offense;
     form.offense_level = record.form.offense_level;
     form.action = record.form.action;
-    form.suspension_days = record.form.suspension_days ?? '';
+    form.suspension_length = record.form.suspension_length ?? '';
     form.description = record.form.description ?? '';
     form.corrective_action = record.form.corrective_action ?? '';
     dialogOpen.value = true;
@@ -232,11 +233,11 @@ function submit(): void {
         },
     };
 
-    // Days are left out entirely rather than sent empty: the server prohibits
-    // the field on anything that is not a suspension.
+    // The length is left out entirely rather than sent empty: the server
+    // prohibits the field on anything that is not a suspension.
     form.transform((data) => ({
         ...data,
-        suspension_days: isSuspension.value ? data.suspension_days : null,
+        suspension_length: isSuspension.value ? data.suspension_length : null,
         // Files only go up with a new record; an edit attaches them per record.
         files: editingId.value === null ? data.files : [],
         // Only an admin's list is sent. An emptied list goes up as one blank
@@ -443,7 +444,9 @@ function openFile(
                                 :class="
                                     record.tone === 'severe'
                                         ? 'bg-destructive/10 text-destructive'
-                                        : 'bg-amber-500/10 text-amber-600'
+                                        : record.tone === 'notice'
+                                          ? 'bg-sky-500/10 text-sky-600'
+                                          : 'bg-amber-500/10 text-amber-600'
                                 "
                             >
                                 {{ record.action }}
@@ -867,15 +870,25 @@ function openFile(
                             <InputError :message="form.errors.action" />
                         </div>
                         <div v-if="isSuspension" class="grid gap-1.5">
-                            <Label for="suspension_days">Days</Label>
-                            <Input
-                                id="suspension_days"
-                                v-model="form.suspension_days"
-                                type="number"
-                                min="1"
-                            />
+                            <Label for="suspension_length">Length</Label>
+                            <Select v-model="form.suspension_length">
+                                <SelectTrigger id="suspension_length">
+                                    <SelectValue
+                                        placeholder="Choose a length"
+                                    />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    <SelectItem
+                                        v-for="option in options.suspension_lengths"
+                                        :key="option.value"
+                                        :value="option.value"
+                                    >
+                                        {{ option.label }}
+                                    </SelectItem>
+                                </SelectContent>
+                            </Select>
                             <InputError
-                                :message="form.errors.suspension_days"
+                                :message="form.errors.suspension_length"
                             />
                         </div>
                     </div>

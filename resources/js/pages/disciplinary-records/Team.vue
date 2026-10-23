@@ -22,6 +22,7 @@ defineProps<{
         offenses: Option[];
         levels: Option[];
         actions: Option[];
+        suspension_lengths: Option[];
         cc_emails: string[];
         expectations: Record<string, string>;
         outcomes: Option[];

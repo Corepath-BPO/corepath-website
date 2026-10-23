@@ -4,6 +4,7 @@ use App\Enums\DisciplinaryAction;
 use App\Enums\DisciplinaryOffense;
 use App\Enums\OffenseLevel;
 use App\Enums\ReplyOutcome;
+use App\Enums\SuspensionLength;
 use App\Models\DisciplinaryRecord;
 use App\Models\DisciplinaryRecordAttachment;
 use App\Models\Employee;
@@ -182,15 +183,15 @@ test('days are required for a suspension and refused for anything else', functio
             ...$base,
             'action' => DisciplinaryAction::Suspension->value,
         ])
-        ->assertSessionHasErrors('suspension_days');
+        ->assertSessionHasErrors('suspension_length');
 
     $this->actingAs($hr)
         ->post(route('admin.staff.disciplinary-records.store', $employee), [
             ...$base,
             'action' => DisciplinaryAction::WrittenWarning->value,
-            'suspension_days' => 3,
+            'suspension_length' => SuspensionLength::OneToThreeDays->value,
         ])
-        ->assertSessionHasErrors('suspension_days');
+        ->assertSessionHasErrors('suspension_length');
 
     expect(DisciplinaryRecord::count())->toBe(0);
 });
@@ -329,13 +330,35 @@ test('deleting a record takes its files with it', function () {
 });
 
 test('a suspension reads with its length', function () {
-    $record = DisciplinaryRecord::factory()->suspension(3)->create();
+    $record = DisciplinaryRecord::factory()->suspension(SuspensionLength::OneToThreeWeeks)->create();
 
-    expect($record->actionLabel())->toBe('Suspension (3 days)');
+    expect($record->actionLabel())->toBe('Suspension (1–3 weeks)');
+});
 
-    $oneDay = DisciplinaryRecord::factory()->suspension(1)->create();
+test('the action ladder runs from a notice to explain to termination', function () {
+    expect(array_map(
+        fn (DisciplinaryAction $action): string => $action->label(),
+        DisciplinaryAction::cases(),
+    ))->toBe(['NTE', 'Verbal Warning', 'Written Warning', 'Final Written Warning', 'Suspension', 'Termination'])
+        ->and(DisciplinaryAction::Nte->expectsReply())->toBeTrue();
+});
 
-    expect($oneDay->actionLabel())->toBe('Suspension (1 day)');
+test('a suspension is filed with one of the policy brackets', function () {
+    $hr = hrOfficer();
+    $employee = Employee::factory()->create();
+
+    $this->actingAs($hr)
+        ->post(route('admin.staff.disciplinary-records.store', $employee), [
+            'incident_date' => '2026-08-01',
+            'offense' => DisciplinaryOffense::Conduct->value,
+            'offense_level' => OffenseLevel::Third->value,
+            'action' => DisciplinaryAction::Suspension->value,
+            'suspension_length' => SuspensionLength::OneMonth->value,
+            'description' => 'Shouted at a colleague.',
+        ])
+        ->assertSessionHasNoErrors();
+
+    expect(DisciplinaryRecord::sole()->suspension_length)->toBe(SuspensionLength::OneMonth);
 });
 
 test('offense levels read with the American spelling', function () {

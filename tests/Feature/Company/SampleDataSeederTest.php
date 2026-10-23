@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\DisciplinaryAction;
+use App\Enums\SuspensionLength;
 use App\Models\Award;
 use App\Models\CompanyPolicy;
 use App\Models\CompanyProfile;
@@ -54,7 +55,7 @@ test('the discipline seeder covers both acknowledged and not', function () {
         ->and(DisciplinaryRecord::whereNull('acknowledged_at')->count())->toBe(2)
         ->and(DisciplinaryRecord::whereNotNull('acknowledged_at')->count())->toBe(3)
         // The severity colours and the day count only show on a suspension.
-        ->and(DisciplinaryRecord::where('action', DisciplinaryAction::Suspension)->value('suspension_days'))->toBe(3);
+        ->and(DisciplinaryRecord::where('action', DisciplinaryAction::Suspension)->value('suspension_length'))->toBe(SuspensionLength::OneToThreeDays);
 });
 
 test('the discipline seeder leaves records that already exist alone', function () {

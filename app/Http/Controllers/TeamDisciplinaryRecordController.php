@@ -6,6 +6,7 @@ use App\Enums\DisciplinaryAction;
 use App\Enums\DisciplinaryOffense;
 use App\Enums\OffenseLevel;
 use App\Enums\ReplyOutcome;
+use App\Enums\SuspensionLength;
 use App\Models\DisciplinaryRecord;
 use App\Models\Employee;
 use App\Models\User;
@@ -73,6 +74,7 @@ class TeamDisciplinaryRecordController extends Controller
             'offenses' => self::options(DisciplinaryOffense::cases()),
             'levels' => self::options(OffenseLevel::cases()),
             'actions' => self::options(DisciplinaryAction::cases()),
+            'suspension_lengths' => self::options(SuspensionLength::cases()),
             'cc_emails' => config('discipline.cc_emails'),
             'expectations' => DisciplinaryAction::defaultExpectations(),
             'outcomes' => array_map(
@@ -97,13 +99,13 @@ class TeamDisciplinaryRecordController extends Controller
     }
 
     /**
-     * @param  list<DisciplinaryOffense|OffenseLevel|DisciplinaryAction>  $cases
+     * @param  list<DisciplinaryOffense|OffenseLevel|DisciplinaryAction|SuspensionLength>  $cases
      * @return list<array{value: string, label: string}>
      */
     private static function options(array $cases): array
     {
         return array_map(
-            fn (DisciplinaryOffense|OffenseLevel|DisciplinaryAction $case): array => [
+            fn (DisciplinaryOffense|OffenseLevel|DisciplinaryAction|SuspensionLength $case): array => [
                 'value' => $case->value,
                 'label' => $case->label(),
             ],
