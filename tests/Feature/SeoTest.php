@@ -144,14 +144,19 @@ test('GA4 script is not rendered when GA_MEASUREMENT_ID is empty', function () {
         ->not->toContain("gtag('config'");
 });
 
-test('GA4 script is rendered when GA_MEASUREMENT_ID is set', function () {
+/**
+ * Configured is not the same as consented: the page only hands the ID to the
+ * cookie banner, which loads gtag.js once the visitor allows analytics.
+ */
+test('GA4 waits for cookie consent when GA_MEASUREMENT_ID is set', function () {
     config()->set('analytics.ga_measurement_id', 'G-TEST123XYZ');
 
     $body = $this->get(route('home'))->getContent();
 
     expect($body)
-        ->toContain('https://www.googletagmanager.com/gtag/js?id=G-TEST123XYZ')
-        ->toContain("gtag('config', 'G-TEST123XYZ')");
+        ->toContain('G-TEST123XYZ')
+        ->not->toContain('googletagmanager.com/gtag/js')
+        ->not->toContain("gtag('config'");
 });
 
 test('Apollo tracker is not rendered when APOLLO_APP_ID is empty', function () {
@@ -162,14 +167,14 @@ test('Apollo tracker is not rendered when APOLLO_APP_ID is empty', function () {
     expect($body)->not->toContain('assets.apollo.io/micro/website-tracker');
 });
 
-test('Apollo tracker is rendered when APOLLO_APP_ID is set', function () {
+test('Apollo tracker waits for cookie consent when APOLLO_APP_ID is set', function () {
     config()->set('analytics.apollo_app_id', 'apollo-test-id');
 
     $body = $this->get(route('home'))->getContent();
 
     expect($body)
-        ->toContain('https://assets.apollo.io/micro/website-tracker/tracker.iife.js')
-        ->toContain("appId:'apollo-test-id'");
+        ->toContain('apollo-test-id')
+        ->not->toContain('assets.apollo.io/micro/website-tracker');
 });
 
 test('legacy WordPress /about-2 URL is permanently redirected to /about', function () {

@@ -323,6 +323,13 @@ return [
             'sitemap' => ['priority' => 0.7, 'changefreq' => 'monthly'],
         ],
 
+        'cookie-policy' => [
+            'title' => 'Cookie Policy | CorePathBPO',
+            'description' => 'The cookies CorePathBPO uses on corepathbpo.com, what each category does, and how to change or withdraw your consent at any time.',
+            'breadcrumb' => ['label' => 'Cookie Policy'],
+            'sitemap' => ['priority' => 0.3, 'changefreq' => 'yearly'],
+        ],
+
         'wall-of-fame' => [
             'title' => 'Wall of Fame | CorePathBPO',
             'description' => 'The people behind CorePathBPO — our Employees of the Month, Stars of the Month, and the colleagues we recognise for outstanding work.',

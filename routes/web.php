@@ -157,6 +157,8 @@ Route::middleware('track.pageview')->group(function () {
     // keeps the office running, and what we carry as the employer.
     Route::get('/security', SecurityController::class)->name('security');
     Route::get('/faq', FaqController::class)->name('faq');
+    // What the cookie banner links to: every cookie the site sets, by category.
+    Route::inertia('/cookie-policy', 'public/CookiePolicy')->name('cookie-policy');
     // Pricing has its own page as well as its half of the FAQ: somebody
     // searching for a cost is not asking a question, and the two pages answer
     // for different intents rather than repeating one another.

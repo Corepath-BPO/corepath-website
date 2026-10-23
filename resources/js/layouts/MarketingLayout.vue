@@ -9,6 +9,7 @@ import {
     X,
 } from 'lucide-vue-next';
 import { computed, onMounted, onUnmounted, ref } from 'vue';
+import CookieConsent from '@/components/marketing/CookieConsent.vue';
 import {
     NavigationMenu,
     NavigationMenuContent,
@@ -17,10 +18,12 @@ import {
     NavigationMenuList,
     NavigationMenuTrigger,
 } from '@/components/ui/navigation-menu';
+import { preferencesOpen } from '@/lib/cookieConsent';
 import {
     about,
     caseStudies,
     contact,
+    cookiePolicy,
     dashboard,
     faq,
     home,
@@ -573,6 +576,19 @@ onUnmounted(() => {
                     <p>© CorePathBPO.com Corp. All rights reserved.</p>
                     <div class="flex flex-wrap items-center gap-4">
                         <p>Dedicated Staff | Office-Based | Fully Supported</p>
+                        <Link
+                            :href="cookiePolicy.url()"
+                            class="transition hover:text-white"
+                        >
+                            Cookie Policy
+                        </Link>
+                        <button
+                            type="button"
+                            class="cursor-pointer transition hover:text-white"
+                            @click="preferencesOpen = true"
+                        >
+                            Cookie settings
+                        </button>
                         <!--
                             Staff who are already signed in get their way back
                             to the dashboard. Visitors are shown nothing: there
@@ -604,6 +620,8 @@ onUnmounted(() => {
         >
             <ArrowUp class="h-5 w-5" />
         </button>
+
+        <CookieConsent />
     </div>
 </template>
 

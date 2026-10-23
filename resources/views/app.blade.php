@@ -66,26 +66,16 @@
             <script type="application/ld+json">{!! json_encode($schema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
         @endforeach
 
-        @php($gaId = config('analytics.ga_measurement_id'))
-        @if ($gaId)
-            <script async src="https://www.googletagmanager.com/gtag/js?id={{ $gaId }}"></script>
-            <script>
-                window.dataLayer = window.dataLayer || [];
-                function gtag(){dataLayer.push(arguments);}
-                gtag('js', new Date());
-                gtag('config', '{{ $gaId }}');
-            </script>
-        @endif
-
-        @php($apolloAppId = config('analytics.apollo_app_id'))
-        @if ($apolloAppId)
-            <script>
-                function initApollo(){var n=Math.random().toString(36).substring(7),o=document.createElement("script");
-                o.src="https://assets.apollo.io/micro/website-tracker/tracker.iife.js?nocache="+n,o.async=!0,o.defer=!0,
-                o.onload=function(){window.trackingFunctions.onLoad({appId:@js($apolloAppId)})},
-                document.head.appendChild(o)}initApollo();
-            </script>
-        @endif
+        {{--
+            The tracker IDs only. Neither script is loaded here: lib/cookieConsent.ts
+            starts each one once the visitor has agreed to its cookie category.
+        --}}
+        <script>
+            window.corepathTrackers = @js(array_filter([
+                'gaMeasurementId' => config('analytics.ga_measurement_id'),
+                'apolloAppId' => config('analytics.apollo_app_id'),
+            ]));
+        </script>
     </head>
     <body class="font-sans antialiased">
         <x-inertia::app />
