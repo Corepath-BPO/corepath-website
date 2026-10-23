@@ -2700,9 +2700,9 @@
     "semantic_hash": ""
   },
   "config/seo.php": {
-    "mtime": 1792594083.2641838,
-    "seen": 1792594162.116512,
-    "ast_hash": "0fa43a3a68baa91344b1ea0410376c38",
+    "mtime": 1792782463.3303657,
+    "seen": 1792782628.490474,
+    "ast_hash": "5b01d6d418285bca6942c178af0a840b",
     "semantic_hash": ""
   },
   "config/services.php": {
@@ -3954,9 +3954,9 @@
     "semantic_hash": ""
   },
   "resources/js/app.ts": {
-    "mtime": 1785528837.2447195,
-    "seen": 1790797899.7219641,
-    "ast_hash": "bab96f78e2c12ba858f3ba9e397df20d",
+    "mtime": 1792782431.1215026,
+    "seen": 1792782628.4906318,
+    "ast_hash": "6a16f40ed1ef031a1739c3dfd97a0868",
     "semantic_hash": ""
   },
   "resources/js/components/AlertError.vue": {
@@ -5664,9 +5664,9 @@
     "semantic_hash": ""
   },
   "resources/js/layouts/MarketingLayout.vue": {
-    "mtime": 1792592328.7700558,
-    "seen": 1792592489.852756,
-    "ast_hash": "ca7073cd16c1240157e84fc1a8cc350b",
+    "mtime": 1792782476.5607972,
+    "seen": 1792782628.4908092,
+    "ast_hash": "264d85c5db63c52789c2a5a25d13c4ed",
     "semantic_hash": ""
   },
   "resources/js/layouts/app/AppHeaderLayout.vue": {
@@ -6480,9 +6480,9 @@
     "semantic_hash": ""
   },
   "resources/views/app.blade.php": {
-    "mtime": 1792772981.7233703,
-    "seen": 1792772993.649769,
-    "ast_hash": "400bbd7db82f6755ace6f7e9dd1145f1",
+    "mtime": 1792782430.9089854,
+    "seen": 1792782628.4909031,
+    "ast_hash": "adc6dd85ef322e842659ce0e98810fcb",
     "semantic_hash": ""
   },
   "resources/views/leaves/form.blade.php": {
@@ -6708,9 +6708,9 @@
     "semantic_hash": ""
   },
   "routes/web.php": {
-    "mtime": 1792594083.264036,
-    "seen": 1792594162.116936,
-    "ast_hash": "73885ff35977732498258991a1b97bb2",
+    "mtime": 1792782463.330058,
+    "seen": 1792782628.4909272,
+    "ast_hash": "33eab57807d6efb9f9f9e3348918b674",
     "semantic_hash": ""
   },
   "tests/Feature/Admin/UserModuleManagementTest.php": {
@@ -7518,9 +7518,9 @@
     "semantic_hash": ""
   },
   "tests/Feature/SeoTest.php": {
-    "mtime": 1792772981.7238429,
-    "seen": 1792772993.649877,
-    "ast_hash": "21d5ad57f85db73bb554cd40a0aef2a4",
+    "mtime": 1792782556.0171876,
+    "seen": 1792782628.491025,
+    "ast_hash": "94a72926cc5bf93ba24010ce4f6593be",
     "semantic_hash": ""
   },
   "tests/Feature/Settings/ProfileUpdateTest.php": {
@@ -7980,9 +7980,9 @@
     "semantic_hash": ""
   },
   ".github/workflows/deploy.yml": {
-    "mtime": 1792675788.2082353,
-    "seen": 1792772993.649927,
-    "ast_hash": "2a54bf9cd4b47ff4396d15c2e3fbfe52",
+    "mtime": 1792773529.1495614,
+    "seen": 1792782628.491086,
+    "ast_hash": "095530db727081da9dfa8031389b82cf",
     "semantic_hash": ""
   },
   "AGENTS.md": {
@@ -9315,6 +9315,36 @@
     "mtime": 1792592850.724533,
     "seen": 1792592996.829417,
     "ast_hash": "05b3be06daee4b616bac5eac1e0bae32",
+    "semantic_hash": ""
+  },
+  "resources/js/components/marketing/CookieConsent.vue": {
+    "mtime": 1792782568.085904,
+    "seen": 1792782628.4906912,
+    "ast_hash": "129a84025fb628a6a6cfff77fbfacb24",
+    "semantic_hash": ""
+  },
+  "resources/js/lib/cookieConsent.ts": {
+    "mtime": 1792782568.0561333,
+    "seen": 1792782628.490813,
+    "ast_hash": "bad9491d5e96f8e8af5eb75d6360552a",
+    "semantic_hash": ""
+  },
+  "resources/js/pages/public/CookiePolicy.vue": {
+    "mtime": 1792782568.1070287,
+    "seen": 1792782628.490885,
+    "ast_hash": "a619ca145c415dc76ece942b033e3c83",
+    "semantic_hash": ""
+  },
+  "tests/Feature/CookieConsentTest.php": {
+    "mtime": 1792782547.2560928,
+    "seen": 1792782628.490944,
+    "ast_hash": "8119c5feb8599cda311a9b8410c90d7e",
+    "semantic_hash": ""
+  },
+  ".github/workflows/pull-request.yml": {
+    "mtime": 1792773529.1498032,
+    "seen": 1792782628.4910872,
+    "ast_hash": "388d9135d473744e610dcc6a0f285a8d",
     "semantic_hash": ""
   }
 }
