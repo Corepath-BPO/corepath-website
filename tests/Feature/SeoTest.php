@@ -154,6 +154,24 @@ test('GA4 script is rendered when GA_MEASUREMENT_ID is set', function () {
         ->toContain("gtag('config', 'G-TEST123XYZ')");
 });
 
+test('Apollo tracker is not rendered when APOLLO_APP_ID is empty', function () {
+    config()->set('analytics.apollo_app_id', null);
+
+    $body = $this->get(route('home'))->getContent();
+
+    expect($body)->not->toContain('assets.apollo.io/micro/website-tracker');
+});
+
+test('Apollo tracker is rendered when APOLLO_APP_ID is set', function () {
+    config()->set('analytics.apollo_app_id', 'apollo-test-id');
+
+    $body = $this->get(route('home'))->getContent();
+
+    expect($body)
+        ->toContain('https://assets.apollo.io/micro/website-tracker/tracker.iife.js')
+        ->toContain("appId:'apollo-test-id'");
+});
+
 test('legacy WordPress /about-2 URL is permanently redirected to /about', function () {
     $response = $this->get('/about-2');
 

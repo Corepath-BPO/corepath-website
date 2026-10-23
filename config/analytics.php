@@ -15,4 +15,17 @@ return [
 
     'ga_measurement_id' => env('GA_MEASUREMENT_ID'),
 
+    /*
+    |--------------------------------------------------------------------------
+    | Apollo.io Website Tracker
+    |--------------------------------------------------------------------------
+    |
+    | The Apollo website tracker app ID. When set, the Apollo tracker
+    | snippet is rendered in the <head> of every page. Leave empty to
+    | disable tracking entirely (e.g. in local dev).
+    |
+    */
+
+    'apollo_app_id' => env('APOLLO_APP_ID'),
+
 ];
