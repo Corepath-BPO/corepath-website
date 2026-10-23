@@ -37,7 +37,6 @@ test('HR can file a record against an employee', function () {
         ->post(route('admin.staff.disciplinary-records.store', $employee), [
             'incident_date' => '2026-08-01',
             'offense' => DisciplinaryOffense::Attendance->value,
-            'offense_level' => OffenseLevel::Second->value,
             'action' => DisciplinaryAction::WrittenWarning->value,
             'description' => 'Late on six occasions in July.',
             'corrective_action' => 'Report by 9am.',
@@ -108,7 +107,6 @@ test('a staff member cannot file a record against anybody', function () {
         ->post(route('admin.staff.disciplinary-records.store', $employee), [
             'incident_date' => '2026-08-01',
             'offense' => DisciplinaryOffense::Conduct->value,
-            'offense_level' => OffenseLevel::First->value,
             'action' => DisciplinaryAction::VerbalWarning->value,
             'description' => 'Made it up.',
         ])
@@ -174,7 +172,6 @@ test('days are required for a suspension and refused for anything else', functio
     $base = [
         'incident_date' => '2026-08-01',
         'offense' => DisciplinaryOffense::Conduct->value,
-        'offense_level' => OffenseLevel::Third->value,
         'description' => 'Shouted at a colleague.',
     ];
 
@@ -204,7 +201,6 @@ test('an incident cannot be dated in the future', function () {
         ->post(route('admin.staff.disciplinary-records.store', $employee), [
             'incident_date' => now()->addWeek()->toDateString(),
             'offense' => DisciplinaryOffense::Conduct->value,
-            'offense_level' => OffenseLevel::First->value,
             'action' => DisciplinaryAction::VerbalWarning->value,
             'description' => 'Has not happened yet.',
         ])
@@ -257,7 +253,6 @@ test('files picked when filing a record are attached to it', function () {
         ->post(route('admin.staff.disciplinary-records.store', $employee), [
             'incident_date' => '2026-08-01',
             'offense' => DisciplinaryOffense::Attendance->value,
-            'offense_level' => OffenseLevel::First->value,
             'action' => DisciplinaryAction::WrittenWarning->value,
             'description' => 'Late on six occasions in July.',
             'files' => [
@@ -284,7 +279,6 @@ test('a record is not filed when one of its files is refused', function () {
         ->post(route('admin.staff.disciplinary-records.store', $employee), [
             'incident_date' => '2026-08-01',
             'offense' => DisciplinaryOffense::Attendance->value,
-            'offense_level' => OffenseLevel::First->value,
             'action' => DisciplinaryAction::WrittenWarning->value,
             'description' => 'Late on six occasions in July.',
             'files' => [UploadedFile::fake()->create('payload.exe', 10)],
@@ -351,7 +345,6 @@ test('a suspension is filed with one of the policy brackets', function () {
         ->post(route('admin.staff.disciplinary-records.store', $employee), [
             'incident_date' => '2026-08-01',
             'offense' => DisciplinaryOffense::Conduct->value,
-            'offense_level' => OffenseLevel::Third->value,
             'action' => DisciplinaryAction::Suspension->value,
             'suspension_length' => SuspensionLength::OneMonth->value,
             'description' => 'Shouted at a colleague.',
@@ -385,7 +378,6 @@ function recordFields(): array
     return [
         'incident_date' => '2026-08-01',
         'offense' => DisciplinaryOffense::Attendance->value,
-        'offense_level' => OffenseLevel::First->value,
         'action' => DisciplinaryAction::VerbalWarning->value,
         'description' => 'Late three times this week.',
     ];

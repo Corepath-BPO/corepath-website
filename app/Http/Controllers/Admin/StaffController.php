@@ -7,7 +7,6 @@ use App\Enums\DisciplinaryOffense;
 use App\Enums\EmploymentStatus;
 use App\Enums\Generation;
 use App\Enums\LeaveCreditType;
-use App\Enums\OffenseLevel;
 use App\Enums\ReplyOutcome;
 use App\Enums\RequestItemKind;
 use App\Enums\SalaryChangeType;
@@ -455,7 +454,6 @@ class StaffController extends Controller
                 : null,
             'disciplineOptions' => [
                 'offenses' => $this->enumOptions(DisciplinaryOffense::cases()),
-                'levels' => $this->enumOptions(OffenseLevel::cases()),
                 'actions' => $this->enumOptions(DisciplinaryAction::cases()),
                 'suspension_lengths' => $this->enumOptions(SuspensionLength::cases()),
                 'cc_emails' => config('discipline.cc_emails'),
@@ -484,13 +482,13 @@ class StaffController extends Controller
     }
 
     /**
-     * @param  list<DisciplinaryOffense|OffenseLevel|DisciplinaryAction|SuspensionLength>  $cases
+     * @param  list<DisciplinaryOffense|DisciplinaryAction|SuspensionLength>  $cases
      * @return list<array{value: string, label: string}>
      */
     private function enumOptions(array $cases): array
     {
         return array_map(
-            fn (DisciplinaryOffense|OffenseLevel|DisciplinaryAction|SuspensionLength $case): array => [
+            fn (DisciplinaryOffense|DisciplinaryAction|SuspensionLength $case): array => [
                 'value' => $case->value,
                 'label' => $case->label(),
             ],

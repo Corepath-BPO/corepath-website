@@ -4,7 +4,6 @@ namespace Database\Factories;
 
 use App\Enums\DisciplinaryAction;
 use App\Enums\DisciplinaryOffense;
-use App\Enums\OffenseLevel;
 use App\Enums\SuspensionLength;
 use App\Models\DisciplinaryRecord;
 use App\Models\Employee;
@@ -25,7 +24,6 @@ class DisciplinaryRecordFactory extends Factory
             'employee_id' => Employee::factory(),
             'incident_date' => fake()->dateTimeBetween('-1 year', 'now')->format('Y-m-d'),
             'offense' => DisciplinaryOffense::Attendance,
-            'offense_level' => OffenseLevel::First,
             'action' => DisciplinaryAction::WrittenWarning,
             'suspension_length' => null,
             'description' => fake()->paragraph(),

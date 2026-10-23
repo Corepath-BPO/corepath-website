@@ -20,7 +20,6 @@ use Illuminate\Http\UploadedFile;
     'employee_id',
     'incident_date',
     'offense',
-    'offense_level',
     'action',
     'suspension_length',
     'description',

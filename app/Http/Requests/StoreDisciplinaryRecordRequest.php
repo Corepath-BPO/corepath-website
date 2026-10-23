@@ -4,7 +4,6 @@ namespace App\Http\Requests;
 
 use App\Enums\DisciplinaryAction;
 use App\Enums\DisciplinaryOffense;
-use App\Enums\OffenseLevel;
 use App\Enums\SuspensionLength;
 use App\Models\DisciplinaryRecord;
 use Illuminate\Contracts\Validation\ValidationRule;
@@ -49,7 +48,6 @@ class StoreDisciplinaryRecordRequest extends FormRequest
             // Not in the future: a record describes something that happened.
             'incident_date' => ['required', 'date', 'before_or_equal:today'],
             'offense' => ['required', Rule::enum(DisciplinaryOffense::class)],
-            'offense_level' => ['required', Rule::enum(OffenseLevel::class)],
             'action' => ['required', Rule::enum(DisciplinaryAction::class)],
             // Required for a suspension and refused for anything else, so the
             // column cannot end up holding a length against a verbal warning.

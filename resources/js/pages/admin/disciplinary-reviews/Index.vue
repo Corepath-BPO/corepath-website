@@ -20,7 +20,6 @@ defineProps<{
     }[];
     options: {
         offenses: Option[];
-        levels: Option[];
         actions: Option[];
         suspension_lengths: Option[];
         cc_emails: string[];

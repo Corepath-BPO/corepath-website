@@ -238,7 +238,6 @@ const props = defineProps<{
     evaluations: EvaluationRow[] | null;
     disciplineOptions: {
         offenses: { value: string; label: string }[];
-        levels: { value: string; label: string }[];
         actions: { value: string; label: string }[];
         suspension_lengths: { value: string; label: string }[];
         cc_emails: string[];

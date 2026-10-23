@@ -41,7 +41,6 @@ export type DisciplinaryRecordRow = {
     id: number;
     incident_date: string;
     offense: string;
-    offense_level: string;
     action: string;
     tone: string;
     description: string | null;
@@ -86,7 +85,6 @@ export type DisciplinaryRecordRow = {
     form?: {
         incident_date: string;
         offense: string;
-        offense_level: string;
         action: string;
         suspension_length: string | null;
         description: string | null;
@@ -102,7 +100,6 @@ const props = withDefaults(
         records: DisciplinaryRecordRow[];
         options: {
             offenses: Option[];
-            levels: Option[];
             actions: Option[];
             /** The brackets a suspension is served in. */
             suspension_lengths: Option[];
@@ -134,8 +131,7 @@ const attachmentFile = ref<File | null>(null);
 const form = useForm({
     incident_date: '',
     offense: 'attendance',
-    offense_level: 'first',
-    action: 'written_warning',
+    action: 'nte',
     suspension_length: '',
     description: '',
     corrective_action: '',
@@ -216,7 +212,6 @@ function openEdit(record: DisciplinaryRecordRow): void {
     form.incident_date = record.form.incident_date;
     form.effective_on = record.form.effective_on ?? '';
     form.offense = record.form.offense;
-    form.offense_level = record.form.offense_level;
     form.action = record.form.action;
     form.suspension_length = record.form.suspension_length ?? '';
     form.description = record.form.description ?? '';
@@ -454,9 +449,6 @@ function openFile(
                             <span class="text-sm font-medium">
                                 {{ record.offense }}
                             </span>
-                            <Badge variant="outline">
-                                {{ record.offense_level }}
-                            </Badge>
                         </div>
                         <p class="mt-1 text-xs text-muted-foreground">
                             Incident {{ record.incident_date }}
@@ -831,28 +823,7 @@ function openFile(
                             <InputError :message="form.errors.offense" />
                         </div>
                         <div class="grid gap-1.5">
-                            <Label for="offense_level">Which offense</Label>
-                            <Select v-model="form.offense_level">
-                                <SelectTrigger id="offense_level">
-                                    <SelectValue />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    <SelectItem
-                                        v-for="option in options.levels"
-                                        :key="option.value"
-                                        :value="option.value"
-                                    >
-                                        {{ option.label }}
-                                    </SelectItem>
-                                </SelectContent>
-                            </Select>
-                            <InputError :message="form.errors.offense_level" />
-                        </div>
-                    </div>
-
-                    <div class="grid gap-4 sm:grid-cols-2">
-                        <div class="grid gap-1.5">
-                            <Label for="action">Action taken</Label>
+                            <Label for="action">Which offense</Label>
                             <Select v-model="form.action">
                                 <SelectTrigger id="action">
                                     <SelectValue />
@@ -869,7 +840,10 @@ function openFile(
                             </Select>
                             <InputError :message="form.errors.action" />
                         </div>
-                        <div v-if="isSuspension" class="grid gap-1.5">
+                    </div>
+
+                    <div v-if="isSuspension" class="grid gap-4 sm:grid-cols-2">
+                        <div class="grid gap-1.5">
                             <Label for="suspension_length">Length</Label>
                             <Select v-model="form.suspension_length">
                                 <SelectTrigger id="suspension_length">

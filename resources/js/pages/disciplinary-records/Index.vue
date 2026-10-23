@@ -45,7 +45,6 @@ type Record = {
     id: number;
     incident_date: string;
     offense: string;
-    offense_level: string;
     action: string;
     tone: string;
     description: string | null;
@@ -302,9 +301,6 @@ function openFile(
                             {{ record.action }}
                         </Badge>
                         <span class="font-medium">{{ record.offense }}</span>
-                        <Badge variant="outline">
-                            {{ record.offense_level }}
-                        </Badge>
                         <Badge
                             v-if="record.expects_reply && !record.reply"
                             class="bg-primary/10 text-primary"
@@ -359,7 +355,7 @@ function openFile(
                         {{ reading.action }} — {{ reading.offense }}
                     </DialogTitle>
                     <DialogDescription class="text-left">
-                        {{ reading.offense_level }} · incident
+                        Incident
                         {{ reading.incident_date }}
                         <template v-if="reading.effective_on">
                             · effective {{ reading.effective_on }}
