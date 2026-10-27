@@ -27,7 +27,7 @@ class DisciplinaryRecordController extends Controller
     {
         $record = DB::transaction(function () use ($request, $employee): DisciplinaryRecord {
             $record = $employee->disciplinaryRecords()->create([
-                ...$request->safe()->except(['files', 'cc_emails']),
+                ...$this->fields($request),
                 'issued_by' => $request->user()->id,
             ]);
 
@@ -45,6 +45,24 @@ class DisciplinaryRecordController extends Controller
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Disciplinary record filed.')]);
 
         return back();
+    }
+
+    /**
+     * The record's own fields from the form. Whether the case was
+     * procedurally compliant is HR's audit of it, so a supervisor's value is
+     * dropped rather than trusted, whatever they send.
+     *
+     * @return array<string, mixed>
+     */
+    private function fields(StoreDisciplinaryRecordRequest $request): array
+    {
+        $except = ['files', 'cc_emails'];
+
+        if ($request->user()->cannot('manage', DisciplinaryRecord::class)) {
+            $except[] = 'procedurally_compliant';
+        }
+
+        return $request->safe()->except($except);
     }
 
     /**
@@ -94,7 +112,7 @@ class DisciplinaryRecordController extends Controller
         abort_unless($record->employee_id === $employee->id, 404);
         $this->authorize('update', $record);
 
-        $record->update($request->safe()->except(['files', 'cc_emails']));
+        $record->update($this->fields($request));
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Disciplinary record updated.')]);
 

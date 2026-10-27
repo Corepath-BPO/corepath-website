@@ -1278,6 +1278,27 @@ test('the due-process fields are filed with the record', function () {
         ->and($record->procedurally_compliant)->toBeFalse();
 });
 
+test('only HR records whether a case was procedurally compliant', function () {
+    // HR's audit of the case: a supervisor filing or correcting their own
+    // record must not be able to mark it compliant.
+    $supervisor = User::factory()->staff()->create();
+    $report = reportOf($supervisor);
+
+    $this->actingAs($supervisor)
+        ->post(route('team.disciplinary-records.store', $report), [...recordFields(), 'procedurally_compliant' => true])
+        ->assertRedirect();
+
+    $record = DisciplinaryRecord::sole();
+
+    expect($record->procedurally_compliant)->toBeNull();
+
+    $this->actingAs($supervisor)
+        ->put(route('team.disciplinary-records.update', [$report, $record]), [...recordFields(), 'procedurally_compliant' => true])
+        ->assertRedirect();
+
+    expect($record->fresh()->procedurally_compliant)->toBeNull();
+});
+
 test('a case cannot be reported before it happened', function () {
     $employee = Employee::factory()->create();
 
