@@ -438,9 +438,9 @@
     "semantic_hash": ""
   },
   "app/Http/Controllers/Admin/DisciplinaryRecordAttachmentController.php": {
-    "mtime": 1792163454.3791077,
-    "seen": 1792163658.127497,
-    "ast_hash": "f0aea509cb98eebefed7e0ce6976af75",
+    "mtime": 1793116284.747772,
+    "seen": 1793116364.535979,
+    "ast_hash": "481eaa196f5b1540a29e9add25b0437f",
     "semantic_hash": ""
   },
   "app/Http/Controllers/Admin/DisciplinaryRecordController.php": {
@@ -738,9 +738,9 @@
     "semantic_hash": ""
   },
   "app/Http/Controllers/DisciplinaryRecordController.php": {
-    "mtime": 1793111639.5729754,
-    "seen": 1793111733.461138,
-    "ast_hash": "221b1210f44b6624f03104d7a6a8e8f2",
+    "mtime": 1793116284.747437,
+    "seen": 1793116364.536015,
+    "ast_hash": "9d8ee0d1cdb64857f3a4a988931aab0d",
     "semantic_hash": ""
   },
   "app/Http/Controllers/Employee/AttendanceChangeRequestController.php": {
@@ -1044,9 +1044,9 @@
     "semantic_hash": ""
   },
   "app/Http/Middleware/HandleInertiaRequests.php": {
-    "mtime": 1793111639.5739856,
-    "seen": 1793111733.4611661,
-    "ast_hash": "c64332d7e9244d5b1a1f5b0bf5ba6eed",
+    "mtime": 1793116284.747997,
+    "seen": 1793116364.5360482,
+    "ast_hash": "d3aca00e4c2679442d6ee0801b15c89d",
     "semantic_hash": ""
   },
   "app/Http/Middleware/TrackPageView.php": {
@@ -1824,15 +1824,15 @@
     "semantic_hash": ""
   },
   "app/Models/DisciplinaryRecord.php": {
-    "mtime": 1793111625.0450876,
-    "seen": 1793111733.461247,
-    "ast_hash": "cd5f106f9b7b2413a8bcf073fef59e8b",
+    "mtime": 1793116284.7465007,
+    "seen": 1793116364.5361412,
+    "ast_hash": "02f0dbdbd0e9f036ef6e01ab142b9ca0",
     "semantic_hash": ""
   },
   "app/Models/DisciplinaryRecordAttachment.php": {
-    "mtime": 1792428752.683951,
-    "seen": 1792429005.997889,
-    "ast_hash": "dd1375d9824f48d78c90f5393f2b57fd",
+    "mtime": 1793116284.7462976,
+    "seen": 1793116364.536142,
+    "ast_hash": "b604109cf9c89ca878532d3904020a83",
     "semantic_hash": ""
   },
   "app/Models/Employee.php": {
@@ -2184,9 +2184,9 @@
     "semantic_hash": ""
   },
   "app/Policies/DisciplinaryRecordPolicy.php": {
-    "mtime": 1793111639.5719974,
-    "seen": 1793111733.461291,
-    "ast_hash": "c57b4fa0798cfe5bbbbe202f6a318528",
+    "mtime": 1793116284.7466297,
+    "seen": 1793116364.536181,
+    "ast_hash": "528bf02b42c5355f91080cb9d982dce0",
     "semantic_hash": ""
   },
   "app/Policies/EmployeePolicy.php": {
@@ -2292,9 +2292,9 @@
     "semantic_hash": ""
   },
   "app/Support/DisciplinaryRecordPayload.php": {
-    "mtime": 1793111639.5734613,
-    "seen": 1793111733.4613068,
-    "ast_hash": "b1aeb7383da287b13750b798bd16e888",
+    "mtime": 1793116284.7475634,
+    "seen": 1793116364.536198,
+    "ast_hash": "b0651fa23f013dbcc19abb0d3304fb77",
     "semantic_hash": ""
   },
   "app/Support/Employee201Pdf.php": {
@@ -4530,9 +4530,9 @@
     "semantic_hash": ""
   },
   "resources/js/components/staff/DisciplinaryRecords.vue": {
-    "mtime": 1793111692.9407103,
-    "seen": 1793111733.4615629,
-    "ast_hash": "4dc1ca287f4577ce16e1cbf6fc98470f",
+    "mtime": 1793116313.128973,
+    "seen": 1793116364.536453,
+    "ast_hash": "126c9575571cbc69ba4774c251470b27",
     "semantic_hash": ""
   },
   "resources/js/components/staff/SalaryHistory.vue": {
@@ -6216,9 +6216,9 @@
     "semantic_hash": ""
   },
   "resources/js/pages/disciplinary-records/Index.vue": {
-    "mtime": 1793111692.9402416,
-    "seen": 1793111733.461725,
-    "ast_hash": "49d067baa1ea02466603a37d4ffc33d3",
+    "mtime": 1793116311.563295,
+    "seen": 1793116364.536618,
+    "ast_hash": "688f97f4cd109f74fd03bbca277b7ea1",
     "semantic_hash": ""
   },
   "resources/js/pages/employee-201/Show.vue": {
@@ -6708,9 +6708,9 @@
     "semantic_hash": ""
   },
   "routes/web.php": {
-    "mtime": 1793111639.572577,
-    "seen": 1793111733.461781,
-    "ast_hash": "ed3053ad87c5209f51940d55729aa996",
+    "mtime": 1793116284.7469752,
+    "seen": 1793116364.536673,
+    "ast_hash": "a74e32a70c207e50af7e40acae616f33",
     "semantic_hash": ""
   },
   "tests/Feature/Admin/UserModuleManagementTest.php": {
@@ -7002,9 +7002,9 @@
     "semantic_hash": ""
   },
   "tests/Feature/Hr/DisciplinaryRecordTest.php": {
-    "mtime": 1793113531.6132267,
-    "seen": 1793113559.339165,
-    "ast_hash": "9832ce209830668122565581e5019445",
+    "mtime": 1793116244.4584486,
+    "seen": 1793116364.5367029,
+    "ast_hash": "1fd6801da703b37acf006989e174e30f",
     "semantic_hash": ""
   },
   "tests/Feature/Hr/Employee201AdminRowEditTest.php": {
@@ -9507,6 +9507,12 @@
     "mtime": 1793111608.8713055,
     "seen": 1793111733.46148,
     "ast_hash": "965975bb7c8c0fb869607e4c0b6c4c54",
+    "semantic_hash": ""
+  },
+  "database/migrations/2026_10_27_235057_add_acknowledged_at_to_disciplinary_record_attachments_table.php": {
+    "mtime": 1793116257.7743816,
+    "seen": 1793116364.536376,
+    "ast_hash": "2a75bdc01cf752e404c6bcb1e0776d7b",
     "semantic_hash": ""
   }
 }
