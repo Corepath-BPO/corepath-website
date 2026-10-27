@@ -71,7 +71,7 @@ return [
                         'Required experience',
                         'Required technical skills',
                         'Systems and software',
-                        'Work schedule and time zone',
+                        'Full-time or part-time schedule, and time zone',
                         'Communication requirements',
                         'Reporting structure',
                         'Expected outputs',

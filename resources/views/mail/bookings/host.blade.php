@@ -47,6 +47,9 @@ Microsoft Teams video call.
 @if ($consultation->headcount_wanted)
 | **Headcount** | {{ $consultation->headcount_wanted }} |
 @endif
+@if ($consultation->engagement_type)
+| **Arrangement** | {{ $consultation->engagement_type->label() }} |
+@endif
 @if ($consultation->hiring_timeline)
 | **Start** | {{ $consultation->hiring_timeline->label() }} |
 @endif

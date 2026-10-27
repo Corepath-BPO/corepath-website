@@ -22,6 +22,7 @@ import ReadinessAssessment from '@/components/marketing/ReadinessAssessment.vue'
 import RoleScorecardForm from '@/components/marketing/RoleScorecardForm.vue';
 import SampleProfilesForm from '@/components/marketing/SampleProfilesForm.vue';
 import SavingsCalculator from '@/components/marketing/SavingsCalculator.vue';
+import StaffingArrangementField from '@/components/marketing/StaffingArrangementField.vue';
 import MarketingLayout from '@/layouts/MarketingLayout.vue';
 import { publicFieldClass, publicLabelClass } from '@/lib/forms';
 import type { Choice } from '@/lib/forms';
@@ -32,6 +33,7 @@ import * as bookings from '@/routes/bookings';
 defineProps<{
     industries: Choice[];
     timelines: Choice[];
+    engagementTypes: Choice[];
     contactMethods: Choice[];
     scorecardUrl: string | null;
 }>();
@@ -46,6 +48,7 @@ const form = useForm({
     industry: '',
     employee_count: '',
     position_wanted: '',
+    engagement_type: 'not_sure',
     headcount_wanted: '',
     hiring_timeline: '',
     message: '',
@@ -566,6 +569,11 @@ const heroPhoto = '/contact-us.jpg';
                                         :message="form.errors.position_wanted"
                                     />
                                 </div>
+                                <StaffingArrangementField
+                                    v-model="form.engagement_type"
+                                    :options="engagementTypes"
+                                    :error="form.errors.engagement_type"
+                                />
                                 <div class="grid gap-5 sm:grid-cols-2">
                                     <div>
                                         <label

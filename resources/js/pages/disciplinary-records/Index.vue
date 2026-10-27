@@ -5,6 +5,7 @@ import {
     Download,
     Eye,
     FileText,
+    Printer,
     Send,
     ShieldAlert,
 } from 'lucide-vue-next';
@@ -14,6 +15,7 @@ import InputError from '@/components/InputError.vue';
 import PageHeader from '@/components/PageHeader.vue';
 import DisciplinaryFilePreview from '@/components/staff/DisciplinaryFilePreview.vue';
 import type { PreviewableFile } from '@/components/staff/DisciplinaryFilePreview.vue';
+import DisciplinaryNoticeDetails from '@/components/staff/DisciplinaryNoticeDetails.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -44,6 +46,14 @@ type Attachment = {
 type Record = {
     id: number;
     incident_date: string;
+    /** The Notice to Explain's sections, as labels; empty when not filled. */
+    control_number: string | null;
+    incident_location: string | null;
+    evidence: string[];
+    reference_details: string | null;
+    probable_violations: string[];
+    policy_provisions: string | null;
+    probable_penalty: string | null;
     offense: string;
     action: string;
     tone: string;
@@ -54,6 +64,8 @@ type Record = {
     issued_on: string | null;
     acknowledged_at: string | null;
     is_acknowledged: boolean;
+    /** HR has decided and the employee has not yet confirmed receiving it. */
+    awaits_decision_acknowledgement: boolean;
     attachments: Attachment[];
     /** Whether this record asks for a written explanation. */
     expects_reply: boolean;
@@ -69,6 +81,8 @@ type Record = {
         note: string | null;
         reviewed_at: string;
         reviewed_by: string | null;
+        /** When the employee confirmed receiving the decision. */
+        acknowledged_at: string | null;
     } | null;
 };
 
@@ -126,6 +140,18 @@ function acknowledge(record: Record): void {
                 dialogOpen.value = false;
             },
         },
+    );
+}
+
+/**
+ * Confirming they have received HR's decision -- the second of the twin
+ * notices, asked for the same way as the first.
+ */
+function acknowledgeDecision(record: Record): void {
+    router.post(
+        disciplinaryRecords.acknowledgeDecision.url(record.id),
+        {},
+        { preserveScroll: true, preserveState: true },
     );
 }
 
@@ -263,7 +289,7 @@ function openFile(
                                 : 'records need'
                         }}
                         your acknowledgement. Open each one and confirm you have
-                        read it.
+                        read it, or read HR's decision on it.
                     </p>
                 </div>
             </CardContent>
@@ -323,6 +349,12 @@ function openFile(
                         >
                             Needs your acknowledgement
                         </Badge>
+                        <Badge
+                            v-else-if="record.awaits_decision_acknowledgement"
+                            class="bg-primary/10 text-primary"
+                        >
+                            Acknowledge the decision
+                        </Badge>
                     </div>
                     <p
                         v-if="record.description"
@@ -366,6 +398,8 @@ function openFile(
                     </DialogDescription>
                 </DialogHeader>
 
+                <DisciplinaryNoticeDetails :record="reading" />
+
                 <div
                     v-if="reading.description"
                     class="text-sm leading-7 break-words whitespace-pre-line"
@@ -380,6 +414,18 @@ function openFile(
                     <p class="mb-1 font-medium">What is expected now</p>
                     {{ reading.corrective_action }}
                 </div>
+
+                <!-- THE NOTICE, printed from the record, ready to sign -->
+                <Button as-child variant="outline" class="w-fit">
+                    <a
+                        :href="disciplinaryRecords.notice.url(reading.id)"
+                        target="_blank"
+                        rel="noopener"
+                    >
+                        <Printer class="h-4 w-4" />
+                        Notice PDF
+                    </a>
+                </Button>
 
                 <!-- HR'S DOCUMENTS -->
                 <section v-if="reading.attachments.length" class="space-y-2">
@@ -479,6 +525,35 @@ function openFile(
                         >
                             {{ reading.review.note }}
                         </p>
+                        <!--
+                            The Notice of Decision's receipt. Asked for here,
+                            beside the decision, rather than in the footer,
+                            which stays the notice's own.
+                        -->
+                        <p
+                            v-if="reading.review.acknowledged_at"
+                            class="mt-2 text-xs text-muted-foreground"
+                        >
+                            Decision acknowledged
+                            {{ reading.review.acknowledged_at }}.
+                        </p>
+                        <div
+                            v-else
+                            class="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-md border border-amber-500/40 bg-amber-500/10 p-3"
+                        >
+                            <p class="text-xs text-muted-foreground">
+                                Acknowledging confirms you have received HR's
+                                decision. It is not agreement.
+                            </p>
+                            <Button
+                                type="button"
+                                class="shrink-0 font-semibold"
+                                @click="acknowledgeDecision(reading)"
+                            >
+                                <Check class="h-4 w-4" />
+                                I have received this decision
+                            </Button>
+                        </div>
                     </div>
                     <p v-else class="text-xs text-muted-foreground">
                         HR has not reviewed your reply yet.

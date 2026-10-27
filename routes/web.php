@@ -16,6 +16,7 @@ use App\Http\Controllers\Admin\CompanyProfileController;
 use App\Http\Controllers\Admin\CompetencyController;
 use App\Http\Controllers\Admin\ConsultationController;
 use App\Http\Controllers\Admin\DepartmentController;
+use App\Http\Controllers\Admin\DisciplinaryCaseController;
 use App\Http\Controllers\Admin\DisciplinaryRecordAttachmentController;
 use App\Http\Controllers\Admin\DisciplinaryRecordController as AdminDisciplinaryRecordController;
 use App\Http\Controllers\Admin\DisciplinaryReviewController;
@@ -339,9 +340,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
         // App\Policies\DisciplinaryRecordPolicy's to say.
         Route::get('my/disciplinary-records', [DisciplinaryRecordController::class, 'index'])->name('disciplinary-records.index');
         Route::post('my/disciplinary-records/{record}/acknowledge', [DisciplinaryRecordController::class, 'acknowledge'])->name('disciplinary-records.acknowledge');
+        Route::post('my/disciplinary-records/{record}/acknowledge-decision', [DisciplinaryRecordController::class, 'acknowledgeDecision'])->name('disciplinary-records.acknowledge-decision');
         Route::post('my/disciplinary-records/{record}/reply', [DisciplinaryRecordController::class, 'reply'])->name('disciplinary-records.reply');
         // The one door for these files, used by every screen that shows the
         // records, so there is a single idea of who may read them.
+        Route::get('disciplinary-records/{record}/notice', [DisciplinaryRecordController::class, 'notice'])->name('disciplinary-records.notice');
         Route::get('disciplinary-records/{record}/attachments/{attachment}', [DisciplinaryRecordController::class, 'attachment'])->name('disciplinary-records.attachments.show');
         Route::get('disciplinary-records/{record}/attachments/{attachment}/preview', [DisciplinaryRecordController::class, 'preview'])->name('disciplinary-records.attachments.preview');
         // The same records from a supervisor's side, and read-only for admins
@@ -668,6 +671,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
             // registered in Module::Hr->routeGroups(); an unmapped admin group
             // fails open.
             Route::get('disciplinary-reviews', [DisciplinaryReviewController::class, 'index'])->name('disciplinary-reviews.index');
+            // Every case and where it stands in due process. Registered in
+            // Module::Hr->routeGroups() for the same reason.
+            Route::get('disciplinary-cases', [DisciplinaryCaseController::class, 'index'])->name('disciplinary-cases.index');
             Route::delete('staff/{employee}/disciplinary-records/{record}/attachments/{attachment}', [DisciplinaryRecordAttachmentController::class, 'destroy'])->name('staff.disciplinary-records.attachments.destroy');
 
             // A shift change is a new dated row, never an edit to the one

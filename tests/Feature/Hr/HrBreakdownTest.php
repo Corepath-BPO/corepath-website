@@ -205,7 +205,7 @@ it('lists the leave requests behind a type, a decision and a month', function ()
         'start_date' => '2026-06-02', 'end_date' => '2026-06-02', 'days' => 1,
     ]);
 
-    // Utilisation is approved leave only, so the pending request is not in it.
+    // Utilization is approved leave only, so the pending request is not in it.
     expect(HrBreakdown::for(HrMetric::LeaveType, 'sick', null)['total'])->toBe(1)
         ->and(HrBreakdown::for(HrMetric::LeaveType, 'vacation', null)['total'])->toBe(0)
         ->and(HrBreakdown::for(HrMetric::LeaveOutcome, 'pending', null)['total'])->toBe(1)

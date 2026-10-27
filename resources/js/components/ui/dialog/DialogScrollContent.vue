@@ -32,7 +32,7 @@ const forwarded = useForwardPropsEmits(delegatedProps, emits)
       <DialogContent
         :class="
           cn(
-            'relative z-50 flex w-full max-w-lg max-h-[calc(100dvh-2rem)] my-8 flex-col overflow-hidden border border-border bg-background shadow-lg duration-200 sm:rounded-lg md:w-full',
+            'relative z-50 flex w-full max-w-lg max-h-[calc(100dvh-2rem)] my-4 flex-col overflow-hidden border border-border bg-background shadow-lg duration-200 sm:rounded-lg md:w-full',
             props.class,
           )
         "

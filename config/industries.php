@@ -132,6 +132,7 @@ return [
                 'text' => 'Dedicated, office-based professionals who support your leasing, maintenance, accounting, resident communication, and administrative workflows while working your U.S. business hours.',
                 'primary_cta' => 'Discuss Your Staffing Needs',
                 'secondary_cta' => 'View Property Management Roles',
+                'availability' => 'Build a dedicated offshore support team, full-time or part-time, for leasing administration, maintenance coordination, tenant communications, and back-office operations.',
             ],
 
             'pain' => [
@@ -323,6 +324,7 @@ return [
                 'text' => 'Dedicated professionals supporting estimating, preconstruction, project coordination, CAD drafting, documentation, accounting, and administrative operations during your U.S. business hours.',
                 'primary_cta' => 'Discuss Your Construction Role',
                 'secondary_cta' => 'View Construction Roles',
+                'availability' => 'Staff estimating, project coordination, and CAD drafting roles full-time or part-time, on a schedule approved for your workload.',
             ],
 
             'pain' => [
@@ -535,6 +537,7 @@ return [
                 'text' => 'Dedicated offshore professionals supporting calls, scheduling, dispatch, work orders, estimates, invoicing, and customer follow-up during your U.S. business hours.',
                 'primary_cta' => 'Discuss Your Staffing Needs',
                 'secondary_cta' => 'View Home-Service Roles',
+                'availability' => 'Add full-time or part-time support for calls, scheduling, dispatch, and invoicing, aligned with your working hours.',
             ],
 
             'pain' => [

@@ -305,15 +305,16 @@ class HandleInertiaRequests extends Middleware
     }
 
     /**
-     * Disciplinary records the current user has not yet confirmed reading.
-     * For the banner on every page, which asks for the acknowledgement only.
+     * Disciplinary notices the current user has not yet confirmed reading:
+     * the record, or HR's decision on it. For the banner on every page, which
+     * asks for the acknowledgement only.
      */
     private function unacknowledgedDiscipline(Request $request): int
     {
         $employee = $request->user()?->employee;
 
         return $employee === null ? 0 : $employee->disciplinaryRecords()
-            ->whereNull('acknowledged_at')
+            ->unacknowledged()
             ->count();
     }
 

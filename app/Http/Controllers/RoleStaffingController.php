@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Enums\ConsultationIndustry;
 use App\Enums\ConsultationRequestType;
+use App\Enums\EngagementType;
 use App\Http\Requests\StoreRoleStaffingRequest;
 use App\Support\LeadIntake;
 use Illuminate\Http\RedirectResponse;
@@ -98,6 +99,7 @@ class RoleStaffingController extends Controller
                 ->filter()
                 ->values(),
             'industryOptions' => ConsultationIndustry::options(),
+            'engagementTypes' => EngagementType::options(),
         ]);
     }
 }

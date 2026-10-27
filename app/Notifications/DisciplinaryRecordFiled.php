@@ -47,7 +47,7 @@ class DisciplinaryRecordFiled extends Notification
             ->subject(__('A disciplinary record has been filed'))
             ->line(__('A :action dated :date has been filed on the disciplinary record of :employee.', [
                 'action' => $this->record->actionLabel(),
-                'date' => $this->record->incident_date->toFormattedDateString(),
+                'date' => $this->record->incidentPeriod(),
                 'employee' => $this->record->employee->user?->name ?? __('an employee'),
             ]))
             ->line(__('Filed by :name.', ['name' => $this->record->issuer?->name ?? __('HR')]))

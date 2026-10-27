@@ -40,7 +40,7 @@ Activate when:
 
 alert, avatar, badge, breadcrumb, button, card, checkbox, collapsible, dialog,
 dropdown-menu, input, input-otp, label, navigation-menu, select, separator, sheet,
-sidebar, skeleton, sonner (toast), spinner, tooltip.
+sidebar, skeleton, sonner (toast), spinner, stepper, tooltip.
 
 Anything not in this list must be added with the CLI before use (e.g. `tabs`, `table`,
 `popover`, `calendar`).

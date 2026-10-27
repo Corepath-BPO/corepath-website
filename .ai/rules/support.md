@@ -49,7 +49,7 @@ Nothing special is needed for accrual to repay a debt — a positive movement ne
 ## HR figures: a snapshot counts who is here, a period counts what happened
 Employee rows are never deleted — leaving is a status — so any `Employee::query()` without `currentlyEmployed()` counts everyone the company has ever hired.
 
-Every figure is one of two kinds and `HrAnalytics::for()` splits the collection for it. Snapshot (pass `$current`): headline headcount and tenure, byDepartment, demographics, tenure bands, leaveBalance, fileCompleteness, absences, pay medians. Period (pass `$employees`): hiringByQuarter, leaveUtilisation, leaveByStatus, and the twelve-month trends — dropping a leaver would rewrite last year every time somebody resigns.
+Every figure is one of two kinds and `HrAnalytics::for()` splits the collection for it. Snapshot (pass `$current`): headline headcount and tenure, byDepartment, demographics, tenure bands, leaveBalance, fileCompleteness, absences, pay medians. Period (pass `$employees`): hiringByQuarter, leaveUtilization, leaveByStatus, and the twelve-month trends — dropping a leaver would rewrite last year every time somebody resigns.
 
 Two traps in the period figures: a salary row is never closed off, so `payProgression` must drop an employee from the month they left or the chart pays them forever; and `headcountTrend` subtracts departures via `hadLeftBy()`, which treats a departure with no `separated_on` as still employed rather than guessing a month to drop them in.
 
@@ -62,7 +62,7 @@ Set on every with-pay approval, not only the overridden ones, so "what did this 
 
 `LeaveReview::ledgerNote()` appends "(charged X of Y days filed)" only when the two differ — a five-day leave against a four-day deduction reads as a ledger bug otherwise, and the reason lives in remarks the ledger does not link to.
 
-Analytics sum filed `days`, not `charged_days`: leaveUtilisation is how much leave the workforce took, which stands whether or not HR charged a holiday inside it.
+Analytics sum filed `days`, not `charged_days`: leaveUtilization is how much leave the workforce took, which stands whether or not HR charged a holiday inside it.
 
 ## A chart slice and the list it opens must be one definition
 Every HR chart slice links to `admin.hr.breakdown` — the records behind the figure. The list and the count must never be worked out twice.

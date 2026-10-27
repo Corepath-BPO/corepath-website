@@ -33,10 +33,10 @@ class DisciplinaryReplyReviewed extends Notification
             ->subject(__('HR has reviewed your reply'))
             ->line(__('HR has reviewed your reply to the :action dated :date.', [
                 'action' => $this->record->actionLabel(),
-                'date' => $this->record->incident_date->toFormattedDateString(),
+                'date' => $this->record->incidentPeriod(),
             ]))
-            ->action(__('Read the outcome'), route('disciplinary-records.index'))
-            ->line(__('The outcome is on that page.'));
+            ->action(__('Read and acknowledge the decision'), route('disciplinary-records.index'))
+            ->line(__('The outcome is on that page. Please confirm you have received it.'));
     }
 
     /**

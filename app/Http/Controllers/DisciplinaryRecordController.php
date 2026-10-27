@@ -2,7 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\EvidenceSource;
 use App\Enums\Module;
+use App\Enums\ProbablePenalty;
+use App\Enums\ProbableViolation;
 use App\Http\Requests\StoreDisciplinaryReplyRequest;
 use App\Models\DisciplinaryRecord;
 use App\Models\DisciplinaryRecordAttachment;
@@ -10,9 +13,11 @@ use App\Models\Employee;
 use App\Models\User;
 use App\Notifications\DisciplinaryReplyReceived;
 use App\Support\DisciplinaryRecordPayload;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response as HttpResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
@@ -43,10 +48,10 @@ class DisciplinaryRecordController extends Controller
 
         return Inertia::render('disciplinary-records/Index', [
             'records' => $records,
-            // Records they have not yet confirmed seeing. Drives the prompt on
-            // the page and the badge in the sidebar.
+            // Notices they have not yet confirmed seeing -- the record itself,
+            // or HR's decision on it. Drives the prompt on the page.
             'unacknowledged' => collect($records)
-                ->reject(fn (array $record): bool => $record['is_acknowledged'])
+                ->filter(fn (array $record): bool => ! $record['is_acknowledged'] || $record['awaits_decision_acknowledgement'])
                 ->count(),
         ]);
     }
@@ -65,6 +70,21 @@ class DisciplinaryRecordController extends Controller
         $record->acknowledge();
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Record acknowledged.')]);
+
+        return back();
+    }
+
+    /**
+     * The employee confirming they have received HR's decision, the second of
+     * the twin notices. A button for the same reason as the first.
+     */
+    public function acknowledgeDecision(Request $request, DisciplinaryRecord $record): RedirectResponse
+    {
+        $this->authorize('acknowledgeDecision', $record);
+
+        $record->acknowledgeDecision();
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Decision acknowledged.')]);
 
         return back();
     }
@@ -171,6 +191,39 @@ class DisciplinaryRecordController extends Controller
         abort_unless(Storage::disk('local')->exists($attachment->file_path), 404);
 
         return Storage::disk('local')->download($attachment->file_path, $attachment->original_name);
+    }
+
+    /**
+     * The record printed as the company's Notice to Explain, ready to sign.
+     * Whoever may read the record may read its notice -- the employee it is
+     * addressed to included.
+     */
+    public function notice(Request $request, DisciplinaryRecord $record): HttpResponse
+    {
+        $this->authorize('view', $record);
+
+        $record->load([
+            'employee.pds:id,employee_id,surname,first_name,middle_name,name_extension',
+            'employee.user',
+            'employee.position',
+            'employee.department',
+            'issuer',
+        ]);
+
+        $logoPath = public_path('logo.png');
+        $logo = is_file($logoPath)
+            ? 'data:image/png;base64,'.base64_encode((string) file_get_contents($logoPath))
+            : null;
+
+        return Pdf::loadView('disciplinary.notice', [
+            'record' => $record,
+            'evidenceSources' => EvidenceSource::cases(),
+            'probableViolations' => ProbableViolation::cases(),
+            'probablePenalties' => ProbablePenalty::cases(),
+            'logo' => $logo,
+        ])
+            ->setPaper('a4')
+            ->stream(($record->control_number ?: "Disciplinary-Record-{$record->id}").'.pdf');
     }
 
     /**

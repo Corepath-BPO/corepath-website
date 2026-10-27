@@ -240,6 +240,11 @@ const props = defineProps<{
         offenses: { value: string; label: string }[];
         actions: { value: string; label: string }[];
         suspension_lengths: { value: string; label: string }[];
+        evidence_sources: { value: string; label: string }[];
+        probable_violations: { value: string; label: string }[];
+        violation_types: { value: string; label: string }[];
+        probable_penalties: { value: string; label: string }[];
+        next_control_number: string;
         cc_emails: string[];
         expectations: Record<string, string>;
         outcomes: { value: string; label: string }[];

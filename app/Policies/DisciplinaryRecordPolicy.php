@@ -12,7 +12,8 @@ use App\Models\User;
  *
  * Four parties, each with a different reach:
  *
- *  - the employee it concerns reads their own, and acknowledges it;
+ *  - the employee it concerns reads their own, and acknowledges it and then
+ *    HR's decision on it -- the twin notices;
  *  - their supervisor files against them, reads their whole history, and may
  *    correct what they themselves filed until the employee acknowledges it;
  *  - HR files, edits and deletes anything;
@@ -92,6 +93,16 @@ class DisciplinaryRecordPolicy
     public function acknowledge(User $user, DisciplinaryRecord $record): bool
     {
         return $record->employee->user_id === $user->id;
+    }
+
+    /**
+     * The employee confirming they received HR's decision: their own record,
+     * and only once there is a decision to have received. Nobody confirms on
+     * their behalf, for the same reason as the notice itself.
+     */
+    public function acknowledgeDecision(User $user, DisciplinaryRecord $record): bool
+    {
+        return $record->employee->user_id === $user->id && $record->isReviewed();
     }
 
     /**

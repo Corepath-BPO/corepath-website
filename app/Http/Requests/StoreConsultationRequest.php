@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use App\Enums\ConsultationIndustry;
+use App\Enums\EngagementType;
 use App\Enums\HiringTimeline;
 use App\Enums\PreferredContactMethod;
 use Illuminate\Contracts\Validation\ValidationRule;
@@ -43,6 +44,7 @@ class StoreConsultationRequest extends FormRequest
             'employee_count' => ['nullable', 'integer', 'min:1', 'max:1000000'],
             'position_wanted' => ['required', 'string', 'max:255'],
             'headcount_wanted' => ['nullable', 'integer', 'min:1', 'max:1000'],
+            'engagement_type' => ['nullable', Rule::enum(EngagementType::class)],
             'hiring_timeline' => ['nullable', Rule::enum(HiringTimeline::class)],
             'preferred_contact_method' => ['nullable', Rule::enum(PreferredContactMethod::class)],
             // A meeting in the past is a typo, not a request.
@@ -68,6 +70,7 @@ class StoreConsultationRequest extends FormRequest
             'employee_count' => 'number of employees',
             'position_wanted' => 'role or department',
             'headcount_wanted' => 'number of employees you are considering',
+            'engagement_type' => 'preferred staffing arrangement',
             'hiring_timeline' => 'start timeline',
             'preferred_contact_method' => 'preferred contact method',
             'preferred_meeting_at' => 'preferred meeting date and time',

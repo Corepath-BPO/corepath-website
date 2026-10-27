@@ -201,7 +201,7 @@ return [
         [
             'question' => 'How is a monthly estimate calculated?',
             'blocks' => [
-                ['type' => 'text', 'value' => 'For a full-time position, the estimated monthly service amount can be calculated as follows:'],
+                ['type' => 'text', 'value' => 'For a full-time or part-time position, the estimated monthly service amount can be calculated as follows:'],
                 ['type' => 'formula', 'value' => 'Hourly client rate × scheduled weekly hours × 52 weeks ÷ 12 months'],
                 ['type' => 'text', 'value' => 'Example using a hypothetical rate:'],
                 ['type' => 'formula', 'value' => '$10 per hour × 40 hours × 52 ÷ 12 = approximately $1,733.33 per month'],
@@ -236,15 +236,41 @@ return [
             'question' => 'Is there a minimum number of employees?',
             'blocks' => [
                 ['type' => 'text', 'value' => 'You can begin with one dedicated employee. CorePathBPO can then help you expand the team as responsibilities, transaction volume, or operational requirements increase.'],
-                ['type' => 'text', 'value' => 'A minimum commitment of 40 hours per week applies to each position.'],
             ],
         ],
 
         [
-            'question' => 'Can we hire someone part-time?',
+            'question' => 'Does CorePathBPO offer both full-time and part-time offshore employees?',
             'blocks' => [
-                ['type' => 'text', 'value' => 'Part-time arrangements may be available depending on the position, required schedule, and candidate availability. Roles requiring continuous customer coverage, daily coordination, or specialized experience may be better suited to a full-time arrangement.'],
-                ['type' => 'text', 'value' => 'Contact CorePathBPO for an assessment of your specific role.'],
+                ['type' => 'text', 'value' => 'Yes. CorePathBPO offers full-time staffing and can arrange part-time support for qualifying roles. Both options are designed to provide dedicated, office-based professionals who work within your company’s systems and workflows.'],
+            ],
+        ],
+
+        [
+            'question' => 'What is the minimum number of hours required?',
+            'blocks' => [
+                ['type' => 'text', 'value' => 'Full-time positions are generally scheduled for 40 hours per week. Part-time schedules are evaluated based on the responsibilities, required coverage, candidate availability, and minimum engagement requirements. We will confirm the approved schedule during your consultation.'],
+            ],
+        ],
+
+        [
+            'question' => 'Are part-time employees dedicated to our company?',
+            'blocks' => [
+                ['type' => 'text', 'value' => 'Yes. During their agreed working hours, your assigned employee is dedicated to your business, rather than being shared across multiple clients during those hours.'],
+            ],
+        ],
+
+        [
+            'question' => 'Is part-time staffing priced differently?',
+            'blocks' => [
+                ['type' => 'text', 'value' => 'Both arrangements are quoted based on the role, qualifications, schedule, and support requirements. Part-time rates and any applicable minimum fees will be confirmed in a customized proposal.'],
+            ],
+        ],
+
+        [
+            'question' => 'Can we transition from part-time to full-time?',
+            'blocks' => [
+                ['type' => 'text', 'value' => 'You can request an increase in your employee’s scheduled hours as your workload grows. Changes are subject to employee availability, staffing requirements, and an updated service agreement.'],
             ],
         ],
 
@@ -355,7 +381,7 @@ return [
 
         'estimate' => [
             'heading' => 'Working out a monthly figure',
-            'text' => 'For a full-time position, the estimated monthly service amount is calculated as:',
+            'text' => 'For a full-time or part-time position, the estimated monthly service amount is calculated as:',
             'formula' => 'Hourly client rate × scheduled weekly hours × 52 weeks ÷ 12 months',
             'example_label' => 'Example using a hypothetical rate',
             'example' => '$10 per hour × 40 hours × 52 ÷ 12 = approximately $1,733.33 per month',
@@ -366,7 +392,7 @@ return [
             'heading' => 'The commercial terms, in short',
             'items' => [
                 ['label' => 'Setup fee', 'value' => '$950 one time, per employee'],
-                ['label' => 'Minimum engagement', 'value' => 'One employee, 40 hours per week'],
+                ['label' => 'Minimum engagement', 'value' => 'One employee, full-time (40 hours per week) or part-time on an approved schedule'],
                 ['label' => 'Agreement term', 'value' => 'Initial 12 months, renewing unless notice is given'],
                 ['label' => 'Invoicing', 'value' => 'Monthly on approved hours, due 5 days after invoice date'],
                 ['label' => 'Deposit', 'value' => 'Refundable, 1.5× the estimated monthly rate'],

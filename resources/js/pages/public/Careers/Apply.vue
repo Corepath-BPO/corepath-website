@@ -1602,7 +1602,7 @@ const labelClass =
             <!-- CONFIRMATION -->
             <div
                 v-if="justSubmitted"
-                class="fixed inset-0 z-50 flex items-center justify-center bg-[#0b2545]/70 px-5 py-10 backdrop-blur-sm"
+                class="fixed inset-0 z-50 flex items-center-safe justify-center overflow-y-auto bg-[#0b2545]/70 px-5 py-10 backdrop-blur-sm"
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby="submitted-heading"

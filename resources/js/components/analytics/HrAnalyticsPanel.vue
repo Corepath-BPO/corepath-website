@@ -455,7 +455,7 @@ const tenureHint = computed(() => {
 
             <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
                 <ChartCard
-                    title="Leave Utilisation"
+                    title="Leave Utilization"
                     :hint="`Approved days this year, by type · ${scopeLabel}`"
                     :href="breakdown('leave-type')"
                 >

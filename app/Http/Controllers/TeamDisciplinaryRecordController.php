@@ -4,8 +4,12 @@ namespace App\Http\Controllers;
 
 use App\Enums\DisciplinaryAction;
 use App\Enums\DisciplinaryOffense;
+use App\Enums\EvidenceSource;
+use App\Enums\ProbablePenalty;
+use App\Enums\ProbableViolation;
 use App\Enums\ReplyOutcome;
 use App\Enums\SuspensionLength;
+use App\Enums\ViolationType;
 use App\Models\DisciplinaryRecord;
 use App\Models\Employee;
 use App\Models\User;
@@ -73,6 +77,11 @@ class TeamDisciplinaryRecordController extends Controller
             'offenses' => self::options(DisciplinaryOffense::cases()),
             'actions' => self::options(DisciplinaryAction::cases()),
             'suspension_lengths' => self::options(SuspensionLength::cases()),
+            'evidence_sources' => self::options(EvidenceSource::cases()),
+            'probable_violations' => self::options(ProbableViolation::cases()),
+            'violation_types' => self::options(ViolationType::cases()),
+            'probable_penalties' => self::options(ProbablePenalty::cases()),
+            'next_control_number' => DisciplinaryRecord::nextControlNumber(now()),
             'cc_emails' => config('discipline.cc_emails'),
             'expectations' => DisciplinaryAction::defaultExpectations(),
             'outcomes' => array_map(
@@ -97,13 +106,13 @@ class TeamDisciplinaryRecordController extends Controller
     }
 
     /**
-     * @param  list<DisciplinaryOffense|DisciplinaryAction|SuspensionLength>  $cases
+     * @param  list<DisciplinaryOffense|DisciplinaryAction|SuspensionLength|EvidenceSource|ProbableViolation|ProbablePenalty|ViolationType>  $cases
      * @return list<array{value: string, label: string}>
      */
     private static function options(array $cases): array
     {
         return array_map(
-            fn (DisciplinaryOffense|DisciplinaryAction|SuspensionLength $case): array => [
+            fn (DisciplinaryOffense|DisciplinaryAction|SuspensionLength|EvidenceSource|ProbableViolation|ProbablePenalty|ViolationType $case): array => [
                 'value' => $case->value,
                 'label' => $case->label(),
             ],

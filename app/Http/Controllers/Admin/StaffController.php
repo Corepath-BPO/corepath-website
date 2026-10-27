@@ -5,13 +5,17 @@ namespace App\Http\Controllers\Admin;
 use App\Enums\DisciplinaryAction;
 use App\Enums\DisciplinaryOffense;
 use App\Enums\EmploymentStatus;
+use App\Enums\EvidenceSource;
 use App\Enums\Generation;
 use App\Enums\LeaveCreditType;
+use App\Enums\ProbablePenalty;
+use App\Enums\ProbableViolation;
 use App\Enums\ReplyOutcome;
 use App\Enums\RequestItemKind;
 use App\Enums\SalaryChangeType;
 use App\Enums\SuspensionLength;
 use App\Enums\UserRole;
+use App\Enums\ViolationType;
 use App\Http\Controllers\Admin\KpiReviewController as AdminKpiReviewController;
 use App\Http\Controllers\Admin\PerformanceEvaluationController as AdminPerformanceEvaluationController;
 use App\Http\Controllers\Controller;
@@ -456,6 +460,11 @@ class StaffController extends Controller
                 'offenses' => $this->enumOptions(DisciplinaryOffense::cases()),
                 'actions' => $this->enumOptions(DisciplinaryAction::cases()),
                 'suspension_lengths' => $this->enumOptions(SuspensionLength::cases()),
+                'evidence_sources' => $this->enumOptions(EvidenceSource::cases()),
+                'probable_violations' => $this->enumOptions(ProbableViolation::cases()),
+                'violation_types' => $this->enumOptions(ViolationType::cases()),
+                'probable_penalties' => $this->enumOptions(ProbablePenalty::cases()),
+                'next_control_number' => DisciplinaryRecord::nextControlNumber(now()),
                 'cc_emails' => config('discipline.cc_emails'),
                 'expectations' => DisciplinaryAction::defaultExpectations(),
                 'outcomes' => array_map(
@@ -482,13 +491,13 @@ class StaffController extends Controller
     }
 
     /**
-     * @param  list<DisciplinaryOffense|DisciplinaryAction|SuspensionLength>  $cases
+     * @param  list<DisciplinaryOffense|DisciplinaryAction|SuspensionLength|EvidenceSource|ProbableViolation|ProbablePenalty|ViolationType>  $cases
      * @return list<array{value: string, label: string}>
      */
     private function enumOptions(array $cases): array
     {
         return array_map(
-            fn (DisciplinaryOffense|DisciplinaryAction|SuspensionLength $case): array => [
+            fn (DisciplinaryOffense|DisciplinaryAction|SuspensionLength|EvidenceSource|ProbableViolation|ProbablePenalty|ViolationType $case): array => [
                 'value' => $case->value,
                 'label' => $case->label(),
             ],
