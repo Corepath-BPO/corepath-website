@@ -37,8 +37,9 @@ class DisciplinaryRecordAttachmentController extends Controller
         abort_unless($record->employee_id === $employee->id, 404);
         abort_unless($attachment->disciplinary_record_id === $record->id, 404);
         $this->authorize('update', $record);
-        // The employee's reply is theirs and is kept as sent.
-        abort_if($attachment->is_reply, 403);
+        // The employee's reply is theirs and is kept as sent; a file they have
+        // acknowledged is evidence of what they received.
+        abort_if($attachment->is_reply || $attachment->isAcknowledged(), 403);
 
         $attachment->delete();
 

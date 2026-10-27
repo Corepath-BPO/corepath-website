@@ -51,6 +51,9 @@ class DisciplinaryRecordPayload
             'acknowledged_at' => $record->acknowledged_at?->toFormattedDateString(),
             'is_acknowledged' => $record->isAcknowledged(),
             'awaits_decision_acknowledgement' => $record->awaitsDecisionAcknowledgement(),
+            'unacknowledged_files' => $record->attachments
+                ->filter(fn (DisciplinaryRecordAttachment $attachment): bool => ! $attachment->is_reply && ! $attachment->isAcknowledged())
+                ->count(),
             // HR's documents and the employee's reply, kept apart so neither
             // side's papers read as the other's.
             'attachments' => self::files($record, isReply: false),
@@ -94,7 +97,7 @@ class DisciplinaryRecordPayload
     }
 
     /**
-     * @return list<array{id: int, name: string, original_name: string, size: int, preview_kind: string}>
+     * @return list<array{id: int, name: string, original_name: string, size: int, preview_kind: string, acknowledged_at: string|null}>
      */
     private static function files(DisciplinaryRecord $record, bool $isReply): array
     {
@@ -106,6 +109,7 @@ class DisciplinaryRecordPayload
                 'original_name' => $attachment->original_name,
                 'size' => $attachment->size,
                 'preview_kind' => $attachment->previewKind(),
+                'acknowledged_at' => $attachment->acknowledged_at?->toFormattedDateString(),
             ])
             ->values()
             ->all();

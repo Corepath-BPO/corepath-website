@@ -1386,3 +1386,99 @@ test('only HR opens the case dashboard', function () {
         ->get(route('admin.disciplinary-cases.index'))
         ->assertForbidden();
 });
+
+test('a file HR adds after the notice was acknowledged waits in the bell for the employee', function () {
+    $employee = Employee::factory()->create();
+    $record = DisciplinaryRecord::factory()->for($employee)->acknowledged()->create([
+        'action' => DisciplinaryAction::Termination,
+    ]);
+
+    $this->actingAs($employee->user)
+        ->get(route('disciplinary-records.index'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('disciplineNeedingAttention', 0)
+            ->where('unacknowledgedDiscipline', 0));
+
+    $this->actingAs(hrOfficer())
+        ->post(route('admin.staff.disciplinary-records.attachments.store', [$employee, $record]), [
+            'title' => 'Signed decision',
+            'file' => UploadedFile::fake()->create('decision.pdf', 100, 'application/pdf'),
+        ])
+        ->assertRedirect();
+
+    $this->actingAs($employee->user)
+        ->get(route('disciplinary-records.index'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('disciplineNeedingAttention', 1)
+            ->where('unacknowledgedDiscipline', 1)
+            ->where('unacknowledged', 1)
+            ->where('records.0.attachments.0.acknowledged_at', null));
+});
+
+test('the employee acknowledges a file once; nobody else can, and a reply file needs none', function () {
+    Storage::fake('local');
+    $hr = hrOfficer();
+    $employee = Employee::factory()->create();
+    $record = DisciplinaryRecord::factory()->for($employee)->acknowledged()->create();
+    $file = DisciplinaryRecordAttachment::factory()->for($record, 'record')->create();
+    $reply = DisciplinaryRecordAttachment::factory()->for($record, 'record')->create(['is_reply' => true]);
+
+    $this->actingAs($hr)
+        ->post(route('disciplinary-records.attachments.acknowledge', [$record, $file]))
+        ->assertForbidden();
+
+    $this->actingAs($employee->user)
+        ->post(route('disciplinary-records.attachments.acknowledge', [$record, $reply]))
+        ->assertForbidden();
+
+    $this->actingAs($employee->user)
+        ->post(route('disciplinary-records.attachments.acknowledge', [$record, $file]))
+        ->assertRedirect();
+
+    $first = $file->fresh()->acknowledged_at;
+    expect($first)->not->toBeNull();
+
+    $this->travel(1)->hours();
+    $this->actingAs($employee->user)->post(route('disciplinary-records.attachments.acknowledge', [$record, $file]));
+
+    expect($file->fresh()->acknowledged_at->timestamp)->toBe($first->timestamp);
+
+    // HR sees it was received, and can no longer take it off the record.
+    $this->actingAs($hr)
+        ->get(route('admin.staff.show', $employee))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('discipline.0.attachments.0.acknowledged_at', $first->toFormattedDateString()));
+
+    $this->actingAs($hr)
+        ->delete(route('admin.staff.disciplinary-records.attachments.destroy', [$employee, $record, $file]))
+        ->assertForbidden();
+
+    expect($file->fresh())->not->toBeNull();
+});
+
+test('a file cannot be acknowledged through another record\'s URL', function () {
+    $employee = Employee::factory()->create();
+    $record = DisciplinaryRecord::factory()->for($employee)->create();
+    $elsewhere = DisciplinaryRecordAttachment::factory()->create();
+
+    $this->actingAs($employee->user)
+        ->post(route('disciplinary-records.attachments.acknowledge', [$record, $elsewhere]))
+        ->assertNotFound();
+});
+
+test('acknowledging the notice or the decision covers the files already on it', function () {
+    $employee = Employee::factory()->create();
+    $record = DisciplinaryRecord::factory()->for($employee)->create(['replied_at' => now()]);
+    $notice = DisciplinaryRecordAttachment::factory()->for($record, 'record')->create();
+
+    $this->actingAs($employee->user)->post(route('disciplinary-records.acknowledge', $record));
+
+    expect($notice->fresh()->acknowledged_at)->not->toBeNull();
+
+    $decision = DisciplinaryRecordAttachment::factory()->for($record, 'record')->create();
+    $record->forceFill(['reviewed_at' => now(), 'review_outcome' => ReplyOutcome::Upheld])->save();
+
+    $this->actingAs($employee->user)->post(route('disciplinary-records.acknowledge-decision', $record));
+
+    expect($decision->fresh()->acknowledged_at)->not->toBeNull();
+});

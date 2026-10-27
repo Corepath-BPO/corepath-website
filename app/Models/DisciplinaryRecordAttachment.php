@@ -26,6 +26,7 @@ use Illuminate\Support\Facades\Storage;
     'original_name',
     'mime_type',
     'size',
+    'acknowledged_at',
 ])]
 class DisciplinaryRecordAttachment extends Model
 {
@@ -49,7 +50,29 @@ class DisciplinaryRecordAttachment extends Model
         return [
             'size' => 'integer',
             'is_reply' => 'boolean',
+            'acknowledged_at' => 'datetime',
         ];
+    }
+
+    /**
+     * Whether the employee has confirmed receiving it. Only HR's files are
+     * asked about; a reply file is the employee's own.
+     */
+    public function isAcknowledged(): bool
+    {
+        return $this->acknowledged_at !== null;
+    }
+
+    /**
+     * Records the employee's receipt. The first one is the one that counts.
+     */
+    public function acknowledge(): void
+    {
+        if ($this->is_reply || $this->isAcknowledged()) {
+            return;
+        }
+
+        $this->forceFill(['acknowledged_at' => now()])->save();
     }
 
     /**

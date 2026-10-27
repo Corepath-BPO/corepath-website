@@ -2,6 +2,7 @@
 import { router, useForm, usePage } from '@inertiajs/vue3';
 import {
     Check,
+    ChevronDown,
     ClipboardCheck,
     Download,
     Eye,
@@ -23,6 +24,11 @@ import DisciplinaryNoticeDetails from '@/components/staff/DisciplinaryNoticeDeta
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
+import {
+    Collapsible,
+    CollapsibleContent,
+    CollapsibleTrigger,
+} from '@/components/ui/collapsible';
 import {
     Dialog,
     DialogFooter,
@@ -103,6 +109,8 @@ export type DisciplinaryRecordRow = {
         original_name: string;
         size: number;
         preview_kind: string;
+        /** When the employee confirmed receiving it; null until they do. */
+        acknowledged_at: string | null;
     }[];
     /** The values behind the labels, for the edit form. Editable rows only. */
     form?: {
@@ -169,6 +177,32 @@ const props = withDefaults(
 );
 
 const { confirm } = useConfirm();
+
+/**
+ * Which records are expanded. The latest (records arrive newest first) opens
+ * by itself, so the case most likely in hand is read without a click and the
+ * older history stays a list of headings. A record filed while the page is
+ * open becomes the latest and opens too.
+ */
+const expandedIds = ref(new Set<number>());
+
+watch(
+    () => props.records[0]?.id,
+    (latestId) => {
+        if (latestId !== undefined) {
+            expandedIds.value.add(latestId);
+        }
+    },
+    { immediate: true },
+);
+
+function setExpanded(recordId: number, open: boolean): void {
+    if (open) {
+        expandedIds.value.add(recordId);
+    } else {
+        expandedIds.value.delete(recordId);
+    }
+}
 
 const dialogOpen = ref(false);
 const editingId = ref<number | null>(null);
@@ -582,370 +616,440 @@ function openFile(
 
         <ul v-else class="mt-4 divide-y divide-sidebar-border/60">
             <li v-for="record in records" :key="record.id" class="py-4">
-                <div class="flex flex-wrap items-start justify-between gap-3">
-                    <div class="min-w-0">
-                        <div class="flex flex-wrap items-center gap-2">
-                            <Badge
-                                :class="
-                                    record.tone === 'severe'
-                                        ? 'bg-destructive/10 text-destructive'
-                                        : record.tone === 'notice'
-                                          ? 'bg-sky-500/10 text-sky-600'
-                                          : 'bg-amber-500/10 text-amber-600'
-                                "
-                            >
-                                {{ record.action }}
-                            </Badge>
-                            <span class="text-sm font-medium">
-                                {{ record.offense }}
-                            </span>
+                <Collapsible
+                    :open="expandedIds.has(record.id)"
+                    @update:open="setExpanded(record.id, $event)"
+                >
+                    <div
+                        class="flex flex-wrap items-start justify-between gap-3"
+                    >
+                        <div class="flex min-w-0 items-start gap-1">
+                            <CollapsibleTrigger as-child>
+                                <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="icon"
+                                    class="-ml-2 shrink-0"
+                                    :aria-label="
+                                        expandedIds.has(record.id)
+                                            ? 'Collapse record'
+                                            : 'Expand record'
+                                    "
+                                >
+                                    <ChevronDown
+                                        class="h-4 w-4 transition-transform"
+                                        :class="
+                                            expandedIds.has(record.id)
+                                                ? ''
+                                                : '-rotate-90'
+                                        "
+                                    />
+                                </Button>
+                            </CollapsibleTrigger>
+                            <div class="min-w-0">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <Badge
+                                        :class="
+                                            record.tone === 'severe'
+                                                ? 'bg-destructive/10 text-destructive'
+                                                : record.tone === 'notice'
+                                                  ? 'bg-sky-500/10 text-sky-600'
+                                                  : 'bg-amber-500/10 text-amber-600'
+                                        "
+                                    >
+                                        {{ record.action }}
+                                    </Badge>
+                                    <span class="text-sm font-medium">
+                                        {{ record.offense }}
+                                    </span>
+                                </div>
+                                <p class="mt-1 text-xs text-muted-foreground">
+                                    Incident {{ record.incident_date }}
+                                    <template v-if="record.effective_on">
+                                        · effective {{ record.effective_on }}
+                                    </template>
+                                    <template v-if="record.issued_by">
+                                        · filed by {{ record.issued_by }}
+                                    </template>
+                                </p>
+                            </div>
                         </div>
-                        <p class="mt-1 text-xs text-muted-foreground">
-                            Incident {{ record.incident_date }}
-                            <template v-if="record.effective_on">
-                                · effective {{ record.effective_on }}
-                            </template>
-                            <template v-if="record.issued_by">
-                                · filed by {{ record.issued_by }}
-                            </template>
-                        </p>
-                    </div>
-                    <div class="flex items-center gap-1">
-                        <!--
+                        <div class="flex items-center gap-1">
+                            <!--
                             Whether the employee has seen it. The reason the
                             column exists: an unacknowledged sanction is one
                             nobody can prove was received.
                         -->
-                        <Badge
-                            v-if="record.is_acknowledged"
-                            variant="secondary"
-                            class="bg-emerald-500/10 text-emerald-600"
-                        >
-                            Acknowledged {{ record.acknowledged_at }}
-                        </Badge>
-                        <Badge v-else variant="outline">
-                            Not yet acknowledged
-                        </Badge>
-                        <Badge
-                            v-if="record.expects_reply && !record.reply"
-                            variant="outline"
-                            class="border-amber-500/40 text-amber-600"
-                        >
-                            Awaiting reply
-                        </Badge>
-                        <!-- The record printed as the signed Notice to Explain. -->
-                        <Button
-                            as-child
-                            variant="ghost"
-                            size="icon"
-                            title="Notice PDF"
-                        >
-                            <a
-                                :href="
-                                    disciplinaryRecordRoutes.notice.url(
-                                        record.id,
-                                    )
-                                "
-                                target="_blank"
-                                rel="noopener"
-                                aria-label="Open the notice as a PDF"
+                            <Badge
+                                v-if="record.is_acknowledged"
+                                variant="secondary"
+                                class="bg-emerald-500/10 text-emerald-600"
                             >
-                                <Printer class="h-4 w-4" />
-                            </a>
-                        </Button>
-                        <Button
-                            v-if="record.can_edit"
-                            type="button"
-                            variant="ghost"
-                            size="icon"
-                            title="Edit"
-                            aria-label="Edit record"
-                            @click="openEdit(record)"
-                        >
-                            <Pencil class="h-4 w-4" />
-                        </Button>
-                        <Button
-                            v-if="record.can_edit"
-                            type="button"
-                            variant="ghost"
-                            size="icon"
-                            title="Delete"
-                            aria-label="Delete record"
-                            @click="remove(record)"
-                        >
-                            <Trash2 class="h-4 w-4 text-destructive" />
-                        </Button>
+                                Acknowledged {{ record.acknowledged_at }}
+                            </Badge>
+                            <Badge v-else variant="outline">
+                                Not yet acknowledged
+                            </Badge>
+                            <Badge
+                                v-if="record.expects_reply && !record.reply"
+                                variant="outline"
+                                class="border-amber-500/40 text-amber-600"
+                            >
+                                Awaiting reply
+                            </Badge>
+                            <!-- The record printed as the signed Notice to Explain. -->
+                            <Button
+                                as-child
+                                variant="ghost"
+                                size="icon"
+                                title="Notice PDF"
+                            >
+                                <a
+                                    :href="
+                                        disciplinaryRecordRoutes.notice.url(
+                                            record.id,
+                                        )
+                                    "
+                                    target="_blank"
+                                    rel="noopener"
+                                    aria-label="Open the notice as a PDF"
+                                >
+                                    <Printer class="h-4 w-4" />
+                                </a>
+                            </Button>
+                            <Button
+                                v-if="record.can_edit"
+                                type="button"
+                                variant="ghost"
+                                size="icon"
+                                title="Edit"
+                                aria-label="Edit record"
+                                @click="openEdit(record)"
+                            >
+                                <Pencil class="h-4 w-4" />
+                            </Button>
+                            <Button
+                                v-if="record.can_edit"
+                                type="button"
+                                variant="ghost"
+                                size="icon"
+                                title="Delete"
+                                aria-label="Delete record"
+                                @click="remove(record)"
+                            >
+                                <Trash2 class="h-4 w-4 text-destructive" />
+                            </Button>
+                        </div>
                     </div>
-                </div>
 
-                <DisciplinaryNoticeDetails :record="record" class="mt-2" />
-                <p
-                    v-if="record.description"
-                    class="mt-2 text-sm whitespace-pre-line"
-                >
-                    {{ record.description }}
-                </p>
-                <p
-                    v-if="record.corrective_action"
-                    class="mt-2 rounded-md bg-muted/60 p-2 text-sm whitespace-pre-line"
-                >
-                    <span class="font-medium">Expected: </span>
-                    {{ record.corrective_action }}
-                </p>
+                    <CollapsibleContent>
+                        <DisciplinaryNoticeDetails
+                            :record="record"
+                            class="mt-2"
+                        />
+                        <p
+                            v-if="record.description"
+                            class="mt-2 text-sm whitespace-pre-line"
+                        >
+                            {{ record.description }}
+                        </p>
+                        <p
+                            v-if="record.corrective_action"
+                            class="mt-2 rounded-md bg-muted/60 p-2 text-sm whitespace-pre-line"
+                        >
+                            <span class="font-medium">Expected: </span>
+                            {{ record.corrective_action }}
+                        </p>
 
-                <!--
+                        <!--
                     THE EMPLOYEE'S REPLY. Read-only for everyone: once sent it
                     is evidence, so there is no remove button here.
                 -->
-                <div
-                    v-if="record.reply"
-                    class="mt-3 space-y-2 rounded-md border border-emerald-500/30 bg-emerald-500/5 p-3"
-                >
-                    <p class="text-xs font-semibold text-emerald-700">
-                        Employee's reply · sent {{ record.reply.sent_at }}
-                    </p>
-                    <a
-                        v-for="file in record.reply.files"
-                        :key="file.id"
-                        :href="
-                            disciplinaryAttachments.show.url([
-                                record.id,
-                                file.id,
-                            ])
-                        "
-                        @click="openFile($event, record.id, file)"
-                        class="flex items-center gap-3 rounded-md border bg-background p-2 transition hover:bg-muted/60"
-                    >
-                        <FileText
-                            class="h-4 w-4 shrink-0 text-muted-foreground"
-                        />
-                        <span class="min-w-0 flex-1 truncate text-sm">
-                            {{ file.name }}
-                        </span>
-                        <span class="text-xs text-muted-foreground">
-                            {{ formatSize(file.size) }}
-                        </span>
-                        <Eye
-                            v-if="file.preview_kind !== 'none'"
-                            class="h-4 w-4 shrink-0 text-muted-foreground"
-                        />
-                        <Download
-                            v-else
-                            class="h-4 w-4 shrink-0 text-muted-foreground"
-                        />
-                    </a>
-
-                    <!-- HR'S CONCLUSION -->
-                    <div
-                        v-if="record.review"
-                        class="rounded-md border bg-background p-2 text-sm"
-                    >
-                        <p>
-                            <span class="font-medium">
-                                {{ record.review.outcome_label }}
-                            </span>
-                            <span class="text-xs text-muted-foreground">
-                                · reviewed {{ record.review.reviewed_at }}
-                                <template v-if="record.review.reviewed_by">
-                                    by {{ record.review.reviewed_by }}
-                                </template>
-                            </span>
-                        </p>
-                        <p
-                            v-if="record.review.note"
-                            class="mt-1 whitespace-pre-line text-muted-foreground"
+                        <div
+                            v-if="record.reply"
+                            class="mt-3 space-y-2 rounded-md border border-emerald-500/30 bg-emerald-500/5 p-3"
                         >
-                            {{ record.review.note }}
-                        </p>
-                        <!-- Whether the employee has received the decision. -->
-                        <Badge
-                            v-if="record.review.acknowledged_at"
-                            variant="secondary"
-                            class="mt-2 bg-emerald-500/10 text-emerald-600"
-                        >
-                            Decision acknowledged
-                            {{ record.review.acknowledged_at }}
-                        </Badge>
-                        <Badge v-else variant="outline" class="mt-2">
-                            Decision not yet acknowledged
-                        </Badge>
-                    </div>
-
-                    <form
-                        v-else-if="reviewingFor === record.id"
-                        class="grid gap-2 rounded-md border bg-background p-3"
-                        @submit.prevent="saveReview(record.id)"
-                    >
-                        <div class="grid gap-1.5">
-                            <Label :for="`outcome-${record.id}`">Outcome</Label>
-                            <Select v-model="reviewForm.outcome">
-                                <SelectTrigger :id="`outcome-${record.id}`">
-                                    <SelectValue
-                                        placeholder="Choose an outcome"
-                                    />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    <SelectItem
-                                        v-for="option in options.outcomes"
-                                        :key="option.value"
-                                        :value="option.value"
-                                    >
-                                        {{ option.label }}
-                                    </SelectItem>
-                                </SelectContent>
-                            </Select>
-                            <InputError :message="reviewForm.errors.outcome" />
-                        </div>
-                        <div class="grid gap-1.5">
-                            <Label :for="`review-note-${record.id}`">
-                                Note to the employee (optional)
-                            </Label>
-                            <textarea
-                                :id="`review-note-${record.id}`"
-                                v-model="reviewForm.note"
-                                rows="2"
-                                class="w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-xs outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                            />
-                            <InputError :message="reviewForm.errors.note" />
-                        </div>
-                        <div class="flex gap-2">
-                            <Button
-                                type="submit"
-                                size="sm"
-                                :disabled="
-                                    reviewForm.processing || !reviewForm.outcome
+                            <p class="text-xs font-semibold text-emerald-700">
+                                Employee's reply · sent
+                                {{ record.reply.sent_at }}
+                            </p>
+                            <a
+                                v-for="file in record.reply.files"
+                                :key="file.id"
+                                :href="
+                                    disciplinaryAttachments.show.url([
+                                        record.id,
+                                        file.id,
+                                    ])
                                 "
+                                @click="openFile($event, record.id, file)"
+                                class="flex items-center gap-3 rounded-md border bg-background p-2 transition hover:bg-muted/60"
                             >
-                                Save review
-                            </Button>
+                                <FileText
+                                    class="h-4 w-4 shrink-0 text-muted-foreground"
+                                />
+                                <span class="min-w-0 flex-1 truncate text-sm">
+                                    {{ file.name }}
+                                </span>
+                                <span class="text-xs text-muted-foreground">
+                                    {{ formatSize(file.size) }}
+                                </span>
+                                <Eye
+                                    v-if="file.preview_kind !== 'none'"
+                                    class="h-4 w-4 shrink-0 text-muted-foreground"
+                                />
+                                <Download
+                                    v-else
+                                    class="h-4 w-4 shrink-0 text-muted-foreground"
+                                />
+                            </a>
+
+                            <!-- HR'S CONCLUSION -->
+                            <div
+                                v-if="record.review"
+                                class="rounded-md border bg-background p-2 text-sm"
+                            >
+                                <p>
+                                    <span class="font-medium">
+                                        {{ record.review.outcome_label }}
+                                    </span>
+                                    <span class="text-xs text-muted-foreground">
+                                        · reviewed
+                                        {{ record.review.reviewed_at }}
+                                        <template
+                                            v-if="record.review.reviewed_by"
+                                        >
+                                            by {{ record.review.reviewed_by }}
+                                        </template>
+                                    </span>
+                                </p>
+                                <p
+                                    v-if="record.review.note"
+                                    class="mt-1 whitespace-pre-line text-muted-foreground"
+                                >
+                                    {{ record.review.note }}
+                                </p>
+                                <!-- Whether the employee has received the decision. -->
+                                <Badge
+                                    v-if="record.review.acknowledged_at"
+                                    variant="secondary"
+                                    class="mt-2 bg-emerald-500/10 text-emerald-600"
+                                >
+                                    Decision acknowledged
+                                    {{ record.review.acknowledged_at }}
+                                </Badge>
+                                <Badge v-else variant="outline" class="mt-2">
+                                    Decision not yet acknowledged
+                                </Badge>
+                            </div>
+
+                            <form
+                                v-else-if="reviewingFor === record.id"
+                                class="grid gap-2 rounded-md border bg-background p-3"
+                                @submit.prevent="saveReview(record.id)"
+                            >
+                                <div class="grid gap-1.5">
+                                    <Label :for="`outcome-${record.id}`"
+                                        >Outcome</Label
+                                    >
+                                    <Select v-model="reviewForm.outcome">
+                                        <SelectTrigger
+                                            :id="`outcome-${record.id}`"
+                                        >
+                                            <SelectValue
+                                                placeholder="Choose an outcome"
+                                            />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                            <SelectItem
+                                                v-for="option in options.outcomes"
+                                                :key="option.value"
+                                                :value="option.value"
+                                            >
+                                                {{ option.label }}
+                                            </SelectItem>
+                                        </SelectContent>
+                                    </Select>
+                                    <InputError
+                                        :message="reviewForm.errors.outcome"
+                                    />
+                                </div>
+                                <div class="grid gap-1.5">
+                                    <Label :for="`review-note-${record.id}`">
+                                        Note to the employee (optional)
+                                    </Label>
+                                    <textarea
+                                        :id="`review-note-${record.id}`"
+                                        v-model="reviewForm.note"
+                                        rows="2"
+                                        class="w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-xs outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                    />
+                                    <InputError
+                                        :message="reviewForm.errors.note"
+                                    />
+                                </div>
+                                <div class="flex gap-2">
+                                    <Button
+                                        type="submit"
+                                        size="sm"
+                                        :disabled="
+                                            reviewForm.processing ||
+                                            !reviewForm.outcome
+                                        "
+                                    >
+                                        Save review
+                                    </Button>
+                                    <Button
+                                        type="button"
+                                        size="sm"
+                                        variant="ghost"
+                                        @click="reviewingFor = null"
+                                    >
+                                        Cancel
+                                    </Button>
+                                </div>
+                            </form>
+
                             <Button
+                                v-else-if="record.can_review"
+                                type="button"
+                                size="sm"
+                                variant="outline"
+                                @click="startReview(record.id)"
+                            >
+                                <ClipboardCheck class="h-4 w-4" />
+                                Review reply
+                            </Button>
+                            <p v-else class="text-xs text-muted-foreground">
+                                Awaiting HR's review.
+                            </p>
+                        </div>
+
+                        <!-- FILES -->
+                        <div class="mt-3 space-y-2">
+                            <a
+                                v-for="attachment in record.attachments"
+                                :key="attachment.id"
+                                :href="
+                                    disciplinaryAttachments.show.url([
+                                        record.id,
+                                        attachment.id,
+                                    ])
+                                "
+                                @click="openFile($event, record.id, attachment)"
+                                class="flex items-center gap-3 rounded-md border p-2 transition hover:bg-muted/60"
+                            >
+                                <FileText
+                                    class="h-4 w-4 shrink-0 text-muted-foreground"
+                                />
+                                <div class="min-w-0 flex-1">
+                                    <p class="truncate text-sm">
+                                        {{ attachment.name }}
+                                    </p>
+                                    <p class="text-xs text-muted-foreground">
+                                        {{ attachment.original_name }} ·
+                                        {{ formatSize(attachment.size) }}
+                                    </p>
+                                </div>
+                                <Eye
+                                    v-if="attachment.preview_kind !== 'none'"
+                                    class="h-4 w-4 shrink-0 text-muted-foreground"
+                                />
+                                <Download
+                                    v-else
+                                    class="h-4 w-4 shrink-0 text-muted-foreground"
+                                />
+                                <Badge
+                                    v-if="attachment.acknowledged_at"
+                                    variant="secondary"
+                                    class="shrink-0 bg-emerald-500/10 text-emerald-600"
+                                >
+                                    Acknowledged
+                                    {{ attachment.acknowledged_at }}
+                                </Badge>
+                                <Badge
+                                    v-else
+                                    variant="outline"
+                                    class="shrink-0"
+                                >
+                                    Not yet acknowledged
+                                </Badge>
+                                <!-- An acknowledged file is evidence and stays. -->
+                                <Button
+                                    v-if="
+                                        record.can_edit &&
+                                        !attachment.acknowledged_at
+                                    "
+                                    type="button"
+                                    variant="ghost"
+                                    size="icon"
+                                    title="Remove file"
+                                    aria-label="Remove file"
+                                    @click.prevent.stop="
+                                        removeAttachment(
+                                            record.id,
+                                            attachment.id,
+                                            attachment.name,
+                                        )
+                                    "
+                                >
+                                    <Trash2 class="h-4 w-4 text-destructive" />
+                                </Button>
+                            </a>
+
+                            <div
+                                v-if="uploadingFor === record.id"
+                                class="flex flex-wrap items-end gap-2 rounded-md border border-dashed p-3"
+                            >
+                                <div class="grid gap-1.5">
+                                    <Label class="text-xs"
+                                        >Label (optional)</Label
+                                    >
+                                    <Input
+                                        v-model="attachmentTitle"
+                                        class="w-56"
+                                        placeholder="Signed Notice to Explain"
+                                    />
+                                </div>
+                                <div class="grid gap-1.5">
+                                    <Label class="text-xs">File</Label>
+                                    <Input
+                                        type="file"
+                                        accept=".pdf,.jpg,.jpeg,.png,.doc,.docx"
+                                        class="w-72"
+                                        @change="onFilePicked"
+                                    />
+                                </div>
+                                <Button
+                                    type="button"
+                                    size="sm"
+                                    :disabled="!attachmentFile"
+                                    @click="uploadAttachment(record.id)"
+                                >
+                                    Upload
+                                </Button>
+                                <Button
+                                    type="button"
+                                    size="sm"
+                                    variant="ghost"
+                                    @click="uploadingFor = null"
+                                >
+                                    Cancel
+                                </Button>
+                            </div>
+                            <Button
+                                v-else-if="record.can_edit"
                                 type="button"
                                 size="sm"
                                 variant="ghost"
-                                @click="reviewingFor = null"
+                                @click="uploadingFor = record.id"
                             >
-                                Cancel
+                                <Paperclip class="h-4 w-4" />
+                                Attach a scanned copy
                             </Button>
                         </div>
-                    </form>
-
-                    <Button
-                        v-else-if="record.can_review"
-                        type="button"
-                        size="sm"
-                        variant="outline"
-                        @click="startReview(record.id)"
-                    >
-                        <ClipboardCheck class="h-4 w-4" />
-                        Review reply
-                    </Button>
-                    <p v-else class="text-xs text-muted-foreground">
-                        Awaiting HR's review.
-                    </p>
-                </div>
-
-                <!-- FILES -->
-                <div class="mt-3 space-y-2">
-                    <a
-                        v-for="attachment in record.attachments"
-                        :key="attachment.id"
-                        :href="
-                            disciplinaryAttachments.show.url([
-                                record.id,
-                                attachment.id,
-                            ])
-                        "
-                        @click="openFile($event, record.id, attachment)"
-                        class="flex items-center gap-3 rounded-md border p-2 transition hover:bg-muted/60"
-                    >
-                        <FileText
-                            class="h-4 w-4 shrink-0 text-muted-foreground"
-                        />
-                        <div class="min-w-0 flex-1">
-                            <p class="truncate text-sm">
-                                {{ attachment.name }}
-                            </p>
-                            <p class="text-xs text-muted-foreground">
-                                {{ attachment.original_name }} ·
-                                {{ formatSize(attachment.size) }}
-                            </p>
-                        </div>
-                        <Eye
-                            v-if="attachment.preview_kind !== 'none'"
-                            class="h-4 w-4 shrink-0 text-muted-foreground"
-                        />
-                        <Download
-                            v-else
-                            class="h-4 w-4 shrink-0 text-muted-foreground"
-                        />
-                        <Button
-                            v-if="record.can_edit"
-                            type="button"
-                            variant="ghost"
-                            size="icon"
-                            title="Remove file"
-                            aria-label="Remove file"
-                            @click.prevent.stop="
-                                removeAttachment(
-                                    record.id,
-                                    attachment.id,
-                                    attachment.name,
-                                )
-                            "
-                        >
-                            <Trash2 class="h-4 w-4 text-destructive" />
-                        </Button>
-                    </a>
-
-                    <div
-                        v-if="uploadingFor === record.id"
-                        class="flex flex-wrap items-end gap-2 rounded-md border border-dashed p-3"
-                    >
-                        <div class="grid gap-1.5">
-                            <Label class="text-xs">Label (optional)</Label>
-                            <Input
-                                v-model="attachmentTitle"
-                                class="w-56"
-                                placeholder="Signed Notice to Explain"
-                            />
-                        </div>
-                        <div class="grid gap-1.5">
-                            <Label class="text-xs">File</Label>
-                            <Input
-                                type="file"
-                                accept=".pdf,.jpg,.jpeg,.png,.doc,.docx"
-                                class="w-72"
-                                @change="onFilePicked"
-                            />
-                        </div>
-                        <Button
-                            type="button"
-                            size="sm"
-                            :disabled="!attachmentFile"
-                            @click="uploadAttachment(record.id)"
-                        >
-                            Upload
-                        </Button>
-                        <Button
-                            type="button"
-                            size="sm"
-                            variant="ghost"
-                            @click="uploadingFor = null"
-                        >
-                            Cancel
-                        </Button>
-                    </div>
-                    <Button
-                        v-else-if="record.can_edit"
-                        type="button"
-                        size="sm"
-                        variant="ghost"
-                        @click="uploadingFor = record.id"
-                    >
-                        <Paperclip class="h-4 w-4" />
-                        Attach a scanned copy
-                    </Button>
-                </div>
+                    </CollapsibleContent>
+                </Collapsible>
             </li>
         </ul>
 

@@ -350,6 +350,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('my/disciplinary-records', [DisciplinaryRecordController::class, 'index'])->name('disciplinary-records.index');
         Route::post('my/disciplinary-records/{record}/acknowledge', [DisciplinaryRecordController::class, 'acknowledge'])->name('disciplinary-records.acknowledge');
         Route::post('my/disciplinary-records/{record}/acknowledge-decision', [DisciplinaryRecordController::class, 'acknowledgeDecision'])->name('disciplinary-records.acknowledge-decision');
+        Route::post('my/disciplinary-records/{record}/attachments/{attachment}/acknowledge', [DisciplinaryRecordController::class, 'acknowledgeFile'])->name('disciplinary-records.attachments.acknowledge');
         Route::post('my/disciplinary-records/{record}/reply', [DisciplinaryRecordController::class, 'reply'])->name('disciplinary-records.reply');
         // The one door for these files, used by every screen that shows the
         // records, so there is a single idea of who may read them.

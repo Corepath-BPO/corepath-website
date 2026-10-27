@@ -41,6 +41,8 @@ type Attachment = {
     original_name: string;
     size: number;
     preview_kind: string;
+    /** When the employee confirmed receiving it; HR's files only. */
+    acknowledged_at?: string | null;
 };
 
 type Record = {
@@ -66,6 +68,8 @@ type Record = {
     is_acknowledged: boolean;
     /** HR has decided and the employee has not yet confirmed receiving it. */
     awaits_decision_acknowledgement: boolean;
+    /** HR's files the employee has not yet confirmed receiving. */
+    unacknowledged_files: number;
     attachments: Attachment[];
     /** Whether this record asks for a written explanation. */
     expects_reply: boolean;
@@ -150,6 +154,18 @@ function acknowledge(record: Record): void {
 function acknowledgeDecision(record: Record): void {
     router.post(
         disciplinaryRecords.acknowledgeDecision.url(record.id),
+        {},
+        { preserveScroll: true, preserveState: true },
+    );
+}
+
+/**
+ * Confirming they have received a file HR added after the notice was
+ * acknowledged: a signed decision, a scanned copy.
+ */
+function acknowledgeFile(record: Record, attachment: Attachment): void {
+    router.post(
+        disciplinaryAttachments.acknowledge.url([record.id, attachment.id]),
         {},
         { preserveScroll: true, preserveState: true },
     );
@@ -355,6 +371,18 @@ function openFile(
                         >
                             Acknowledge the decision
                         </Badge>
+                        <Badge
+                            v-else-if="record.unacknowledged_files > 0"
+                            class="bg-primary/10 text-primary"
+                        >
+                            New
+                            {{
+                                record.unacknowledged_files === 1
+                                    ? 'document'
+                                    : 'documents'
+                            }}
+                            to acknowledge
+                        </Badge>
                     </div>
                     <p
                         v-if="record.description"
@@ -462,6 +490,26 @@ function openFile(
                             v-else
                             class="h-4 w-4 shrink-0 text-muted-foreground"
                         />
+                        <!--
+                            A file added after the notice was acknowledged asks
+                            for its own receipt. Before then, the footer's
+                            button covers every file listed here.
+                        -->
+                        <Button
+                            v-if="
+                                reading.is_acknowledged &&
+                                !attachment.acknowledged_at
+                            "
+                            type="button"
+                            size="sm"
+                            class="shrink-0"
+                            @click.prevent.stop="
+                                acknowledgeFile(reading, attachment)
+                            "
+                        >
+                            <Check class="h-4 w-4" />
+                            Acknowledge
+                        </Button>
                     </a>
                 </section>
 
