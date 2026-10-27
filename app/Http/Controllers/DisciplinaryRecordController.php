@@ -48,10 +48,13 @@ class DisciplinaryRecordController extends Controller
 
         return Inertia::render('disciplinary-records/Index', [
             'records' => $records,
-            // Notices they have not yet confirmed seeing -- the record itself,
-            // or HR's decision on it. Drives the prompt on the page.
+            // Records with something they have not yet confirmed seeing -- the
+            // record itself, HR's decision on it, or a file HR added. Drives
+            // the prompt on the page.
             'unacknowledged' => collect($records)
-                ->filter(fn (array $record): bool => ! $record['is_acknowledged'] || $record['awaits_decision_acknowledgement'])
+                ->filter(fn (array $record): bool => ! $record['is_acknowledged']
+                    || $record['awaits_decision_acknowledgement']
+                    || $record['unacknowledged_files'] > 0)
                 ->count(),
         ]);
     }
@@ -85,6 +88,22 @@ class DisciplinaryRecordController extends Controller
         $record->acknowledgeDecision();
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Decision acknowledged.')]);
+
+        return back();
+    }
+
+    /**
+     * The employee confirming they have received a file HR put on the record
+     * after they acknowledged it -- a signed decision, a scanned copy.
+     */
+    public function acknowledgeFile(Request $request, DisciplinaryRecord $record, DisciplinaryRecordAttachment $attachment): RedirectResponse
+    {
+        abort_unless($attachment->disciplinary_record_id === $record->id, 404);
+        $this->authorize('acknowledgeFile', [$record, $attachment]);
+
+        $attachment->acknowledge();
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Document acknowledged.')]);
 
         return back();
     }

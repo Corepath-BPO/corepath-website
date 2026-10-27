@@ -4,6 +4,7 @@ namespace App\Policies;
 
 use App\Enums\Module;
 use App\Models\DisciplinaryRecord;
+use App\Models\DisciplinaryRecordAttachment;
 use App\Models\Employee;
 use App\Models\User;
 
@@ -93,6 +94,15 @@ class DisciplinaryRecordPolicy
     public function acknowledge(User $user, DisciplinaryRecord $record): bool
     {
         return $record->employee->user_id === $user->id;
+    }
+
+    /**
+     * The employee confirming they received a file HR put on their record.
+     * Their own reply files are theirs and ask for no receipt.
+     */
+    public function acknowledgeFile(User $user, DisciplinaryRecord $record, DisciplinaryRecordAttachment $attachment): bool
+    {
+        return $record->employee->user_id === $user->id && ! $attachment->is_reply;
     }
 
     /**

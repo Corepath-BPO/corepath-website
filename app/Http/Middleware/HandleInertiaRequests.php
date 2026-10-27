@@ -257,8 +257,8 @@ class HandleInertiaRequests extends Middleware
     }
 
     /**
-     * Disciplinary records still waiting on the current user: not yet
-     * acknowledged, or still owed their written explanation.
+     * Disciplinary records still waiting on the current user: something not
+     * yet acknowledged, or still owed their written explanation.
      *
      * Drives the bell item. The bell is read over someone's shoulder in an
      * open office, so it says only "an HR record" -- never "discipline",
@@ -305,9 +305,9 @@ class HandleInertiaRequests extends Middleware
     }
 
     /**
-     * Disciplinary notices the current user has not yet confirmed reading:
-     * the record, or HR's decision on it. For the banner on every page, which
-     * asks for the acknowledgement only.
+     * Disciplinary records with something the current user has not yet
+     * confirmed reading: the record, HR's decision on it, or a file HR added.
+     * For the banner on every page, which asks for the acknowledgement only.
      */
     private function unacknowledgedDiscipline(Request $request): int
     {

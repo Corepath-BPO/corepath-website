@@ -139,8 +139,8 @@ class DisciplinaryRecord extends Model
     }
 
     /**
-     * A notice the employee has not yet confirmed receiving: the Notice to
-     * Explain, or HR's decision once it is issued.
+     * Something the employee has not yet confirmed receiving: the Notice to
+     * Explain, HR's decision once it is issued, or a file HR has put on it.
      *
      * @param  Builder<DisciplinaryRecord>  $query
      */
@@ -150,7 +150,10 @@ class DisciplinaryRecord extends Model
             ->whereNull('acknowledged_at')
             ->orWhere(fn (Builder $decision) => $decision
                 ->whereNotNull('reviewed_at')
-                ->whereNull('decision_acknowledged_at')));
+                ->whereNull('decision_acknowledged_at'))
+            ->orWhereHas('attachments', fn (Builder $files) => $files
+                ->where('is_reply', false)
+                ->whereNull('acknowledged_at')));
     }
 
     /**
@@ -205,6 +208,27 @@ class DisciplinaryRecord extends Model
         }
 
         $this->forceFill(['acknowledged_at' => now()])->save();
+        $this->acknowledgeFiles();
+    }
+
+    /**
+     * HR's files on the record that the employee has not yet confirmed
+     * receiving.
+     *
+     * @return HasMany<DisciplinaryRecordAttachment, $this>
+     */
+    public function unacknowledgedFiles(): HasMany
+    {
+        return $this->attachments()->where('is_reply', false)->whereNull('acknowledged_at');
+    }
+
+    /**
+     * Acknowledging the notice or the decision covers the files on the record
+     * at that moment: they were in the dialog the employee acknowledged.
+     */
+    private function acknowledgeFiles(): void
+    {
+        $this->unacknowledgedFiles()->update(['acknowledged_at' => now()]);
     }
 
     /**
@@ -235,6 +259,7 @@ class DisciplinaryRecord extends Model
         }
 
         $this->forceFill(['decision_acknowledged_at' => now()])->save();
+        $this->acknowledgeFiles();
     }
 
     /**
