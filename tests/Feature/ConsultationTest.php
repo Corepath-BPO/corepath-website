@@ -4,6 +4,7 @@ use App\Enums\ConsultationEvent;
 use App\Enums\ConsultationIndustry;
 use App\Enums\ConsultationRequestType;
 use App\Enums\ConsultationStatus;
+use App\Enums\EngagementType;
 use App\Enums\HiringTimeline;
 use App\Enums\PreferredContactMethod;
 use App\Mail\ConsultationReceivedMail;
@@ -274,4 +275,22 @@ test('admins can delete contact requests', function () {
         ->assertRedirect(route('admin.consultations.index'));
 
     expect($consultation->fresh())->toBeNull();
+});
+
+test('the preferred staffing arrangement is kept with the request', function (string $arrangement, EngagementType $expected) {
+    Mail::fake();
+
+    $this->post(route('contact.store'), consultationPayload(['engagement_type' => $arrangement]))
+        ->assertSessionHasNoErrors();
+
+    expect(Consultation::sole()->engagement_type)->toBe($expected);
+})->with([
+    'full-time' => ['full_time', EngagementType::FullTime],
+    'part-time' => ['part_time', EngagementType::PartTime],
+    'not sure yet' => ['not_sure', EngagementType::NotSure],
+]);
+
+test('an arrangement that is not offered is refused', function () {
+    $this->post(route('contact.store'), consultationPayload(['engagement_type' => 'weekends_only']))
+        ->assertSessionHasErrors('engagement_type');
 });

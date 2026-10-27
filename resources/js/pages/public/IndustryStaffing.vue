@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
 import {
+    Clock,
     ArrowRight,
     Calculator,
     Check,
@@ -32,6 +33,8 @@ type Industry = {
         highlight: string | null;
         primary_cta: string;
         secondary_cta: string;
+        /** That the role is offered full-time or part-time. */
+        availability: string;
     };
     pain: { heading: string; text: string | null; points: string[] };
     solution: { heading: string; paragraphs: string[] };
@@ -197,6 +200,12 @@ const heroPhoto = '/services.jpg';
                         class="mt-5 max-w-2xl text-base leading-7 text-white/75 md:text-lg md:leading-8"
                     >
                         {{ industry.hero.text }}
+                    </p>
+                    <p
+                        class="mt-4 flex max-w-2xl items-start gap-2.5 rounded-lg border border-white/15 bg-white/5 px-4 py-3 text-sm leading-6 text-white/90"
+                    >
+                        <Clock class="mt-0.5 h-4 w-4 shrink-0 text-[#7bc043]" />
+                        {{ industry.hero.availability }}
                     </p>
 
                     <div

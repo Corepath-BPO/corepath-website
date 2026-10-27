@@ -12,6 +12,7 @@ import { computed, ref } from 'vue';
 import { store as storeBooking } from '@/actions/App/Http/Controllers/BookingController';
 import InputError from '@/components/InputError.vue';
 import BookingSlotPicker from '@/components/marketing/BookingSlotPicker.vue';
+import StaffingArrangementField from '@/components/marketing/StaffingArrangementField.vue';
 import MarketingLayout from '@/layouts/MarketingLayout.vue';
 import { publicFieldClass, publicLabelClass } from '@/lib/forms';
 import type { Choice } from '@/lib/forms';
@@ -24,6 +25,7 @@ const props = defineProps<{
     slots: string[];
     industries: Choice[];
     timelines: Choice[];
+    engagementTypes: Choice[];
     meetingMethods: (Choice & { hint: string })[];
 }>();
 
@@ -48,6 +50,7 @@ const form = useForm({
     industry: '',
     employee_count: '',
     position_wanted: '',
+    engagement_type: 'not_sure',
     headcount_wanted: '',
     hiring_timeline: '',
     message: '',
@@ -481,6 +484,11 @@ const submit = () => {
                                     :message="form.errors.position_wanted"
                                 />
                             </div>
+                            <StaffingArrangementField
+                                v-model="form.engagement_type"
+                                :options="engagementTypes"
+                                :error="form.errors.engagement_type"
+                            />
                             <div class="grid gap-5 sm:grid-cols-2">
                                 <div>
                                     <label

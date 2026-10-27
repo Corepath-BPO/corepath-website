@@ -126,6 +126,9 @@ return [
                 'text' => 'Build a more consistent estimating process with an office-based professional supporting plan review, quantity takeoffs, cost estimates, bid preparation, and subcontractor coordination during your U.S. business hours.',
                 'primary_cta' => 'Discuss Your Estimating Needs',
                 'secondary_cta' => 'Request a Sample Candidate Profile',
+                // Directly under the opening text: some buyers need only part of a
+                // full-time workload and must see that before anything else.
+                'availability' => 'Hire a dedicated construction estimator full-time or part-time to support quantity takeoffs, bid preparation, and project estimates.',
             ],
             'problem' => [
                 'heading' => 'Are Estimating Backlogs Costing You Opportunities?',
@@ -225,6 +228,7 @@ return [
                 'text' => 'A dedicated project coordinator can support schedules, documents, purchase orders, change orders, reporting, and follow-up so your project managers can concentrate on execution and client relationships.',
                 'primary_cta' => 'Discuss Your Project Support Needs',
                 'secondary_cta' => 'Request a Role Scorecard',
+                'availability' => 'Add full-time or part-time project coordination support for schedules, documentation, subcontractor follow-ups, and project administration.',
             ],
             'problem' => [
                 'heading' => 'Is Project Administration Outrunning Your Project Managers?',
@@ -323,6 +327,7 @@ return [
                 'text' => 'CorePathBPO.com Corp helps U.S. construction, architectural, and engineering companies build dedicated offshore CAD and drafting teams in the Philippines — office-based professionals who work exclusively for your business, following your drafting standards, software requirements, project workflows, and preferred U.S. working hours.',
                 'primary_cta' => 'Hire an Offshore CAD Drafter',
                 'secondary_cta' => 'Request a Sample Candidate Profile',
+                'availability' => 'Expand your drafting capacity with a dedicated offshore CAD professional on an approved full-time or part-time schedule.',
             ],
             // The positions this page staffs, printed as chips under the hero.
             'titles' => [
@@ -426,6 +431,7 @@ return [
                 'text' => 'Improve communication, scheduling, vendor coordination, and work-order follow-up with a dedicated coordinator working as an extension of your property management or home-service operation.',
                 'primary_cta' => 'Discuss Your Work Order Workflow',
                 'secondary_cta' => 'Request a Sample Profile',
+                'availability' => 'Add full-time or part-time work order coordination support aligned with your dispatch schedule and U.S. working hours.',
             ],
             'problem' => [
                 'heading' => 'Do Work Orders Stall Between Request and Resolution?',
@@ -528,6 +534,7 @@ return [
                 'text' => 'Hire a dedicated bookkeeper to support transaction recording, bank reconciliations, accounts payable, accounts receivable, documentation, and recurring financial reports.',
                 'primary_cta' => 'Discuss Your Bookkeeping Needs',
                 'secondary_cta' => 'Request a Sample Candidate Profile',
+                'availability' => 'Hire a dedicated offshore bookkeeper full-time or part-time for daily accounting, reconciliations, reporting, and month-end close support.',
             ],
             'problem' => [
                 'heading' => 'Are You Closing the Month on Numbers You Do Not Trust?',
@@ -628,6 +635,7 @@ return [
                 'text' => 'Add an experienced accounting professional to manage reconciliations, journal entries, month-end close, financial statements, variance analysis, and management reporting.',
                 'primary_cta' => 'Discuss Your Accounting Requirements',
                 'secondary_cta' => 'Request a Sample Profile',
+                'availability' => 'Hire a dedicated offshore accountant full-time or part-time for daily accounting, reconciliations, reporting, and month-end close support.',
             ],
             'problem' => [
                 'heading' => 'Is Your Controller Doing Work a Senior Accountant Should Own?',
@@ -730,6 +738,7 @@ return [
                 'text' => 'Hire a dedicated executive assistant to manage scheduling, communication, documents, research, reporting, meeting preparation, and follow-up during your U.S. business hours.',
                 'primary_cta' => 'Discuss Your Executive Support Needs',
                 'secondary_cta' => 'Request a Sample Profile',
+                'availability' => 'Get reliable full-time or part-time administrative assistance aligned with your business processes and working hours.',
             ],
             'problem' => [
                 'heading' => 'Is the Inbox Setting Your Agenda?',

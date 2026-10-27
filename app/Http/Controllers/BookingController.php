@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Enums\ConsultationIndustry;
+use App\Enums\EngagementType;
 use App\Enums\HiringTimeline;
 use App\Enums\MeetingMethod;
 use App\Http\Requests\RescheduleBookingRequest;
@@ -42,6 +43,7 @@ class BookingController extends Controller
             'slots' => fn (): array => $this->monthSlots($request),
             'industries' => ConsultationIndustry::options(),
             'timelines' => HiringTimeline::options(),
+            'engagementTypes' => EngagementType::options(),
             'meetingMethods' => MeetingMethod::options(),
         ]);
     }

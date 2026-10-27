@@ -77,7 +77,7 @@ export const roles = practiceAreas.flatMap((area) => area.roles);
 export const processSteps = [
     {
         title: 'Consultation',
-        text: 'We identify your needs, roles, and workflow requirements.',
+        text: 'We identify your roles, workflow requirements, and whether a full-time or part-time schedule fits.',
     },
     {
         title: 'Recruitment & Screening',

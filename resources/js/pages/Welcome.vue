@@ -4,9 +4,11 @@ import {
     ArrowRight,
     BadgeDollarSign,
     Building2,
+    CalendarDays,
     Check,
     CheckCircle2,
     ClipboardList,
+    Clock,
     Headphones,
     Minus,
     PhoneCall,
@@ -99,8 +101,26 @@ const whyChooseUs = [
     },
     {
         icon: Workflow,
-        title: 'Scalable Team Model',
-        text: 'Grow your team quickly without the friction of local hiring cycles.',
+        title: 'Full-Time or Part-Time Staffing',
+        text: 'Choose full-time coverage or part-time capacity, then scale up as your workload grows, without local hiring cycles.',
+    },
+];
+
+/** The two staffing arrangements, shown side by side after Why Choose Us. */
+const staffingArrangements = [
+    {
+        icon: CalendarDays,
+        title: 'Full-Time Offshore Staffing',
+        schedule: '40 hours/week',
+        text: 'Ideal for businesses requiring daily operational coverage, ongoing responsibilities, and a fully integrated team member.',
+        fit: 'Best suited for operations coordinators, accountants, dispatchers, and administrative support.',
+    },
+    {
+        icon: Clock,
+        title: 'Part-Time Offshore Staffing',
+        schedule: 'Flexible schedule*',
+        text: 'Ideal for businesses that need recurring professional support without requiring a full-time employee.',
+        fit: 'Potentially suitable for bookkeeping, estimating, CAD and drafting, reporting, and administrative work.',
     },
 ];
 
@@ -420,7 +440,7 @@ onUnmounted(() => {
 <template>
     <MarketingLayout
         title="Offshore Teams for Construction & Property Management | CorePathBPO"
-        description="CorePathBPO staffs U.S. construction, property management, and home-services companies with dedicated office-based employees working your U.S. business hours."
+        description="Hire dedicated, office-based professionals in the Philippines, full-time or part-time, with the office, technology, HR, and operational infrastructure provided by CorePathBPO."
         :can-register="props.canRegister"
         transparent-header
     >
@@ -461,18 +481,20 @@ onUnmounted(() => {
                             id="homepage-header"
                             class="text-4xl leading-[1.05] font-black tracking-tight md:text-5xl lg:text-6xl"
                         >
-                            Build a
-                            <span class="text-[#7bc043]">Reliable</span>
-                            Offshore Team for Your Growing U.S. Business
+                            Your Dedicated Offshore Team —
+                            <span class="text-[#7bc043]"
+                                >Full-Time or Part-Time.</span
+                            >
                         </h1>
                         <p
                             class="mt-6 max-w-xl text-base leading-7 text-white/85 md:text-lg md:leading-8"
                         >
-                            Dedicated, office-based professionals for
-                            construction, property management, and home-service
-                            companies—working U.S. hours with reliable
-                            infrastructure, local management, and full HR
-                            support.
+                            Hire skilled, office-based professionals in the
+                            Philippines who work exclusively for your business.
+                            Whether you need full-time support or part-time
+                            capacity, CorePathBPO helps you build the right
+                            staffing arrangement while providing the office,
+                            technology, HR, and operational infrastructure.
                         </p>
 
                         <div
@@ -786,6 +808,68 @@ onUnmounted(() => {
                             </p>
                         </article>
                     </div>
+                </div>
+            </section>
+
+            <!-- FULL-TIME VS PART-TIME -->
+            <section class="bg-[#f5f7f9] py-16 lg:py-20">
+                <div class="mx-auto max-w-5xl px-5 lg:px-8">
+                    <div class="text-center">
+                        <p
+                            class="text-xs font-bold tracking-wider text-[#7bc043] uppercase"
+                        >
+                            Full-Time or Part-Time
+                        </p>
+                        <h2
+                            class="mt-3 text-2xl font-black tracking-tight text-[#0b2545] md:text-3xl"
+                        >
+                            Flexible Offshore Staffing Built Around Your
+                            Business
+                        </h2>
+                        <p
+                            class="mx-auto mt-4 max-w-2xl text-sm leading-6 text-[#4b6074] md:text-base md:leading-7"
+                        >
+                            Whether you need consistent daily support or help
+                            with a specific portion of your workload,
+                            CorePathBPO can help you explore a staffing
+                            arrangement that fits your operations.
+                        </p>
+                    </div>
+
+                    <div class="mt-10 grid gap-4 md:grid-cols-2">
+                        <article
+                            v-for="arrangement in staffingArrangements"
+                            :key="arrangement.title"
+                            class="rounded-xl border border-[#eceee6] bg-white p-6"
+                        >
+                            <div class="flex items-center gap-2.5">
+                                <component
+                                    :is="arrangement.icon"
+                                    class="h-5 w-5 text-[#7bc043]"
+                                />
+                                <h3 class="text-base font-bold text-[#0b2545]">
+                                    {{ arrangement.title }}
+                                </h3>
+                            </div>
+                            <p
+                                class="mt-4 text-2xl font-black tracking-tight text-[#0b2545]"
+                            >
+                                {{ arrangement.schedule }}
+                            </p>
+                            <p class="mt-3 text-sm leading-6 text-[#4b6074]">
+                                {{ arrangement.text }}
+                            </p>
+                            <p class="mt-3 text-sm leading-6 text-[#7d8a9a]">
+                                {{ arrangement.fit }}
+                            </p>
+                        </article>
+                    </div>
+
+                    <p class="mt-5 text-center text-xs text-[#7d8a9a]">
+                        *Part-time schedules are confirmed during your
+                        consultation, based on the role, required coverage, and
+                        candidate availability.
+                    </p>
                 </div>
             </section>
 
@@ -1812,9 +1896,10 @@ onUnmounted(() => {
                                 <p
                                     class="mt-4 text-base leading-7 text-white/75"
                                 >
-                                    Schedule a consultation and discover how you
-                                    can reduce costs while scaling your
-                                    operations.
+                                    Schedule a consultation to plan a full-time
+                                    or part-time arrangement that fits your
+                                    workload, and discover how you can reduce
+                                    costs while scaling your operations.
                                 </p>
                             </div>
                             <div

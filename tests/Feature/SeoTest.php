@@ -99,9 +99,9 @@ test('the FAQ page carries the pricing framework and its questions', function ()
             ->has('pricing.framework.rows', 5)
             ->where('pricing.framework.rows.0.rate', '$8–$9/hour')
             ->where('pricing.framework.rows.4.level', 'Senior professional')
-            ->has('pricing.faqs', 17)
+            ->has('pricing.faqs', 21)
             ->has('industries')
-            ->has('engagementTypes', 2)
+            ->has('engagementTypes', 3)
         );
 });
 
@@ -265,7 +265,7 @@ test('the pricing page renders the rate table and is listed in the sitemap', fun
             ->has('pricing.framework.rows', 5)
             ->has('pricing.page.includes.groups', 3)
             ->has('industries')
-            ->has('engagementTypes', 2)
+            ->has('engagementTypes', 3)
             // The seventeen pricing questions belong to /faq and are not
             // shipped to this page as well.
             ->missing('pricing.faqs')

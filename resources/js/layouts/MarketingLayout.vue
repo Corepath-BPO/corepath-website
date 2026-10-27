@@ -8,7 +8,7 @@ import {
     Menu,
     X,
 } from 'lucide-vue-next';
-import { computed, onMounted, onUnmounted, ref } from 'vue';
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 import CookieConsent from '@/components/marketing/CookieConsent.vue';
 import {
     NavigationMenu,
@@ -172,6 +172,7 @@ const navItems = computed<NavEntry[]>(() => [
             },
         ],
     },
+    { label: 'Pricing', href: pricing.url() },
     { label: 'FAQ', href: faq.url() },
     { label: 'Contact', href: contact.url() },
 ]);
@@ -221,6 +222,14 @@ const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
 };
 
+/**
+ * The open mobile menu covers the page, so the page underneath must not scroll
+ * with it -- the menu panel scrolls on its own instead.
+ */
+watch(menuOpen, (isOpen) => {
+    document.documentElement.style.overflow = isOpen ? 'hidden' : '';
+});
+
 let revealObserver: IntersectionObserver | null = null;
 
 onMounted(() => {
@@ -256,6 +265,7 @@ onMounted(() => {
 
 onUnmounted(() => {
     window.removeEventListener('scroll', updateScrollTopVisibility);
+    document.documentElement.style.overflow = '';
     revealObserver?.disconnect();
 });
 </script>
@@ -420,7 +430,7 @@ onUnmounted(() => {
 
             <div
                 v-if="menuOpen"
-                class="border-t border-[#dbe8d2] bg-white px-5 py-5 lg:hidden"
+                class="max-h-[calc(100dvh-5rem)] overflow-y-auto overscroll-contain border-t border-[#dbe8d2] bg-white px-5 py-5 lg:hidden"
             >
                 <nav class="flex flex-col gap-2">
                     <template v-for="item in navItems" :key="item.label">

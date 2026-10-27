@@ -29,6 +29,17 @@ const heroPhoto = '/hero-bg.jpg';
 
 const search = ref(props.filters.search);
 
+/** Where the list starts: a page change returns here, not to the hero. */
+const listTop = ref<HTMLElement | null>(null);
+
+/**
+ * Turning a page keeps the search box, the chosen category and the reader's
+ * place on the page; only the list itself moves back into view.
+ */
+function showListTop(): void {
+    listTop.value?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
 /**
  * Filtering runs server-side: the list is paginated, so narrowing only the
  * articles already on screen would hide matches sitting on a later page.
@@ -166,7 +177,8 @@ const pillClass = (active: boolean): string =>
 
                         <!-- FILTER BAR -->
                         <div
-                            class="rounded-2xl border border-[#eceee6] bg-[#f8faf6] p-4 lg:p-5"
+                            ref="listTop"
+                            class="scroll-mt-28 rounded-2xl border border-[#eceee6] bg-[#f8faf6] p-4 lg:p-5"
                         >
                             <div class="relative">
                                 <Search
@@ -276,6 +288,9 @@ const pillClass = (active: boolean): string =>
                             <Link
                                 v-if="posts.prev_page_url"
                                 :href="posts.prev_page_url"
+                                preserve-state
+                                preserve-scroll
+                                @success="showListTop"
                                 class="rounded-full border border-[#eceee6] px-5 py-2.5 text-xs font-bold tracking-wide text-[#0b2545] uppercase transition hover:border-[#7bc043] hover:text-[#7bc043]"
                             >
                                 Newer
@@ -290,6 +305,9 @@ const pillClass = (active: boolean): string =>
                             <Link
                                 v-if="posts.next_page_url"
                                 :href="posts.next_page_url"
+                                preserve-state
+                                preserve-scroll
+                                @success="showListTop"
                                 class="rounded-full border border-[#eceee6] px-5 py-2.5 text-xs font-bold tracking-wide text-[#0b2545] uppercase transition hover:border-[#7bc043] hover:text-[#7bc043]"
                             >
                                 Older

@@ -333,7 +333,7 @@ onBeforeUnmount(() => {
             <Teleport to="body">
                 <div
                     v-if="current"
-                    class="fixed inset-0 z-100 flex items-center justify-center bg-[#0b2545]/95 p-4 backdrop-blur-sm"
+                    class="fixed inset-0 z-100 flex items-center-safe justify-center overflow-y-auto bg-[#0b2545]/95 p-4 backdrop-blur-sm"
                     role="dialog"
                     aria-modal="true"
                     :aria-label="`${current.title} — ${current.name}`"

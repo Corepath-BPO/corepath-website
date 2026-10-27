@@ -35,7 +35,7 @@ const form = useForm({
     industry: props.defaultIndustry,
     position_wanted: props.defaultPosition,
     headcount_wanted: '',
-    engagement_type: '',
+    engagement_type: 'not_sure',
     years_experience: '',
     required_skills: '',
     required_systems: '',
@@ -231,14 +231,13 @@ const submit = () => {
                 </div>
                 <div v-if="engagementTypes?.length">
                     <label for="rs-engagement" :class="publicLabelClass">
-                        Full-Time or Part-Time
+                        Preferred Staffing Arrangement
                     </label>
                     <select
                         id="rs-engagement"
                         v-model="form.engagement_type"
                         :class="publicFieldClass"
                     >
-                        <option value="">No preference</option>
                         <option
                             v-for="option in engagementTypes"
                             :key="option.value"

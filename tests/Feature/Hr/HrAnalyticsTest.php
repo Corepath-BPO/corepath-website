@@ -130,7 +130,7 @@ it('counts approved leave days only, for this year', function (): void {
         'start_date' => '2025-03-01', 'end_date' => '2025-03-10', 'days' => 10,
     ]);
 
-    // Pending is not utilisation; last year is not this year.
+    // Pending is not utilization; last year is not this year.
     expect(HrAnalytics::for()['leave']['totalDays'])->toBe(3.0);
 });
 

@@ -122,7 +122,7 @@ class HrAnalytics
                 'education' => self::education($current),
             ],
             'tenure' => self::tenureBands($current),
-            'leave' => self::leaveUtilisation($employees),
+            'leave' => self::leaveUtilization($employees),
             'leaveBalance' => self::leaveBalance($current),
             'leaveStatus' => self::leaveByStatus($employees),
             'hiringByQuarter' => self::hiringByQuarter($employees),
@@ -873,7 +873,7 @@ class HrAnalytics
     /**
      * Approved leave days taken this year, by type.
      *
-     * Approved only: pending and rejected requests are not utilisation.
+     * Approved only: pending and rejected requests are not utilization.
      *
      * Days are filed days, not days charged to credits: this is how much
      * leave the workforce actually took, which stands whether or not HR
@@ -883,7 +883,7 @@ class HrAnalytics
      * @param  Collection<int, Employee>  $employees
      * @return array{rows: list<array{label: string, value: float}>, totalDays: float}
      */
-    private static function leaveUtilisation(Collection $employees): array
+    private static function leaveUtilization(Collection $employees): array
     {
         $rows = LeaveRequest::query()
             ->whereIn('user_id', $employees->pluck('user_id'))

@@ -440,7 +440,7 @@ class HrBreakdown
             ->whereIn('user_id', $staff->pluck('user_id'))
             ->orderByDesc('start_date');
 
-        // Each slice repeats the window its chart drew: utilisation and
+        // Each slice repeats the window its chart drew: utilization and
         // outcomes are this year, the monthly trend is the last twelve
         // months. A list drawn over a different window than the bar it was
         // clicked from is the bug this page exists to avoid.

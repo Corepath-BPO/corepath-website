@@ -62,7 +62,7 @@ const formatDate = (iso: string) => {
     return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
 };
 
-const utilisation = (row: { total: number; available: number }) =>
+const utilization = (row: { total: number; available: number }) =>
     row.total === 0
         ? 0
         : Math.round(((row.total - row.available) / row.total) * 100);
@@ -330,7 +330,7 @@ const utilisation = (row: { total: number; available: number }) =>
                     >
                         <div
                             class="h-full rounded-full bg-primary"
-                            :style="{ width: `${utilisation(row)}%` }"
+                            :style="{ width: `${utilization(row)}%` }"
                         ></div>
                     </div>
                 </li>

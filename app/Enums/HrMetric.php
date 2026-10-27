@@ -48,7 +48,7 @@ enum HrMetric: string
             self::Hiring => 'Hired vs Departed by Quarter',
             self::Headcount => 'Headcount Growth',
             self::Absences => 'Absences by Month',
-            self::LeaveType => 'Leave Utilisation',
+            self::LeaveType => 'Leave Utilization',
             self::LeaveOutcome => 'Request Outcomes',
             self::LeaveBalance => 'Leave Balances',
             self::LeaveMonth => 'Leave Days by Month',

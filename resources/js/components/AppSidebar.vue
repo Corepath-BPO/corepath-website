@@ -81,6 +81,7 @@ import * as adminCompanyPolicies from '@/routes/admin/company-policies';
 import * as adminCompetencies from '@/routes/admin/competencies';
 import * as adminConsultations from '@/routes/admin/consultations';
 import * as adminDepartments from '@/routes/admin/departments';
+import * as adminDisciplinaryCases from '@/routes/admin/disciplinary-cases';
 import * as adminDocuments from '@/routes/admin/documents';
 import * as adminGallery from '@/routes/admin/gallery';
 import * as adminHr from '@/routes/admin/hr';
@@ -492,6 +493,11 @@ const hrNavGroups: { label: string; items: NavItem[] }[] = [
                 title: 'Awards & Recognition',
                 href: adminAwards.index(),
                 icon: Trophy,
+            },
+            {
+                title: 'Disciplinary Cases',
+                href: adminDisciplinaryCases.index(),
+                icon: ShieldAlert,
             },
         ],
     },

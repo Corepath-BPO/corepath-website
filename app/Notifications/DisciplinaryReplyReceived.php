@@ -45,7 +45,7 @@ class DisciplinaryReplyReceived extends Notification
             ->line(__(':employee has sent their written explanation for the :action dated :date.', [
                 'employee' => $this->record->employee->user?->name ?? __('An employee'),
                 'action' => $this->record->actionLabel(),
-                'date' => $this->record->incident_date->toFormattedDateString(),
+                'date' => $this->record->incidentPeriod(),
             ]))
             ->action(__('Read the reply'), $this->link)
             ->line(__('The explanation and any documents are on that page.'));

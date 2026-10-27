@@ -20,7 +20,7 @@ test('the page renders the six-step process and the enquiry options', function (
             ->where('content.steps.0.stage', 'Discovery and staffing assessment')
             ->where('content.steps.5.stage', 'Integration and ongoing support')
             ->has('industries')
-            ->has('engagementTypes', 2)
+            ->has('engagementTypes', 3)
         );
 });
 

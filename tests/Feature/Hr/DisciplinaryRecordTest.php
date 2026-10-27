@@ -2,9 +2,15 @@
 
 use App\Enums\DisciplinaryAction;
 use App\Enums\DisciplinaryOffense;
+use App\Enums\DueProcessStage;
+use App\Enums\DueProcessStatus;
+use App\Enums\EvidenceSource;
 use App\Enums\OffenseLevel;
+use App\Enums\ProbablePenalty;
+use App\Enums\ProbableViolation;
 use App\Enums\ReplyOutcome;
 use App\Enums\SuspensionLength;
+use App\Enums\ViolationType;
 use App\Models\DisciplinaryRecord;
 use App\Models\DisciplinaryRecordAttachment;
 use App\Models\Employee;
@@ -17,6 +23,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia as Assert;
+use Smalot\PdfParser\Parser;
 
 uses(RefreshDatabase::class);
 
@@ -206,6 +213,221 @@ test('an incident cannot be dated in the future', function () {
         ])
         ->assertSessionHasErrors('incident_date');
 });
+
+test('an incident can run over several days', function () {
+    $hr = hrOfficer();
+    $employee = Employee::factory()->create();
+
+    $this->actingAs($hr)
+        ->post(route('admin.staff.disciplinary-records.store', $employee), [
+            'incident_date' => '2026-10-01',
+            'incident_end_date' => '2026-10-15',
+            'offense' => DisciplinaryOffense::Attendance->value,
+            'action' => DisciplinaryAction::Nte->value,
+            'description' => 'Repeated tardiness and unscheduled breaks.',
+        ])
+        ->assertRedirect();
+
+    expect(DisciplinaryRecord::sole()->incident_end_date->toDateString())->toBe('2026-10-15');
+
+    $this->actingAs($employee->user)
+        ->get(route('disciplinary-records.index'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('records.0.incident_date', 'Oct 1–15, 2026'),
+        );
+});
+
+test('an incident cannot end before it starts', function () {
+    $hr = hrOfficer();
+    $employee = Employee::factory()->create();
+
+    $this->actingAs($hr)
+        ->post(route('admin.staff.disciplinary-records.store', $employee), [
+            'incident_date' => '2026-10-15',
+            'incident_end_date' => '2026-10-01',
+            'offense' => DisciplinaryOffense::Attendance->value,
+            'action' => DisciplinaryAction::Nte->value,
+            'description' => 'Repeated tardiness.',
+        ])
+        ->assertSessionHasErrors('incident_end_date');
+
+    expect(DisciplinaryRecord::count())->toBe(0);
+});
+
+test('an NTE carries the sections of the Notice to Explain', function () {
+    $hr = hrOfficer();
+    $employee = Employee::factory()->create();
+
+    $this->actingAs($hr)
+        ->post(route('admin.staff.disciplinary-records.store', $employee), [
+            'control_number' => 'ER-10162026-DA001',
+            'incident_date' => '2026-10-01',
+            'incident_end_date' => '2026-10-15',
+            'incident_location' => 'Workplace – CorePathBPO.com Office',
+            'evidence_sources' => [
+                EvidenceSource::DailyTimeRecord->value,
+                EvidenceSource::CctvPhotoEvidence->value,
+            ],
+            'reference_details' => 'DTR Oct 1–15',
+            'probable_violations' => [ProbableViolation::HabitualAbsencesTardiness->value],
+            'violation_other' => 'Frequent Unscheduled Breaks',
+            'policy_provisions' => 'EE Handbook Section 4 – Attendance & Working Hours',
+            'probable_penalty' => ProbablePenalty::WrittenReprimand->value,
+            'offense' => DisciplinaryOffense::Attendance->value,
+            'action' => DisciplinaryAction::Nte->value,
+            'description' => 'Repeated tardiness and unscheduled breaks.',
+        ])
+        ->assertRedirect();
+
+    $this->actingAs($employee->user)
+        ->get(route('disciplinary-records.index'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('records.0.control_number', 'ER-10162026-DA001')
+            ->where('records.0.incident_location', 'Workplace – CorePathBPO.com Office')
+            ->where('records.0.evidence', ['Daily Time Record (DTR)', 'CCTV / Photo Evidence'])
+            ->where('records.0.reference_details', 'DTR Oct 1–15')
+            ->where('records.0.probable_violations', ['Habitual Absences / Tardiness', 'Frequent Unscheduled Breaks'])
+            ->where('records.0.policy_provisions', 'EE Handbook Section 4 – Attendance & Working Hours')
+            ->where('records.0.probable_penalty', 'Written Reprimand'),
+        );
+});
+
+test('a blank control number is generated in the notice format', function () {
+    $this->travelTo('2026-10-16 09:00');
+    $hr = hrOfficer();
+    $employee = Employee::factory()->create();
+
+    foreach (['', 'ER-CUSTOM-1', ''] as $controlNumber) {
+        $this->actingAs($hr)
+            ->post(route('admin.staff.disciplinary-records.store', $employee), [
+                'control_number' => $controlNumber,
+                'incident_date' => '2026-10-01',
+                'offense' => DisciplinaryOffense::Attendance->value,
+                'action' => DisciplinaryAction::Nte->value,
+                'description' => 'Repeated tardiness.',
+            ])
+            ->assertRedirect();
+    }
+
+    expect(DisciplinaryRecord::orderBy('id')->pluck('control_number')->all())
+        ->toBe(['ER-10162026-DA001', 'ER-CUSTOM-1', 'ER-10162026-DA002']);
+
+    $this->travelTo('2026-10-17 09:00');
+
+    expect(DisciplinaryRecord::factory()->create()->control_number)->toBe('ER-10172026-DA001');
+});
+
+test('the form offers the next control number of the day to generate', function () {
+    $this->travelTo('2026-10-16 09:00');
+    $employee = Employee::factory()->create();
+    DisciplinaryRecord::factory()->for($employee)->create();
+
+    $this->actingAs(hrOfficer())
+        ->get(route('admin.staff.show', $employee))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('disciplineOptions.next_control_number', 'ER-10162026-DA002'),
+        );
+});
+
+test('editing a record with the control number blanked keeps its number', function () {
+    $hr = hrOfficer();
+    $record = DisciplinaryRecord::factory()->create(['control_number' => 'ER-10162026-DA001']);
+
+    $this->actingAs($hr)
+        ->put(route('admin.staff.disciplinary-records.update', [$record->employee, $record]), [
+            'control_number' => '',
+            'incident_date' => '2026-10-01',
+            'offense' => DisciplinaryOffense::Attendance->value,
+            'action' => DisciplinaryAction::Nte->value,
+            'description' => 'Repeated tardiness.',
+        ])
+        ->assertRedirect();
+
+    expect($record->fresh()->control_number)->toBe('ER-10162026-DA001');
+});
+
+test('two records cannot share a control number', function () {
+    $hr = hrOfficer();
+    $record = DisciplinaryRecord::factory()->create(['control_number' => 'ER-10162026-DA001']);
+
+    $this->actingAs($hr)
+        ->post(route('admin.staff.disciplinary-records.store', $record->employee), [
+            'control_number' => 'ER-10162026-DA001',
+            'incident_date' => '2026-10-01',
+            'offense' => DisciplinaryOffense::Attendance->value,
+            'action' => DisciplinaryAction::Nte->value,
+            'description' => 'Repeated tardiness.',
+        ])
+        ->assertSessionHasErrors('control_number');
+});
+
+test('only an NTE carries a probable penalty', function () {
+    $hr = hrOfficer();
+    $employee = Employee::factory()->create();
+
+    $this->actingAs($hr)
+        ->post(route('admin.staff.disciplinary-records.store', $employee), [
+            'incident_date' => '2026-10-01',
+            'offense' => DisciplinaryOffense::Attendance->value,
+            'action' => DisciplinaryAction::WrittenWarning->value,
+            'probable_penalty' => ProbablePenalty::Suspension->value,
+            'description' => 'Repeated tardiness.',
+        ])
+        ->assertSessionHasErrors('probable_penalty');
+
+    expect(DisciplinaryRecord::count())->toBe(0);
+});
+
+test('the employee can open their record as a Notice to Explain PDF', function () {
+    $employee = Employee::factory()->create();
+    $record = DisciplinaryRecord::factory()->for($employee)->create([
+        'control_number' => 'ER-10162026-DA001',
+        'action' => DisciplinaryAction::Nte,
+        'incident_date' => '2026-10-01',
+        'incident_end_date' => '2026-10-15',
+        'evidence_sources' => [EvidenceSource::DailyTimeRecord->value],
+        'probable_violations' => [ProbableViolation::HabitualAbsencesTardiness->value],
+        'probable_penalty' => ProbablePenalty::WrittenReprimand,
+        'description' => 'Repeated tardiness and unscheduled breaks.',
+    ]);
+
+    $response = $this->actingAs($employee->user)
+        ->get(route('disciplinary-records.notice', $record))
+        ->assertOk()
+        ->assertHeader('Content-Type', 'application/pdf');
+
+    $text = (new Parser)->parseContent($response->getContent())->getText();
+
+    expect($text)
+        ->toContain('Notice to Explain')
+        ->toContain('ER-10162026-DA001')
+        ->toContain('Oct 1–15, 2026')
+        ->toContain('Repeated tardiness and unscheduled breaks.');
+});
+
+test('nobody outside the record can open its notice', function () {
+    $record = DisciplinaryRecord::factory()->create();
+    $stranger = Employee::factory()->create();
+
+    $this->actingAs($stranger->user)
+        ->get(route('disciplinary-records.notice', $record))
+        ->assertForbidden();
+});
+
+test('the incident period reads as the notice writes it', function (string $start, ?string $end, string $period) {
+    $record = DisciplinaryRecord::factory()->make([
+        'incident_date' => $start,
+        'incident_end_date' => $end,
+    ]);
+
+    expect($record->incidentPeriod())->toBe($period);
+})->with([
+    'one day' => ['2026-10-01', null, 'Oct 1, 2026'],
+    'same day twice' => ['2026-10-01', '2026-10-01', 'Oct 1, 2026'],
+    'within a month' => ['2026-10-01', '2026-10-15', 'Oct 1–15, 2026'],
+    'across months' => ['2026-09-28', '2026-10-03', 'Sep 28 – Oct 3, 2026'],
+    'across years' => ['2025-12-29', '2026-01-02', 'Dec 29, 2025 – Jan 2, 2026'],
+]);
 
 test('a record from another employee cannot be edited through this one\'s URL', function () {
     $hr = hrOfficer();
@@ -892,8 +1114,9 @@ test('the sidebar badge holds a reply until HR concludes on it', function () {
     DisciplinaryRecord::factory()->for($employee)->acknowledged()->create();
     DisciplinaryRecord::factory()->for($employee)->acknowledged()->create(['replied_at' => now()]);
 
-    // Closed: concluded by HR, and an acknowledged termination.
-    DisciplinaryRecord::factory()->for($employee)->acknowledged()->create(['replied_at' => now(), 'reviewed_at' => now()]);
+    // Closed: concluded by HR and the decision acknowledged, and an
+    // acknowledged termination.
+    DisciplinaryRecord::factory()->for($employee)->acknowledged()->create(['replied_at' => now(), 'reviewed_at' => now(), 'decision_acknowledged_at' => now()]);
     DisciplinaryRecord::factory()->for($employee)->acknowledged()->create(['action' => DisciplinaryAction::Termination]);
 
     $this->actingAs($employee->user)
@@ -901,6 +1124,64 @@ test('the sidebar badge holds a reply until HR concludes on it', function () {
         ->assertInertia(fn (Assert $page) => $page
             ->where('unresolvedDiscipline', 2)
             ->where('disciplineNeedingAttention', 1));
+});
+
+test('a decision stays open, in the bell and the banner, until the employee acknowledges it', function () {
+    $employee = Employee::factory()->create();
+
+    DisciplinaryRecord::factory()->for($employee)->acknowledged()->create([
+        'replied_at' => now(),
+        'reviewed_at' => now(),
+        'review_outcome' => ReplyOutcome::Upheld,
+    ]);
+
+    $this->actingAs($employee->user)
+        ->get(route('disciplinary-records.index'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('unresolvedDiscipline', 1)
+            ->where('disciplineNeedingAttention', 1)
+            ->where('unacknowledgedDiscipline', 1)
+            ->where('unacknowledged', 1)
+            ->where('records.0.awaits_decision_acknowledgement', true));
+});
+
+test('the employee acknowledges HR\'s decision once it is issued, once, and nobody else can', function () {
+    $hr = hrOfficer();
+    $employee = Employee::factory()->create();
+    $record = DisciplinaryRecord::factory()->for($employee)->acknowledged()->create(['replied_at' => now()]);
+
+    // No decision yet: nothing to acknowledge.
+    $this->actingAs($employee->user)
+        ->post(route('disciplinary-records.acknowledge-decision', $record))
+        ->assertForbidden();
+
+    $record->forceFill(['reviewed_at' => now(), 'reviewed_by' => $hr->id, 'review_outcome' => ReplyOutcome::Upheld])->save();
+
+    $this->actingAs($hr)
+        ->post(route('disciplinary-records.acknowledge-decision', $record))
+        ->assertForbidden();
+
+    expect($record->fresh()->decision_acknowledged_at)->toBeNull();
+
+    $this->actingAs($employee->user)
+        ->post(route('disciplinary-records.acknowledge-decision', $record))
+        ->assertRedirect();
+
+    $first = $record->fresh()->decision_acknowledged_at;
+
+    expect($first)->not->toBeNull()
+        ->and($record->fresh()->dueProcessStatus())->toBe(DueProcessStatus::Closed);
+
+    $this->travel(1)->hours();
+    $this->actingAs($employee->user)->post(route('disciplinary-records.acknowledge-decision', $record));
+
+    expect($record->fresh()->decision_acknowledged_at->timestamp)->toBe($first->timestamp);
+
+    // HR sees when the decision was received.
+    $this->actingAs($hr)
+        ->get(route('admin.staff.show', $employee))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('discipline.0.review.acknowledged_at', $first->toFormattedDateString()));
 });
 
 test('whoever filed the record is told of the reply, once', function () {
@@ -970,4 +1251,117 @@ test('HR is not given a second bell item for replies it already reviews', functi
     $this->actingAs($hr)
         ->get(route('dashboard'))
         ->assertInertia(fn (Assert $page) => $page->where('disciplineRepliesToRead', 0));
+});
+
+test('the due-process fields are filed with the record', function () {
+    $employee = Employee::factory()->create();
+
+    $this->actingAs(hrOfficer())
+        ->post(route('admin.staff.disciplinary-records.store', $employee), [
+            'incident_date' => '2026-01-19',
+            'reported_on' => '2026-01-23',
+            'offense' => DisciplinaryOffense::Conduct->value,
+            'action' => DisciplinaryAction::Nte->value,
+            'description' => 'Damage of unit JAL4634 right tire.',
+            'violation_types' => [ViolationType::ImpactOnOperations->value, ViolationType::DamageOrRisk->value],
+            'hearing_on' => '2026-01-28',
+            'procedurally_compliant' => false,
+        ])
+        ->assertRedirect()
+        ->assertSessionHasNoErrors();
+
+    $record = DisciplinaryRecord::sole();
+
+    expect($record->reported_on->toDateString())->toBe('2026-01-23')
+        ->and($record->violation_types)->toBe(['impact_on_operations', 'damage_or_risk'])
+        ->and($record->hearing_on->toDateString())->toBe('2026-01-28')
+        ->and($record->procedurally_compliant)->toBeFalse();
+});
+
+test('a case cannot be reported before it happened', function () {
+    $employee = Employee::factory()->create();
+
+    $this->actingAs(hrOfficer())
+        ->post(route('admin.staff.disciplinary-records.store', $employee), [
+            'incident_date' => '2026-01-19',
+            'reported_on' => '2026-01-18',
+            'offense' => DisciplinaryOffense::Conduct->value,
+            'action' => DisciplinaryAction::Nte->value,
+            'description' => 'Damage of unit JAL4634 right tire.',
+        ])
+        ->assertSessionHasErrors(['reported_on' => 'It cannot have been reported before it happened.']);
+});
+
+test('where a case stands in due process follows its dates', function (array $state, DueProcessStage $stage, DueProcessStatus $status, int $daysOpen, ?string $closedOn) {
+    $this->travelTo('2026-10-20 09:00');
+
+    $record = DisciplinaryRecord::factory()->create([
+        'action' => DisciplinaryAction::Nte,
+        'created_at' => '2026-10-10 10:00',
+        ...$state,
+    ]);
+
+    expect($record->dueProcessStage())->toBe($stage)
+        ->and($record->dueProcessStatus())->toBe($status)
+        ->and($record->daysOpen())->toBe($daysOpen)
+        ->and($record->closedAt()?->toDateString())->toBe($closedOn);
+})->with([
+    'past the deadline with no reply' => [[], DueProcessStage::NoticeIssued, DueProcessStatus::Overdue, 10, null],
+    'within the deadline' => [['created_at' => '2026-10-18 10:00'], DueProcessStage::NoticeIssued, DueProcessStatus::AwaitingExplanation, 2, null],
+    'answered, waiting on HR' => [['acknowledged_at' => '2026-10-11', 'replied_at' => '2026-10-12'], DueProcessStage::ExplanationReceived, DueProcessStatus::ForDecision, 10, null],
+    'decided, the decision not yet acknowledged' => [['acknowledged_at' => '2026-10-11', 'replied_at' => '2026-10-12', 'reviewed_at' => '2026-10-16', 'review_outcome' => ReplyOutcome::Upheld], DueProcessStage::DecisionIssued, DueProcessStatus::AwaitingAcknowledgment, 10, null],
+    'decided and acknowledged' => [['acknowledged_at' => '2026-10-11', 'replied_at' => '2026-10-12', 'reviewed_at' => '2026-10-16', 'review_outcome' => ReplyOutcome::Upheld, 'decision_acknowledged_at' => '2026-10-17'], DueProcessStage::DecisionIssued, DueProcessStatus::Closed, 7, '2026-10-17'],
+]);
+
+test('the explanation is due five calendar days after the notice', function () {
+    $record = DisciplinaryRecord::factory()->create([
+        'action' => DisciplinaryAction::Nte,
+        'created_at' => '2026-10-10 16:30',
+    ]);
+
+    expect($record->explanationDueOn()->toDateString())->toBe('2026-10-15');
+});
+
+test('a termination asks for no explanation and closes once acknowledged', function () {
+    $record = DisciplinaryRecord::factory()->create([
+        'action' => DisciplinaryAction::Termination,
+        'created_at' => '2026-10-10 10:00',
+    ]);
+
+    expect($record->explanationDueOn())->toBeNull()
+        ->and($record->dueProcessStatus())->toBe(DueProcessStatus::AwaitingAcknowledgment);
+
+    $record->forceFill(['acknowledged_at' => '2026-10-12 08:00'])->save();
+
+    expect($record->dueProcessStatus())->toBe(DueProcessStatus::Closed)
+        ->and($record->closedAt()->toDateString())->toBe('2026-10-12');
+});
+
+test('HR sees every case and the counts by status', function () {
+    $this->travelTo('2026-10-20 09:00');
+    $employee = Employee::factory()->create();
+    DisciplinaryRecord::factory()->for($employee)->create(['action' => DisciplinaryAction::Nte, 'created_at' => '2026-10-01']);
+    DisciplinaryRecord::factory()->for($employee)->create(['action' => DisciplinaryAction::Nte, 'created_at' => '2026-10-19']);
+    DisciplinaryRecord::factory()->for($employee)->create([
+        'created_at' => '2026-10-01',
+        'acknowledged_at' => '2026-10-02',
+        'replied_at' => '2026-10-03',
+        'reviewed_at' => '2026-10-05',
+        'review_outcome' => ReplyOutcome::Accepted,
+        'decision_acknowledged_at' => '2026-10-06',
+    ]);
+
+    $this->actingAs(hrOfficer())
+        ->get(route('admin.disciplinary-cases.index'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('admin/disciplinary-cases/Index')
+            ->where('counts', ['total' => 3, 'open' => 2, 'overdue' => 1, 'for_decision' => 0, 'closed' => 1])
+            ->has('cases', 3),
+        );
+});
+
+test('only HR opens the case dashboard', function () {
+    $this->actingAs(Employee::factory()->create()->user)
+        ->get(route('admin.disciplinary-cases.index'))
+        ->assertForbidden();
 });

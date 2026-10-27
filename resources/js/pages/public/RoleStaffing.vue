@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
 import {
+    Clock,
     ArrowRight,
     Check,
     ChevronRight,
@@ -35,6 +36,8 @@ type Role = {
         highlight: string | null;
         primary_cta: string;
         secondary_cta: string;
+        /** That the role is offered full-time or part-time. */
+        availability: string;
     };
     /** The positions the page staffs, where it covers more than one title. */
     titles?: Listed;
@@ -65,6 +68,7 @@ defineProps<{
     };
     related: { slug: string; label: string; description: string }[];
     industryOptions: Choice[];
+    engagementTypes: Choice[];
 }>();
 
 const openFaq = ref<number | null>(0);
@@ -144,6 +148,12 @@ const heroPhoto = '/services.jpg';
                         class="mt-5 max-w-2xl text-base leading-7 text-white/75 md:text-lg md:leading-8"
                     >
                         {{ role.hero.text }}
+                    </p>
+                    <p
+                        class="mt-4 flex max-w-2xl items-start gap-2.5 rounded-lg border border-white/15 bg-white/5 px-4 py-3 text-sm leading-6 text-white/90"
+                    >
+                        <Clock class="mt-0.5 h-4 w-4 shrink-0 text-[#7bc043]" />
+                        {{ role.hero.availability }}
                     </p>
                     <div
                         class="mt-8 flex flex-col items-stretch gap-3 sm:flex-row sm:items-center"
@@ -574,6 +584,7 @@ const heroPhoto = '/services.jpg';
                 <div class="mx-auto max-w-4xl px-5 lg:px-8">
                     <RoleStaffingForm
                         :industries="industryOptions"
+                        :engagement-types="engagementTypes"
                         :default-industry="role.consultation_industry"
                         :default-position="role.label"
                         :heading="shared.form.heading"
