@@ -362,6 +362,43 @@ const expandedTestimonialIds = ref<number[]>([]);
 const isTestimonialExpanded = (id: number): boolean =>
     expandedTestimonialIds.value.includes(id);
 
+/**
+ * On mobile the cards become a swipeable row; the dots track whichever card
+ * is centred and scroll to a card when tapped.
+ */
+const testimonialTrack = ref<HTMLElement | null>(null);
+const activeTestimonialSlide = ref(0);
+
+const testimonialSlideWidth = (): number => {
+    const track = testimonialTrack.value;
+    const firstCard = track?.firstElementChild as HTMLElement | undefined;
+
+    if (!track || !firstCard) {
+        return 0;
+    }
+
+    return (
+        firstCard.offsetWidth + parseFloat(getComputedStyle(track).columnGap)
+    );
+};
+
+const updateActiveTestimonialSlide = () => {
+    const slideWidth = testimonialSlideWidth();
+
+    if (testimonialTrack.value && slideWidth > 0) {
+        activeTestimonialSlide.value = Math.round(
+            testimonialTrack.value.scrollLeft / slideWidth,
+        );
+    }
+};
+
+const goToTestimonialSlide = (index: number) => {
+    testimonialTrack.value?.scrollTo({
+        left: index * testimonialSlideWidth(),
+        behavior: 'smooth',
+    });
+};
+
 const toggleTestimonial = (id: number) => {
     expandedTestimonialIds.value = isTestimonialExpanded(id)
         ? expandedTestimonialIds.value.filter((expanded) => expanded !== id)
@@ -378,6 +415,54 @@ const toggleTestimonial = (id: number) => {
 const brandLogos = computed<PartnerLogo[]>(() =>
     [...props.partnerLogos].sort((a, b) => a.name.localeCompare(b.name)),
 );
+
+/**
+ * Each marquee track repeats the logos until it holds at least this many, so
+ * a short list still spans a wide screen instead of scrolling past a gap.
+ */
+const minimumLogosPerTrack = 14;
+
+const brandTrackLogos = computed<PartnerLogo[]>(() => {
+    if (brandLogos.value.length === 0) {
+        return [];
+    }
+
+    const repeats = Math.ceil(minimumLogosPerTrack / brandLogos.value.length);
+
+    return Array.from({ length: repeats }, () => brandLogos.value).flat();
+});
+
+/** Roughly three seconds per logo keeps the scroll speed steady. */
+const brandMarqueeDuration = computed(
+    () => `${brandTrackLogos.value.length * 3}s`,
+);
+
+/**
+ * Logos are sized to a shared visual area rather than a shared height, so a
+ * round badge renders taller than a wide wordmark and both read at the same
+ * weight. Aspect ratios are measured once each image loads.
+ */
+const logoAspectRatios = ref<Record<string, number>>({});
+
+const recordLogoAspectRatio = (src: string, event: Event) => {
+    const image = event.target as HTMLImageElement;
+
+    if (image.naturalHeight > 0) {
+        logoAspectRatios.value[src] = image.naturalWidth / image.naturalHeight;
+    }
+};
+
+const logoSize = (src: string): { height: string; maxWidth: string } => {
+    const aspectRatio = logoAspectRatios.value[src];
+
+    if (!aspectRatio) {
+        return { height: '64px', maxWidth: '220px' };
+    }
+
+    const height = Math.min(88, Math.max(48, Math.sqrt(12000 / aspectRatio)));
+
+    return { height: `${Math.round(height)}px`, maxWidth: '220px' };
+};
 
 const tickerItems = [
     'Dedicated Offshore Teams',
@@ -609,11 +694,15 @@ onUnmounted(() => {
             <!-- TESTIMONIALS -->
             <section class="bg-white py-16 lg:py-20">
                 <div class="mx-auto max-w-7xl px-5 lg:px-8">
-                    <div class="grid gap-6 md:grid-cols-3">
+                    <div
+                        ref="testimonialTrack"
+                        class="testimonial-track -mx-5 flex snap-x snap-mandatory scroll-px-5 gap-4 overflow-x-auto px-5 md:mx-0 md:grid md:grid-cols-3 md:gap-6 md:overflow-visible md:px-0"
+                        @scroll.passive="updateActiveTestimonialSlide"
+                    >
                         <figure
                             v-for="testimonial in displayedTestimonials"
                             :key="testimonial.id"
-                            class="relative flex h-full flex-col overflow-hidden rounded-2xl bg-[#f5f7f9] p-8"
+                            class="relative flex w-[85%] shrink-0 snap-center flex-col overflow-hidden rounded-2xl bg-[#f5f7f9] p-8 md:w-auto"
                         >
                             <Quote
                                 class="absolute top-5 right-5 h-10 w-10 text-[#7bc043]/15"
@@ -698,19 +787,62 @@ onUnmounted(() => {
                             </figcaption>
                         </figure>
                     </div>
+                    <div
+                        v-if="displayedTestimonials.length > 1"
+                        class="mt-6 flex items-center justify-center gap-2 md:hidden"
+                    >
+                        <button
+                            v-for="(
+                                testimonial, index
+                            ) in displayedTestimonials"
+                            :key="testimonial.id"
+                            type="button"
+                            :aria-label="`Show testimonial from ${testimonial.name}`"
+                            :aria-current="
+                                activeTestimonialSlide === index
+                                    ? 'true'
+                                    : undefined
+                            "
+                            :class="[
+                                'h-2.5 rounded-full transition-all',
+                                activeTestimonialSlide === index
+                                    ? 'w-8 bg-[#7bc043]'
+                                    : 'w-2.5 bg-[#0b2545]/20',
+                            ]"
+                            @click="goToTestimonialSlide(index)"
+                        ></button>
+                    </div>
                 </div>
             </section>
 
             <!-- BRANDS LOGO STRIP -->
-            <section class="border-y border-[#eceee6] bg-white py-12">
+            <section
+                v-if="brandLogos.length > 0"
+                class="border-y border-[#eceee6] bg-white py-14"
+            >
                 <div class="mx-auto max-w-7xl px-5 lg:px-8">
-                    <p
-                        class="text-center text-xs font-bold tracking-wider text-[#7d8a9a] uppercase"
-                    >
-                        Trusted by U.S. Small &amp; Mid-Sized Businesses
-                    </p>
-                    <div class="mt-8 overflow-hidden">
-                        <div class="brands-marquee flex whitespace-nowrap">
+                    <div class="flex items-center justify-center gap-4">
+                        <span
+                            class="h-px w-10 bg-[#0b2545]/15 sm:w-16"
+                            aria-hidden="true"
+                        ></span>
+                        <p
+                            class="text-center text-sm font-bold tracking-wider text-[#0b2545]/70 uppercase"
+                        >
+                            Trusted by U.S. Small &amp; Mid-Sized Businesses
+                        </p>
+                        <span
+                            class="h-px w-10 bg-[#0b2545]/15 sm:w-16"
+                            aria-hidden="true"
+                        ></span>
+                    </div>
+                    <div class="brands-viewport mt-10 overflow-hidden">
+                        <div
+                            class="brands-marquee flex whitespace-nowrap"
+                            :style="{
+                                '--brands-duration': brandMarqueeDuration,
+                            }"
+                        >
                             <div
                                 v-for="loop in 2"
                                 :key="loop"
@@ -720,14 +852,15 @@ onUnmounted(() => {
                                 <!--
                                     A link only where there is a site to visit,
                                     so an unlinked partner never renders as a
-                                    dead anchor. The duplicated marquee track
-                                    is aria-hidden, and its copy is taken out
-                                    of the tab order to match.
+                                    dead anchor. Only the first pass through the
+                                    logos is exposed; every repeat and the
+                                    duplicated marquee track are hidden from
+                                    assistive tech and the tab order.
                                 -->
                                 <component
                                     :is="logo.href ? 'a' : 'span'"
-                                    v-for="logo in brandLogos"
-                                    :key="loop + '-' + logo.name"
+                                    v-for="(logo, index) in brandTrackLogos"
+                                    :key="loop + '-' + index"
                                     :href="logo.href ?? undefined"
                                     :target="logo.href ? '_blank' : undefined"
                                     :rel="
@@ -736,18 +869,29 @@ onUnmounted(() => {
                                             : undefined
                                     "
                                     :tabindex="
-                                        logo.href && loop === 1 ? undefined : -1
+                                        logo.href &&
+                                        loop === 1 &&
+                                        index < brandLogos.length
+                                            ? undefined
+                                            : -1
                                     "
-                                    class="shrink-0"
+                                    :aria-hidden="
+                                        loop === 1 && index >= brandLogos.length
+                                            ? true
+                                            : undefined
+                                    "
+                                    class="group flex shrink-0 items-center justify-center"
                                 >
                                     <img
                                         :src="logo.src"
                                         :alt="logo.name"
-                                        class="h-12 w-auto object-contain transition duration-300"
-                                        :class="
-                                            logo.href
-                                                ? 'hover:scale-105'
-                                                : undefined
+                                        :style="logoSize(logo.src)"
+                                        class="w-auto object-contain opacity-60 grayscale transition duration-300 group-hover:opacity-100 group-hover:grayscale-0"
+                                        @load="
+                                            recordLogoAspectRatio(
+                                                logo.src,
+                                                $event,
+                                            )
                                         "
                                     />
                                 </component>
@@ -1952,11 +2096,33 @@ onUnmounted(() => {
 }
 
 .brands-marquee {
-    animation: ticker-scroll 32s linear infinite;
+    animation: ticker-scroll var(--brands-duration, 42s) linear infinite;
 }
 
 .brands-track {
     flex-shrink: 0;
+}
+
+.brands-viewport:hover .brands-marquee {
+    animation-play-state: paused;
+}
+
+.brands-viewport {
+    mask-image: linear-gradient(
+        to right,
+        transparent,
+        #000 10%,
+        #000 90%,
+        transparent
+    );
+}
+
+.testimonial-track {
+    scrollbar-width: none;
+}
+
+.testimonial-track::-webkit-scrollbar {
+    display: none;
 }
 
 .stats-marquee {
@@ -1987,7 +2153,7 @@ onUnmounted(() => {
         animation-duration: 95s;
     }
     .brands-marquee {
-        animation-duration: 80s;
+        animation-duration: calc(var(--brands-duration, 42s) * 2.5);
     }
     .stats-marquee {
         animation-duration: 60s;
