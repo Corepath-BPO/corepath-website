@@ -472,16 +472,16 @@ const logoSize = (
     return { height: `${Math.round(height)}px`, maxWidth: `${maxWidth}px` };
 };
 
-/**
- * The still desktop row uses a smaller shared area than the mobile marquee so
- * every logo fits on one line at once.
- */
-const staticLogoArea = 7000;
-const staticLogoMinHeight = 40;
+/** Phone slides use a smaller shared area so two logos fit side by side. */
+const slideLogoArea = 7000;
+const slideLogoMinHeight = 40;
+
+/** How long the phone slides wait after a swipe or tap before moving again. */
+const logoAutoplayResumeDelay = 6000;
 
 /**
- * Phones get the logos as swipeable slides of two, auto-advancing until the
- * visitor touches the slider.
+ * Phones get the logos as swipeable slides of two that auto-advance, pausing
+ * briefly whenever the visitor swipes or taps a dot.
  */
 const logoSlides = computed<PartnerLogo[][]>(() => {
     const slides: PartnerLogo[][] = [];
@@ -495,7 +495,11 @@ const logoSlides = computed<PartnerLogo[][]>(() => {
 
 const logoSlideTrack = ref<HTMLElement | null>(null);
 const activeLogoSlide = ref(0);
-const isLogoAutoplayStopped = ref(false);
+let logoAutoplayPausedUntil = 0;
+
+const pauseLogoAutoplay = () => {
+    logoAutoplayPausedUntil = Date.now() + logoAutoplayResumeDelay;
+};
 let logoAutoplayInterval: ReturnType<typeof setInterval> | null = null;
 
 const updateActiveLogoSlide = () => {
@@ -518,7 +522,11 @@ const advanceLogoSlide = () => {
     const track = logoSlideTrack.value;
 
     // offsetParent is null while the slider is hidden above the phone breakpoint.
-    if (isLogoAutoplayStopped.value || !track || track.offsetParent === null) {
+    if (
+        Date.now() < logoAutoplayPausedUntil ||
+        !track ||
+        track.offsetParent === null
+    ) {
         return;
     }
 
@@ -903,43 +911,12 @@ onUnmounted(() => {
                             aria-hidden="true"
                         ></span>
                     </div>
-                    <!--
-                        Desktop shows every logo once, side by side. Phones are
-                        too narrow for one row, so they keep the marquee below.
-                    -->
-                    <div
-                        class="mt-10 hidden flex-wrap items-center justify-center gap-x-10 gap-y-6 xl:flex"
-                    >
-                        <component
-                            :is="logo.href ? 'a' : 'span'"
-                            v-for="logo in brandLogos"
-                            :key="logo.name"
-                            :href="logo.href ?? undefined"
-                            :target="logo.href ? '_blank' : undefined"
-                            :rel="logo.href ? 'noopener noreferrer' : undefined"
-                            class="group flex shrink-0 items-center justify-center"
-                        >
-                            <img
-                                :src="logo.src"
-                                :alt="logo.name"
-                                :style="
-                                    logoSize(
-                                        logo.src,
-                                        staticLogoArea,
-                                        staticLogoMinHeight,
-                                    )
-                                "
-                                class="w-auto object-contain opacity-60 grayscale transition duration-300 group-hover:opacity-100 group-hover:grayscale-0"
-                                @load="recordLogoAspectRatio(logo.src, $event)"
-                            />
-                        </component>
-                    </div>
                     <div class="mt-8 md:hidden">
                         <div
                             ref="logoSlideTrack"
                             class="logo-slide-track flex snap-x snap-mandatory overflow-x-auto"
                             @scroll.passive="updateActiveLogoSlide"
-                            @pointerdown="isLogoAutoplayStopped = true"
+                            @pointerdown="pauseLogoAutoplay"
                         >
                             <div
                                 v-for="(slide, slideIndex) in logoSlides"
@@ -968,8 +945,8 @@ onUnmounted(() => {
                                         :style="
                                             logoSize(
                                                 logo.src,
-                                                staticLogoArea,
-                                                staticLogoMinHeight,
+                                                slideLogoArea,
+                                                slideLogoMinHeight,
                                                 150,
                                             )
                                         "
@@ -1005,14 +982,14 @@ onUnmounted(() => {
                                         : 'w-2 bg-[#0b2545]/20',
                                 ]"
                                 @click="
-                                    isLogoAutoplayStopped = true;
+                                    pauseLogoAutoplay();
                                     goToLogoSlide(slideIndex);
                                 "
                             ></button>
                         </div>
                     </div>
                     <div
-                        class="brands-viewport mt-10 hidden overflow-hidden md:block xl:hidden"
+                        class="brands-viewport mt-10 hidden overflow-hidden md:block"
                     >
                         <div
                             class="brands-marquee flex whitespace-nowrap"
