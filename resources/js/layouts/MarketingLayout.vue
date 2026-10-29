@@ -151,6 +151,12 @@ const navItems = computed<NavEntry[]>(() => [
                 description:
                     'Scheduling, dispatch, work orders, estimates, and invoicing.',
             },
+            {
+                label: 'Accounting',
+                href: '/services/accounting-offshore-staffing',
+                description:
+                    'Bookkeeping, AP/AR, staff accounting, payroll, and tax-season support.',
+            },
         ],
     },
     { label: 'Careers', href: careers.index.url() },

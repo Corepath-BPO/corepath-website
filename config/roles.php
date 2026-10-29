@@ -519,8 +519,8 @@ return [
             'slug' => 'offshore-bookkeeper',
             'label' => 'Bookkeeper',
             'consultation_industry' => 'accounting_and_finance',
-            'industry_page' => 'property-management-offshore-staffing',
-            'industry_label' => 'Property Management',
+            'industry_page' => 'accounting-offshore-staffing',
+            'industry_label' => 'Accounting',
             'related' => ['senior-accountant', 'work-order-coordinator'],
             'card' => [
                 'description' => 'Maintain accurate and current financial records with support for transactions, reconciliations, receivables, payables, and reporting.',
@@ -620,8 +620,8 @@ return [
             'slug' => 'senior-accountant',
             'label' => 'Senior Accountant',
             'consultation_industry' => 'accounting_and_finance',
-            'industry_page' => 'property-management-offshore-staffing',
-            'industry_label' => 'Property Management',
+            'industry_page' => 'accounting-offshore-staffing',
+            'industry_label' => 'Accounting',
             'related' => ['offshore-bookkeeper', 'executive-assistant'],
             'card' => [
                 'description' => 'Strengthen financial controls, reporting, close procedures, reconciliations, and management analysis with an experienced accounting professional.',

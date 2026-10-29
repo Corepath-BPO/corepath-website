@@ -194,6 +194,18 @@ return [
             'sitemap' => ['priority' => 0.9, 'changefreq' => 'monthly'],
         ],
 
+        'services.accounting' => [
+            'title' => 'Offshore Accounting Staffing for CPA Firms | CorePathBPO',
+            'description' => 'Hire dedicated offshore bookkeepers and accounting support staff in the Philippines. Office-based teams, U.S. hours, and cost-efficient staffing.',
+            'breadcrumb' => ['label' => 'Accounting', 'parent' => 'services'],
+            'service' => [
+                'name' => 'Accounting Offshore Staffing',
+                'service_type' => 'Dedicated offshore accounting staffing',
+                'audience' => 'CPA firms, accounting firms, and bookkeeping companies',
+            ],
+            'sitemap' => ['priority' => 0.9, 'changefreq' => 'monthly'],
+        ],
+
         'roles.construction-estimator' => [
             'title' => 'Hire an Offshore Construction Estimator | CorePathBPO',
             'description' => 'Hire a dedicated offshore construction estimator for plan review, quantity takeoffs, cost estimates, bid coordination, and subcontractor outreach.',

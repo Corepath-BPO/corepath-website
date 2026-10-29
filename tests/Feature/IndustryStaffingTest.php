@@ -46,14 +46,55 @@ test('a page preselects its own industry in the enquiry form', function () {
         );
 });
 
-test('every page links to the other two verticals', function () {
+test('every page links to the other verticals', function () {
     $this
         ->get(route('services.home-services'))
         ->assertInertia(fn (Assert $page) => $page
-            ->has('related', 2)
+            ->has('related', 3)
             ->where('related.0.label', 'Property Management')
             ->where('related.1.label', 'Construction')
+            ->where('related.2.label', 'Accounting')
         );
+});
+
+/**
+ * The accounting page was written to its own brief: its own process and FAQ
+ * replace the shared ones, and the sections it was not given are left out
+ * rather than rendered empty.
+ */
+test('the accounting page carries its own sections in place of the shared ones', function () {
+    $this
+        ->get(route('services.accounting'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('public/IndustryStaffing')
+            ->where('industry.label', 'Accounting')
+            ->where('industry.consultation_industry', ConsultationIndustry::AccountingAndFinance->value)
+            ->where('industry.roles.layout', 'cards')
+            ->has('industry.roles.groups', 6)
+            ->has('industry.reasons.items', 3)
+            ->where('industry.pricing.rate', '$9–$10')
+            ->has('industry.process.steps', 5)
+            ->has('industry.faq.items', 6)
+            ->missing('industry.workflows')
+            ->missing('industry.systems')
+            ->missing('industry.kpis')
+            ->missing('industry.teams')
+            ->missing('industry.case_study')
+        );
+});
+
+/**
+ * The card quotes a monthly figure, so it must agree with the hourly range it
+ * sits beside: 40 hours a week, 52 weeks, over 12 months.
+ */
+test('the accounting pricing card agrees with its hourly rate and the pricing page', function () {
+    $pricing = config('industries.pages.accounting.pricing');
+    $monthly = fn (int $hourly): string => '$'.number_format($hourly * 40 * 52 / 12);
+
+    expect($pricing['monthly'])->toBe($monthly(9).'–'.$monthly(10))
+        ->and(collect(config('pricing.framework.rows'))->firstWhere('level', 'Accounting support')['rate'])
+        ->toBe($pricing['rate'].'/hour');
 });
 
 /**
@@ -160,10 +201,11 @@ test('the industry pages are listed in the sitemap', function () {
     expect($body)
         ->toContain('<loc>https://corepathbpo.com/services/property-management-offshore-staffing</loc>')
         ->toContain('<loc>https://corepathbpo.com/services/construction-offshore-staffing</loc>')
-        ->toContain('<loc>https://corepathbpo.com/services/home-services-offshore-staffing</loc>');
+        ->toContain('<loc>https://corepathbpo.com/services/home-services-offshore-staffing</loc>')
+        ->toContain('<loc>https://corepathbpo.com/services/accounting-offshore-staffing</loc>');
 });
 
-test('the services page offers all three industries', function () {
+test('the services page offers every industry', function () {
     $this->get(route('services'))->assertOk();
 
     foreach (config('industries.pages') as $page) {

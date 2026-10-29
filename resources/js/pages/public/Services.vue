@@ -49,6 +49,14 @@ const industries = [
         cta: 'Explore Home-Service Staffing',
         href: '/services/home-services-offshore-staffing',
     },
+    {
+        label: 'Accounting',
+        heading: 'Offshore Staffing for Accounting Firms',
+        description:
+            'Add dedicated bookkeepers, AP and AR specialists, staff accountants, and payroll and tax-season support to your CPA firm, accounting firm, or bookkeeping company.',
+        cta: 'Explore Accounting Staffing',
+        href: '/services/accounting-offshore-staffing',
+    },
 ];
 
 const heroPhoto = '/services.jpg';
@@ -196,7 +204,7 @@ onUnmounted(() => {
                         </p>
                     </div>
 
-                    <div class="mt-10 grid gap-5 lg:grid-cols-3">
+                    <div class="mt-10 grid gap-5 md:grid-cols-2 xl:grid-cols-4">
                         <article
                             v-for="industry in industries"
                             :key="industry.label"

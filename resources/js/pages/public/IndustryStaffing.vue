@@ -3,29 +3,49 @@ import { Link } from '@inertiajs/vue3';
 import {
     Clock,
     ArrowRight,
+    BookOpen,
     Calculator,
     Check,
     ChevronRight,
     ClipboardList,
+    FileText,
     Minus,
     PencilRuler,
     Phone,
     Plus,
+    Receipt,
     Target,
+    Users,
+    Wallet,
     X,
 } from 'lucide-vue-next';
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 import DecorShape from '@/components/marketing/DecorShape.vue';
 import HeroHeadline from '@/components/marketing/HeroHeadline.vue';
 import IndustryStaffingForm from '@/components/marketing/IndustryStaffingForm.vue';
 import MarketingLayout from '@/layouts/MarketingLayout.vue';
 import type { Choice } from '@/lib/forms';
-import { contact, home, security, services } from '@/routes';
+import { contact, home, pricing, security, services } from '@/routes';
+
+type GroupIcon =
+    | 'calculator'
+    | 'clipboard'
+    | 'drafting'
+    | 'book'
+    | 'receipt'
+    | 'wallet'
+    | 'users'
+    | 'file';
+
+type Process = { heading: string; steps: { title: string; text: string }[] };
+type Faq = { heading: string; items: { question: string; answer: string }[] };
 
 type Industry = {
     slug: string;
     label: string;
     consultation_industry: string;
+    /** Overrides the "{label} Offshore Staffing" page title. */
+    page_title?: string;
     hero: {
         eyebrow: string;
         headline: string;
@@ -36,16 +56,27 @@ type Industry = {
         /** That the role is offered full-time or part-time. */
         availability: string;
     };
-    pain: { heading: string; text: string | null; points: string[] };
+    pain: {
+        heading: string;
+        text: string | null;
+        paragraphs?: string[];
+        points: string[];
+        /** A closing line printed in bold under the paragraphs. */
+        emphasis?: string;
+    };
     solution: { heading: string; paragraphs: string[] };
     roles: {
         heading: string;
-        /** 'list' stacks the groups as rows in one card; columns otherwise. */
-        layout?: 'list';
+        /**
+         * 'list' stacks the groups as rows in one card; 'cards' gives each
+         * group a card with its description; columns of roles otherwise.
+         */
+        layout?: 'list' | 'cards';
         groups: {
             title: string;
             roles: string[];
-            icon?: 'calculator' | 'clipboard' | 'drafting';
+            description?: string;
+            icon?: GroupIcon;
             /** The group's own page, where it has one. */
             href?: string;
         }[];
@@ -64,39 +95,66 @@ type Industry = {
             learn_more: { label: string; href: string };
         };
     };
-    workflows: { heading: string; items: string[] };
-    systems: {
+    /** Why choose us; only some pages have one. */
+    reasons?: {
+        heading: string;
+        items: {
+            title: string;
+            text: string;
+            image: string;
+            image_alt: string;
+        }[];
+    };
+    /** An illustrative cost card; only some pages have one. */
+    pricing?: {
+        eyebrow: string;
+        heading: string;
+        text: string;
+        label: string;
+        rate: string;
+        rate_label: string;
+        monthly: string;
+        monthly_label: string;
+        note: string;
+    };
+    workflows?: { heading: string; items: string[] };
+    systems?: {
         heading: string;
         text: string;
         items: string[];
         disclaimer: string;
     };
-    kpis: { heading: string; text: string; items: string[] };
-    teams: {
+    kpis?: { heading: string; text: string; items: string[] };
+    teams?: {
         heading: string;
         tiers: { title: string; roles: string[]; note: string | null }[];
         note: string;
     };
-    case_study: {
+    case_study?: {
         heading: string;
         paragraphs: string[];
         cta_label: string | null;
         cta_url: string | null;
     };
+    /** Replace the shared process and FAQ when a page has its own. */
+    process?: Process;
+    faq?: Faq;
     cta: {
         heading: string;
         text: string;
         primary: string;
-        secondary: string;
+        secondary: string | null;
+        /** Small print under the buttons. */
+        note?: string;
     };
 };
 
-defineProps<{
+const props = defineProps<{
     industry: Industry;
     shared: {
         trust_line: string[];
-        process: { heading: string; steps: { title: string; text: string }[] };
-        faq: { heading: string; items: { question: string; answer: string }[] };
+        process: Process;
+        faq: Faq;
         form: {
             heading: string;
             text: string;
@@ -113,10 +171,20 @@ const toggleFaq = (index: number) => {
     openFaq.value = openFaq.value === index ? null : index;
 };
 
+const processSection = computed(
+    () => props.industry.process ?? props.shared.process,
+);
+const faqSection = computed(() => props.industry.faq ?? props.shared.faq);
+
 const groupIcons = {
     calculator: Calculator,
     clipboard: ClipboardList,
     drafting: PencilRuler,
+    book: BookOpen,
+    receipt: Receipt,
+    wallet: Wallet,
+    users: Users,
+    file: FileText,
 } as const;
 
 /** Handed to the enquiry form when a specialty's button sends a visitor there. */
@@ -127,7 +195,10 @@ const heroPhoto = '/services.jpg';
 
 <template>
     <MarketingLayout
-        :title="`${industry.label} Offshore Staffing | CorePathBPO`"
+        :title="
+            industry.page_title ??
+            `${industry.label} Offshore Staffing | CorePathBPO`
+        "
         :description="industry.hero.text"
         transparent-header
     >
@@ -262,8 +333,24 @@ const heroPhoto = '/services.jpg';
                         >
                             {{ industry.pain.text }}
                         </p>
+                        <p
+                            v-for="paragraph in industry.pain.paragraphs ?? []"
+                            :key="paragraph"
+                            class="mt-4 text-sm leading-7 text-[#4b6074] md:text-base md:leading-8"
+                        >
+                            {{ paragraph }}
+                        </p>
+                        <p
+                            v-if="industry.pain.emphasis"
+                            class="mt-6 border-l-4 border-[#7bc043] pl-4 text-base leading-7 font-bold text-[#0b2545] md:text-lg"
+                        >
+                            {{ industry.pain.emphasis }}
+                        </p>
                     </div>
-                    <ul class="mt-10 grid gap-x-8 gap-y-4 md:grid-cols-2">
+                    <ul
+                        v-if="industry.pain.points.length > 0"
+                        class="mt-10 grid gap-x-8 gap-y-4 md:grid-cols-2"
+                    >
                         <li
                             v-for="point in industry.pain.points"
                             :key="point"
@@ -363,6 +450,53 @@ const heroPhoto = '/services.jpg';
                             </component>
                         </li>
                     </ul>
+                    <div
+                        v-else-if="industry.roles.layout === 'cards'"
+                        class="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-3"
+                    >
+                        <component
+                            :is="group.href ? Link : 'article'"
+                            v-for="group in industry.roles.groups"
+                            :key="group.title"
+                            :href="group.href"
+                            :class="[
+                                'flex flex-col rounded-xl border border-[#eceee6] bg-white p-7',
+                                group.href
+                                    ? 'group transition hover:-translate-y-0.5 hover:border-[#7bc043] hover:shadow-lg hover:shadow-[#0b2545]/5'
+                                    : '',
+                            ]"
+                        >
+                            <span
+                                v-if="group.icon"
+                                class="grid h-11 w-11 place-items-center rounded-xl bg-[#edf7e8] text-[#7bc043]"
+                            >
+                                <component
+                                    :is="groupIcons[group.icon]"
+                                    class="h-5 w-5"
+                                />
+                            </span>
+                            <h3
+                                class="mt-5 text-base font-black text-[#0b2545] md:text-lg"
+                            >
+                                {{ group.title }}
+                            </h3>
+                            <p
+                                v-if="group.description"
+                                class="mt-2 flex-1 text-sm leading-6 text-[#4b6074]"
+                            >
+                                {{ group.description }}
+                            </p>
+                            <span
+                                v-if="group.href"
+                                class="mt-4 inline-flex items-center gap-1.5 text-sm font-bold text-[#7bc043]"
+                            >
+                                Learn more
+                                <ArrowRight
+                                    class="h-4 w-4 transition group-hover:translate-x-0.5"
+                                />
+                            </span>
+                        </component>
+                    </div>
                     <div
                         v-else
                         :class="[
@@ -469,8 +603,121 @@ const heroPhoto = '/services.jpg';
                 </div>
             </section>
 
+            <!-- REASONS -->
+            <section
+                v-if="industry.reasons"
+                class="bg-[#f5f7f9] py-16 lg:py-20"
+            >
+                <div class="mx-auto max-w-7xl px-5 lg:px-8">
+                    <h2
+                        class="max-w-3xl text-2xl font-black tracking-tight text-[#0b2545] md:text-3xl"
+                    >
+                        {{ industry.reasons.heading }}
+                    </h2>
+                    <div class="mt-10 grid gap-5 lg:grid-cols-3">
+                        <article
+                            v-for="reason in industry.reasons.items"
+                            :key="reason.title"
+                            class="overflow-hidden rounded-xl border border-[#eceee6] bg-white"
+                        >
+                            <img
+                                :src="reason.image"
+                                :alt="reason.image_alt"
+                                loading="lazy"
+                                class="aspect-[16/10] w-full object-cover"
+                            />
+                            <div class="p-7">
+                                <h3
+                                    class="text-lg font-black tracking-tight text-[#0b2545]"
+                                >
+                                    {{ reason.title }}
+                                </h3>
+                                <p
+                                    class="mt-2 text-sm leading-7 text-[#4b6074]"
+                                >
+                                    {{ reason.text }}
+                                </p>
+                            </div>
+                        </article>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PRICING -->
+            <section v-if="industry.pricing" class="bg-white py-16 lg:py-20">
+                <div
+                    class="mx-auto grid max-w-7xl gap-10 px-5 lg:grid-cols-[2fr_3fr] lg:items-center lg:px-8"
+                >
+                    <div>
+                        <p
+                            class="text-xs font-bold tracking-wider text-[#7bc043] uppercase"
+                        >
+                            {{ industry.pricing.eyebrow }}
+                        </p>
+                        <h2
+                            class="mt-3 text-2xl font-black tracking-tight text-[#0b2545] md:text-3xl"
+                        >
+                            {{ industry.pricing.heading }}
+                        </h2>
+                        <p
+                            class="mt-4 text-sm leading-7 text-[#4b6074] md:text-base"
+                        >
+                            {{ industry.pricing.text }}
+                        </p>
+                        <Link
+                            :href="pricing.url()"
+                            class="group mt-6 inline-flex items-center gap-2 text-sm font-bold text-[#7bc043] transition hover:text-[#69a935]"
+                        >
+                            See full pricing details
+                            <ArrowRight
+                                class="h-4 w-4 transition group-hover:translate-x-0.5"
+                            />
+                        </Link>
+                    </div>
+                    <div
+                        class="rounded-2xl border border-[#eceee6] bg-[#f5f7f9] p-7 sm:p-9"
+                    >
+                        <p
+                            class="text-xs font-bold tracking-wider text-[#7d8a9a] uppercase"
+                        >
+                            {{ industry.pricing.label }}
+                        </p>
+                        <div class="mt-6 grid gap-6 sm:grid-cols-2">
+                            <div>
+                                <p
+                                    class="text-3xl font-black tracking-tight text-[#0b2545] md:text-4xl"
+                                >
+                                    {{ industry.pricing.rate }}
+                                </p>
+                                <p class="mt-1 text-sm text-[#4b6074]">
+                                    {{ industry.pricing.rate_label }}
+                                </p>
+                            </div>
+                            <div>
+                                <p
+                                    class="text-3xl font-black tracking-tight text-[#0b2545] md:text-4xl"
+                                >
+                                    {{ industry.pricing.monthly }}
+                                </p>
+                                <p class="mt-1 text-sm text-[#4b6074]">
+                                    {{ industry.pricing.monthly_label }}
+                                </p>
+                            </div>
+                        </div>
+                        <p
+                            class="mt-6 border-t border-[#dfe4e9] pt-5 text-sm leading-6 text-[#33475b]"
+                        >
+                            {{ industry.pricing.note }}
+                        </p>
+                    </div>
+                </div>
+            </section>
+
             <!-- WORKFLOWS -->
-            <section class="bg-[#f5f7f9] py-16 lg:py-20">
+            <section
+                v-if="industry.workflows"
+                class="bg-[#f5f7f9] py-16 lg:py-20"
+            >
                 <div class="mx-auto max-w-7xl px-5 lg:px-8">
                     <h2
                         class="max-w-3xl text-2xl font-black tracking-tight text-[#0b2545] md:text-3xl"
@@ -499,7 +746,7 @@ const heroPhoto = '/services.jpg';
             </section>
 
             <!-- SYSTEMS -->
-            <section class="bg-white py-16 lg:py-20">
+            <section v-if="industry.systems" class="bg-white py-16 lg:py-20">
                 <div class="mx-auto max-w-7xl px-5 lg:px-8">
                     <div class="max-w-3xl">
                         <h2
@@ -530,6 +777,7 @@ const heroPhoto = '/services.jpg';
 
             <!-- KPIS -->
             <section
+                v-if="industry.kpis"
                 class="relative overflow-hidden bg-[#0b2545] py-16 text-white lg:py-20"
             >
                 <DecorShape
@@ -577,7 +825,7 @@ const heroPhoto = '/services.jpg';
             </section>
 
             <!-- TEAM STRUCTURES -->
-            <section class="bg-white py-16 lg:py-20">
+            <section v-if="industry.teams" class="bg-white py-16 lg:py-20">
                 <div class="mx-auto max-w-7xl px-5 lg:px-8">
                     <h2
                         class="max-w-3xl text-2xl font-black tracking-tight text-[#0b2545] md:text-3xl"
@@ -629,7 +877,10 @@ const heroPhoto = '/services.jpg';
             </section>
 
             <!-- CASE STUDY -->
-            <section class="bg-[#f5f7f9] py-16 lg:py-20">
+            <section
+                v-if="industry.case_study"
+                class="bg-[#f5f7f9] py-16 lg:py-20"
+            >
                 <div class="mx-auto max-w-3xl px-5 lg:px-8">
                     <p
                         class="text-xs font-bold tracking-wider text-[#7bc043] uppercase"
@@ -670,11 +921,11 @@ const heroPhoto = '/services.jpg';
                     <h2
                         class="max-w-3xl text-2xl font-black tracking-tight text-[#0b2545] md:text-3xl"
                     >
-                        {{ shared.process.heading }}
+                        {{ processSection.heading }}
                     </h2>
                     <ol class="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-5">
                         <li
-                            v-for="(step, index) in shared.process.steps"
+                            v-for="(step, index) in processSection.steps"
                             :key="step.title"
                             class="rounded-xl border border-[#eceee6] bg-white p-6"
                         >
@@ -702,11 +953,11 @@ const heroPhoto = '/services.jpg';
                     <h2
                         class="text-2xl font-black tracking-tight text-[#0b2545] md:text-3xl"
                     >
-                        {{ shared.faq.heading }}
+                        {{ faqSection.heading }}
                     </h2>
                     <div class="mt-8 space-y-3">
                         <div
-                            v-for="(item, index) in shared.faq.items"
+                            v-for="(item, index) in faqSection.items"
                             :key="item.question"
                             class="overflow-hidden rounded-xl border border-[#eceee6] bg-white"
                         >
@@ -789,12 +1040,19 @@ const heroPhoto = '/services.jpg';
                                     />
                                 </a>
                                 <Link
+                                    v-if="industry.cta.secondary"
                                     :href="contact.url()"
                                     class="inline-flex items-center justify-center gap-2 rounded-md border border-white/30 px-6 py-3.5 text-sm font-bold whitespace-nowrap text-white transition hover:bg-white/10"
                                 >
                                     {{ industry.cta.secondary }}
                                 </Link>
                             </div>
+                            <p
+                                v-if="industry.cta.note"
+                                class="mt-5 text-sm text-white/65"
+                            >
+                                {{ industry.cta.note }}
+                            </p>
                         </div>
                     </div>
                 </div>
@@ -826,7 +1084,7 @@ const heroPhoto = '/services.jpg';
                     >
                         Explore more
                     </h2>
-                    <div class="mt-6 grid gap-4 md:grid-cols-3">
+                    <div class="mt-6 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
                         <Link
                             v-for="page in related"
                             :key="page.slug"

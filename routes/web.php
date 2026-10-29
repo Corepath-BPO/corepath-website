@@ -143,6 +143,7 @@ Route::middleware('track.pageview')->group(function () {
     Route::get('/services/property-management-offshore-staffing', [IndustryStaffingController::class, 'propertyManagement'])->name('services.property-management');
     Route::get('/services/construction-offshore-staffing', [IndustryStaffingController::class, 'construction'])->name('services.construction');
     Route::get('/services/home-services-offshore-staffing', [IndustryStaffingController::class, 'homeServices'])->name('services.home-services');
+    Route::get('/services/accounting-offshore-staffing', [IndustryStaffingController::class, 'accounting'])->name('services.accounting');
 
     // One page per position we staff. Same shape as the industry pages: a
     // shared component, with the content that makes each distinct in config.

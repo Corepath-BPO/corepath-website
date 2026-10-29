@@ -11,11 +11,11 @@ use Inertia\Inertia;
 use Inertia\Response;
 
 /**
- * The three industry landing pages, and the staffing enquiry they collect.
+ * The industry landing pages, and the staffing enquiry they collect.
  *
- * One component renders all three: the pages differ only in the content held
- * in config/industries.php, and three near-identical templates would drift
- * apart the first time a shared section was reworded.
+ * One component renders them all: the pages differ only in the content held
+ * in config/industries.php, and near-identical templates would drift apart
+ * the first time a shared section was reworded.
  */
 class IndustryStaffingController extends Controller
 {
@@ -32,6 +32,11 @@ class IndustryStaffingController extends Controller
     public function homeServices(): Response
     {
         return $this->page('home-services');
+    }
+
+    public function accounting(): Response
+    {
+        return $this->page('accounting');
     }
 
     public function store(StoreIndustryStaffingRequest $request): RedirectResponse
@@ -59,7 +64,7 @@ class IndustryStaffingController extends Controller
         return Inertia::render('public/IndustryStaffing', [
             'industry' => $industry,
             'shared' => config('industries.shared'),
-            // The other two verticals, for the cross-links every page carries.
+            // The other verticals, for the cross-links every page carries.
             'related' => collect(config('industries.pages'))
                 ->except($key)
                 ->map(fn (array $page): array => [

@@ -5,10 +5,11 @@
 | Industry Staffing Landing Pages
 |--------------------------------------------------------------------------
 |
-| The three verticals CorePathBPO sells to hardest, each with its own landing
-| page at /services/{slug}. The pages share one Vue component and differ only
-| in the content below -- three near-identical templates would drift apart the
-| first time a shared section was reworded.
+| The verticals CorePathBPO sells to hardest, each with its own landing page
+| at /services/{slug}. The pages share one Vue component and differ only in
+| the content below -- near-identical templates would drift apart the first
+| time a shared section was reworded. A page may carry its own process and
+| FAQ, which then replace the shared ones below.
 |
 | Keyed by the route-name suffix: services.property-management and so on.
 |
@@ -699,6 +700,197 @@ return [
                 'text' => 'We’ll help you identify which calls, scheduling, dispatch, work-order, accounting, and follow-up responsibilities can be assigned to a dedicated offshore employee.',
                 'primary' => 'Schedule a Free Consultation',
                 'secondary' => 'Request a Sample Candidate Profile',
+            ],
+        ],
+
+        /*
+         * Built to a page-specific brief, so it carries its own reasons,
+         * pricing, process, and FAQ, and leaves out the workflow, systems,
+         * KPI, team, and case-study sections the other three pages use.
+         */
+        'accounting' => [
+            'slug' => 'accounting-offshore-staffing',
+            // Preselected in this page's form, and what the lead is filed under.
+            'consultation_industry' => 'accounting_and_finance',
+            'label' => 'Accounting',
+            // Aimed at the "offshore accounting staffing" search rather than
+            // the "{label} Offshore Staffing" title the other pages use.
+            'page_title' => 'Offshore Accounting Staffing for CPA Firms | CorePathBPO',
+
+            'hero' => [
+                'eyebrow' => 'For U.S. Accounting Firms',
+                'headline' => 'Expand Your Accounting Firm With Dedicated Offshore Staff',
+                // Printed in the brand green.
+                'highlight' => 'Expand',
+                'text' => 'Build your own dedicated, office-based accounting support team in the Philippines. CorePathBPO helps U.S. CPA firms, accounting firms, and bookkeeping companies increase capacity, streamline recurring work, and manage staffing costs, without the overhead of traditional local hiring.',
+                'primary_cta' => 'Book a Free Staffing Consultation',
+                'secondary_cta' => 'Explore Accounting Support Roles',
+                'availability' => 'Dedicated full-time accounting support working your U.S. hours, with part-time arrangements considered by role and schedule.',
+            ],
+
+            'pain' => [
+                'heading' => 'Your Accounting Firm Is Growing. Is Your Team Keeping Up?',
+                'text' => null,
+                'paragraphs' => [
+                    'As your client base expands, so does the workload. Monthly reconciliations, bookkeeping, payroll processing, AP/AR, and financial reporting can quickly stretch your existing team.',
+                    'Hiring locally may be costly and time-consuming. Asking senior accountants to handle repetitive work can limit your firm’s ability to deliver higher-value services.',
+                ],
+                'points' => [],
+                'emphasis' => 'You don’t always need another expensive local hire. You need the right additional capacity.',
+            ],
+
+            'solution' => [
+                'heading' => 'Your Own Dedicated Offshore Accounting Support Team',
+                'paragraphs' => [
+                    'CorePathBPO helps U.S. accounting firms hire dedicated employees who work exclusively for their businesses from our professionally managed Philippine office.',
+                    'Your firm selects the employee, assigns responsibilities, manages the work, and controls quality standards. CorePathBPO handles recruitment, HR administration, payroll, workspace, and IT infrastructure.',
+                    'The result is an extension of your accounting team, not a shared bookkeeping service.',
+                ],
+            ],
+
+            'roles' => [
+                'heading' => 'Accounting Roles We Can Support',
+                'layout' => 'cards',
+                'groups' => [
+                    [
+                        'title' => 'Bookkeeper',
+                        'description' => 'Transaction categorization, bank reconciliations, general ledger updates, and recurring bookkeeping.',
+                        'icon' => 'book',
+                        'roles' => [],
+                        'href' => '/services/offshore-bookkeeper',
+                    ],
+                    [
+                        'title' => 'Accounts Payable Specialist',
+                        'description' => 'Invoice processing, vendor records, payment preparation, and AP reconciliation.',
+                        'icon' => 'receipt',
+                        'roles' => [],
+                    ],
+                    [
+                        'title' => 'Accounts Receivable Specialist',
+                        'description' => 'Customer invoicing, payment posting, aging reports, and collections follow-up.',
+                        'icon' => 'wallet',
+                        'roles' => [],
+                    ],
+                    [
+                        'title' => 'Staff Accountant',
+                        'description' => 'Journal entry preparation, account reconciliations, schedules, and month-end close support.',
+                        'icon' => 'calculator',
+                        'roles' => [],
+                    ],
+                    [
+                        'title' => 'Payroll Assistant',
+                        'description' => 'Timesheet checks, payroll data preparation, employee records, and payroll reporting support.',
+                        'icon' => 'users',
+                        'roles' => [],
+                    ],
+                    [
+                        'title' => 'Tax & Client Documentation Assistant',
+                        'description' => 'Client document requests, organizer tracking, file preparation, and administrative tax-season support.',
+                        'icon' => 'file',
+                        'roles' => [],
+                    ],
+                ],
+            ],
+
+            'reasons' => [
+                'heading' => 'Why Accounting Firms Choose CorePathBPO',
+                'items' => [
+                    [
+                        'title' => 'Office-Based Reliability',
+                        'text' => 'Your employee works from a supervised office equipped with primary fiber connectivity, Starlink backup internet, and generator-backed power.',
+                        'image' => 'https://images.unsplash.com/photo-1551434678-e076c223a692?auto=format&fit=crop&w=800&h=500&q=80',
+                        'image_alt' => 'Office staff working at their desktop workstations',
+                    ],
+                    [
+                        'title' => 'Dedicated Staff, Direct Control',
+                        'text' => 'Your offshore employee works exclusively for your firm, follows your procedures, and collaborates during agreed U.S. business hours.',
+                        'image' => 'https://images.unsplash.com/photo-1521737604893-d14cc237f11d?auto=format&fit=crop&w=800&h=500&q=80',
+                        'image_alt' => 'A team collaborating around a shared table',
+                    ],
+                    [
+                        'title' => 'Cost-Efficient Team Expansion',
+                        'text' => 'Expand bookkeeping and accounting capacity while reducing the employment and infrastructure costs associated with traditional local hiring.',
+                        'image' => 'https://images.unsplash.com/photo-1554224155-6726b3ff858f?auto=format&fit=crop&w=800&h=500&q=80',
+                        'image_alt' => 'Tax forms and a calculator on a desk',
+                    ],
+                ],
+            ],
+
+            // Mirrors the accounting rows of config/pricing.php; change both together.
+            'pricing' => [
+                'eyebrow' => 'Transparent staffing costs',
+                'heading' => 'What Dedicated Accounting Support Costs',
+                'text' => 'Accounting support roles are typically $9–$10 per hour, and senior professional roles $13–$15 per hour. A one-time setup fee, a service deposit, and standard agreement terms also apply, and we walk you through each of them during your consultation rather than presenting the hourly rate as the whole commitment.',
+                'label' => 'Illustrative full-time accounting support',
+                'rate' => '$9–$10',
+                'rate_label' => 'Hourly client rate',
+                'monthly' => '$1,560–$1,733',
+                'monthly_label' => 'Estimated monthly at 40 hours/week, annualized',
+                'note' => 'Final pricing, setup fees, deposit, and contract terms are confirmed in your customized proposal.',
+            ],
+
+            'process' => [
+                'heading' => 'How the Hiring Process Works',
+                'steps' => [
+                    [
+                        'title' => 'Discuss your staffing requirements',
+                        'text' => 'Identify the accounting role, systems, experience, schedule, and responsibilities.',
+                    ],
+                    [
+                        'title' => 'Recruit and screen candidates',
+                        'text' => 'CorePathBPO identifies candidates based on your requirements.',
+                    ],
+                    [
+                        'title' => 'Interview and select',
+                        'text' => 'Your firm interviews candidates and chooses the right person.',
+                    ],
+                    [
+                        'title' => 'Onboard and integrate',
+                        'text' => 'Establish workflows, permissions, training, reporting, and review procedures.',
+                    ],
+                    [
+                        'title' => 'Manage and grow',
+                        'text' => 'You direct the employee’s work while CorePathBPO provides local employment and infrastructure support.',
+                    ],
+                ],
+            ],
+
+            'faq' => [
+                'heading' => 'Frequently Asked Questions',
+                'items' => [
+                    [
+                        'question' => 'Can our offshore employee access QuickBooks, Xero, or other accounting software?',
+                        'answer' => 'Yes. We recruit for the platforms your firm already uses, and your employee is trained on them during onboarding. You grant the access, so the work stays inside your own systems.',
+                    ],
+                    [
+                        'question' => 'Will the employee work during U.S. business hours?',
+                        'answer' => 'Yes. Shifts are set to your time zone, whether that is Eastern, Central, Mountain, or Pacific, so your employee is online when your team is.',
+                    ],
+                    [
+                        'question' => 'Who reviews the accounting work?',
+                        'answer' => 'Your firm does. You set the procedures, review standards, and sign-off process, and your employee works within them. CorePathBPO handles HR administration, attendance, payroll, and workplace supervision.',
+                    ],
+                    [
+                        'question' => 'How do you handle confidential client financial information?',
+                        'answer' => 'A mutual non-disclosure agreement is signed with your firm before work begins, and every employee signs a confidentiality agreement as a condition of employment. Work is done on company-owned, encrypted workstations with multi-factor authentication and least-privilege access, and personal devices and removable media are not used for client work.',
+                    ],
+                    [
+                        'question' => 'Can we start with just one employee?',
+                        'answer' => 'Yes, and most firms do. One role proves the workflow before you add more seats.',
+                    ],
+                    [
+                        'question' => 'Do you offer part-time accounting support?',
+                        'answer' => 'Part-time arrangements may be considered based on the role, candidate availability, and agreed schedule. Confirm availability and commercial terms during consultation.',
+                    ],
+                ],
+            ],
+
+            'cta' => [
+                'heading' => 'Ready to Build Your Offshore Accounting Team?',
+                'text' => 'Tell us which accounting roles your firm needs. We’ll help you assess the staffing requirements, candidate qualifications, estimated costs, and onboarding process.',
+                'primary' => 'Schedule a Free Consultation',
+                'secondary' => null,
+                'note' => 'No obligation. Discuss your staffing requirements with our team.',
             ],
         ],
 
