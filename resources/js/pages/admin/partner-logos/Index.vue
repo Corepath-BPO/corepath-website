@@ -139,7 +139,9 @@ const submit = () => {
         return;
     }
 
-    form.post(store.url(), {
+    // Clear the edit transform: useForm keeps it across submits, so adding a
+    // logo after editing one would still send _method=PUT and 405.
+    form.transform((data) => data).post(store.url(), {
         forceFormData: true,
         preserveScroll: true,
         onSuccess,
