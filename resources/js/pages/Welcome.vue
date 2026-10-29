@@ -452,16 +452,77 @@ const recordLogoAspectRatio = (src: string, event: Event) => {
     }
 };
 
-const logoSize = (src: string): { height: string; maxWidth: string } => {
+const logoSize = (
+    src: string,
+    area = 12000,
+    minHeight = 48,
+    maxWidth = 220,
+): { height: string; maxWidth: string } => {
     const aspectRatio = logoAspectRatios.value[src];
 
     if (!aspectRatio) {
-        return { height: '64px', maxWidth: '220px' };
+        return { height: '64px', maxWidth: `${maxWidth}px` };
     }
 
-    const height = Math.min(88, Math.max(48, Math.sqrt(12000 / aspectRatio)));
+    const height = Math.min(
+        88,
+        Math.max(minHeight, Math.sqrt(area / aspectRatio)),
+    );
 
-    return { height: `${Math.round(height)}px`, maxWidth: '220px' };
+    return { height: `${Math.round(height)}px`, maxWidth: `${maxWidth}px` };
+};
+
+/**
+ * The still desktop row uses a smaller shared area than the mobile marquee so
+ * every logo fits on one line at once.
+ */
+const staticLogoArea = 7000;
+const staticLogoMinHeight = 40;
+
+/**
+ * Phones get the logos as swipeable slides of two, auto-advancing until the
+ * visitor touches the slider.
+ */
+const logoSlides = computed<PartnerLogo[][]>(() => {
+    const slides: PartnerLogo[][] = [];
+
+    for (let index = 0; index < brandLogos.value.length; index += 2) {
+        slides.push(brandLogos.value.slice(index, index + 2));
+    }
+
+    return slides;
+});
+
+const logoSlideTrack = ref<HTMLElement | null>(null);
+const activeLogoSlide = ref(0);
+const isLogoAutoplayStopped = ref(false);
+let logoAutoplayInterval: ReturnType<typeof setInterval> | null = null;
+
+const updateActiveLogoSlide = () => {
+    const track = logoSlideTrack.value;
+
+    if (track && track.clientWidth > 0) {
+        activeLogoSlide.value = Math.round(
+            track.scrollLeft / track.clientWidth,
+        );
+    }
+};
+
+const goToLogoSlide = (index: number) => {
+    const track = logoSlideTrack.value;
+
+    track?.scrollTo({ left: index * track.clientWidth, behavior: 'smooth' });
+};
+
+const advanceLogoSlide = () => {
+    const track = logoSlideTrack.value;
+
+    // offsetParent is null while the slider is hidden above the phone breakpoint.
+    if (isLogoAutoplayStopped.value || !track || track.offsetParent === null) {
+        return;
+    }
+
+    goToLogoSlide((activeLogoSlide.value + 1) % logoSlides.value.length);
 };
 
 const tickerItems = [
@@ -497,6 +558,8 @@ onMounted(() => {
         return;
     }
 
+    logoAutoplayInterval = setInterval(advanceLogoSlide, 3500);
+
     staggerObserver = new IntersectionObserver(
         (entries) => {
             entries.forEach((entry) => {
@@ -515,6 +578,10 @@ onMounted(() => {
 onUnmounted(() => {
     staggerObserver?.disconnect();
     staggerObserver = null;
+
+    if (logoAutoplayInterval) {
+        clearInterval(logoAutoplayInterval);
+    }
 });
 </script>
 
@@ -823,7 +890,7 @@ onUnmounted(() => {
                 <div class="mx-auto max-w-7xl px-5 lg:px-8">
                     <div class="flex items-center justify-center gap-4">
                         <span
-                            class="h-px w-10 bg-[#0b2545]/15 sm:w-16"
+                            class="hidden h-px w-16 bg-[#0b2545]/15 sm:block"
                             aria-hidden="true"
                         ></span>
                         <p
@@ -832,11 +899,121 @@ onUnmounted(() => {
                             Trusted by U.S. Small &amp; Mid-Sized Businesses
                         </p>
                         <span
-                            class="h-px w-10 bg-[#0b2545]/15 sm:w-16"
+                            class="hidden h-px w-16 bg-[#0b2545]/15 sm:block"
                             aria-hidden="true"
                         ></span>
                     </div>
-                    <div class="brands-viewport mt-10 overflow-hidden">
+                    <!--
+                        Desktop shows every logo once, side by side. Phones are
+                        too narrow for one row, so they keep the marquee below.
+                    -->
+                    <div
+                        class="mt-10 hidden flex-wrap items-center justify-center gap-x-10 gap-y-6 xl:flex"
+                    >
+                        <component
+                            :is="logo.href ? 'a' : 'span'"
+                            v-for="logo in brandLogos"
+                            :key="logo.name"
+                            :href="logo.href ?? undefined"
+                            :target="logo.href ? '_blank' : undefined"
+                            :rel="logo.href ? 'noopener noreferrer' : undefined"
+                            class="group flex shrink-0 items-center justify-center"
+                        >
+                            <img
+                                :src="logo.src"
+                                :alt="logo.name"
+                                :style="
+                                    logoSize(
+                                        logo.src,
+                                        staticLogoArea,
+                                        staticLogoMinHeight,
+                                    )
+                                "
+                                class="w-auto object-contain opacity-60 grayscale transition duration-300 group-hover:opacity-100 group-hover:grayscale-0"
+                                @load="recordLogoAspectRatio(logo.src, $event)"
+                            />
+                        </component>
+                    </div>
+                    <div class="mt-8 md:hidden">
+                        <div
+                            ref="logoSlideTrack"
+                            class="logo-slide-track flex snap-x snap-mandatory overflow-x-auto"
+                            @scroll.passive="updateActiveLogoSlide"
+                            @pointerdown="isLogoAutoplayStopped = true"
+                        >
+                            <div
+                                v-for="(slide, slideIndex) in logoSlides"
+                                :key="slideIndex"
+                                class="grid w-full shrink-0 snap-center grid-cols-2 items-center justify-items-center gap-6 px-2 py-2"
+                            >
+                                <component
+                                    :is="logo.href ? 'a' : 'span'"
+                                    v-for="logo in slide"
+                                    :key="logo.name"
+                                    :href="logo.href ?? undefined"
+                                    :target="logo.href ? '_blank' : undefined"
+                                    :rel="
+                                        logo.href
+                                            ? 'noopener noreferrer'
+                                            : undefined
+                                    "
+                                    class="flex items-center justify-center"
+                                    :class="
+                                        slide.length === 1 ? 'col-span-2' : ''
+                                    "
+                                >
+                                    <img
+                                        :src="logo.src"
+                                        :alt="logo.name"
+                                        :style="
+                                            logoSize(
+                                                logo.src,
+                                                staticLogoArea,
+                                                staticLogoMinHeight,
+                                                150,
+                                            )
+                                        "
+                                        class="w-auto object-contain opacity-70 grayscale"
+                                        @load="
+                                            recordLogoAspectRatio(
+                                                logo.src,
+                                                $event,
+                                            )
+                                        "
+                                    />
+                                </component>
+                            </div>
+                        </div>
+                        <div
+                            v-if="logoSlides.length > 1"
+                            class="mt-5 flex items-center justify-center gap-2"
+                        >
+                            <button
+                                v-for="(slide, slideIndex) in logoSlides"
+                                :key="slideIndex"
+                                type="button"
+                                :aria-label="`Show partner logos ${slideIndex + 1} of ${logoSlides.length}`"
+                                :aria-current="
+                                    activeLogoSlide === slideIndex
+                                        ? 'true'
+                                        : undefined
+                                "
+                                :class="[
+                                    'h-2 rounded-full transition-all',
+                                    activeLogoSlide === slideIndex
+                                        ? 'w-6 bg-[#7bc043]'
+                                        : 'w-2 bg-[#0b2545]/20',
+                                ]"
+                                @click="
+                                    isLogoAutoplayStopped = true;
+                                    goToLogoSlide(slideIndex);
+                                "
+                            ></button>
+                        </div>
+                    </div>
+                    <div
+                        class="brands-viewport mt-10 hidden overflow-hidden md:block xl:hidden"
+                    >
                         <div
                             class="brands-marquee flex whitespace-nowrap"
                             :style="{
@@ -2117,11 +2294,13 @@ onUnmounted(() => {
     );
 }
 
-.testimonial-track {
+.testimonial-track,
+.logo-slide-track {
     scrollbar-width: none;
 }
 
-.testimonial-track::-webkit-scrollbar {
+.testimonial-track::-webkit-scrollbar,
+.logo-slide-track::-webkit-scrollbar {
     display: none;
 }
 
