@@ -22,6 +22,14 @@ class TradeShow
     public const string Past = 'past';
 
     /**
+     * Whether the show may be seen on the public site at all.
+     */
+    public static function isPublished(): bool
+    {
+        return (bool) config('events.show.published');
+    }
+
+    /**
      * Where the show stands today: before it, on its days, or after it.
      */
     public static function phase(?CarbonInterface $today = null): string
@@ -42,6 +50,10 @@ class TradeShow
      */
     public static function banner(?CarbonInterface $today = null): ?array
     {
+        if (! self::isPublished()) {
+            return null;
+        }
+
         $today = CarbonImmutable::parse($today ?? today())->startOfDay();
 
         if ($today->lessThan(self::date('banner_from')) || $today->greaterThan(self::date('follow_up_until'))) {

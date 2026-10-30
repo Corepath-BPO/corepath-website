@@ -407,7 +407,7 @@ return [
             'title' => "Meet CorePathBPO at IBS 2027 | NAHB International Builders' Show",
             'description' => "Meet CorePathBPO at the NAHB International Builders' Show in Las Vegas. Dedicated offshore estimators, project coordinators, and CAD drafters for home builders, working U.S. hours.",
             'breadcrumb' => ['label' => 'IBS 2027'],
-            'sitemap' => ['priority' => 0.7, 'changefreq' => 'weekly'],
+            'sitemap' => ['priority' => 0.7, 'changefreq' => 'weekly', 'include_when_config' => 'events.show.published'],
         ],
 
         'contact' => [

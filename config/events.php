@@ -14,6 +14,10 @@
 | 'ends_on' it turns into a "missed us?" follow-up, and after
 | 'follow_up_until' it disappears. Nobody has to remember to switch it.
 |
+| Nothing shows until 'published' is true: /ibs and its form answer 404, the
+| banner stays off, and the page is left out of the sitemap. Hold it at false
+| until the show has been approved.
+|
 | 'booth', 'venue' and 'offer' stay null until they are confirmed. The page
 | leaves out whatever is null, so it never prints a placeholder.
 |
@@ -22,6 +26,8 @@
 return [
 
     'show' => [
+        'published' => false,
+
         'name' => "NAHB International Builders' Show",
         'short_name' => 'IBS 2027',
         'website' => 'https://www.buildersshow.com',

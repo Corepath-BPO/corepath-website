@@ -14,6 +14,7 @@ beforeEach(function () {
     config([
         'events.show' => [
             ...config('events.show'),
+            'published' => true,
             'starts_on' => '2027-02-02',
             'ends_on' => '2027-02-04',
             'banner_from' => '2027-01-05',
@@ -135,4 +136,21 @@ test('a booth meeting cannot be asked for once the show is over', function () {
 
     $this->post(route('trade-show.store'), showLead(['meeting' => 'call']))
         ->assertSessionHasNoErrors();
+});
+
+test('an unpublished show is nowhere on the public site', function () {
+    Mail::fake();
+    $this->get('/sitemap.xml')->assertSee('/ibs</loc>', false);
+
+    config(['events.show.published' => false]);
+    $this->travelTo('2027-01-20');
+
+    $this->get(route('trade-show'))->assertNotFound();
+    $this->post(route('trade-show.store'), showLead())->assertNotFound();
+    $this->get(route('home'))
+        ->assertInertia(fn (Assert $page) => $page->where('tradeShowBanner', null));
+    $this->get('/sitemap.xml')
+        ->assertDontSee('/ibs</loc>', false);
+
+    expect(Consultation::count())->toBe(0);
 });

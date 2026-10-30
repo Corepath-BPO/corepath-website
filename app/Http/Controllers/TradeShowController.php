@@ -22,6 +22,8 @@ class TradeShowController extends Controller
 {
     public function show(): Response
     {
+        abort_unless(TradeShow::isPublished(), 404);
+
         $show = config('events.show');
         $phase = TradeShow::phase();
 
@@ -48,6 +50,8 @@ class TradeShowController extends Controller
 
     public function store(StoreTradeShowLeadRequest $request): RedirectResponse
     {
+        abort_unless(TradeShow::isPublished(), 404);
+
         LeadIntake::record(
             $request,
             [
