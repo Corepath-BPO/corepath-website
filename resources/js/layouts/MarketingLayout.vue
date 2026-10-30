@@ -153,7 +153,7 @@ const navItems = computed<NavEntry[]>(() => [
                     'Scheduling, dispatch, work orders, estimates, and invoicing.',
             },
             {
-                label: 'Accounting',
+                label: 'Accounting Firm',
                 href: '/services/accounting-offshore-staffing',
                 description:
                     'Bookkeeping, AP/AR, staff accounting, payroll, and tax-season support.',
@@ -315,12 +315,13 @@ const isHeaderTransparent = computed(
  */
 const navLinkClass = (item: NavEntry): string => {
     if (isEntryActive(item)) {
-        return 'text-[#7bc043]';
+        return 'text-[#7bc043] focus:text-[#7bc043]';
     }
 
+    // The focus colours stop the theme's accent text taking over after a click.
     return isHeaderTransparent.value
-        ? 'text-white hover:text-[#7bc043]'
-        : 'text-[#2b415b] hover:text-[#7bc043]';
+        ? 'text-white hover:text-[#7bc043] focus:text-white'
+        : 'text-[#2b415b] hover:text-[#7bc043] focus:text-[#2b415b]';
 };
 
 const updateScrollTopVisibility = () => {
@@ -458,8 +459,9 @@ onUnmounted(() => {
                                 >
                                     {{ item.label }}
                                 </NavigationMenuTrigger>
+                                <!-- Pinned to white so the dark theme's popover colour never reaches the public site. -->
                                 <NavigationMenuContent
-                                    class="border-[#dbe8d2] shadow-lg shadow-[#0b2545]/5"
+                                    class="border-[#dbe8d2] shadow-lg shadow-[#0b2545]/5 group-data-[viewport=false]/navigation-menu:bg-white group-data-[viewport=false]/navigation-menu:text-[#0b2545]"
                                 >
                                     <ul class="w-72">
                                         <li
