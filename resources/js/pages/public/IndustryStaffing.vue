@@ -21,6 +21,7 @@ import {
 } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 import DecorShape from '@/components/marketing/DecorShape.vue';
+import EnquiryDialog from '@/components/marketing/EnquiryDialog.vue';
 import HeroHeadline from '@/components/marketing/HeroHeadline.vue';
 import IndustryStaffingForm from '@/components/marketing/IndustryStaffingForm.vue';
 import MarketingLayout from '@/layouts/MarketingLayout.vue';
@@ -208,6 +209,16 @@ const groupIcons = {
 /** Handed to the enquiry form when a specialty's button sends a visitor there. */
 const presetPosition = ref<string | null>(null);
 
+/** The booking buttons open the enquiry form in a pop-up rather than scrolling to it. */
+const enquiryOpen = ref(false);
+const openEnquiry = (position: string | null = null) => {
+    if (position) {
+        presetPosition.value = position;
+    }
+
+    enquiryOpen.value = true;
+};
+
 const heroPhoto = '/services.jpg';
 </script>
 
@@ -300,15 +311,16 @@ const heroPhoto = '/services.jpg';
                     <div
                         class="mt-8 flex flex-col items-stretch gap-3 sm:flex-row sm:items-center"
                     >
-                        <a
-                            href="#enquiry"
+                        <button
+                            type="button"
                             class="group inline-flex items-center justify-center gap-2 rounded-md bg-[#7bc043] px-6 py-3.5 text-sm font-bold text-white transition hover:bg-[#69a935]"
+                            @click="openEnquiry()"
                         >
                             {{ industry.hero.primary_cta }}
                             <ArrowRight
                                 class="h-4 w-4 transition group-hover:translate-x-0.5"
                             />
-                        </a>
+                        </button>
                         <a
                             href="#roles"
                             class="inline-flex items-center justify-center gap-2 rounded-md border border-white/30 bg-white/5 px-6 py-3.5 text-sm font-bold text-white transition hover:bg-white/15"
@@ -599,18 +611,18 @@ const heroPhoto = '/services.jpg';
                     <div
                         class="flex flex-col items-stretch gap-3 sm:flex-row lg:flex-col lg:items-start"
                     >
-                        <a
-                            href="#enquiry"
+                        <button
+                            type="button"
                             class="group inline-flex items-center justify-center gap-2 rounded-md bg-[#7bc043] px-6 py-3.5 text-sm font-bold whitespace-nowrap text-white transition hover:bg-[#69a935]"
                             @click="
-                                presetPosition = industry.specialty.cta.position
+                                openEnquiry(industry.specialty.cta.position)
                             "
                         >
                             {{ industry.specialty.cta.button }}
                             <ArrowRight
                                 class="h-4 w-4 transition group-hover:translate-x-0.5"
                             />
-                        </a>
+                        </button>
                         <Link
                             :href="industry.specialty.cta.learn_more.href"
                             class="inline-flex items-center justify-center gap-2 rounded-md border border-white/30 px-6 py-3.5 text-sm font-bold whitespace-nowrap text-white transition hover:bg-white/10"
@@ -1179,15 +1191,16 @@ const heroPhoto = '/services.jpg';
                             <div
                                 class="mt-9 flex w-full flex-col gap-3 sm:w-auto sm:flex-row"
                             >
-                                <a
-                                    href="#enquiry"
+                                <button
+                                    type="button"
                                     class="group inline-flex items-center justify-center gap-2 rounded-md bg-[#7bc043] px-6 py-3.5 text-sm font-bold whitespace-nowrap text-white transition hover:bg-[#69a935]"
+                                    @click="openEnquiry()"
                                 >
                                     {{ industry.cta.primary }}
                                     <ArrowRight
                                         class="h-4 w-4 transition group-hover:translate-x-0.5"
                                     />
-                                </a>
+                                </button>
                                 <Link
                                     v-if="industry.cta.secondary"
                                     :href="contact.url()"
@@ -1207,23 +1220,23 @@ const heroPhoto = '/services.jpg';
                 </div>
             </section>
 
-            <!-- ENQUIRY FORM -->
-            <section
-                id="enquiry"
-                class="scroll-mt-24 bg-[#f5f7f9] py-16 lg:py-20"
+            <!-- ENQUIRY FORM: opened by the booking buttons -->
+            <EnquiryDialog
+                v-model:open="enquiryOpen"
+                :title="shared.form.heading"
+                :description="shared.form.text"
             >
-                <div class="mx-auto max-w-4xl px-5 lg:px-8">
-                    <IndustryStaffingForm
-                        :industries="industryOptions"
-                        :default-industry="industry.consultation_industry"
-                        :heading="shared.form.heading"
-                        :text="shared.form.text"
-                        :submit-label="shared.form.submit"
-                        :confirmation="shared.form.confirmation"
-                        :preset-position="presetPosition"
-                    />
-                </div>
-            </section>
+                <IndustryStaffingForm
+                    class="border-0! p-0! lg:p-0!"
+                    :industries="industryOptions"
+                    :default-industry="industry.consultation_industry"
+                    :heading="shared.form.heading"
+                    :text="shared.form.text"
+                    :submit-label="shared.form.submit"
+                    :confirmation="shared.form.confirmation"
+                    :preset-position="presetPosition"
+                />
+            </EnquiryDialog>
 
             <!-- RELATED -->
             <section class="border-t border-[#eceee6] bg-white py-14 lg:py-16">

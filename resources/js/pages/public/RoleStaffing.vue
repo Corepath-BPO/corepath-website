@@ -8,12 +8,14 @@ import {
     Info,
     Minus,
     Network,
+    Phone,
     Plus,
     Target,
     X,
 } from 'lucide-vue-next';
 import { ref } from 'vue';
 import DecorShape from '@/components/marketing/DecorShape.vue';
+import EnquiryDialog from '@/components/marketing/EnquiryDialog.vue';
 import HeroHeadline from '@/components/marketing/HeroHeadline.vue';
 import RoleStaffingForm from '@/components/marketing/RoleStaffingForm.vue';
 import MarketingLayout from '@/layouts/MarketingLayout.vue';
@@ -74,6 +76,12 @@ defineProps<{
 const openFaq = ref<number | null>(0);
 const toggleFaq = (index: number) => {
     openFaq.value = openFaq.value === index ? null : index;
+};
+
+/** The booking buttons open the enquiry form in a pop-up rather than scrolling to it. */
+const enquiryOpen = ref(false);
+const openEnquiry = () => {
+    enquiryOpen.value = true;
 };
 
 const heroPhoto = '/services.jpg';
@@ -158,15 +166,16 @@ const heroPhoto = '/services.jpg';
                     <div
                         class="mt-8 flex flex-col items-stretch gap-3 sm:flex-row sm:items-center"
                     >
-                        <a
-                            href="#enquiry"
+                        <button
+                            type="button"
                             class="group inline-flex items-center justify-center gap-2 rounded-md bg-[#7bc043] px-6 py-3.5 text-sm font-bold text-white transition hover:bg-[#69a935]"
+                            @click="openEnquiry()"
                         >
                             {{ role.hero.primary_cta }}
                             <ArrowRight
                                 class="h-4 w-4 transition group-hover:translate-x-0.5"
                             />
-                        </a>
+                        </button>
                         <Link
                             :href="contact.url()"
                             class="inline-flex items-center justify-center gap-2 rounded-md border border-white/30 bg-white/5 px-6 py-3.5 text-sm font-bold text-white transition hover:bg-white/15"
@@ -554,15 +563,16 @@ const heroPhoto = '/services.jpg';
                             <div
                                 class="mt-8 flex w-full flex-col gap-3 sm:w-auto sm:flex-row"
                             >
-                                <a
-                                    href="#enquiry"
+                                <button
+                                    type="button"
                                     class="group inline-flex items-center justify-center gap-2 rounded-md bg-[#7bc043] px-6 py-3.5 text-sm font-bold whitespace-nowrap text-white transition hover:bg-[#69a935]"
+                                    @click="openEnquiry()"
                                 >
                                     {{ role.cta.button }}
                                     <ArrowRight
                                         class="h-4 w-4 transition group-hover:translate-x-0.5"
                                     />
-                                </a>
+                                </button>
                                 <a
                                     href="tel:+12815457685"
                                     class="inline-flex items-center justify-center gap-2 rounded-md border border-white/30 px-6 py-3.5 text-sm font-bold whitespace-nowrap text-white transition hover:bg-white/10"
@@ -576,25 +586,25 @@ const heroPhoto = '/services.jpg';
                 </div>
             </section>
 
-            <!-- ENQUIRY FORM -->
-            <section
-                id="enquiry"
-                class="scroll-mt-24 bg-[#f5f7f9] py-16 lg:py-20"
+            <!-- ENQUIRY FORM: opened by the booking buttons -->
+            <EnquiryDialog
+                v-model:open="enquiryOpen"
+                :title="shared.form.heading"
+                :description="shared.form.text"
             >
-                <div class="mx-auto max-w-4xl px-5 lg:px-8">
-                    <RoleStaffingForm
-                        :industries="industryOptions"
-                        :engagement-types="engagementTypes"
-                        :default-industry="role.consultation_industry"
-                        :default-position="role.label"
-                        :heading="shared.form.heading"
-                        :text="shared.form.text"
-                        :submit-label="shared.form.submit"
-                        :consent="shared.form.consent"
-                        :confirmation="shared.form.confirmation"
-                    />
-                </div>
-            </section>
+                <RoleStaffingForm
+                    class="border-0! p-0! lg:p-0!"
+                    :industries="industryOptions"
+                    :engagement-types="engagementTypes"
+                    :default-industry="role.consultation_industry"
+                    :default-position="role.label"
+                    :heading="shared.form.heading"
+                    :text="shared.form.text"
+                    :submit-label="shared.form.submit"
+                    :consent="shared.form.consent"
+                    :confirmation="shared.form.confirmation"
+                />
+            </EnquiryDialog>
 
             <!-- INTERNAL LINKS -->
             <section class="border-t border-[#eceee6] bg-white py-14 lg:py-16">
