@@ -26,6 +26,7 @@ import IndustryStaffingForm from '@/components/marketing/IndustryStaffingForm.vu
 import MarketingLayout from '@/layouts/MarketingLayout.vue';
 import type { Choice } from '@/lib/forms';
 import { contact, home, pricing, security, services } from '@/routes';
+import * as bookings from '@/routes/bookings';
 
 type GroupIcon =
     | 'calculator'
@@ -104,6 +105,23 @@ type Industry = {
             image: string;
             image_alt: string;
         }[];
+    };
+    /** Common objections answered in turn; only some pages have one. */
+    concerns?: {
+        eyebrow: string;
+        heading: string;
+        paragraphs: string[];
+        items: {
+            question: string;
+            tagline: string;
+            paragraphs: string[];
+            /** A checklist printed after the paragraphs. */
+            points?: string[];
+            /** Paragraphs printed after the checklist. */
+            after?: string[];
+            emphasis: string;
+        }[];
+        closing: { heading: string; paragraphs: string[]; cta: string };
     };
     /** An illustrative cost card; only some pages have one. */
     pricing?: {
@@ -639,6 +657,137 @@ const heroPhoto = '/services.jpg';
                                 </p>
                             </div>
                         </article>
+                    </div>
+                </div>
+            </section>
+
+            <!-- CONCERNS -->
+            <section v-if="industry.concerns" class="bg-white py-16 lg:py-20">
+                <div class="mx-auto max-w-7xl px-5 lg:px-8">
+                    <div class="max-w-3xl">
+                        <p
+                            class="text-xs font-bold tracking-wider text-[#7bc043] uppercase"
+                        >
+                            {{ industry.concerns.eyebrow }}
+                        </p>
+                        <h2
+                            class="mt-3 text-2xl font-black tracking-tight text-[#0b2545] md:text-3xl"
+                        >
+                            {{ industry.concerns.heading }}
+                        </h2>
+                        <p
+                            v-for="paragraph in industry.concerns.paragraphs"
+                            :key="paragraph"
+                            class="mt-4 text-sm leading-7 text-[#4b6074] md:text-base md:leading-8"
+                        >
+                            {{ paragraph }}
+                        </p>
+                    </div>
+                    <ol class="mt-12 border-t border-[#eceee6]">
+                        <li
+                            v-for="(concern, index) in industry.concerns.items"
+                            :key="concern.question"
+                            class="grid gap-6 border-b border-[#eceee6] py-10 lg:grid-cols-[2fr_3fr] lg:gap-12"
+                        >
+                            <div class="flex gap-4">
+                                <span
+                                    class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#0b2545] text-sm font-black text-white"
+                                >
+                                    {{ index + 1 }}
+                                </span>
+                                <div>
+                                    <h3
+                                        class="text-lg leading-snug font-black tracking-tight text-[#0b2545] md:text-xl"
+                                    >
+                                        {{ concern.question }}
+                                    </h3>
+                                    <p
+                                        class="mt-2 text-sm font-bold text-[#7bc043]"
+                                    >
+                                        {{ concern.tagline }}
+                                    </p>
+                                </div>
+                            </div>
+                            <div>
+                                <p
+                                    v-for="paragraph in concern.paragraphs"
+                                    :key="paragraph"
+                                    class="mt-3 text-sm leading-7 text-[#4b6074] first:mt-0 md:text-base"
+                                >
+                                    {{ paragraph }}
+                                </p>
+                                <ul
+                                    v-if="concern.points"
+                                    class="mt-4 grid gap-3 sm:grid-cols-2"
+                                >
+                                    <li
+                                        v-for="point in concern.points"
+                                        :key="point"
+                                        class="flex gap-3"
+                                    >
+                                        <span
+                                            class="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-[#7bc043]/15 text-[#7bc043]"
+                                        >
+                                            <Check class="h-3 w-3" />
+                                        </span>
+                                        <span
+                                            class="text-sm leading-6 text-[#33475b]"
+                                        >
+                                            {{ point }}
+                                        </span>
+                                    </li>
+                                </ul>
+                                <p
+                                    v-for="paragraph in concern.after ?? []"
+                                    :key="paragraph"
+                                    class="mt-4 text-sm leading-7 text-[#4b6074] md:text-base"
+                                >
+                                    {{ paragraph }}
+                                </p>
+                                <p
+                                    class="mt-5 border-l-4 border-[#7bc043] pl-4 text-base leading-7 font-bold text-[#0b2545]"
+                                >
+                                    {{ concern.emphasis }}
+                                </p>
+                            </div>
+                        </li>
+                    </ol>
+                    <div
+                        class="relative mt-14 overflow-hidden rounded-2xl bg-[#0b2545] px-8 py-12 text-white sm:px-10 lg:px-16"
+                    >
+                        <DecorShape
+                            variant="dots"
+                            color="#7bc043"
+                            class="mk-float pointer-events-none absolute top-6 right-8 h-24 w-24 opacity-30"
+                        />
+                        <div
+                            class="relative grid gap-8 lg:grid-cols-[3fr_auto] lg:items-center"
+                        >
+                            <div>
+                                <h3
+                                    class="text-2xl leading-tight font-black tracking-tight md:text-3xl"
+                                >
+                                    {{ industry.concerns.closing.heading }}
+                                </h3>
+                                <p
+                                    v-for="paragraph in industry.concerns
+                                        .closing.paragraphs"
+                                    :key="paragraph"
+                                    class="mt-4 text-sm leading-7 text-white/75 md:text-base"
+                                >
+                                    {{ paragraph }}
+                                </p>
+                            </div>
+                            <Link
+                                :href="bookings.show()"
+                                class="group inline-flex items-center justify-center gap-2 rounded-md bg-[#7bc043] px-6 py-3.5 text-sm font-bold whitespace-nowrap text-white transition hover:bg-[#69a935]"
+                            >
+                                {{ industry.concerns.closing.cta }}
+                                <ArrowRight
+                                    class="h-4 w-4 transition group-hover:translate-x-0.5"
+                                />
+                            </Link>
+                        </div>
                     </div>
                 </div>
             </section>

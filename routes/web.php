@@ -121,6 +121,7 @@ use App\Http\Controllers\SpotlightController;
 use App\Http\Controllers\TeamDisciplinaryRecordController;
 use App\Http\Controllers\TimeClockController;
 use App\Http\Controllers\ToolUsageController;
+use App\Http\Controllers\TradeShowController;
 use App\Http\Controllers\WallOfFameController;
 use Illuminate\Support\Facades\Route;
 
@@ -155,6 +156,8 @@ Route::middleware('track.pageview')->group(function () {
     Route::get('/services/senior-accountant', [RoleStaffingController::class, 'seniorAccountant'])->name('roles.senior-accountant');
     Route::get('/services/executive-assistant', [RoleStaffingController::class, 'executiveAssistant'])->name('roles.executive-assistant');
     Route::get('/how-it-works', HowItWorksController::class)->name('how-it-works');
+    // Where the booth's QR code lands. The show is in config/events.php.
+    Route::get('/ibs', [TradeShowController::class, 'show'])->name('trade-show');
     // Due diligence reading for a U.S. buyer: what protects their data, what
     // keeps the office running, and what we carry as the employer.
     Route::get('/security', SecurityController::class)->name('security');
@@ -233,6 +236,11 @@ Route::post('/contact/sample-profiles', [SampleProfileController::class, 'store'
 Route::post('/services/staffing-enquiry', [IndustryStaffingController::class, 'store'])
     ->middleware('throttle:3,10')
     ->name('industry-staffing.store');
+
+// A meeting request from the trade show page, tagged with the show's name.
+Route::post('/ibs/meet', [TradeShowController::class, 'store'])
+    ->middleware('throttle:3,10')
+    ->name('trade-show.store');
 
 Route::post('/services/role-enquiry', [RoleStaffingController::class, 'store'])
     ->middleware('throttle:3,10')

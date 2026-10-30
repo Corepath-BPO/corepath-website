@@ -195,7 +195,7 @@ return [
         ],
 
         'services.accounting' => [
-            'title' => 'Offshore Accounting Staffing for CPA Firms | CorePathBPO',
+            'title' => 'Dedicated Offshore Accounting Staff for U.S. Accounting Firms | CorePathBPO',
             'description' => 'Hire dedicated offshore bookkeepers and accounting support staff in the Philippines. Office-based teams, U.S. hours, and cost-efficient staffing.',
             'breadcrumb' => ['label' => 'Accounting', 'parent' => 'services'],
             'service' => [
@@ -401,6 +401,13 @@ return [
             'description' => 'Compare the estimated annual cost of a U.S.-based employee with a dedicated offshore professional supported by CorePathBPO — wages, payroll tax, benefits, and recruiting included.',
             'breadcrumb' => ['label' => 'Savings Calculator'],
             'sitemap' => ['priority' => 0.7, 'changefreq' => 'monthly'],
+        ],
+
+        'trade-show' => [
+            'title' => "Meet CorePathBPO at IBS 2027 | NAHB International Builders' Show",
+            'description' => "Meet CorePathBPO at the NAHB International Builders' Show in Las Vegas. Dedicated offshore estimators, project coordinators, and CAD drafters for home builders, working U.S. hours.",
+            'breadcrumb' => ['label' => 'IBS 2027'],
+            'sitemap' => ['priority' => 0.7, 'changefreq' => 'weekly'],
         ],
 
         'contact' => [

@@ -73,6 +73,7 @@ test('the accounting page carries its own sections in place of the shared ones',
             ->where('industry.roles.layout', 'cards')
             ->has('industry.roles.groups', 6)
             ->has('industry.reasons.items', 3)
+            ->has('industry.concerns.items', 7)
             ->where('industry.pricing.rate', '$9–$10')
             ->has('industry.process.steps', 5)
             ->has('industry.faq.items', 6)

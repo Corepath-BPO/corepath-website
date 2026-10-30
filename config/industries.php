@@ -713,9 +713,8 @@ return [
             // Preselected in this page's form, and what the lead is filed under.
             'consultation_industry' => 'accounting_and_finance',
             'label' => 'Accounting',
-            // Aimed at the "offshore accounting staffing" search rather than
-            // the "{label} Offshore Staffing" title the other pages use.
-            'page_title' => 'Offshore Accounting Staffing for CPA Firms | CorePathBPO',
+            // Replaces the "{label} Offshore Staffing" title the other pages use.
+            'page_title' => 'Dedicated Offshore Accounting Staff for U.S. Accounting Firms | CorePathBPO',
 
             'hero' => [
                 'eyebrow' => 'For U.S. Accounting Firms',
@@ -816,6 +815,123 @@ return [
                 ],
             ],
 
+            /*
+             * Each concern's points sit between its paragraphs and the
+             * paragraphs in `after`; its emphasis is the bold closing line.
+             */
+            'concerns' => [
+                'eyebrow' => 'Your Concerns About Offshore Hiring, Answered',
+                'heading' => 'We Understand That Hiring Offshore Requires Trust.',
+                'paragraphs' => [
+                    'Hiring an offshore employee isn’t just about reducing staffing costs. It’s about finding someone you can trust with your firm’s daily operations, client information, deadlines, and reputation.',
+                    'At CorePathBPO, we understand these concerns. That’s why our staffing model combines dedicated employees, office-based supervision, reliable infrastructure, and direct client control.',
+                    'Here’s how we help address the questions accounting firm owners commonly ask.',
+                ],
+                'items' => [
+                    [
+                        'question' => 'How Do I Know My Offshore Employee Is Actually Working?',
+                        'tagline' => 'Office-Based Supervision. Verified Attendance. Clear Accountability.',
+                        'paragraphs' => [
+                            'Unlike independent work-from-home freelancers, CorePathBPO employees work from our professionally managed office in the Philippines.',
+                            'Our existing attendance records and on-site supervisors help verify employee presence, scheduled working hours, and workplace accountability.',
+                            'Your firm remains responsible for assigning work and reviewing completed tasks. We can also help establish daily task updates and periodic performance reviews to provide additional visibility into deliverables.',
+                        ],
+                        'emphasis' => 'You maintain visibility into the work while we oversee the workplace.',
+                    ],
+                    [
+                        'question' => 'How Can I Be Confident in the Quality of Their Work?',
+                        'tagline' => 'Your Standards. Your Processes. Your Approval.',
+                        'paragraphs' => [
+                            'Your accounting firm determines the qualifications, experience, and technical skills required for the position.',
+                            'You participate in candidate interviews and make the final hiring selection.',
+                            'Once onboarded, your dedicated employee follows your firm’s accounting procedures, reporting requirements, and quality standards.',
+                            'Your team retains responsibility for reviewing accounting work, approving adjustments, and delivering services to your clients.',
+                        ],
+                        'emphasis' => 'Your offshore employee supports your accounting team, not replaces your firm’s professional oversight.',
+                    ],
+                    [
+                        'question' => 'What About the Confidentiality of My Clients’ Financial Information?',
+                        'tagline' => 'Client-Controlled Access and Clear Responsibilities.',
+                        'paragraphs' => [
+                            'We recognize that accounting firms handle sensitive financial information, including bank records, payroll data, and tax documentation.',
+                            'Your firm determines which systems, files, and client information your offshore employee is authorized to access.',
+                            'Before work begins, both parties should establish appropriate confidentiality obligations, access permissions, security procedures, and any required client disclosures or consents.',
+                            'Our office-based staffing model provides a structured working environment, while your firm retains control over its accounting systems and client data.',
+                        ],
+                        'emphasis' => 'Confidentiality and information security must be built into the working arrangement from day one.',
+                    ],
+                    [
+                        'question' => 'Will I Lose Control of My Accounting Operations?',
+                        'tagline' => 'Your Employee. Your Workflow. Your Direction.',
+                        'paragraphs' => [
+                            'With CorePathBPO, you’re not handing your accounting operations over to a third-party bookkeeping provider.',
+                            'You’re adding a dedicated employee who works exclusively for your firm.',
+                            'You decide:',
+                        ],
+                        'points' => [
+                            'What tasks the employee performs',
+                            'Which accounting software and systems they use',
+                            'How work is assigned and prioritized',
+                            'What deadlines and quality standards apply',
+                            'How performance is measured and reviewed',
+                        ],
+                        'after' => [
+                            'CorePathBPO handles local employment administration, workplace support, and on-site supervision.',
+                        ],
+                        'emphasis' => 'You manage the accounting work. We support the employee and the office environment.',
+                    ],
+                    [
+                        'question' => 'What Happens If the Internet or Electricity Goes Down?',
+                        'tagline' => 'Reliable Infrastructure Designed for Business Continuity.',
+                        'paragraphs' => [
+                            'Unreliable connectivity and power interruptions can affect offshore operations, especially when accounting deadlines are approaching.',
+                            'CorePathBPO operates from a dedicated office equipped with:',
+                        ],
+                        'points' => [
+                            'Primary fiber internet connectivity',
+                            'Starlink backup internet',
+                            'Generator-backed power',
+                            'On-site workplace supervision',
+                        ],
+                        'after' => [
+                            'These infrastructure safeguards help reduce the risk of disruption and support consistent communication with your U.S. team.',
+                        ],
+                        'emphasis' => 'Our goal is to keep your offshore team connected and operational when disruptions occur.',
+                    ],
+                    [
+                        'question' => 'Will Communication and Time-Zone Differences Be a Problem?',
+                        'tagline' => 'Working Alongside Your U.S. Team.',
+                        'paragraphs' => [
+                            'Your dedicated offshore employee can work an agreed schedule aligned with your firm’s U.S. business hours.',
+                            'You can communicate directly through Microsoft Teams, Zoom, email, or your preferred collaboration tools.',
+                            'During recruitment, your firm can assess candidates’ English communication skills and ability to work with your existing team.',
+                        ],
+                        'emphasis' => 'Distance doesn’t have to mean delayed communication or disconnected workflows.',
+                    ],
+                    [
+                        'question' => 'What If the Employee Isn’t the Right Fit?',
+                        'tagline' => 'A Structured Hiring Process With Client Involvement.',
+                        'paragraphs' => [
+                            'Hiring the right employee is important whether the position is local or offshore.',
+                            'CorePathBPO works with your firm to understand the role, required experience, technical skills, and expectations before recruitment begins.',
+                            'You interview candidates and select the individual you believe best fits your organization.',
+                            'After onboarding, performance concerns can be addressed through documented feedback, coaching, and coordinated discussions with CorePathBPO.',
+                            'If the arrangement isn’t working, we can discuss the appropriate next steps based on the agreed staffing terms.',
+                        ],
+                        'emphasis' => 'You remain involved in hiring decisions and performance expectations.',
+                    ],
+                ],
+                'closing' => [
+                    'heading' => 'Offshore Staffing Should Give You More Capacity, Not More Uncertainty.',
+                    'paragraphs' => [
+                        'At CorePathBPO, our goal is to help U.S. accounting firms build dedicated offshore teams with clear responsibilities, reliable workplace support, and transparent accountability.',
+                        'Whether you need a Bookkeeper, Accounting Assistant, AP/AR Specialist, or Staff Accountant, we’ll help you explore a staffing arrangement that fits your firm’s needs.',
+                        'Let’s discuss how a dedicated offshore employee could support your accounting practice.',
+                    ],
+                    'cta' => 'Book a Free Staffing Consultation',
+                ],
+            ],
+
             // Mirrors the accounting rows of config/pricing.php; change both together.
             'pricing' => [
                 'eyebrow' => 'Transparent staffing costs',
@@ -860,23 +976,23 @@ return [
                 'items' => [
                     [
                         'question' => 'Can our offshore employee access QuickBooks, Xero, or other accounting software?',
-                        'answer' => 'Yes. We recruit for the platforms your firm already uses, and your employee is trained on them during onboarding. You grant the access, so the work stays inside your own systems.',
+                        'answer' => 'Your firm can provide approved access to its accounting platforms and workflows. Candidates’ prior software experience should be verified during recruitment, and client-specific licenses may be required.',
                     ],
                     [
                         'question' => 'Will the employee work during U.S. business hours?',
-                        'answer' => 'Yes. Shifts are set to your time zone, whether that is Eastern, Central, Mountain, or Pacific, so your employee is online when your team is.',
+                        'answer' => 'Yes. The agreed work schedule can be aligned with your firm’s U.S. business hours, subject to the role and staffing arrangement.',
                     ],
                     [
                         'question' => 'Who reviews the accounting work?',
-                        'answer' => 'Your firm does. You set the procedures, review standards, and sign-off process, and your employee works within them. CorePathBPO handles HR administration, attendance, payroll, and workplace supervision.',
+                        'answer' => 'Your U.S. firm retains responsibility for supervision, quality review, professional judgments, and client deliverables.',
                     ],
                     [
                         'question' => 'How do you handle confidential client financial information?',
-                        'answer' => 'A mutual non-disclosure agreement is signed with your firm before work begins, and every employee signs a confidentiality agreement as a condition of employment. Work is done on company-owned, encrypted workstations with multi-factor authentication and least-privilege access, and personal devices and removable media are not used for client work.',
+                        'answer' => 'Access should be governed by client-approved permissions, confidentiality agreements, MFA, secure file handling, and documented procedures. Firms should assess applicable professional and regulatory requirements before granting access.',
                     ],
                     [
                         'question' => 'Can we start with just one employee?',
-                        'answer' => 'Yes, and most firms do. One role proves the workflow before you add more seats.',
+                        'answer' => 'Yes. CorePathBPO supports starting with one dedicated employee and expanding as your needs grow.',
                     ],
                     [
                         'question' => 'Do you offer part-time accounting support?',

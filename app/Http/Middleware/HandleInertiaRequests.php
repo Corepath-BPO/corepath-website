@@ -23,6 +23,7 @@ use App\Support\AssetRequestApproval;
 use App\Support\AwardFeed;
 use App\Support\LeaveApproval;
 use App\Support\OvertimeApproval;
+use App\Support\TradeShow;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -70,6 +71,9 @@ class HandleInertiaRequests extends Middleware
             // The marketing footer offers /case-studies only once there is a
             // study to read: until then the route answers 404.
             'caseStudiesPublished' => config('case-studies.entries', []) !== [],
+            // The trade show strip across the public site; null outside the
+            // dates it runs. See config/events.php.
+            'tradeShowBanner' => fn (): ?array => TradeShow::banner(),
             'timeClock' => fn () => $this->timeClock($request),
             'announcementFeed' => fn () => $this->announcementFeed($request),
             'unreadAnnouncements' => fn () => $this->unreadAnnouncements($request),
