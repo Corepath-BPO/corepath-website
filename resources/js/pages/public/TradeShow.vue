@@ -2,20 +2,43 @@
 import { Link } from '@inertiajs/vue3';
 import {
     ArrowRight,
+    BadgeCheck,
+    Building2,
     CalendarDays,
     Check,
+    Clock,
     ExternalLink,
     Gift,
+    Layers,
     MapPin,
-    Phone,
+    MessagesSquare,
+    Minus,
+    PiggyBank,
+    PlayCircle,
+    Plus,
+    ShieldCheck,
     Store,
+    UserCheck,
+    Wifi,
+    Workflow,
+    X,
 } from 'lucide-vue-next';
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import DecorShape from '@/components/marketing/DecorShape.vue';
 import TradeShowForm from '@/components/marketing/TradeShowForm.vue';
+import {
+    Dialog,
+    DialogClose,
+    DialogContent,
+    DialogDescription,
+    DialogTitle,
+} from '@/components/ui/dialog';
 import MarketingLayout from '@/layouts/MarketingLayout.vue';
 import type { Choice } from '@/lib/forms';
-import { contact, security } from '@/routes';
+import { home } from '@/routes';
+
+type Card = { title: string; text: string };
+type NamedLink = { label: string; href: string };
 
 type Show = {
     name: string;
@@ -24,17 +47,77 @@ type Show = {
     city: string;
     /** Null until confirmed; the page leaves out whatever is not. */
     venue: string | null;
+    hall: string | null;
     booth: string | null;
     dates: string;
+    /** Follow the show's phase: before, during, or after it. */
+    eyebrow: string;
+    primary_cta: string;
     offer: { heading: string; text: string } | null;
-    hero: { eyebrow: string; headline: string; text: string };
-    points: string[];
+    hero: {
+        headline: string;
+        highlight: string;
+        subheading: string;
+        heading: string;
+        paragraphs: string[];
+        secondary_cta: string;
+        secondary_href: string;
+    };
+    stats: { value: string; label: string }[];
+    capacity: {
+        heading: string;
+        paragraphs: string[];
+        benefits_heading: string;
+        benefits: string[];
+    };
     roles: {
         heading: string;
-        items: { title: string; text: string; href: string | null }[];
+        items: (Card & { href: string | null })[];
+        other: { heading: string; text: string; cta: string };
     };
-    systems: { heading: string; items: string[]; disclaimer: string };
-    form: { heading: string; text: string; submit: string };
+    model: {
+        heading: string;
+        paragraphs: string[];
+        reasons_heading: string;
+        reasons: Card[];
+    };
+    team: {
+        heading: string;
+        subheading: string;
+        paragraphs: string[];
+        spotlight: NamedLink;
+        tour: NamedLink & { text: string };
+    };
+    accountability: {
+        heading: string;
+        paragraphs: string[];
+        items: Card[];
+        closing: string;
+    };
+    savings: {
+        heading: string;
+        paragraphs: string[];
+        request_heading: string;
+        request_text: string;
+        cta: string;
+        disclaimer: string;
+    };
+    steps: { heading: string; items: Card[] };
+    faq: { heading: string; items: { question: string; answer: string }[] };
+    closing: {
+        heading: string;
+        subheading: string;
+        text: string;
+        pitch: string;
+        booth_cta: string;
+        virtual_cta: string;
+        cant_attend: string;
+    };
+    form: Record<
+        string,
+        { tab: string; heading: string; text: string; submit: string }
+    >;
+    disclaimer: string;
 };
 
 const props = defineProps<{
@@ -42,30 +125,76 @@ const props = defineProps<{
     /** Where the show stands today, which decides how the page talks. */
     phase: 'upcoming' | 'live' | 'past';
     meetingOptions: Choice[];
+    engagementTypes: Choice[];
 }>();
 
-const where = computed(() =>
-    [props.show.venue, props.show.city].filter(Boolean).join(', '),
+const boothOpen = computed(() =>
+    props.meetingOptions.some((option) => option.value === 'booth'),
 );
 
-const primaryCta = computed(() =>
-    props.phase === 'past' ? 'Book a Call' : 'Book Time at the Show',
+/** Where the show is, as one line: "February 2–4, 2027 | West Hall | …". */
+const showLine = computed(() =>
+    [
+        props.show.dates,
+        props.show.hall,
+        props.show.booth ? `Booth ${props.show.booth}` : null,
+        props.show.venue ?? props.show.city,
+    ]
+        .filter(Boolean)
+        .join(' | '),
 );
 
 const roleTitles = computed(() =>
     props.show.roles.items.map((role) => role.title),
 );
+
+const meeting = ref(props.meetingOptions[0]?.value ?? 'call');
+
+const formOpen = ref(false);
+
+/** Opens the form in its pop-up, on the given tab. */
+const openForm = (value: 'booth' | 'call') => {
+    meeting.value = value === 'booth' && !boothOpen.value ? 'call' : value;
+    formOpen.value = true;
+};
+
+const openPrimary = () => openForm(props.phase === 'past' ? 'call' : 'booth');
+
+const reasonIcons = [UserCheck, Building2, Clock, Workflow, Layers, PiggyBank];
+const accountabilityIcons = [
+    BadgeCheck,
+    MessagesSquare,
+    Check,
+    Wifi,
+    ShieldCheck,
+];
+
+/** New homes framing up: Unsplash photo AmGQi4pF_lE, free under its licence. */
+const heroPhoto = '/ibs-hero.jpg';
+
+const openFaq = ref<number | null>(0);
+
+const toggleFaq = (index: number) => {
+    openFaq.value = openFaq.value === index ? null : index;
+};
 </script>
 
 <template>
     <MarketingLayout
-        :title="`Meet CorePathBPO at ${show.short_name} | ${show.name}`"
-        :description="show.hero.text"
+        :title="`Meet CorePathBPO at ${show.short_name}${show.booth ? ` — Booth ${show.booth}` : ''}`"
+        description="Meet CorePathBPO at IBS 2027 in Las Vegas, Booth W4963. Discover dedicated offshore construction estimators, coordinators, CAD and accounting support."
         transparent-header
     >
         <main class="bg-white">
             <!-- HERO -->
-            <section class="relative overflow-hidden bg-[#0b2545]">
+            <section
+                class="relative overflow-hidden bg-[#0b2545] bg-cover bg-center bg-no-repeat"
+                :style="{ backgroundImage: `url(${heroPhoto})` }"
+            >
+                <div
+                    class="absolute inset-0 bg-gradient-to-b from-[#0b2545]/90 via-[#0b2545]/75 to-[#0b2545]/95"
+                    aria-hidden="true"
+                ></div>
                 <div
                     class="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#7bc043]/40 to-transparent"
                     aria-hidden="true"
@@ -82,27 +211,29 @@ const roleTitles = computed(() =>
                 />
 
                 <div
-                    class="relative mx-auto flex w-full max-w-7xl flex-col items-center px-5 pt-36 pb-16 text-center text-white lg:px-8 lg:pt-44 lg:pb-24"
+                    class="relative mx-auto flex w-full max-w-7xl flex-col items-center px-5 pt-36 pb-16 text-center text-white lg:px-8 lg:pt-44 lg:pb-20"
                 >
                     <p
                         class="text-xs font-bold tracking-wider text-[#7bc043] uppercase"
                     >
-                        {{ show.hero.eyebrow }} · {{ show.short_name }}
+                        {{ show.eyebrow }} · {{ show.short_name }}
                     </p>
                     <h1
-                        class="mt-4 max-w-4xl text-4xl leading-[1.05] font-black tracking-tight md:text-5xl lg:text-6xl"
+                        class="mt-4 max-w-4xl text-5xl leading-[1.02] font-black tracking-tight uppercase md:text-6xl lg:text-7xl"
                     >
                         {{ show.hero.headline }}
+                        <span class="block text-[#7bc043]">
+                            {{ show.hero.highlight }}
+                        </span>
                     </h1>
                     <p
-                        class="mt-5 max-w-2xl text-base leading-7 text-white/75 md:text-lg md:leading-8"
+                        class="mt-6 max-w-3xl text-lg font-bold text-white md:text-xl"
                     >
-                        {{ show.hero.text }}
+                        {{ show.hero.subheading }}
                     </p>
 
-                    <!-- Where and when, with the booth once it is known. -->
                     <ul
-                        class="mt-7 flex flex-wrap justify-center gap-2.5 text-sm font-bold text-white/90"
+                        class="mt-6 flex flex-wrap justify-center gap-2.5 text-sm font-bold text-white/90"
                     >
                         <li
                             class="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-2"
@@ -114,7 +245,10 @@ const roleTitles = computed(() =>
                             class="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-2"
                         >
                             <MapPin class="h-4 w-4 text-[#7bc043]" />
-                            {{ where }}
+                            {{ show.venue ?? show.city }}
+                            <template v-if="show.hall">
+                                · {{ show.hall }}
+                            </template>
                         </li>
                         <li
                             v-if="show.booth && phase !== 'past'"
@@ -128,39 +262,41 @@ const roleTitles = computed(() =>
                     <div
                         class="mt-8 flex w-full flex-col items-stretch gap-3 sm:w-auto sm:flex-row sm:items-center"
                     >
-                        <a
-                            href="#meet"
+                        <button
+                            type="button"
                             class="group inline-flex items-center justify-center gap-2 rounded-md bg-[#7bc043] px-6 py-3.5 text-sm font-bold text-white transition hover:bg-[#69a935]"
+                            @click="openPrimary"
                         >
-                            {{ primaryCta }}
+                            {{ show.primary_cta }}
                             <ArrowRight
                                 class="h-4 w-4 transition group-hover:translate-x-0.5"
                             />
-                        </a>
-                        <a
-                            href="#roles"
+                        </button>
+                        <Link
+                            :href="show.hero.secondary_href"
                             class="inline-flex items-center justify-center gap-2 rounded-md border border-white/30 bg-white/5 px-6 py-3.5 text-sm font-bold text-white transition hover:bg-white/15"
                         >
-                            See the Roles
-                        </a>
+                            {{ show.hero.secondary_cta }}
+                        </Link>
                     </div>
+                </div>
 
-                    <ul
-                        class="mt-10 grid w-fit max-w-full gap-y-3 text-left text-sm text-white/85 sm:flex sm:max-w-4xl sm:flex-wrap sm:justify-center sm:gap-x-8"
+                <!-- BELOW THE HERO -->
+                <div class="relative border-t border-white/10 bg-white/[0.03]">
+                    <dl
+                        class="mx-auto grid max-w-5xl gap-6 px-5 py-8 text-center sm:grid-cols-3 lg:px-8"
                     >
-                        <li
-                            v-for="point in show.points"
-                            :key="point"
-                            class="flex items-start gap-2.5"
-                        >
-                            <span
-                                class="mt-px grid h-5 w-5 shrink-0 place-items-center rounded-full bg-[#7bc043]/20 text-[#7bc043]"
+                        <div v-for="stat in show.stats" :key="stat.label">
+                            <dt
+                                class="text-2xl font-black text-white md:text-3xl"
                             >
-                                <Check class="h-3 w-3" />
-                            </span>
-                            {{ point }}
-                        </li>
-                    </ul>
+                                {{ stat.value }}
+                            </dt>
+                            <dd class="mt-1 text-sm text-white/70">
+                                {{ stat.label }}
+                            </dd>
+                        </div>
+                    </dl>
                 </div>
             </section>
 
@@ -192,18 +328,88 @@ const roleTitles = computed(() =>
                             {{ show.offer.text }}
                         </p>
                     </div>
-                    <a
-                        href="#meet"
+                    <button
+                        type="button"
                         class="inline-flex items-center justify-center gap-2 rounded-md bg-[#0b2545] px-5 py-3 text-sm font-bold whitespace-nowrap text-white transition hover:bg-[#13365f]"
+                        @click="openPrimary"
                     >
                         Claim it
                         <ArrowRight class="h-4 w-4" />
-                    </a>
+                    </button>
+                </div>
+            </section>
+
+            <!-- INTRO + CAPACITY -->
+            <section class="bg-white py-16 lg:py-20">
+                <div
+                    class="mx-auto grid max-w-7xl gap-12 px-5 lg:grid-cols-2 lg:gap-16 lg:px-8"
+                >
+                    <div>
+                        <h2
+                            class="text-2xl font-black tracking-tight text-[#0b2545] md:text-3xl"
+                        >
+                            {{ show.hero.heading }}
+                        </h2>
+                        <div
+                            class="mt-5 space-y-4 text-base leading-7 text-[#4b6074]"
+                        >
+                            <p
+                                v-for="paragraph in show.hero.paragraphs"
+                                :key="paragraph"
+                            >
+                                {{ paragraph }}
+                            </p>
+                        </div>
+                    </div>
+                    <div>
+                        <h2
+                            class="text-2xl font-black tracking-tight text-[#0b2545] md:text-3xl"
+                        >
+                            {{ show.capacity.heading }}
+                        </h2>
+                        <div
+                            class="mt-5 space-y-4 text-base leading-7 text-[#4b6074]"
+                        >
+                            <p
+                                v-for="paragraph in show.capacity.paragraphs"
+                                :key="paragraph"
+                            >
+                                {{ paragraph }}
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mx-auto mt-12 max-w-7xl px-5 lg:px-8">
+                    <div
+                        class="rounded-2xl border border-[#eceee6] bg-[#f7fbf3] p-7 lg:p-10"
+                    >
+                        <h3 class="text-lg font-black text-[#0b2545]">
+                            {{ show.capacity.benefits_heading }}
+                        </h3>
+                        <ul class="mt-5 grid gap-3 md:grid-cols-2">
+                            <li
+                                v-for="benefit in show.capacity.benefits"
+                                :key="benefit"
+                                class="flex items-start gap-2.5 text-sm leading-6 text-[#2b415b]"
+                            >
+                                <span
+                                    class="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-[#7bc043]/20 text-[#7bc043]"
+                                >
+                                    <Check class="h-3 w-3" />
+                                </span>
+                                {{ benefit }}
+                            </li>
+                        </ul>
+                    </div>
                 </div>
             </section>
 
             <!-- ROLES -->
-            <section id="roles" class="scroll-mt-24 bg-white py-16 lg:py-20">
+            <section
+                id="roles"
+                class="scroll-mt-24 bg-[#f5f7f9] py-16 lg:py-20"
+            >
                 <div class="mx-auto max-w-7xl px-5 lg:px-8">
                     <h2
                         class="max-w-3xl text-2xl font-black tracking-tight text-[#0b2545] md:text-3xl"
@@ -241,87 +447,491 @@ const roleTitles = computed(() =>
                                 />
                             </span>
                         </component>
+
+                        <div
+                            class="flex flex-col rounded-xl bg-[#0b2545] p-7 text-white"
+                        >
+                            <h3 class="text-base font-black">
+                                {{ show.roles.other.heading }}
+                            </h3>
+                            <p
+                                class="mt-2 flex-1 text-sm leading-6 text-white/75"
+                            >
+                                {{ show.roles.other.text }}
+                            </p>
+                            <button
+                                type="button"
+                                class="group mt-5 inline-flex items-center justify-center gap-2 self-start rounded-md bg-[#7bc043] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#69a935]"
+                                @click="openForm('call')"
+                            >
+                                {{ show.roles.other.cta }}
+                                <ArrowRight
+                                    class="h-4 w-4 transition group-hover:translate-x-0.5"
+                                />
+                            </button>
+                        </div>
                     </div>
                 </div>
             </section>
 
-            <!-- SYSTEMS -->
+            <!-- DEDICATED MODEL -->
+            <section class="bg-white py-16 lg:py-20">
+                <div class="mx-auto max-w-7xl px-5 lg:px-8">
+                    <div class="max-w-3xl">
+                        <h2
+                            class="text-2xl font-black tracking-tight text-[#0b2545] md:text-3xl"
+                        >
+                            {{ show.model.heading }}
+                        </h2>
+                        <div
+                            class="mt-5 space-y-4 text-base leading-7 text-[#4b6074]"
+                        >
+                            <p
+                                v-for="paragraph in show.model.paragraphs"
+                                :key="paragraph"
+                            >
+                                {{ paragraph }}
+                            </p>
+                        </div>
+                    </div>
+
+                    <h3 class="mt-14 text-lg font-black text-[#0b2545]">
+                        {{ show.model.reasons_heading }}
+                    </h3>
+                    <div class="mt-6 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+                        <article
+                            v-for="(reason, index) in show.model.reasons"
+                            :key="reason.title"
+                            class="rounded-xl border border-[#eceee6] bg-white p-7"
+                        >
+                            <span
+                                class="grid h-11 w-11 place-items-center rounded-xl bg-[#edf7e8] text-[#7bc043]"
+                            >
+                                <component
+                                    :is="
+                                        reasonIcons[index % reasonIcons.length]
+                                    "
+                                    class="h-5 w-5"
+                                />
+                            </span>
+                            <h4
+                                class="mt-4 text-base font-black text-[#0b2545]"
+                            >
+                                {{ reason.title }}
+                            </h4>
+                            <p class="mt-2 text-sm leading-6 text-[#4b6074]">
+                                {{ reason.text }}
+                            </p>
+                        </article>
+                    </div>
+                </div>
+            </section>
+
+            <!-- REAL EMPLOYEES AND OFFICE -->
+            <section
+                class="relative overflow-hidden bg-[#0b2545] py-16 lg:py-20"
+            >
+                <DecorShape
+                    variant="rings"
+                    color="#7bc043"
+                    class="mk-spin-slow pointer-events-none absolute -bottom-16 -left-16 h-64 w-64 opacity-10"
+                />
+                <div
+                    class="relative mx-auto grid max-w-7xl gap-10 px-5 text-white lg:grid-cols-2 lg:items-center lg:px-8"
+                >
+                    <div>
+                        <h2
+                            class="text-2xl font-black tracking-tight md:text-3xl"
+                        >
+                            {{ show.team.heading }}
+                        </h2>
+                        <p class="mt-3 text-lg font-bold text-[#7bc043]">
+                            {{ show.team.subheading }}
+                        </p>
+                        <div
+                            class="mt-5 space-y-4 text-base leading-7 text-white/75"
+                        >
+                            <p
+                                v-for="paragraph in show.team.paragraphs"
+                                :key="paragraph"
+                            >
+                                {{ paragraph }}
+                            </p>
+                        </div>
+                    </div>
+                    <div class="grid gap-4">
+                        <Link
+                            :href="show.team.spotlight.href"
+                            class="group flex items-center justify-between gap-4 rounded-xl border border-white/15 bg-white/5 p-6 transition hover:border-[#7bc043] hover:bg-white/10"
+                        >
+                            <span class="flex items-center gap-4">
+                                <span
+                                    class="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[#7bc043] text-white"
+                                >
+                                    <UserCheck class="h-5 w-5" />
+                                </span>
+                                <span class="text-base font-black">
+                                    {{ show.team.spotlight.label }}
+                                </span>
+                            </span>
+                            <ArrowRight
+                                class="h-5 w-5 shrink-0 text-[#7bc043] transition group-hover:translate-x-0.5"
+                            />
+                        </Link>
+                        <Link
+                            :href="show.team.tour.href"
+                            class="group flex items-center justify-between gap-4 rounded-xl border border-white/15 bg-white/5 p-6 transition hover:border-[#7bc043] hover:bg-white/10"
+                        >
+                            <span class="flex items-center gap-4">
+                                <span
+                                    class="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[#7bc043] text-white"
+                                >
+                                    <PlayCircle class="h-5 w-5" />
+                                </span>
+                                <span>
+                                    <span class="block text-base font-black">
+                                        {{ show.team.tour.label }}
+                                    </span>
+                                    <span
+                                        class="mt-1 block text-sm text-white/70"
+                                    >
+                                        {{ show.team.tour.text }}
+                                    </span>
+                                </span>
+                            </span>
+                            <ArrowRight
+                                class="h-5 w-5 shrink-0 text-[#7bc043] transition group-hover:translate-x-0.5"
+                            />
+                        </Link>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ACCOUNTABILITY -->
+            <section class="bg-white py-16 lg:py-20">
+                <div class="mx-auto max-w-7xl px-5 lg:px-8">
+                    <div class="max-w-3xl">
+                        <h2
+                            class="text-2xl font-black tracking-tight text-[#0b2545] md:text-3xl"
+                        >
+                            {{ show.accountability.heading }}
+                        </h2>
+                        <div
+                            class="mt-5 space-y-4 text-base leading-7 text-[#4b6074]"
+                        >
+                            <p
+                                v-for="paragraph in show.accountability
+                                    .paragraphs"
+                                :key="paragraph"
+                            >
+                                {{ paragraph }}
+                            </p>
+                        </div>
+                    </div>
+                    <div class="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+                        <article
+                            v-for="(item, index) in show.accountability.items"
+                            :key="item.title"
+                            class="rounded-xl border border-[#eceee6] bg-white p-7"
+                        >
+                            <span
+                                class="grid h-11 w-11 place-items-center rounded-xl bg-[#edf7e8] text-[#7bc043]"
+                            >
+                                <component
+                                    :is="
+                                        accountabilityIcons[
+                                            index % accountabilityIcons.length
+                                        ]
+                                    "
+                                    class="h-5 w-5"
+                                />
+                            </span>
+                            <h3
+                                class="mt-4 text-base font-black text-[#0b2545]"
+                            >
+                                {{ item.title }}
+                            </h3>
+                            <p class="mt-2 text-sm leading-6 text-[#4b6074]">
+                                {{ item.text }}
+                            </p>
+                        </article>
+                    </div>
+                    <p
+                        class="mt-10 text-center text-lg font-black text-[#0b2545]"
+                    >
+                        {{ show.accountability.closing }}
+                    </p>
+                </div>
+            </section>
+
+            <!-- STAFFING COST COMPARISON -->
+            <section class="bg-[#f5f7f9] py-16 lg:py-20">
+                <div
+                    class="mx-auto grid max-w-7xl gap-10 px-5 lg:grid-cols-2 lg:items-center lg:px-8"
+                >
+                    <div>
+                        <h2
+                            class="text-2xl font-black tracking-tight text-[#0b2545] md:text-3xl"
+                        >
+                            {{ show.savings.heading }}
+                        </h2>
+                        <div
+                            class="mt-5 space-y-4 text-base leading-7 text-[#4b6074]"
+                        >
+                            <p
+                                v-for="paragraph in show.savings.paragraphs"
+                                :key="paragraph"
+                            >
+                                {{ paragraph }}
+                            </p>
+                        </div>
+                    </div>
+                    <div
+                        class="rounded-2xl border border-[#eceee6] bg-white p-7 lg:p-10"
+                    >
+                        <h3 class="text-xl font-black text-[#0b2545]">
+                            {{ show.savings.request_heading }}
+                        </h3>
+                        <p class="mt-3 text-sm leading-7 text-[#4b6074]">
+                            {{ show.savings.request_text }}
+                        </p>
+                        <button
+                            type="button"
+                            class="group mt-6 inline-flex w-full items-center justify-center gap-2 rounded-md bg-[#7bc043] px-6 py-3.5 text-sm font-bold text-white transition hover:bg-[#69a935] sm:w-auto"
+                            @click="openForm('call')"
+                        >
+                            {{ show.savings.cta }}
+                            <ArrowRight
+                                class="h-4 w-4 transition group-hover:translate-x-0.5"
+                            />
+                        </button>
+                        <p class="mt-5 text-xs leading-6 text-[#7d8a9a]">
+                            {{ show.savings.disclaimer }}
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- STEPS -->
             <section class="bg-[#f5f7f9] py-16 lg:py-20">
                 <div class="mx-auto max-w-7xl px-5 lg:px-8">
                     <h2
                         class="max-w-3xl text-2xl font-black tracking-tight text-[#0b2545] md:text-3xl"
                     >
-                        {{ show.systems.heading }}
+                        {{ show.steps.heading }}
                     </h2>
-                    <div class="mt-8 flex flex-wrap gap-2.5">
-                        <span
-                            v-for="system in show.systems.items"
-                            :key="system"
-                            class="rounded-full border border-[#dfe4e9] bg-white px-4 py-2 text-sm font-bold text-[#2b415b]"
+                    <ol class="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-5">
+                        <li
+                            v-for="(step, index) in show.steps.items"
+                            :key="step.title"
+                            class="rounded-xl border border-[#eceee6] bg-white p-6"
                         >
-                            {{ system }}
+                            <span
+                                class="text-xs font-bold tracking-wider text-[#7bc043] uppercase"
+                            >
+                                Step {{ index + 1 }}
+                            </span>
+                            <h3
+                                class="mt-2 text-base font-black text-[#0b2545]"
+                            >
+                                {{ step.title }}
+                            </h3>
+                            <p class="mt-2 text-sm leading-6 text-[#4b6074]">
+                                {{ step.text }}
+                            </p>
+                        </li>
+                    </ol>
+                </div>
+            </section>
+
+            <!-- FAQ -->
+            <section class="relative overflow-hidden bg-white py-16 lg:py-20">
+                <DecorShape
+                    variant="plus"
+                    color="#0b2545"
+                    class="mk-float-alt pointer-events-none absolute right-8 bottom-20 hidden h-24 w-24 opacity-15 lg:block"
+                />
+                <div class="mx-auto max-w-4xl px-5 lg:px-8">
+                    <h2
+                        class="text-2xl font-black tracking-tight text-[#0b2545] md:text-3xl"
+                    >
+                        {{ show.faq.heading }}
+                    </h2>
+                    <div class="mt-8 space-y-3">
+                        <div
+                            v-for="(item, index) in show.faq.items"
+                            :key="item.question"
+                            class="overflow-hidden rounded-xl border border-[#eceee6] bg-white"
+                        >
+                            <button
+                                type="button"
+                                :aria-expanded="openFaq === index"
+                                class="flex w-full items-center justify-between gap-4 px-6 py-5 text-left transition hover:bg-[#fafbf8]"
+                                @click="toggleFaq(index)"
+                            >
+                                <span
+                                    class="text-base font-bold text-[#0b2545]"
+                                >
+                                    {{ item.question }}
+                                </span>
+                                <span
+                                    :class="[
+                                        'grid h-8 w-8 shrink-0 place-items-center rounded-full transition',
+                                        openFaq === index
+                                            ? 'bg-[#7bc043] text-white'
+                                            : 'bg-[#edf7e8] text-[#7bc043]',
+                                    ]"
+                                >
+                                    <Minus
+                                        v-if="openFaq === index"
+                                        class="h-4 w-4"
+                                    />
+                                    <Plus v-else class="h-4 w-4" />
+                                </span>
+                            </button>
+                            <div
+                                v-show="openFaq === index"
+                                class="px-6 pb-6 text-sm leading-7 text-[#4b6074]"
+                            >
+                                {{ item.answer }}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- CLOSING -->
+            <section
+                class="relative overflow-hidden bg-[#0b2545] py-16 lg:py-20"
+            >
+                <DecorShape
+                    variant="plus"
+                    color="#7bc043"
+                    class="mk-float pointer-events-none absolute top-10 right-10 hidden h-24 w-24 opacity-20 sm:block"
+                />
+                <div
+                    class="relative mx-auto max-w-4xl px-5 text-center text-white lg:px-8"
+                >
+                    <h2 class="text-3xl font-black tracking-tight md:text-4xl">
+                        {{ show.closing.heading }}
+                    </h2>
+                    <p class="mt-4 text-lg font-bold text-[#7bc043]">
+                        {{ show.closing.subheading }}
+                    </p>
+                    <p class="mt-5 text-base leading-7 text-white/75">
+                        {{ show.closing.text }}
+                    </p>
+
+                    <div
+                        v-if="phase !== 'past'"
+                        class="mx-auto mt-8 inline-flex flex-col items-center gap-1 rounded-xl border border-white/15 bg-white/5 px-8 py-5"
+                    >
+                        <span v-if="show.booth" class="text-xl font-black">
+                            Visit CorePathBPO at Booth {{ show.booth }}
+                        </span>
+                        <span class="text-sm text-white/80">
+                            {{ showLine }}
                         </span>
                     </div>
-                    <p class="mt-6 max-w-3xl text-xs leading-6 text-[#7d8a9a]">
-                        {{ show.systems.disclaimer }}
+
+                    <p class="mt-8 text-base leading-7 text-white/75">
+                        {{ show.closing.pitch }}
+                    </p>
+
+                    <div
+                        class="mt-8 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center"
+                    >
+                        <button
+                            v-if="boothOpen"
+                            type="button"
+                            class="group inline-flex items-center justify-center gap-2 rounded-md bg-[#7bc043] px-6 py-3.5 text-sm font-bold text-white transition hover:bg-[#69a935]"
+                            @click="openForm('booth')"
+                        >
+                            {{ show.closing.booth_cta }}
+                            <ArrowRight
+                                class="h-4 w-4 transition group-hover:translate-x-0.5"
+                            />
+                        </button>
+                        <button
+                            type="button"
+                            :class="[
+                                'inline-flex items-center justify-center gap-2 rounded-md px-6 py-3.5 text-sm font-bold text-white transition',
+                                boothOpen
+                                    ? 'border border-white/30 bg-white/5 hover:bg-white/15'
+                                    : 'bg-[#7bc043] hover:bg-[#69a935]',
+                            ]"
+                            @click="openForm('call')"
+                        >
+                            {{ show.closing.virtual_cta }}
+                        </button>
+                    </div>
+
+                    <p class="mt-8 text-sm text-white/70">
+                        {{ show.closing.cant_attend }}
+                        Visit
+                        <Link
+                            :href="home.url()"
+                            class="font-bold text-[#7bc043] hover:text-[#69a935]"
+                        >
+                            www.corepathbpo.com
+                        </Link>
+                        to learn more.
                     </p>
                 </div>
             </section>
 
-            <!-- BOOK A MEETING -->
-            <section id="meet" class="scroll-mt-24 bg-white py-16 lg:py-20">
-                <div class="mx-auto max-w-4xl px-5 lg:px-8">
-                    <TradeShowForm
-                        :heading="show.form.heading"
-                        :text="show.form.text"
-                        :submit-label="show.form.submit"
-                        :meeting-options="meetingOptions"
-                        :roles="roleTitles"
-                    />
-                </div>
-            </section>
-
-            <!-- MORE -->
-            <section class="border-t border-[#eceee6] bg-white py-14 lg:py-16">
+            <!-- DISCLAIMER -->
+            <section class="border-t border-[#eceee6] bg-white py-10">
                 <div
-                    class="mx-auto flex max-w-7xl flex-wrap items-center justify-center gap-x-6 gap-y-2 px-5 text-center text-sm font-bold lg:px-8"
+                    class="mx-auto flex max-w-4xl flex-col items-center gap-3 px-5 text-center lg:px-8"
                 >
-                    <a
-                        href="tel:+12815457685"
-                        class="inline-flex items-center gap-2 text-[#0b2545] transition hover:text-[#7bc043]"
-                    >
-                        <Phone class="h-4 w-4 text-[#7bc043]" />
-                        +1 (281) 545-7685
-                    </a>
-                    <Link
-                        href="/services/construction-offshore-staffing"
-                        class="text-[#7bc043] transition hover:text-[#69a935]"
-                    >
-                        Construction staffing
-                    </Link>
-                    <Link
-                        :href="security.url()"
-                        class="text-[#7bc043] transition hover:text-[#69a935]"
-                    >
-                        Security &amp; compliance
-                    </Link>
-                    <Link
-                        :href="contact.url()"
-                        class="text-[#7bc043] transition hover:text-[#69a935]"
-                    >
-                        Contact us
-                    </Link>
+                    <p class="text-xs leading-6 text-[#7d8a9a]">
+                        {{ show.disclaimer }}
+                    </p>
                     <a
                         :href="show.website"
                         target="_blank"
                         rel="noopener"
-                        class="inline-flex items-center gap-1.5 text-[#7d8a9a] transition hover:text-[#0b2545]"
+                        class="inline-flex items-center gap-1.5 text-xs font-bold text-[#7d8a9a] transition hover:text-[#0b2545]"
                     >
                         About {{ show.short_name }}
                         <ExternalLink class="h-3.5 w-3.5" />
                     </a>
                 </div>
             </section>
+
+            <!-- MEETING REGISTRATION: opened by every call to action -->
+            <Dialog v-model:open="formOpen">
+                <!-- Pinned to the marketing colours so the dark theme never reaches it. -->
+                <DialogContent
+                    :show-close-button="false"
+                    class="rounded-2xl border-[#eceee6] bg-white text-[#0b2545] sm:max-w-2xl"
+                >
+                    <DialogTitle class="sr-only">
+                        {{ show.form[meeting].heading }}
+                    </DialogTitle>
+                    <DialogDescription class="sr-only">
+                        {{ show.form[meeting].text }}
+                    </DialogDescription>
+
+                    <TradeShowForm
+                        v-model:meeting="meeting"
+                        class="border-0! p-0! pt-6! lg:p-0! lg:pt-6!"
+                        :tabs="show.form"
+                        :meeting-options="meetingOptions"
+                        :roles="roleTitles"
+                        :engagement-types="engagementTypes"
+                        @sent="formOpen = false"
+                    />
+
+                    <DialogClose
+                        class="absolute top-3 right-3 grid h-9 w-9 place-items-center rounded-full text-[#4b6074] transition hover:bg-[#f5f7f9] hover:text-[#0b2545]"
+                    >
+                        <X class="h-5 w-5" />
+                        <span class="sr-only">Close</span>
+                    </DialogClose>
+                </DialogContent>
+            </Dialog>
         </main>
     </MarketingLayout>
 </template>
