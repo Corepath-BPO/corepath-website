@@ -203,6 +203,7 @@ const isEntryActive = (item: NavEntry): boolean => {
 
 type TradeShowBanner = {
     phase: 'upcoming' | 'live' | 'past';
+    label: string;
     short_name: string;
     booth: string | null;
     dates: string;
@@ -746,7 +747,7 @@ onUnmounted(() => {
         >
             <aside
                 v-if="tradeShowBanner"
-                class="fixed right-5 bottom-20 z-50 w-[calc(100%-2.5rem)] max-w-xs overflow-hidden rounded-2xl border border-white/10 bg-[#0b2545] text-white shadow-2xl shadow-[#0b2545]/30 md:right-8 md:bottom-24"
+                class="fixed right-5 bottom-20 z-50 w-[calc(100%-2.5rem)] max-w-sm overflow-hidden rounded-2xl border border-white/10 bg-[#0b2545] text-white shadow-2xl shadow-[#0b2545]/30 md:right-8 md:bottom-24"
                 aria-label="Trade show"
             >
                 <div class="h-1 bg-[#7bc043]"></div>
@@ -760,21 +761,21 @@ onUnmounted(() => {
                         <X class="h-4 w-4" />
                     </button>
                     <p
-                        class="flex items-center gap-2 pr-8 text-xs font-bold tracking-wider text-[#7bc043] uppercase"
+                        class="flex items-start gap-2.5 pr-8 text-2xl leading-tight font-black text-[#7bc043]"
                     >
                         <!-- A live dot: something is happening. -->
-                        <span class="relative flex h-2 w-2">
+                        <span class="relative mt-2.5 flex h-2.5 w-2.5 shrink-0">
                             <span
                                 class="absolute inline-flex h-full w-full rounded-full bg-[#7bc043] opacity-75 motion-safe:animate-ping"
                             ></span>
                             <span
-                                class="relative inline-flex h-2 w-2 rounded-full bg-[#7bc043]"
+                                class="relative inline-flex h-2.5 w-2.5 rounded-full bg-[#7bc043]"
                             ></span>
                         </span>
-                        {{ tradeShowBanner.short_name }}
+                        {{ tradeShowBanner.label }}
                     </p>
                     <p
-                        class="mt-1.5 pr-6 text-base leading-snug font-black text-white"
+                        class="mt-2 pr-6 text-base leading-snug font-bold text-white"
                     >
                         {{ tradeShowBannerText }}
                     </p>

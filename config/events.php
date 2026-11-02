@@ -32,6 +32,8 @@ return [
 
         'name' => "NAHB International Builders' Show",
         'short_name' => 'IBS 2027',
+        // The heading of the corner card the rest of the site carries.
+        'banner_label' => "NAHB International Builders' Show (IBS) 2027",
         'website' => 'https://www.buildersshow.com',
         'city' => 'Las Vegas',
         'venue' => 'Las Vegas Convention Center',

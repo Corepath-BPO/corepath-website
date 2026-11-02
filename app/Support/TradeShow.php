@@ -46,7 +46,7 @@ class TradeShow
     /**
      * The site-wide banner, or null outside the window it runs in.
      *
-     * @return array{phase: string, short_name: string, booth: string|null, dates: string}|null
+     * @return array{phase: string, label: string, short_name: string, booth: string|null, dates: string}|null
      */
     public static function banner(?CarbonInterface $today = null): ?array
     {
@@ -62,6 +62,7 @@ class TradeShow
 
         return [
             'phase' => self::phase($today),
+            'label' => config('events.show.banner_label') ?? config('events.show.short_name'),
             'short_name' => config('events.show.short_name'),
             'booth' => config('events.show.booth'),
             'dates' => self::dates(),
