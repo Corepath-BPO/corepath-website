@@ -39,6 +39,8 @@ TimeClockController ignores any punch within REPEAT_WINDOW_SECONDS (60) of the s
 
 TimeClockCard and TimeClockToggle punch through `usePunch()`, which disables the buttons (with a spinner) while a punch is in flight and for 1.5s after it lands — disabling only in flight is not enough, since a fast response is back before the second click arrives. The client lock is for the person clicking; the server guard is the one that holds (mobile shell, slow taps, two tabs). Keep both, and give any new punch action the same repeat check.
 
+A punch that lands reloads the whole page (`reloadWithToast()` in `lib/flashToast.ts`, which carries the toast across the reload). A dashboard left open since an earlier shift otherwise went on showing it.
+
 ## Learning files: inline only for PDF/images, downloads allowed
 Unlike Company Policies, learning files are meant to be downloaded. `LearningMaterialController::file()` serves inline only when `previewKind()` is pdf or image (SVG excluded), always with nosniff; everything else is forced to download. Uploads are capped at 20 MB (`LearningFileRules`) because production `upload_max_filesize` is 24M; larger content goes on a OneDrive/Google Drive link — the form and the error message both say so.
 

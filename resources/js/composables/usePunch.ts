@@ -1,6 +1,8 @@
 import { router } from '@inertiajs/vue3';
 import type { Ref } from 'vue';
 import { onBeforeUnmount, ref } from 'vue';
+import { reloadWithToast } from '@/lib/flashToast';
+import type { FlashToast } from '@/types/ui';
 
 /**
  * How long the buttons stay disabled after a punch lands.
@@ -23,6 +25,10 @@ export type UsePunchReturn = {
  *
  * The server ignores a punch that follows the last too closely as well; this
  * keeps the button from offering one in the first place.
+ *
+ * A punch that lands reloads the whole page. The clock, the day's hours and
+ * the recent attendance all read the shift, and a page left open since an
+ * earlier shift must not go on showing it after the punch.
  */
 export function usePunch(): UsePunchReturn {
     const punching = ref(false);
@@ -42,6 +48,10 @@ export function usePunch(): UsePunchReturn {
             {},
             {
                 preserveScroll: true,
+                onSuccess: (page) =>
+                    reloadWithToast(
+                        page.flash?.toast as FlashToast | undefined,
+                    ),
                 onFinish: () => {
                     settle = setTimeout(
                         () => (punching.value = false),
