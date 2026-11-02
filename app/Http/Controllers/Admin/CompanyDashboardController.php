@@ -87,7 +87,7 @@ class CompanyDashboardController extends Controller
 
         $topReferrers = PageView::query()
             ->where('created_at', '>=', $start30d)
-            ->whereNotNull('referer_host')
+            ->fromShownReferrers()
             ->selectRaw('referer_host, COUNT(*) as views')
             ->groupBy('referer_host')
             ->orderByDesc('views')
