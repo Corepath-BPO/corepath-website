@@ -222,12 +222,13 @@ const tradeShowBanner = computed<TradeShowBanner | null>(() =>
 );
 
 /**
- * Closing the card keeps it closed for this visitor until its message
- * changes: the key carries the phase, so it comes back once when the show
- * opens and once more when it turns into "missed us?". Hidden until mounted,
- * so a visitor who closed it never sees it flash in.
+ * Closing the card keeps it closed for this visitor for an hour, or until
+ * its message changes, whichever comes first: the key carries the phase, so
+ * it also comes back when the show opens and when it turns into "missed us?".
+ * Hidden until mounted, so a visitor who closed it never sees it flash in.
  */
 const tradeShowDismissed = ref(true);
+const TRADE_SHOW_DISMISS_MS = 60 * 60 * 1000;
 
 const tradeShowDismissKey = computed(() => {
     const banner = page.props.tradeShowBanner as TradeShowBanner | null;
@@ -251,7 +252,9 @@ onMounted(() => {
     try {
         tradeShowDismissed.value =
             tradeShowDismissKey.value !== null &&
-            localStorage.getItem(tradeShowDismissKey.value) === '1';
+            Date.now() -
+                Number(localStorage.getItem(tradeShowDismissKey.value)) <
+                TRADE_SHOW_DISMISS_MS;
     } catch {
         tradeShowDismissed.value = false;
     }
@@ -282,7 +285,7 @@ function dismissTradeShow(): void {
 
     try {
         if (tradeShowDismissKey.value) {
-            localStorage.setItem(tradeShowDismissKey.value, '1');
+            localStorage.setItem(tradeShowDismissKey.value, String(Date.now()));
         }
     } catch {
         // Storage blocked: it stays closed for this page view only.
