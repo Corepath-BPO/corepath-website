@@ -2,6 +2,7 @@
 
 use App\Enums\ConsultationIndustry;
 use App\Enums\ConsultationRequestType;
+use App\Enums\EngagementType;
 use App\Mail\NewConsultationMail;
 use App\Models\Consultation;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -19,8 +20,6 @@ beforeEach(function () {
             'ends_on' => '2027-02-04',
             'banner_from' => '2027-01-05',
             'follow_up_until' => '2027-03-06',
-            'booth' => null,
-            'venue' => null,
             'offer' => null,
         ],
     ]);
@@ -32,11 +31,11 @@ beforeEach(function () {
 function showLead(array $overrides = []): array
 {
     return [
-        'first_name' => 'Dana',
-        'last_name' => 'Builder',
+        'name' => 'Dana Builder',
         'email' => 'dana@homes.example',
         'company' => 'Ridge Line Homes',
-        'position_wanted' => 'Estimator / Takeoffs',
+        'position_wanted' => 'Construction Project Coordinators',
+        'engagement_type' => 'part_time',
         'meeting' => 'booth',
         ...$overrides,
     ];
@@ -50,13 +49,17 @@ test('the show page renders the show, its roles and its form', function () {
         ->assertInertia(fn (Assert $page) => $page
             ->component('public/TradeShow')
             ->where('show.short_name', 'IBS 2027')
-            ->where('show.dates', 'Feb 2–4, 2027')
+            ->where('show.dates', 'February 2–4, 2027')
+            ->where('show.booth', 'W4963')
+            ->where('show.primary_cta', 'Book a Meeting at IBS 2027')
             ->where('phase', 'upcoming')
             ->has('show.roles')
             ->has('meetingOptions', 2));
 });
 
 test('the booth, venue and offer stay hidden until they are filled in', function () {
+    config(['events.show.booth' => null, 'events.show.venue' => null]);
+
     $this->get(route('trade-show'))
         ->assertInertia(fn (Assert $page) => $page
             ->where('show.booth', null)
@@ -71,18 +74,19 @@ test('the booth, venue and offer stay hidden until they are filled in', function
             ->where('show.offer.heading', 'Free sample takeoff'));
 });
 
-test('the page speaks to the show as it stands: before, during, after', function (string $today, string $phase, int $meetingOptions) {
+test('the page speaks to the show as it stands: before, during, after', function (string $today, string $phase, int $meetingOptions, string $primaryCta) {
     $this->travelTo($today);
 
     $this->get(route('trade-show'))
         ->assertInertia(fn (Assert $page) => $page
             ->where('phase', $phase)
+            ->where('show.primary_cta', $primaryCta)
             ->has('meetingOptions', $meetingOptions));
 })->with([
-    'before' => ['2027-01-20', 'upcoming', 2],
-    'during' => ['2027-02-03', 'live', 2],
+    'before' => ['2027-01-20', 'upcoming', 2, 'Book a Meeting at IBS 2027'],
+    'during' => ['2027-02-03', 'live', 2, 'Visit Booth W4963 / Request a Consultation'],
     // Nobody can meet at a booth that has been packed away.
-    'after' => ['2027-02-10', 'past', 1],
+    'after' => ['2027-02-10', 'past', 1, 'Continue the Conversation — Schedule a Consultation'],
 ]);
 
 test('the banner runs from its start date until the follow-up ends', function (string $today, ?string $phase) {
@@ -104,8 +108,9 @@ test('a lead from the show page lands in the pipeline tagged with the show', fun
     Mail::fake();
     $this->travelTo('2027-01-20');
 
-    $this->post(route('trade-show.store'), showLead(['message' => 'We build 120 homes a year.']))
-        ->assertRedirect()
+    $this->from(route('trade-show'))
+        ->post(route('trade-show.store'), showLead())
+        ->assertRedirect(route('trade-show'))
         ->assertSessionHasNoErrors();
 
     $lead = Consultation::sole();
@@ -114,16 +119,26 @@ test('a lead from the show page lands in the pipeline tagged with the show', fun
         ->and($lead->heard_about_us)->toBe('IBS 2027')
         ->and($lead->industry)->toBe(ConsultationIndustry::Construction)
         ->and($lead->name)->toBe('Dana Builder')
-        ->and($lead->position_wanted)->toBe('Estimator / Takeoffs')
-        ->and($lead->message)->toContain('Meet at the booth during IBS 2027')
-        ->and($lead->message)->toContain('We build 120 homes a year.');
+        ->and($lead->position_wanted)->toBe('Construction Project Coordinators')
+        ->and($lead->engagement_type)->toBe(EngagementType::PartTime)
+        ->and($lead->message)->toBe('Meet at the booth during IBS 2027.');
 
     Mail::assertSent(NewConsultationMail::class);
 });
 
+test('a virtual consultation request goes on to the booking calendar', function () {
+    Mail::fake();
+    $this->travelTo('2027-01-20');
+
+    $this->post(route('trade-show.store'), showLead(['meeting' => 'call']))
+        ->assertRedirect(route('bookings.show'));
+
+    expect(Consultation::sole()->message)->toBe('A virtual consultation.');
+});
+
 test('a show lead needs who they are and how to reach them', function () {
     $this->post(route('trade-show.store'), [])
-        ->assertSessionHasErrors(['first_name', 'last_name', 'email', 'company', 'meeting']);
+        ->assertSessionHasErrors(['name', 'email', 'company', 'meeting']);
 
     expect(Consultation::count())->toBe(0);
 });
@@ -140,7 +155,7 @@ test('a booth meeting cannot be asked for once the show is over', function () {
 
 test('an unpublished show is nowhere on the public site', function () {
     Mail::fake();
-    $this->get('/sitemap.xml')->assertSee('/ibs</loc>', false);
+    $this->get('/sitemap.xml')->assertSee('/ibs2027</loc>', false);
 
     config(['events.show.published' => false]);
     $this->travelTo('2027-01-20');
@@ -150,7 +165,7 @@ test('an unpublished show is nowhere on the public site', function () {
     $this->get(route('home'))
         ->assertInertia(fn (Assert $page) => $page->where('tradeShowBanner', null));
     $this->get('/sitemap.xml')
-        ->assertDontSee('/ibs</loc>', false);
+        ->assertDontSee('/ibs2027</loc>', false);
 
     expect(Consultation::count())->toBe(0);
 });

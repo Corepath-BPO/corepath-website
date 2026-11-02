@@ -157,7 +157,7 @@ Route::middleware('track.pageview')->group(function () {
     Route::get('/services/executive-assistant', [RoleStaffingController::class, 'executiveAssistant'])->name('roles.executive-assistant');
     Route::get('/how-it-works', HowItWorksController::class)->name('how-it-works');
     // Where the booth's QR code lands. The show is in config/events.php.
-    Route::get('/ibs', [TradeShowController::class, 'show'])->name('trade-show');
+    Route::get('/ibs2027', [TradeShowController::class, 'show'])->name('trade-show');
     // Due diligence reading for a U.S. buyer: what protects their data, what
     // keeps the office running, and what we carry as the employer.
     Route::get('/security', SecurityController::class)->name('security');
@@ -238,7 +238,7 @@ Route::post('/services/staffing-enquiry', [IndustryStaffingController::class, 's
     ->name('industry-staffing.store');
 
 // A meeting request from the trade show page, tagged with the show's name.
-Route::post('/ibs/meet', [TradeShowController::class, 'store'])
+Route::post('/ibs2027/meet', [TradeShowController::class, 'store'])
     ->middleware('throttle:3,10')
     ->name('trade-show.store');
 

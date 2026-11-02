@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Enums\ConsultationIndustry;
 use App\Enums\ConsultationRequestType;
+use App\Enums\EngagementType;
 use App\Http\Requests\StoreTradeShowLeadRequest;
 use App\Support\LeadIntake;
 use App\Support\TradeShow;
@@ -12,11 +13,13 @@ use Inertia\Inertia;
 use Inertia\Response;
 
 /**
- * The trade show page at /ibs -- where the booth's QR code lands -- and the
+ * The trade show page at /ibs2027 -- where the booth's QR code lands -- and the
  * leads it collects.
  *
  * The show itself lives in config/events.php. Every lead is tagged with the
  * show's name, so the pipeline can say what the booth actually brought in.
+ * A booth meeting is confirmed by email; somebody asking for a call is sent
+ * on to the booking calendar to pick a time.
  */
 class TradeShowController extends Controller
 {
@@ -29,22 +32,13 @@ class TradeShowController extends Controller
 
         return Inertia::render('public/TradeShow', [
             'show' => [
-                'name' => $show['name'],
-                'short_name' => $show['short_name'],
-                'website' => $show['website'],
-                'city' => $show['city'],
-                'venue' => $show['venue'],
-                'booth' => $show['booth'],
+                ...collect($show)->except(['published', 'starts_on', 'ends_on', 'banner_from', 'follow_up_until', 'phases'])->all(),
                 'dates' => TradeShow::dates(),
-                'offer' => $show['offer'],
-                'hero' => $show['hero'][$phase],
-                'points' => $show['points'],
-                'roles' => $show['roles'],
-                'systems' => $show['systems'],
-                'form' => $show['form'],
+                ...$show['phases'][$phase],
             ],
             'phase' => $phase,
             'meetingOptions' => TradeShow::meetingOptions(),
+            'engagementTypes' => EngagementType::options(),
         ]);
     }
 
@@ -55,8 +49,7 @@ class TradeShowController extends Controller
         LeadIntake::record(
             $request,
             [
-                ...$request->safe()->except(['meeting', 'message']),
-                'name' => $request->displayName(),
+                ...$request->safe()->except(['meeting']),
                 'industry' => ConsultationIndustry::Construction,
                 'heard_about_us' => config('events.show.short_name'),
                 'message' => $request->leadMessage(),
@@ -64,9 +57,18 @@ class TradeShowController extends Controller
             ConsultationRequestType::TradeShow,
         );
 
+        if ($request->wantsCall()) {
+            Inertia::flash('toast', [
+                'type' => 'success',
+                'message' => __('Thank you. Pick a time below and we will send you the video call link.'),
+            ]);
+
+            return to_route('bookings.show');
+        }
+
         Inertia::flash('toast', [
             'type' => 'success',
-            'message' => __('Thank you. We have your details and will confirm a time with you by email within one business day.'),
+            'message' => __('Thank you. We have your details and will confirm your booth meeting time with you by email within one business day.'),
         ]);
 
         return back();

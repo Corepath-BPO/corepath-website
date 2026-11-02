@@ -80,7 +80,7 @@ class TradeShow
 
         return collect([
             ['value' => 'booth', 'label' => "Meet at the booth during {$shortName}"],
-            ['value' => 'call', 'label' => 'A video call after the show'],
+            ['value' => 'call', 'label' => 'A virtual consultation'],
         ])
             ->reject(fn (array $option): bool => $option['value'] === 'booth' && self::phase($today) === self::Past)
             ->values()
@@ -88,7 +88,7 @@ class TradeShow
     }
 
     /**
-     * The show's days as the page prints them: "Feb 2–4, 2027".
+     * The show's days as the page prints them: "February 2–4, 2027".
      */
     public static function dates(): string
     {
@@ -96,10 +96,10 @@ class TradeShow
         $end = self::date('ends_on');
 
         if ($start->isSameMonth($end)) {
-            return "{$start->format('M j')}–{$end->format('j, Y')}";
+            return "{$start->format('F j')}–{$end->format('j, Y')}";
         }
 
-        return "{$start->format('M j')} – {$end->format('M j, Y')}";
+        return "{$start->format('F j')} – {$end->format('F j, Y')}";
     }
 
     private static function date(string $key): CarbonImmutable
