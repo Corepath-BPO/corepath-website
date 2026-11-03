@@ -23,6 +23,7 @@ class ServicesController extends Controller
                     'label' => $role['label'],
                     'description' => $role['card']['description'],
                     'cta' => $role['card']['cta'],
+                    'photo' => $role['photo'],
                 ])
                 ->values(),
             'closing' => config('roles.shared.closing'),

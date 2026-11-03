@@ -94,6 +94,7 @@ class RoleStaffingController extends Controller
                         'slug' => $page['slug'],
                         'label' => $page['label'],
                         'description' => $page['card']['description'],
+                        'photo' => $page['photo']['card'],
                     ],
                 })
                 ->filter()

@@ -124,6 +124,12 @@ return [
             // Preselected in this page's form, and what the lead is filed under.
             'consultation_industry' => 'property_management',
             'label' => 'Property Management',
+            // Unsplash photo, free under the Unsplash licence: this page's hero, and its card on /services.
+            'photo' => [
+                'hero' => '/photo-property-management.jpg',
+                'card' => '/photo-property-management-card.jpg',
+                'alt' => 'A modern apartment building',
+            ],
 
             'hero' => [
                 'eyebrow' => 'Property Management Offshore Staffing',
@@ -316,6 +322,12 @@ return [
             // Preselected in this page's form, and what the lead is filed under.
             'consultation_industry' => 'construction',
             'label' => 'Construction',
+            // Unsplash photo, free under the Unsplash licence: this page's hero, and its card on /services.
+            'photo' => [
+                'hero' => '/photo-construction.jpg',
+                'card' => '/photo-construction-card.jpg',
+                'alt' => 'A construction crew working on a job site',
+            ],
 
             'hero' => [
                 'eyebrow' => 'Construction Offshore Staffing',
@@ -529,6 +541,12 @@ return [
             // Preselected in this page's form, and what the lead is filed under.
             'consultation_industry' => 'home_services',
             'label' => 'Home Services',
+            // Unsplash photo, free under the Unsplash licence: this page's hero, and its card on /services.
+            'photo' => [
+                'hero' => '/photo-home-services.jpg',
+                'card' => '/photo-home-services-card.jpg',
+                'alt' => 'An electrician working on a service panel',
+            ],
 
             'hero' => [
                 'eyebrow' => 'Home-Services Offshore Staffing',
@@ -713,6 +731,12 @@ return [
             // Preselected in this page's form, and what the lead is filed under.
             'consultation_industry' => 'accounting_and_finance',
             'label' => 'Accounting',
+            // Unsplash photo, free under the Unsplash licence: this page's hero, and its card on /services.
+            'photo' => [
+                'hero' => '/photo-accounting.jpg',
+                'card' => '/photo-accounting-card.jpg',
+                'alt' => 'Tax forms and a calculator on a desk',
+            ],
             // Replaces the "{label} Offshore Staffing" title the other pages use.
             'page_title' => 'Dedicated Offshore Accounting Staff for U.S. Accounting Firms | CorePathBPO',
 

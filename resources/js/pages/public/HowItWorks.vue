@@ -135,6 +135,9 @@ const riskIcons = [
     Briefcase,
 ];
 
+/** Delay between cards as a grid staggers into view. */
+const stagger = (index: number) => ({ '--stagger-delay': `${index * 90}ms` });
+
 const openFaq = ref<number | null>(0);
 const toggleFaq = (index: number) => {
     openFaq.value = openFaq.value === index ? null : index;
@@ -150,12 +153,16 @@ const toggleFaq = (index: number) => {
         <main class="bg-white">
             <!-- HERO -->
             <section
-                class="relative flex min-h-[50vh] items-end overflow-hidden bg-[#0b2545] bg-cover bg-no-repeat"
-                :style="{
-                    backgroundImage: `url(${heroPhoto})`,
-                    backgroundPosition: '100% 60%',
-                }"
+                class="relative flex min-h-[50vh] items-end overflow-hidden bg-[#0b2545]"
             >
+                <div
+                    class="mk-kenburns absolute inset-0 bg-cover bg-no-repeat"
+                    :style="{
+                        backgroundImage: `url(${heroPhoto})`,
+                        backgroundPosition: '100% 60%',
+                    }"
+                    aria-hidden="true"
+                ></div>
                 <div
                     class="absolute inset-0 bg-gradient-to-r from-[#0b2545] via-[#0b2545]/85 via-55% to-[#0b2545]/40"
                     aria-hidden="true"
@@ -179,7 +186,8 @@ const toggleFaq = (index: number) => {
                     class="relative mx-auto w-full max-w-7xl px-5 pt-36 pb-16 text-white lg:px-8 lg:pt-44 lg:pb-24"
                 >
                     <nav
-                        class="flex items-center gap-2 text-xs font-bold tracking-wider text-white/50 uppercase"
+                        class="mk-enter flex items-center gap-2 text-xs font-bold tracking-wider text-white/50 uppercase"
+                        style="--enter-delay: 0ms"
                         aria-label="Breadcrumb"
                     >
                         <Link
@@ -193,12 +201,14 @@ const toggleFaq = (index: number) => {
                     </nav>
 
                     <p
-                        class="mt-7 text-xs font-bold tracking-wider text-[#7bc043] uppercase"
+                        class="mk-enter mt-7 text-xs font-bold tracking-wider text-[#7bc043] uppercase"
+                        style="--enter-delay: 100ms"
                     >
                         {{ content.hero.eyebrow }}
                     </p>
                     <h1
-                        class="mt-4 max-w-4xl text-4xl leading-[1.05] font-black tracking-tight md:text-5xl lg:text-6xl"
+                        class="mk-enter mt-4 max-w-4xl text-4xl leading-[1.05] font-black tracking-tight md:text-5xl lg:text-6xl"
+                        style="--enter-delay: 200ms"
                     >
                         <HeroHeadline
                             :text="content.hero.headline"
@@ -206,14 +216,18 @@ const toggleFaq = (index: number) => {
                         />
                     </h1>
                     <p
-                        v-for="paragraph in content.hero.paragraphs"
+                        v-for="(paragraph, index) in content.hero.paragraphs"
                         :key="paragraph"
-                        class="mt-5 max-w-2xl text-base leading-7 text-white/75 md:text-lg md:leading-8"
+                        :style="{ '--enter-delay': `${320 + index * 80}ms` }"
+                        class="mk-enter mt-5 max-w-2xl text-base leading-7 text-white/75 md:text-lg md:leading-8"
                     >
                         {{ paragraph }}
                     </p>
 
-                    <div class="mt-9 flex flex-col gap-3 sm:flex-row">
+                    <div
+                        class="mk-enter mt-9 flex flex-col gap-3 sm:flex-row"
+                        style="--enter-delay: 480ms"
+                    >
                         <Link
                             :href="contact.url()"
                             class="group inline-flex items-center justify-center gap-2 rounded-md bg-[#7bc043] px-6 py-3.5 text-sm font-bold text-white transition hover:bg-[#69a935]"
@@ -232,7 +246,8 @@ const toggleFaq = (index: number) => {
                     </div>
 
                     <p
-                        class="mt-8 text-xs font-bold tracking-wider text-white/50 uppercase"
+                        class="mk-enter mt-8 text-xs font-bold tracking-wider text-white/50 uppercase"
+                        style="--enter-delay: 580ms"
                     >
                         {{ content.hero.trust_line }}
                     </p>
@@ -393,7 +408,9 @@ const toggleFaq = (index: number) => {
 
                     <div
                         v-if="step.lists.length"
+                        data-stagger-group
                         :class="[
+                            'stagger-grid',
                             'mt-9 grid gap-6',
                             step.lists.length === 1
                                 ? 'md:grid-cols-1'
@@ -403,9 +420,10 @@ const toggleFaq = (index: number) => {
                         ]"
                     >
                         <div
-                            v-for="list in step.lists"
+                            v-for="(list, listIndex) in step.lists"
                             :key="list.title"
-                            class="rounded-xl border border-[#eceee6] bg-white p-7"
+                            :style="stagger(listIndex)"
+                            class="stagger-item mk-lift rounded-xl border border-[#eceee6] bg-white p-7 hover:border-[#7bc043]/60"
                         >
                             <h3 class="font-black text-[#0b2545]">
                                 {{ list.title }}
@@ -440,12 +458,14 @@ const toggleFaq = (index: number) => {
 
                     <div
                         v-if="step.notes.length"
-                        class="mt-8 grid gap-5 md:grid-cols-2"
+                        data-stagger-group
+                        class="stagger-grid mt-8 grid gap-5 md:grid-cols-2"
                     >
                         <div
-                            v-for="note in step.notes"
+                            v-for="(note, noteIndex) in step.notes"
                             :key="note.title"
-                            class="rounded-xl border-l-4 border-[#7bc043] bg-[#edf7e8] px-6 py-5"
+                            :style="stagger(noteIndex)"
+                            class="stagger-item rounded-xl border-l-4 border-[#7bc043] bg-[#edf7e8] px-6 py-5"
                         >
                             <p
                                 class="text-xs font-bold tracking-wider text-[#0b2545] uppercase"
@@ -516,12 +536,16 @@ const toggleFaq = (index: number) => {
                             <p class="mt-3 text-sm text-white/60">
                                 {{ content.employment.control.intro }}
                             </p>
-                            <ul class="mt-5 grid gap-3 sm:grid-cols-2">
+                            <ul
+                                data-stagger-group
+                                class="stagger-grid mt-5 grid gap-3 sm:grid-cols-2"
+                            >
                                 <li
-                                    v-for="item in content.employment.control
-                                        .items"
+                                    v-for="(item, index) in content.employment
+                                        .control.items"
                                     :key="item"
-                                    class="flex items-start gap-3 text-sm leading-6 text-white/75"
+                                    :style="stagger(index)"
+                                    class="stagger-item flex items-start gap-3 text-sm leading-6 text-white/75"
                                 >
                                     <Check
                                         class="mt-0.5 h-4 w-4 shrink-0 text-[#7bc043]"
@@ -566,11 +590,16 @@ const toggleFaq = (index: number) => {
                         >
                             {{ paragraph }}
                         </p>
-                        <div class="mt-7 grid gap-6 md:grid-cols-2">
+                        <div
+                            data-stagger-group
+                            class="stagger-grid mt-7 grid gap-6 md:grid-cols-2"
+                        >
                             <div
-                                v-for="list in content.performance.lists"
+                                v-for="(list, index) in content.performance
+                                    .lists"
                                 :key="list.title"
-                                class="rounded-xl border border-[#eceee6] bg-[#fafbf8] p-7"
+                                :style="stagger(index)"
+                                class="stagger-item mk-lift rounded-xl border border-[#eceee6] bg-[#fafbf8] p-7 hover:border-[#7bc043]/60"
                             >
                                 <h3 class="font-black text-[#0b2545]">
                                     {{ list.title }}
@@ -730,18 +759,22 @@ const toggleFaq = (index: number) => {
                         {{ content.risk_controls.heading }}
                     </h2>
 
-                    <div class="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+                    <div
+                        data-stagger-group
+                        class="stagger-grid mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-3"
+                    >
                         <article
                             v-for="(card, index) in content.risk_controls.cards"
                             :key="card.title"
-                            class="motion-card rounded-xl border border-[#eceee6] bg-white p-7"
+                            :style="stagger(index)"
+                            class="stagger-item mk-lift group rounded-xl border border-[#eceee6] bg-white p-7 hover:border-[#7bc043]/60"
                         >
                             <div
-                                class="grid h-11 w-11 place-items-center rounded-full bg-[#edf7e8]"
+                                class="mk-icon-pop grid h-11 w-11 place-items-center rounded-full bg-[#edf7e8] text-[#7bc043]"
                             >
                                 <component
                                     :is="riskIcons[index] ?? ShieldCheck"
-                                    class="h-5 w-5 text-[#7bc043]"
+                                    class="h-5 w-5"
                                 />
                             </div>
                             <h3 class="mt-5 font-black text-[#0b2545]">
@@ -790,11 +823,15 @@ const toggleFaq = (index: number) => {
                         {{ content.ramp_up.heading }}
                     </h2>
 
-                    <div class="mt-10 grid gap-6 lg:grid-cols-3">
+                    <div
+                        data-stagger-group
+                        class="stagger-grid mt-10 grid gap-6 lg:grid-cols-3"
+                    >
                         <div
-                            v-for="phase in content.ramp_up.phases"
+                            v-for="(phase, index) in content.ramp_up.phases"
                             :key="phase.title"
-                            class="rounded-xl border border-[#eceee6] bg-[#fafbf8] p-7"
+                            :style="stagger(index)"
+                            class="stagger-item mk-lift rounded-xl border border-[#eceee6] bg-[#fafbf8] p-7 hover:border-[#7bc043]/60"
                         >
                             <p
                                 class="text-xs font-bold tracking-wider text-[#7bc043] uppercase"
@@ -915,11 +952,12 @@ const toggleFaq = (index: number) => {
                     >
                         Questions about the process
                     </h2>
-                    <div class="mt-8 space-y-3">
+                    <div data-stagger-group class="stagger-grid mt-8 space-y-3">
                         <div
                             v-for="(item, index) in content.faqs"
                             :key="item.question"
-                            class="overflow-hidden rounded-xl border border-[#eceee6] bg-white"
+                            :style="stagger(index)"
+                            class="stagger-item overflow-hidden rounded-xl border border-[#eceee6] bg-white"
                         >
                             <button
                                 type="button"

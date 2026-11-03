@@ -72,8 +72,12 @@ type Show = {
     };
     roles: {
         heading: string;
-        items: (Card & { href: string | null })[];
-        other: { heading: string; text: string; cta: string };
+        items: (Card & {
+            href: string | null;
+            image: string;
+            image_alt: string;
+        })[];
+        other: { image: string; heading: string; text: string; cta: string };
     };
     model: {
         heading: string;
@@ -177,6 +181,9 @@ const openFaq = ref<number | null>(0);
 const toggleFaq = (index: number) => {
     openFaq.value = openFaq.value === index ? null : index;
 };
+
+/** Delay between cards as a grid staggers into view. */
+const stagger = (index: number) => ({ '--stagger-delay': `${index * 90}ms` });
 </script>
 
 <template>
@@ -187,10 +194,12 @@ const toggleFaq = (index: number) => {
     >
         <main class="bg-white">
             <!-- HERO -->
-            <section
-                class="relative overflow-hidden bg-[#0b2545] bg-cover bg-center bg-no-repeat"
-                :style="{ backgroundImage: `url(${heroPhoto})` }"
-            >
+            <section class="relative overflow-hidden bg-[#0b2545]">
+                <div
+                    class="mk-kenburns absolute inset-0 bg-cover bg-center bg-no-repeat"
+                    :style="{ backgroundImage: `url(${heroPhoto})` }"
+                    aria-hidden="true"
+                ></div>
                 <div
                     class="absolute inset-0 bg-gradient-to-b from-[#0b2545]/90 via-[#0b2545]/75 to-[#0b2545]/95"
                     aria-hidden="true"
@@ -214,12 +223,13 @@ const toggleFaq = (index: number) => {
                     class="relative mx-auto flex w-full max-w-7xl flex-col items-center px-5 pt-36 pb-16 text-center text-white lg:px-8 lg:pt-44 lg:pb-20"
                 >
                     <p
-                        class="text-xs font-bold tracking-wider text-[#7bc043] uppercase"
+                        class="mk-enter text-xs font-bold tracking-wider text-[#7bc043] uppercase"
                     >
                         {{ show.eyebrow }} · {{ show.short_name }}
                     </p>
                     <h1
-                        class="mt-4 max-w-4xl text-5xl leading-[1.02] font-black tracking-tight uppercase md:text-6xl lg:text-7xl"
+                        class="mk-enter mt-4 max-w-4xl text-5xl leading-[1.02] font-black tracking-tight uppercase md:text-6xl lg:text-7xl"
+                        style="--enter-delay: 100ms"
                     >
                         {{ show.hero.headline }}
                         <span class="block text-[#7bc043]">
@@ -227,13 +237,15 @@ const toggleFaq = (index: number) => {
                         </span>
                     </h1>
                     <p
-                        class="mt-6 max-w-3xl text-lg font-bold text-white md:text-xl"
+                        class="mk-enter mt-6 max-w-3xl text-lg font-bold text-white md:text-xl"
+                        style="--enter-delay: 220ms"
                     >
                         {{ show.hero.subheading }}
                     </p>
 
                     <ul
-                        class="mt-6 flex flex-wrap justify-center gap-2.5 text-sm font-bold text-white/90"
+                        class="mk-enter mt-6 flex flex-wrap justify-center gap-2.5 text-sm font-bold text-white/90"
+                        style="--enter-delay: 320ms"
                     >
                         <li
                             class="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-2"
@@ -252,7 +264,7 @@ const toggleFaq = (index: number) => {
                         </li>
                         <li
                             v-if="show.booth && phase !== 'past'"
-                            class="inline-flex items-center gap-2 rounded-full bg-[#7bc043] px-4 py-2 text-white"
+                            class="mk-glow inline-flex items-center gap-2 rounded-full bg-[#7bc043] px-4 py-2 text-white"
                         >
                             <Store class="h-4 w-4" />
                             Booth {{ show.booth }}
@@ -260,7 +272,8 @@ const toggleFaq = (index: number) => {
                     </ul>
 
                     <div
-                        class="mt-8 flex w-full flex-col items-stretch gap-3 sm:w-auto sm:flex-row sm:items-center"
+                        class="mk-enter mt-8 flex w-full flex-col items-stretch gap-3 sm:w-auto sm:flex-row sm:items-center"
+                        style="--enter-delay: 420ms"
                     >
                         <button
                             type="button"
@@ -284,9 +297,15 @@ const toggleFaq = (index: number) => {
                 <!-- BELOW THE HERO -->
                 <div class="relative border-t border-white/10 bg-white/[0.03]">
                     <dl
-                        class="mx-auto grid max-w-5xl gap-6 px-5 py-8 text-center sm:grid-cols-3 lg:px-8"
+                        data-stagger-group
+                        class="stagger-grid mx-auto grid max-w-5xl gap-6 px-5 py-8 text-center sm:grid-cols-3 lg:px-8"
                     >
-                        <div v-for="stat in show.stats" :key="stat.label">
+                        <div
+                            v-for="(stat, index) in show.stats"
+                            :key="stat.label"
+                            class="stagger-item"
+                            :style="stagger(index)"
+                        >
                             <dt
                                 class="text-2xl font-black text-white md:text-3xl"
                             >
@@ -387,11 +406,16 @@ const toggleFaq = (index: number) => {
                         <h3 class="text-lg font-black text-[#0b2545]">
                             {{ show.capacity.benefits_heading }}
                         </h3>
-                        <ul class="mt-5 grid gap-3 md:grid-cols-2">
+                        <ul
+                            data-stagger-group
+                            class="stagger-grid mt-5 grid gap-3 md:grid-cols-2"
+                        >
                             <li
-                                v-for="benefit in show.capacity.benefits"
+                                v-for="(benefit, index) in show.capacity
+                                    .benefits"
                                 :key="benefit"
-                                class="flex items-start gap-2.5 text-sm leading-6 text-[#2b415b]"
+                                :style="stagger(index)"
+                                class="stagger-item flex items-start gap-2.5 text-sm leading-6 text-[#2b415b]"
                             >
                                 <span
                                     class="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-[#7bc043]/20 text-[#7bc043]"
@@ -416,59 +440,98 @@ const toggleFaq = (index: number) => {
                     >
                         {{ show.roles.heading }}
                     </h2>
-                    <div class="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+                    <div
+                        data-stagger-group
+                        class="stagger-grid mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3"
+                    >
                         <component
                             :is="role.href ? Link : 'article'"
-                            v-for="role in show.roles.items"
+                            v-for="(role, index) in show.roles.items"
                             :key="role.title"
                             :href="role.href ?? undefined"
-                            :class="[
-                                'flex flex-col rounded-xl border border-[#eceee6] bg-white p-7',
-                                role.href
-                                    ? 'group transition hover:-translate-y-0.5 hover:border-[#7bc043] hover:shadow-lg hover:shadow-[#0b2545]/5'
-                                    : '',
-                            ]"
+                            :style="stagger(index)"
+                            class="stagger-item mk-lift group flex flex-col overflow-hidden rounded-2xl border border-[#eceee6] bg-white hover:border-[#7bc043]/60"
                         >
-                            <h3 class="text-base font-black text-[#0b2545]">
-                                {{ role.title }}
-                            </h3>
-                            <p
-                                class="mt-2 flex-1 text-sm leading-6 text-[#4b6074]"
+                            <div
+                                class="relative aspect-[16/10] overflow-hidden bg-[#0b2545]"
                             >
-                                {{ role.text }}
-                            </p>
-                            <span
-                                v-if="role.href"
-                                class="mt-4 inline-flex items-center gap-1.5 text-sm font-bold text-[#7bc043]"
-                            >
-                                Learn more
-                                <ArrowRight
-                                    class="h-4 w-4 transition group-hover:translate-x-0.5"
+                                <img
+                                    :src="role.image"
+                                    :alt="role.image_alt"
+                                    loading="lazy"
+                                    decoding="async"
+                                    width="800"
+                                    height="500"
+                                    class="mk-zoom h-full w-full object-cover"
                                 />
-                            </span>
+                                <div
+                                    class="absolute inset-0 bg-gradient-to-t from-[#0b2545]/70 via-[#0b2545]/10 to-transparent"
+                                    aria-hidden="true"
+                                ></div>
+                                <span
+                                    class="absolute bottom-4 left-5 grid h-9 w-9 place-items-center rounded-lg bg-[#7bc043] text-sm font-black text-white shadow-lg shadow-black/20 transition duration-300 group-hover:scale-110 group-hover:-rotate-6"
+                                >
+                                    {{ String(index + 1).padStart(2, '0') }}
+                                </span>
+                            </div>
+                            <div class="flex flex-1 flex-col p-7">
+                                <h3
+                                    class="text-base font-black text-[#0b2545] transition-colors group-hover:text-[#13365f]"
+                                >
+                                    {{ role.title }}
+                                </h3>
+                                <p
+                                    class="mt-2 flex-1 text-sm leading-6 text-[#4b6074]"
+                                >
+                                    {{ role.text }}
+                                </p>
+                                <span
+                                    v-if="role.href"
+                                    class="mt-4 inline-flex items-center gap-1.5 text-sm font-bold text-[#7bc043]"
+                                >
+                                    Learn more
+                                    <ArrowRight
+                                        class="h-4 w-4 transition group-hover:translate-x-1"
+                                    />
+                                </span>
+                            </div>
                         </component>
 
                         <div
-                            class="flex flex-col rounded-xl bg-[#0b2545] p-7 text-white"
+                            class="stagger-item mk-lift group relative flex flex-col justify-end overflow-hidden rounded-2xl bg-[#0b2545] p-7 text-white"
+                            :style="stagger(show.roles.items.length)"
                         >
-                            <h3 class="text-base font-black">
-                                {{ show.roles.other.heading }}
-                            </h3>
-                            <p
-                                class="mt-2 flex-1 text-sm leading-6 text-white/75"
-                            >
-                                {{ show.roles.other.text }}
-                            </p>
-                            <button
-                                type="button"
-                                class="group mt-5 inline-flex items-center justify-center gap-2 self-start rounded-md bg-[#7bc043] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#69a935]"
-                                @click="openForm('call')"
-                            >
-                                {{ show.roles.other.cta }}
-                                <ArrowRight
-                                    class="h-4 w-4 transition group-hover:translate-x-0.5"
-                                />
-                            </button>
+                            <img
+                                :src="show.roles.other.image"
+                                alt=""
+                                loading="lazy"
+                                decoding="async"
+                                class="mk-zoom absolute inset-0 h-full w-full object-cover opacity-35"
+                            />
+                            <div
+                                class="absolute inset-0 bg-gradient-to-t from-[#0b2545] via-[#0b2545]/85 to-[#0b2545]/40"
+                                aria-hidden="true"
+                            ></div>
+                            <div class="relative flex flex-1 flex-col pt-24">
+                                <h3 class="text-lg font-black">
+                                    {{ show.roles.other.heading }}
+                                </h3>
+                                <p
+                                    class="mt-2 flex-1 text-sm leading-6 text-white/80"
+                                >
+                                    {{ show.roles.other.text }}
+                                </p>
+                                <button
+                                    type="button"
+                                    class="group/cta mt-5 inline-flex items-center justify-center gap-2 self-start rounded-md bg-[#7bc043] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#69a935]"
+                                    @click="openForm('call')"
+                                >
+                                    {{ show.roles.other.cta }}
+                                    <ArrowRight
+                                        class="h-4 w-4 transition group-hover/cta:translate-x-1"
+                                    />
+                                </button>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -498,14 +561,18 @@ const toggleFaq = (index: number) => {
                     <h3 class="mt-14 text-lg font-black text-[#0b2545]">
                         {{ show.model.reasons_heading }}
                     </h3>
-                    <div class="mt-6 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+                    <div
+                        data-stagger-group
+                        class="stagger-grid mt-6 grid gap-5 md:grid-cols-2 lg:grid-cols-3"
+                    >
                         <article
                             v-for="(reason, index) in show.model.reasons"
                             :key="reason.title"
-                            class="rounded-xl border border-[#eceee6] bg-white p-7"
+                            :style="stagger(index)"
+                            class="stagger-item mk-lift group rounded-xl border border-[#eceee6] bg-white p-7 hover:border-[#7bc043]/60"
                         >
                             <span
-                                class="grid h-11 w-11 place-items-center rounded-xl bg-[#edf7e8] text-[#7bc043]"
+                                class="mk-icon-pop grid h-11 w-11 place-items-center rounded-xl bg-[#edf7e8] text-[#7bc043]"
                             >
                                 <component
                                     :is="
@@ -559,10 +626,11 @@ const toggleFaq = (index: number) => {
                             </p>
                         </div>
                     </div>
-                    <div class="grid gap-4">
+                    <div data-stagger-group class="stagger-grid grid gap-4">
                         <Link
                             :href="show.team.spotlight.href"
-                            class="group flex items-center justify-between gap-4 rounded-xl border border-white/15 bg-white/5 p-6 transition hover:border-[#7bc043] hover:bg-white/10"
+                            :style="stagger(0)"
+                            class="stagger-item group flex items-center justify-between gap-4 rounded-xl border border-white/15 bg-white/5 p-6 transition hover:border-[#7bc043] hover:bg-white/10"
                         >
                             <span class="flex items-center gap-4">
                                 <span
@@ -580,7 +648,8 @@ const toggleFaq = (index: number) => {
                         </Link>
                         <Link
                             :href="show.team.tour.href"
-                            class="group flex items-center justify-between gap-4 rounded-xl border border-white/15 bg-white/5 p-6 transition hover:border-[#7bc043] hover:bg-white/10"
+                            :style="stagger(1)"
+                            class="stagger-item group flex items-center justify-between gap-4 rounded-xl border border-white/15 bg-white/5 p-6 transition hover:border-[#7bc043] hover:bg-white/10"
                         >
                             <span class="flex items-center gap-4">
                                 <span
@@ -628,14 +697,18 @@ const toggleFaq = (index: number) => {
                             </p>
                         </div>
                     </div>
-                    <div class="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+                    <div
+                        data-stagger-group
+                        class="stagger-grid mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-3"
+                    >
                         <article
                             v-for="(item, index) in show.accountability.items"
                             :key="item.title"
-                            class="rounded-xl border border-[#eceee6] bg-white p-7"
+                            :style="stagger(index)"
+                            class="stagger-item mk-lift group rounded-xl border border-[#eceee6] bg-white p-7 hover:border-[#7bc043]/60"
                         >
                             <span
-                                class="grid h-11 w-11 place-items-center rounded-xl bg-[#edf7e8] text-[#7bc043]"
+                                class="mk-icon-pop grid h-11 w-11 place-items-center rounded-xl bg-[#edf7e8] text-[#7bc043]"
                             >
                                 <component
                                     :is="
@@ -687,7 +760,7 @@ const toggleFaq = (index: number) => {
                         </div>
                     </div>
                     <div
-                        class="rounded-2xl border border-[#eceee6] bg-white p-7 lg:p-10"
+                        class="mk-lift rounded-2xl border border-[#eceee6] bg-white p-7 lg:p-10"
                     >
                         <h3 class="text-xl font-black text-[#0b2545]">
                             {{ show.savings.request_heading }}
@@ -720,12 +793,20 @@ const toggleFaq = (index: number) => {
                     >
                         {{ show.steps.heading }}
                     </h2>
-                    <ol class="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-5">
+                    <ol
+                        data-stagger-group
+                        class="stagger-grid mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-5"
+                    >
                         <li
                             v-for="(step, index) in show.steps.items"
                             :key="step.title"
-                            class="rounded-xl border border-[#eceee6] bg-white p-6"
+                            :style="stagger(index)"
+                            class="stagger-item mk-lift group relative overflow-hidden rounded-xl border border-[#eceee6] bg-white p-6 hover:border-[#7bc043]/60"
                         >
+                            <span
+                                class="absolute inset-x-0 top-0 h-1 origin-left scale-x-0 bg-[#7bc043] transition-transform duration-500 group-hover:scale-x-100"
+                                aria-hidden="true"
+                            ></span>
                             <span
                                 class="text-xs font-bold tracking-wider text-[#7bc043] uppercase"
                             >
@@ -757,11 +838,12 @@ const toggleFaq = (index: number) => {
                     >
                         {{ show.faq.heading }}
                     </h2>
-                    <div class="mt-8 space-y-3">
+                    <div data-stagger-group class="stagger-grid mt-8 space-y-3">
                         <div
                             v-for="(item, index) in show.faq.items"
                             :key="item.question"
-                            class="overflow-hidden rounded-xl border border-[#eceee6] bg-white"
+                            :style="stagger(index)"
+                            class="stagger-item overflow-hidden rounded-xl border border-[#eceee6] bg-white"
                         >
                             <button
                                 type="button"

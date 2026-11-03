@@ -61,6 +61,9 @@ defineProps<{
 }>();
 
 const heroPhoto = '/services.jpg';
+
+/** Delay between cards as a grid staggers into view. */
+const stagger = (index: number) => ({ '--stagger-delay': `${index * 90}ms` });
 </script>
 
 <template>
@@ -72,12 +75,16 @@ const heroPhoto = '/services.jpg';
         <main class="bg-white">
             <!-- HERO -->
             <section
-                class="relative flex min-h-[50vh] items-end overflow-hidden bg-[#0b2545] bg-cover bg-no-repeat"
-                :style="{
-                    backgroundImage: `url(${heroPhoto})`,
-                    backgroundPosition: '100% 45%',
-                }"
+                class="relative flex min-h-[50vh] items-end overflow-hidden bg-[#0b2545]"
             >
+                <div
+                    class="mk-kenburns absolute inset-0 bg-cover bg-no-repeat"
+                    :style="{
+                        backgroundImage: `url(${heroPhoto})`,
+                        backgroundPosition: '100% 45%',
+                    }"
+                    aria-hidden="true"
+                ></div>
                 <div
                     class="absolute inset-0 bg-gradient-to-r from-[#0b2545] via-[#0b2545]/85 via-55% to-[#0b2545]/40"
                     aria-hidden="true"
@@ -101,7 +108,8 @@ const heroPhoto = '/services.jpg';
                     class="relative mx-auto w-full max-w-7xl px-5 pt-36 pb-16 text-white lg:px-8 lg:pt-44 lg:pb-24"
                 >
                     <nav
-                        class="flex items-center gap-2 text-xs font-bold tracking-wider text-white/50 uppercase"
+                        class="mk-enter flex items-center gap-2 text-xs font-bold tracking-wider text-white/50 uppercase"
+                        style="--enter-delay: 0ms"
                         aria-label="Breadcrumb"
                     >
                         <Link
@@ -115,12 +123,14 @@ const heroPhoto = '/services.jpg';
                     </nav>
 
                     <p
-                        class="mt-7 text-xs font-bold tracking-wider text-[#7bc043] uppercase"
+                        class="mk-enter mt-7 text-xs font-bold tracking-wider text-[#7bc043] uppercase"
+                        style="--enter-delay: 100ms"
                     >
                         {{ pricing.page.hero.eyebrow }}
                     </p>
                     <h1
-                        class="mt-4 text-4xl leading-[1.05] font-black tracking-tight md:text-5xl lg:text-6xl"
+                        class="mk-enter mt-4 text-4xl leading-[1.05] font-black tracking-tight md:text-5xl lg:text-6xl"
+                        style="--enter-delay: 200ms"
                     >
                         <HeroHeadline
                             :text="pricing.page.hero.headline"
@@ -128,7 +138,8 @@ const heroPhoto = '/services.jpg';
                         />
                     </h1>
                     <p
-                        class="mt-5 max-w-2xl text-base leading-7 text-white/75 md:text-lg md:leading-8"
+                        class="mk-enter mt-5 max-w-2xl text-base leading-7 text-white/75 md:text-lg md:leading-8"
+                        style="--enter-delay: 320ms"
                     >
                         {{ pricing.page.hero.text }}
                     </p>
@@ -285,11 +296,16 @@ const heroPhoto = '/services.jpg';
                         {{ pricing.page.includes.text }}
                     </p>
 
-                    <div class="mt-10 grid gap-6 md:grid-cols-3">
+                    <div
+                        data-stagger-group
+                        class="stagger-grid mt-10 grid gap-6 md:grid-cols-3"
+                    >
                         <div
-                            v-for="group in pricing.page.includes.groups"
+                            v-for="(group, index) in pricing.page.includes
+                                .groups"
                             :key="group.title"
-                            class="motion-card rounded-xl border border-[#eceee6] bg-[#fafbf8] p-7"
+                            :style="stagger(index)"
+                            class="stagger-item mk-lift rounded-xl border border-[#eceee6] bg-[#fafbf8] p-7 hover:border-[#7bc043]/60"
                         >
                             <h3 class="font-black text-[#0b2545]">
                                 {{ group.title }}

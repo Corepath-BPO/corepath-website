@@ -226,12 +226,16 @@ const heroPhoto = '/contact-us.jpg';
         <main class="bg-white">
             <!-- HERO -->
             <section
-                class="relative flex min-h-[50vh] items-end overflow-hidden bg-[#0b2545] bg-cover bg-no-repeat"
-                :style="{
-                    backgroundImage: `url(${heroPhoto})`,
-                    backgroundPosition: '100% 60%',
-                }"
+                class="relative flex min-h-[50vh] items-end overflow-hidden bg-[#0b2545]"
             >
+                <div
+                    class="mk-kenburns absolute inset-0 bg-cover bg-no-repeat"
+                    :style="{
+                        backgroundImage: `url(${heroPhoto})`,
+                        backgroundPosition: '100% 60%',
+                    }"
+                    aria-hidden="true"
+                ></div>
                 <div
                     class="absolute inset-0 bg-gradient-to-r from-[#0b2545] via-[#0b2545]/85 via-55% to-[#0b2545]/40"
                     aria-hidden="true"
@@ -255,7 +259,7 @@ const heroPhoto = '/contact-us.jpg';
                     class="relative mx-auto w-full max-w-7xl px-5 pt-36 pb-16 text-white lg:px-8 lg:pt-44 lg:pb-24"
                 >
                     <nav
-                        class="flex items-center gap-2 text-xs font-bold tracking-wider text-white/50 uppercase"
+                        class="mk-enter flex items-center gap-2 text-xs font-bold tracking-wider text-white/50 uppercase"
                         aria-label="Breadcrumb"
                     >
                         <Link
@@ -268,14 +272,16 @@ const heroPhoto = '/contact-us.jpg';
                         <span class="text-white">Contact</span>
                     </nav>
                     <h1
-                        class="mt-6 max-w-3xl text-4xl leading-[1.05] font-black tracking-tight md:text-5xl lg:text-6xl"
+                        class="mk-enter mt-6 max-w-3xl text-4xl leading-[1.05] font-black tracking-tight md:text-5xl lg:text-6xl"
+                        style="--enter-delay: 100ms"
                     >
                         Let’s Build the
                         <span class="text-[#7bc043]">Right</span>
                         Offshore Team for Your Business
                     </h1>
                     <p
-                        class="mt-5 max-w-2xl text-base leading-7 text-white/75 md:text-lg md:leading-8"
+                        class="mk-enter mt-5 max-w-2xl text-base leading-7 text-white/75 md:text-lg md:leading-8"
+                        style="--enter-delay: 220ms"
                     >
                         Whether you are ready to hire or still evaluating
                         offshore staffing, choose the next step that works best
@@ -284,7 +290,8 @@ const heroPhoto = '/contact-us.jpg';
                         specific role.
                     </p>
                     <div
-                        class="mt-8 flex flex-wrap items-center gap-x-3 gap-y-2 text-xs font-bold text-white/85 sm:text-sm"
+                        class="mk-enter mt-8 flex flex-wrap items-center gap-x-3 gap-y-2 text-xs font-bold text-white/85 sm:text-sm"
+                        style="--enter-delay: 340ms"
                     >
                         <template
                             v-for="(item, index) in trustLine"
@@ -799,19 +806,23 @@ const heroPhoto = '/contact-us.jpg';
                         </p>
                     </div>
 
-                    <div class="mt-10 grid gap-5 md:grid-cols-2">
+                    <div
+                        data-stagger-group
+                        class="stagger-grid mt-10 grid gap-5 md:grid-cols-2"
+                    >
                         <article
-                            v-for="tool in tools"
+                            v-for="(tool, index) in tools"
                             :key="tool.key"
+                            :style="{ '--stagger-delay': `${index * 90}ms` }"
                             :class="[
-                                'flex flex-col rounded-2xl border bg-white p-7 transition',
+                                'stagger-item mk-lift group flex flex-col rounded-2xl border bg-white p-7',
                                 activeTool === tool.key
                                     ? 'border-[#7bc043] shadow-lg shadow-[#0b2545]/5'
-                                    : 'border-[#eceee6] hover:-translate-y-0.5 hover:border-[#7bc043] hover:shadow-lg hover:shadow-[#0b2545]/5',
+                                    : 'border-[#eceee6] hover:border-[#7bc043]/60',
                             ]"
                         >
                             <div
-                                class="grid h-12 w-12 place-items-center rounded-xl bg-[#edf7e8] text-[#7bc043]"
+                                class="mk-icon-pop grid h-12 w-12 place-items-center rounded-xl bg-[#edf7e8] text-[#7bc043]"
                             >
                                 <component :is="tool.icon" class="h-6 w-6" />
                             </div>
@@ -1018,11 +1029,15 @@ const heroPhoto = '/contact-us.jpg';
                 class="border-t border-[#eceee6] bg-[#f5f7f9] py-16 lg:py-20"
             >
                 <div class="mx-auto max-w-7xl px-5 lg:px-8">
-                    <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+                    <div
+                        data-stagger-group
+                        class="stagger-grid grid gap-4 md:grid-cols-2 lg:grid-cols-4"
+                    >
                         <component
                             :is="item.href ? 'a' : 'div'"
-                            v-for="item in contactInfo"
+                            v-for="(item, index) in contactInfo"
                             :key="item.label"
+                            :style="{ '--stagger-delay': `${index * 90}ms` }"
                             :href="item.href ?? undefined"
                             :target="
                                 item.href && item.href.startsWith('http')
@@ -1035,14 +1050,14 @@ const heroPhoto = '/contact-us.jpg';
                                     : undefined
                             "
                             :class="[
-                                'group rounded-xl border border-[#eceee6] bg-white p-6 transition',
+                                'stagger-item group rounded-xl border border-[#eceee6] bg-white p-6',
                                 item.href
-                                    ? 'hover:-translate-y-0.5 hover:border-[#7bc043] hover:shadow-lg hover:shadow-[#0b2545]/5'
+                                    ? 'mk-lift hover:border-[#7bc043]/60'
                                     : '',
                             ]"
                         >
                             <div
-                                class="grid h-11 w-11 place-items-center rounded-lg bg-[#edf7e8] text-[#7bc043] transition group-hover:bg-[#7bc043] group-hover:text-white"
+                                class="mk-icon-pop grid h-11 w-11 place-items-center rounded-lg bg-[#edf7e8] text-[#7bc043]"
                             >
                                 <component :is="item.icon" class="h-5 w-5" />
                             </div>

@@ -110,6 +110,12 @@ return [
         'construction-estimator' => [
             'slug' => 'construction-estimator',
             'label' => 'Construction Estimator',
+            // Unsplash photo, free under the Unsplash licence: this page's hero, and its card on /services.
+            'photo' => [
+                'hero' => '/photo-construction-estimator.jpg',
+                'card' => '/photo-construction-estimator-card.jpg',
+                'alt' => 'Construction plans and blueprints on a desk',
+            ],
             'consultation_industry' => 'construction',
             'industry_page' => 'construction-offshore-staffing',
             'industry_label' => 'Construction',
@@ -212,6 +218,12 @@ return [
         'project-coordinator' => [
             'slug' => 'project-coordinator',
             'label' => 'Project Coordinator',
+            // Unsplash photo, free under the Unsplash licence: this page's hero, and its card on /services.
+            'photo' => [
+                'hero' => '/photo-project-coordinator.jpg',
+                'card' => '/photo-project-coordinator-card.jpg',
+                'alt' => 'A construction crew reviewing a job site',
+            ],
             'consultation_industry' => 'construction',
             'industry_page' => 'construction-offshore-staffing',
             'industry_label' => 'Construction',
@@ -311,6 +323,12 @@ return [
         'offshore-cad-drafting' => [
             'slug' => 'offshore-cad-drafting',
             'label' => 'CAD Drafter',
+            // Unsplash photo, free under the Unsplash licence: this page's hero, and its card on /services.
+            'photo' => [
+                'hero' => '/photo-offshore-cad-drafting.jpg',
+                'card' => '/photo-offshore-cad-drafting-card.jpg',
+                'alt' => 'Hands sketching technical drawings',
+            ],
             'consultation_industry' => 'construction',
             'industry_page' => 'construction-offshore-staffing',
             'industry_label' => 'Construction',
@@ -415,6 +433,12 @@ return [
         'work-order-coordinator' => [
             'slug' => 'work-order-coordinator',
             'label' => 'Work Order Coordinator',
+            // Unsplash photo, free under the Unsplash licence: this page's hero, and its card on /services.
+            'photo' => [
+                'hero' => '/photo-work-order-coordinator.jpg',
+                'card' => '/photo-work-order-coordinator-card.jpg',
+                'alt' => 'A set of maintenance tools',
+            ],
             'consultation_industry' => 'property_management',
             'industry_page' => 'property-management-offshore-staffing',
             'industry_label' => 'Property Management',
@@ -518,6 +542,12 @@ return [
         'offshore-bookkeeper' => [
             'slug' => 'offshore-bookkeeper',
             'label' => 'Bookkeeper',
+            // Unsplash photo, free under the Unsplash licence: this page's hero, and its card on /services.
+            'photo' => [
+                'hero' => '/photo-offshore-bookkeeper.jpg',
+                'card' => '/photo-offshore-bookkeeper-card.jpg',
+                'alt' => 'Financial charts on a laptop',
+            ],
             'consultation_industry' => 'accounting_and_finance',
             'industry_page' => 'accounting-offshore-staffing',
             'industry_label' => 'Accounting',
@@ -619,6 +649,12 @@ return [
         'senior-accountant' => [
             'slug' => 'senior-accountant',
             'label' => 'Senior Accountant',
+            // Unsplash photo, free under the Unsplash licence: this page's hero, and its card on /services.
+            'photo' => [
+                'hero' => '/photo-senior-accountant.jpg',
+                'card' => '/photo-senior-accountant-card.jpg',
+                'alt' => 'A financial reporting dashboard',
+            ],
             'consultation_industry' => 'accounting_and_finance',
             'industry_page' => 'accounting-offshore-staffing',
             'industry_label' => 'Accounting',
@@ -722,6 +758,12 @@ return [
         'executive-assistant' => [
             'slug' => 'executive-assistant',
             'label' => 'Executive Assistant',
+            // Unsplash photo, free under the Unsplash licence: this page's hero, and its card on /services.
+            'photo' => [
+                'hero' => '/photo-executive-assistant.jpg',
+                'card' => '/photo-executive-assistant-card.jpg',
+                'alt' => 'A team meeting around laptops',
+            ],
             'consultation_industry' => 'professional_services',
             'industry_page' => null,
             'industry_label' => null,
