@@ -549,44 +549,15 @@ const toggleFaq = (index: number) => {
     openFaq.value = openFaq.value === index ? null : index;
 };
 
-let staggerObserver: IntersectionObserver | null = null;
-
 onMounted(() => {
-    const reduceMotion = window.matchMedia(
-        '(prefers-reduced-motion: reduce)',
-    ).matches;
-
-    const targets = document.querySelectorAll<HTMLElement>(
-        '[data-stagger-group]',
-    );
-
-    if (reduceMotion) {
-        targets.forEach((el) => el.classList.add('is-visible'));
-
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
         return;
     }
 
     logoAutoplayInterval = setInterval(advanceLogoSlide, 3500);
-
-    staggerObserver = new IntersectionObserver(
-        (entries) => {
-            entries.forEach((entry) => {
-                if (entry.isIntersecting) {
-                    entry.target.classList.add('is-visible');
-                    staggerObserver?.unobserve(entry.target);
-                }
-            });
-        },
-        { threshold: 0.18 },
-    );
-
-    targets.forEach((el) => staggerObserver?.observe(el));
 });
 
 onUnmounted(() => {
-    staggerObserver?.disconnect();
-    staggerObserver = null;
-
     if (logoAutoplayInterval) {
         clearInterval(logoAutoplayInterval);
     }
@@ -2289,20 +2260,6 @@ onUnmounted(() => {
     flex-shrink: 0;
 }
 
-.stagger-grid .stagger-item {
-    opacity: 0;
-    transform: translateY(20px);
-    transition:
-        opacity 600ms cubic-bezier(0.2, 0.8, 0.2, 1),
-        transform 600ms cubic-bezier(0.2, 0.8, 0.2, 1);
-    transition-delay: var(--stagger-delay, 0ms);
-}
-
-.stagger-grid.is-visible .stagger-item {
-    opacity: 1;
-    transform: translateY(0);
-}
-
 @media (prefers-reduced-motion: reduce) {
     /* Marquees keep moving but slow way down — gentle ambient motion */
     .ticker {
@@ -2313,15 +2270,6 @@ onUnmounted(() => {
     }
     .stats-marquee {
         animation-duration: 60s;
-    }
-    /* Stagger items fade in (opacity only); no slide */
-    .stagger-grid .stagger-item {
-        transform: none !important;
-        transition: opacity 600ms cubic-bezier(0.2, 0.8, 0.2, 1) !important;
-        transition-delay: var(--stagger-delay, 0ms);
-    }
-    .stagger-grid.is-visible .stagger-item {
-        transform: none !important;
     }
 }
 </style>

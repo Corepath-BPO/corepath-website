@@ -105,6 +105,7 @@ return [
             ],
         ],
 
+        // Card photos are Unsplash images, free under the Unsplash licence.
         'roles' => [
             'heading' => 'Construction Roles We Can Support',
             'items' => [
@@ -112,29 +113,40 @@ return [
                     'title' => 'Construction Estimators & Quantity Takeoff Specialists',
                     'text' => 'Support your estimating process with material quantity takeoffs, bid preparation, estimate documentation, supplier pricing coordination, and cost tracking.',
                     'href' => '/services/construction-estimator',
+                    'image' => '/photo-construction-estimator-card.jpg',
+                    'image_alt' => 'Construction plans and blueprints on a desk',
                 ],
                 [
                     'title' => 'Construction Project Coordinators',
                     'text' => 'Keep project information organized through scheduling support, subcontractor communication, project documentation, purchase order tracking, and progress reporting.',
                     'href' => '/services/project-coordinator',
+                    'image' => '/photo-project-coordinator-card.jpg',
+                    'image_alt' => 'A construction crew reviewing a job site',
                 ],
                 [
                     'title' => 'CAD & Drafting Support',
                     'text' => 'Access professionals who can assist with drafting, drawing revisions, technical documentation, and design-related production tasks within their qualifications and assigned scope.',
                     'href' => '/services/offshore-cad-drafting',
+                    'image' => '/photo-offshore-cad-drafting-card.jpg',
+                    'image_alt' => 'Hands sketching technical drawings',
                 ],
                 [
                     'title' => 'Construction Accounting & Bookkeeping',
                     'text' => 'Support your financial operations with accounts payable, accounts receivable, invoice processing, job-cost tracking, reconciliations, and financial reporting.',
                     'href' => '/services/offshore-bookkeeper',
+                    'image' => '/photo-accounting-card.jpg',
+                    'image_alt' => 'Tax forms and a calculator on a desk',
                 ],
                 [
                     'title' => 'Administrative & Operations Support',
                     'text' => 'Reduce office workload with document management, data entry, scheduling, customer communication, vendor coordination, and general administrative support.',
                     'href' => null,
+                    'image' => '/ibs-role-admin.jpg',
+                    'image_alt' => 'Paperwork and a laptop on an office desk',
                 ],
             ],
             'other' => [
+                'image' => '/photo-construction-card.jpg',
                 'heading' => 'Need a different construction support role?',
                 'text' => "Tell us what your business needs. We'll help assess whether the position is suitable for dedicated offshore staffing.",
                 'cta' => 'Discuss Your Staffing Requirements',

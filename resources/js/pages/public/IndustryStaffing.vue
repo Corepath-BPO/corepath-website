@@ -45,6 +45,8 @@ type Faq = { heading: string; items: { question: string; answer: string }[] };
 type Industry = {
     slug: string;
     label: string;
+    /** This page's hero, and its card on /services. */
+    photo: { hero: string; card: string; alt: string };
     consultation_industry: string;
     /** Overrides the "{label} Offshore Staffing" page title. */
     page_title?: string;
@@ -181,7 +183,12 @@ const props = defineProps<{
             confirmation: string;
         };
     };
-    related: { label: string; slug: string; headline: string }[];
+    related: {
+        label: string;
+        slug: string;
+        headline: string;
+        photo: string;
+    }[];
     industryOptions: Choice[];
 }>();
 
@@ -218,8 +225,6 @@ const openEnquiry = (position: string | null = null) => {
 
     enquiryOpen.value = true;
 };
-
-const heroPhoto = '/services.jpg';
 </script>
 
 <template>
@@ -234,12 +239,16 @@ const heroPhoto = '/services.jpg';
         <main class="bg-white">
             <!-- HERO -->
             <section
-                class="relative flex min-h-[50vh] items-end overflow-hidden bg-[#0b2545] bg-cover bg-no-repeat"
-                :style="{
-                    backgroundImage: `url(${heroPhoto})`,
-                    backgroundPosition: '100% 55%',
-                }"
+                class="relative flex min-h-[50vh] items-end overflow-hidden bg-[#0b2545]"
             >
+                <div
+                    class="mk-kenburns absolute inset-0 bg-cover bg-no-repeat"
+                    :style="{
+                        backgroundImage: `url(${industry.photo.hero})`,
+                        backgroundPosition: '100% 55%',
+                    }"
+                    aria-hidden="true"
+                ></div>
                 <div
                     class="absolute inset-0 bg-gradient-to-r from-[#0b2545] via-[#0b2545]/85 via-55% to-[#0b2545]/40"
                     aria-hidden="true"
@@ -284,12 +293,13 @@ const heroPhoto = '/services.jpg';
                     </nav>
 
                     <p
-                        class="mt-7 text-xs font-bold tracking-wider text-[#7bc043] uppercase"
+                        class="mk-enter mt-7 text-xs font-bold tracking-wider text-[#7bc043] uppercase"
                     >
                         {{ industry.hero.eyebrow }}
                     </p>
                     <h1
-                        class="mt-4 max-w-3xl text-4xl leading-[1.05] font-black tracking-tight md:text-5xl lg:text-6xl"
+                        class="mk-enter mt-4 max-w-3xl text-4xl leading-[1.05] font-black tracking-tight md:text-5xl lg:text-6xl"
+                        style="--enter-delay: 100ms"
                     >
                         <HeroHeadline
                             :text="industry.hero.headline"
@@ -297,19 +307,22 @@ const heroPhoto = '/services.jpg';
                         />
                     </h1>
                     <p
-                        class="mt-5 max-w-2xl text-base leading-7 text-white/75 md:text-lg md:leading-8"
+                        class="mk-enter mt-5 max-w-2xl text-base leading-7 text-white/75 md:text-lg md:leading-8"
+                        style="--enter-delay: 200ms"
                     >
                         {{ industry.hero.text }}
                     </p>
                     <p
-                        class="mt-4 flex max-w-2xl items-start gap-2.5 rounded-lg border border-white/15 bg-white/5 px-4 py-3 text-sm leading-6 text-white/90"
+                        class="mk-enter mt-4 flex max-w-2xl items-start gap-2.5 rounded-lg border border-white/15 bg-white/5 px-4 py-3 text-sm leading-6 text-white/90"
+                        style="--enter-delay: 280ms"
                     >
                         <Clock class="mt-0.5 h-4 w-4 shrink-0 text-[#7bc043]" />
                         {{ industry.hero.availability }}
                     </p>
 
                     <div
-                        class="mt-8 flex flex-col items-stretch gap-3 sm:flex-row sm:items-center"
+                        class="mk-enter mt-8 flex flex-col items-stretch gap-3 sm:flex-row sm:items-center"
+                        style="--enter-delay: 360ms"
                     >
                         <button
                             type="button"
@@ -379,12 +392,14 @@ const heroPhoto = '/services.jpg';
                     </div>
                     <ul
                         v-if="industry.pain.points.length > 0"
-                        class="mt-10 grid gap-x-8 gap-y-4 md:grid-cols-2"
+                        data-stagger-group
+                        class="stagger-grid mt-10 grid gap-x-8 gap-y-4 md:grid-cols-2"
                     >
                         <li
-                            v-for="point in industry.pain.points"
+                            v-for="(point, index) in industry.pain.points"
                             :key="point"
-                            class="flex gap-3"
+                            :style="{ '--stagger-delay': `${index * 60}ms` }"
+                            class="stagger-item flex gap-3"
                         >
                             <span
                                 class="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-[#f4d3d3] text-[#b93b3b]"
@@ -436,11 +451,14 @@ const heroPhoto = '/services.jpg';
                     </h2>
                     <ul
                         v-if="industry.roles.layout === 'list'"
-                        class="mt-10 divide-y divide-[#eceee6] overflow-hidden rounded-2xl border border-[#eceee6] bg-white"
+                        data-stagger-group
+                        class="stagger-grid mt-10 divide-y divide-[#eceee6] overflow-hidden rounded-2xl border border-[#eceee6] bg-white"
                     >
                         <li
-                            v-for="group in industry.roles.groups"
+                            v-for="(group, index) in industry.roles.groups"
                             :key="group.title"
+                            class="stagger-item"
+                            :style="{ '--stagger-delay': `${index * 90}ms` }"
                         >
                             <component
                                 :is="group.href ? Link : 'div'"
@@ -454,7 +472,7 @@ const heroPhoto = '/services.jpg';
                             >
                                 <span
                                     v-if="group.icon"
-                                    class="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[#edf7e8] text-[#7bc043]"
+                                    class="mk-icon-pop grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[#edf7e8] text-[#7bc043]"
                                 >
                                     <component
                                         :is="groupIcons[group.icon]"
@@ -482,23 +500,20 @@ const heroPhoto = '/services.jpg';
                     </ul>
                     <div
                         v-else-if="industry.roles.layout === 'cards'"
-                        class="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-3"
+                        data-stagger-group
+                        class="stagger-grid mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-3"
                     >
                         <component
                             :is="group.href ? Link : 'article'"
-                            v-for="group in industry.roles.groups"
+                            v-for="(group, index) in industry.roles.groups"
                             :key="group.title"
                             :href="group.href"
-                            :class="[
-                                'flex flex-col rounded-xl border border-[#eceee6] bg-white p-7',
-                                group.href
-                                    ? 'group transition hover:-translate-y-0.5 hover:border-[#7bc043] hover:shadow-lg hover:shadow-[#0b2545]/5'
-                                    : '',
-                            ]"
+                            :style="{ '--stagger-delay': `${index * 90}ms` }"
+                            class="stagger-item mk-lift group flex flex-col rounded-xl border border-[#eceee6] bg-white p-7 hover:border-[#7bc043]/60"
                         >
                             <span
                                 v-if="group.icon"
-                                class="grid h-11 w-11 place-items-center rounded-xl bg-[#edf7e8] text-[#7bc043]"
+                                class="mk-icon-pop grid h-11 w-11 place-items-center rounded-xl bg-[#edf7e8] text-[#7bc043]"
                             >
                                 <component
                                     :is="groupIcons[group.icon]"
@@ -529,17 +544,19 @@ const heroPhoto = '/services.jpg';
                     </div>
                     <div
                         v-else
+                        data-stagger-group
                         :class="[
-                            'mt-10 grid gap-5 md:grid-cols-2',
+                            'stagger-grid mt-10 grid gap-5 md:grid-cols-2',
                             industry.roles.groups.length === 3
                                 ? 'lg:grid-cols-3'
                                 : '',
                         ]"
                     >
                         <article
-                            v-for="group in industry.roles.groups"
+                            v-for="(group, index) in industry.roles.groups"
                             :key="group.title"
-                            class="rounded-xl border border-[#eceee6] bg-white p-7"
+                            :style="{ '--stagger-delay': `${index * 90}ms` }"
+                            class="stagger-item mk-lift rounded-xl border border-[#eceee6] bg-white p-7 hover:border-[#7bc043]/60"
                         >
                             <h3
                                 class="text-xs font-bold tracking-wider text-[#7bc043] uppercase"
@@ -644,18 +661,24 @@ const heroPhoto = '/services.jpg';
                     >
                         {{ industry.reasons.heading }}
                     </h2>
-                    <div class="mt-10 grid gap-5 lg:grid-cols-3">
+                    <div
+                        data-stagger-group
+                        class="stagger-grid mt-10 grid gap-5 lg:grid-cols-3"
+                    >
                         <article
-                            v-for="reason in industry.reasons.items"
+                            v-for="(reason, index) in industry.reasons.items"
                             :key="reason.title"
-                            class="overflow-hidden rounded-xl border border-[#eceee6] bg-white"
+                            :style="{ '--stagger-delay': `${index * 90}ms` }"
+                            class="stagger-item mk-lift group overflow-hidden rounded-xl border border-[#eceee6] bg-white hover:border-[#7bc043]/60"
                         >
-                            <img
-                                :src="reason.image"
-                                :alt="reason.image_alt"
-                                loading="lazy"
-                                class="aspect-[16/10] w-full object-cover"
-                            />
+                            <div class="aspect-[16/10] overflow-hidden">
+                                <img
+                                    :src="reason.image"
+                                    :alt="reason.image_alt"
+                                    loading="lazy"
+                                    class="mk-zoom h-full w-full object-cover"
+                                />
+                            </div>
                             <div class="p-7">
                                 <h3
                                     class="text-lg font-black tracking-tight text-[#0b2545]"
@@ -886,12 +909,14 @@ const heroPhoto = '/services.jpg';
                         {{ industry.workflows.heading }}
                     </h2>
                     <ul
-                        class="mt-8 grid gap-x-8 gap-y-3 sm:grid-cols-2 lg:grid-cols-3"
+                        data-stagger-group
+                        class="stagger-grid mt-8 grid gap-x-8 gap-y-3 sm:grid-cols-2 lg:grid-cols-3"
                     >
                         <li
-                            v-for="item in industry.workflows.items"
+                            v-for="(item, index) in industry.workflows.items"
                             :key="item"
-                            class="flex gap-3"
+                            :style="{ '--stagger-delay': `${index * 50}ms` }"
+                            class="stagger-item flex gap-3"
                         >
                             <span
                                 class="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-[#7bc043]/15 text-[#7bc043]"
@@ -921,11 +946,15 @@ const heroPhoto = '/services.jpg';
                             {{ industry.systems.text }}
                         </p>
                     </div>
-                    <div class="mt-8 flex flex-wrap gap-2.5">
+                    <div
+                        data-stagger-group
+                        class="stagger-grid mt-8 flex flex-wrap gap-2.5"
+                    >
                         <span
-                            v-for="system in industry.systems.items"
+                            v-for="(system, index) in industry.systems.items"
                             :key="system"
-                            class="rounded-full border border-[#dfe4e9] bg-[#f5f7f9] px-4 py-2 text-sm font-bold text-[#2b415b]"
+                            :style="{ '--stagger-delay': `${index * 40}ms` }"
+                            class="stagger-item rounded-full border border-[#dfe4e9] bg-[#f5f7f9] px-4 py-2 text-sm font-bold text-[#2b415b]"
                         >
                             {{ system }}
                         </span>
@@ -965,12 +994,14 @@ const heroPhoto = '/services.jpg';
                         </p>
                     </div>
                     <ul
-                        class="mt-8 grid gap-x-8 gap-y-3 sm:grid-cols-2 lg:grid-cols-3"
+                        data-stagger-group
+                        class="stagger-grid mt-8 grid gap-x-8 gap-y-3 sm:grid-cols-2 lg:grid-cols-3"
                     >
                         <li
-                            v-for="item in industry.kpis.items"
+                            v-for="(item, index) in industry.kpis.items"
                             :key="item"
-                            class="flex gap-3"
+                            :style="{ '--stagger-delay': `${index * 50}ms` }"
+                            class="stagger-item flex gap-3"
                         >
                             <span
                                 class="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-[#7bc043]/20 text-[#7bc043]"
@@ -993,12 +1024,16 @@ const heroPhoto = '/services.jpg';
                     >
                         {{ industry.teams.heading }}
                     </h2>
-                    <div class="mt-10 grid gap-5 lg:grid-cols-3">
+                    <div
+                        data-stagger-group
+                        class="stagger-grid mt-10 grid gap-5 lg:grid-cols-3"
+                    >
                         <article
                             v-for="(tier, index) in industry.teams.tiers"
                             :key="tier.title"
+                            :style="{ '--stagger-delay': `${index * 90}ms` }"
                             :class="[
-                                'flex flex-col rounded-2xl border p-7',
+                                'stagger-item mk-lift flex flex-col rounded-2xl border p-7',
                                 index === 1
                                     ? 'border-[#7bc043] bg-[#f7fbf3]'
                                     : 'border-[#eceee6] bg-white',
@@ -1084,14 +1119,18 @@ const heroPhoto = '/services.jpg';
                     >
                         {{ processSection.heading }}
                     </h2>
-                    <ol class="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-5">
+                    <ol
+                        data-stagger-group
+                        class="stagger-grid mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-5"
+                    >
                         <li
                             v-for="(step, index) in processSection.steps"
                             :key="step.title"
-                            class="rounded-xl border border-[#eceee6] bg-white p-6"
+                            :style="{ '--stagger-delay': `${index * 90}ms` }"
+                            class="stagger-item mk-lift group rounded-xl border border-[#eceee6] bg-white p-6 hover:border-[#7bc043]/60"
                         >
                             <span
-                                class="grid h-9 w-9 place-items-center rounded-full bg-[#0b2545] text-sm font-black text-white"
+                                class="grid h-9 w-9 place-items-center rounded-full bg-[#0b2545] text-sm font-black text-white transition duration-300 group-hover:scale-110 group-hover:bg-[#7bc043]"
                             >
                                 {{ index + 1 }}
                             </span>
@@ -1116,11 +1155,12 @@ const heroPhoto = '/services.jpg';
                     >
                         {{ faqSection.heading }}
                     </h2>
-                    <div class="mt-8 space-y-3">
+                    <div data-stagger-group class="stagger-grid mt-8 space-y-3">
                         <div
                             v-for="(item, index) in faqSection.items"
                             :key="item.question"
-                            class="overflow-hidden rounded-xl border border-[#eceee6] bg-white"
+                            :style="{ '--stagger-delay': `${index * 60}ms` }"
+                            class="stagger-item overflow-hidden rounded-xl border border-[#eceee6] bg-white"
                         >
                             <button
                                 type="button"
@@ -1246,27 +1286,47 @@ const heroPhoto = '/services.jpg';
                     >
                         Explore more
                     </h2>
-                    <div class="mt-6 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+                    <div
+                        data-stagger-group
+                        class="stagger-grid mt-6 grid gap-4 md:grid-cols-2 lg:grid-cols-4"
+                    >
                         <Link
-                            v-for="page in related"
+                            v-for="(page, index) in related"
                             :key="page.slug"
                             :href="`/services/${page.slug}`"
-                            class="group rounded-xl border border-[#eceee6] bg-white p-6 transition hover:-translate-y-0.5 hover:border-[#7bc043] hover:shadow-lg hover:shadow-[#0b2545]/5"
+                            :style="{ '--stagger-delay': `${index * 90}ms` }"
+                            class="stagger-item mk-lift group overflow-hidden rounded-xl border border-[#eceee6] bg-white hover:border-[#7bc043]/60"
                         >
-                            <p
-                                class="text-xs font-bold tracking-wider text-[#7bc043] uppercase"
+                            <div
+                                class="aspect-[16/9] overflow-hidden bg-[#0b2545]"
                             >
-                                {{ page.label }}
-                            </p>
-                            <p
-                                class="mt-2 text-base leading-6 font-bold text-[#0b2545]"
-                            >
-                                {{ page.headline }}
-                            </p>
+                                <img
+                                    :src="page.photo"
+                                    alt=""
+                                    loading="lazy"
+                                    decoding="async"
+                                    class="mk-zoom h-full w-full object-cover"
+                                />
+                            </div>
+                            <div class="p-6">
+                                <p
+                                    class="text-xs font-bold tracking-wider text-[#7bc043] uppercase"
+                                >
+                                    {{ page.label }}
+                                </p>
+                                <p
+                                    class="mt-2 text-base leading-6 font-bold text-[#0b2545]"
+                                >
+                                    {{ page.headline }}
+                                </p>
+                            </div>
                         </Link>
                         <Link
                             :href="security.url()"
-                            class="group rounded-xl border border-[#eceee6] bg-white p-6 transition hover:-translate-y-0.5 hover:border-[#7bc043] hover:shadow-lg hover:shadow-[#0b2545]/5"
+                            class="stagger-item mk-lift group flex flex-col justify-end rounded-xl border border-[#eceee6] bg-[#f7fbf3] p-6 hover:border-[#7bc043]/60"
+                            :style="{
+                                '--stagger-delay': `${related.length * 90}ms`,
+                            }"
                         >
                             <p
                                 class="text-xs font-bold tracking-wider text-[#7bc043] uppercase"

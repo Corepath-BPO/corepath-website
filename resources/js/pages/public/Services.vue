@@ -9,14 +9,21 @@ import {
     Phone,
     ShieldCheck,
 } from 'lucide-vue-next';
-import { onMounted, onUnmounted } from 'vue';
 import DecorShape from '@/components/marketing/DecorShape.vue';
 import MarketingLayout from '@/layouts/MarketingLayout.vue';
 import { practiceAreas } from '@/lib/marketing';
 import { contact, home } from '@/routes';
 
+type Photo = { hero: string; card: string; alt: string };
+
 defineProps<{
-    roles: { slug: string; label: string; description: string; cta: string }[];
+    roles: {
+        slug: string;
+        label: string;
+        description: string;
+        cta: string;
+        photo: Photo;
+    }[];
     closing: { heading: string; text: string; cta: string };
 }>();
 
@@ -32,6 +39,8 @@ const industries = [
             'Build a dedicated team to support leasing, applications, resident communication, maintenance coordination, accounting, renewals, inspections, and administrative operations.',
         cta: 'Explore Property Management Staffing',
         href: '/services/property-management-offshore-staffing',
+        photo: '/photo-property-management-card.jpg',
+        alt: 'A modern apartment building',
     },
     {
         label: 'Construction',
@@ -40,6 +49,8 @@ const industries = [
             'Expand your preconstruction and project-management capacity with professionals who can assist with estimating, takeoffs, bid coordination, project documentation, purchasing, accounting, and administrative support.',
         cta: 'Explore Construction Staffing',
         href: '/services/construction-offshore-staffing',
+        photo: '/photo-construction-card.jpg',
+        alt: 'A construction crew working on a job site',
     },
     {
         label: 'Home Services',
@@ -48,6 +59,8 @@ const industries = [
             'Strengthen your scheduling, dispatch, customer service, work-order coordination, estimating, invoicing, and operational follow-up with a dedicated offshore employee.',
         cta: 'Explore Home-Service Staffing',
         href: '/services/home-services-offshore-staffing',
+        photo: '/photo-home-services-card.jpg',
+        alt: 'An electrician working on a service panel',
     },
     {
         label: 'Accounting',
@@ -56,6 +69,8 @@ const industries = [
             'Add dedicated bookkeepers, AP and AR specialists, staff accountants, and payroll and tax-season support to your CPA firm, accounting firm, or bookkeeping company.',
         cta: 'Explore Accounting Staffing',
         href: '/services/accounting-offshore-staffing',
+        photo: '/photo-accounting-card.jpg',
+        alt: 'Tax forms and a calculator on a desk',
     },
 ];
 
@@ -68,41 +83,6 @@ const pricingIncludes = [
     'IT infrastructure',
     'HR and admin support',
 ];
-
-let staggerObserver: IntersectionObserver | null = null;
-
-onMounted(() => {
-    const reduceMotion = window.matchMedia(
-        '(prefers-reduced-motion: reduce)',
-    ).matches;
-    const targets = document.querySelectorAll<HTMLElement>(
-        '[data-stagger-group]',
-    );
-
-    if (reduceMotion) {
-        targets.forEach((el) => el.classList.add('is-visible'));
-
-        return;
-    }
-
-    staggerObserver = new IntersectionObserver(
-        (entries) => {
-            entries.forEach((entry) => {
-                if (entry.isIntersecting) {
-                    entry.target.classList.add('is-visible');
-                    staggerObserver?.unobserve(entry.target);
-                }
-            });
-        },
-        { threshold: 0.18 },
-    );
-    targets.forEach((el) => staggerObserver?.observe(el));
-});
-
-onUnmounted(() => {
-    staggerObserver?.disconnect();
-    staggerObserver = null;
-});
 </script>
 
 <template>
@@ -114,12 +94,16 @@ onUnmounted(() => {
         <main class="bg-white">
             <!-- HERO -->
             <section
-                class="relative flex min-h-[50vh] items-end overflow-hidden bg-[#0b2545] bg-cover bg-no-repeat"
-                :style="{
-                    backgroundImage: `url(${heroPhoto})`,
-                    backgroundPosition: '100% 60%',
-                }"
+                class="relative flex min-h-[50vh] items-end overflow-hidden bg-[#0b2545]"
             >
+                <div
+                    class="mk-kenburns absolute inset-0 bg-cover bg-no-repeat"
+                    :style="{
+                        backgroundImage: `url(${heroPhoto})`,
+                        backgroundPosition: '100% 60%',
+                    }"
+                    aria-hidden="true"
+                ></div>
                 <div
                     class="absolute inset-0 bg-gradient-to-r from-[#0b2545] via-[#0b2545]/85 via-55% to-[#0b2545]/40"
                     aria-hidden="true"
@@ -204,36 +188,59 @@ onUnmounted(() => {
                         </p>
                     </div>
 
-                    <div class="mt-10 grid gap-5 md:grid-cols-2 xl:grid-cols-4">
+                    <div
+                        data-stagger-group
+                        class="stagger-grid mt-10 grid gap-5 md:grid-cols-2 xl:grid-cols-4"
+                    >
                         <article
-                            v-for="industry in industries"
+                            v-for="(industry, index) in industries"
                             :key="industry.label"
-                            class="flex flex-col rounded-2xl border border-[#eceee6] bg-white p-7 transition hover:-translate-y-0.5 hover:border-[#7bc043] hover:shadow-lg hover:shadow-[#0b2545]/5"
+                            :style="{ '--stagger-delay': `${index * 90}ms` }"
+                            class="stagger-item mk-lift group flex flex-col overflow-hidden rounded-2xl border border-[#eceee6] bg-white hover:border-[#7bc043]/60"
                         >
-                            <p
-                                class="text-xs font-bold tracking-wider text-[#7bc043] uppercase"
+                            <div
+                                class="relative aspect-[16/10] overflow-hidden bg-[#0b2545]"
                             >
-                                {{ industry.label }}
-                            </p>
-                            <h3
-                                class="mt-4 text-lg font-black tracking-tight text-[#0b2545] md:text-xl"
-                            >
-                                {{ industry.heading }}
-                            </h3>
-                            <p
-                                class="mt-4 flex-1 text-sm leading-7 text-[#4b6074]"
-                            >
-                                {{ industry.description }}
-                            </p>
-                            <Link
-                                :href="industry.href"
-                                class="group mt-7 inline-flex items-center justify-center gap-2 rounded-md bg-[#0b2545] px-6 py-3.5 text-sm font-bold text-white transition hover:bg-[#16375f]"
-                            >
-                                {{ industry.cta }}
-                                <ArrowRight
-                                    class="h-4 w-4 transition group-hover:translate-x-0.5"
+                                <img
+                                    :src="industry.photo"
+                                    :alt="industry.alt"
+                                    loading="lazy"
+                                    decoding="async"
+                                    width="800"
+                                    height="500"
+                                    class="mk-zoom h-full w-full object-cover"
                                 />
-                            </Link>
+                                <div
+                                    class="absolute inset-0 bg-gradient-to-t from-[#0b2545]/80 via-[#0b2545]/10 to-transparent"
+                                    aria-hidden="true"
+                                ></div>
+                                <p
+                                    class="absolute bottom-4 left-5 rounded-full bg-[#7bc043] px-3 py-1 text-xs font-bold tracking-wider text-white uppercase shadow-lg shadow-black/20"
+                                >
+                                    {{ industry.label }}
+                                </p>
+                            </div>
+                            <div class="flex flex-1 flex-col p-7">
+                                <h3
+                                    class="text-lg font-black tracking-tight text-[#0b2545] md:text-xl"
+                                >
+                                    {{ industry.heading }}
+                                </h3>
+                                <p
+                                    class="mt-4 flex-1 text-sm leading-7 text-[#4b6074]"
+                                >
+                                    {{ industry.description }}
+                                </p>
+                                <Link
+                                    :href="industry.href"
+                                    class="group/cta mt-7 inline-flex items-center justify-center gap-2 rounded-md bg-[#0b2545] px-6 py-3.5 text-sm font-bold text-white transition hover:bg-[#16375f]"
+                                >
+                                    {{ industry.cta }}
+                                    <ArrowRight
+                                        class="h-4 w-4 transition group-hover/cta:translate-x-1"
+                                    />
+                                </Link>
+                            </div>
                         </article>
                     </div>
                 </div>
@@ -283,8 +290,8 @@ onUnmounted(() => {
                         <article
                             v-for="(area, index) in practiceAreas"
                             :key="area.title"
-                            class="stagger-item flex flex-col rounded-2xl border border-[#eceee6] bg-white p-7"
-                            :style="{ '--stagger-delay': `${index * 70}ms` }"
+                            class="stagger-item mk-lift flex flex-col rounded-2xl border border-[#eceee6] bg-white p-7 hover:border-[#7bc043]/60"
+                            :style="{ '--stagger-delay': `${index * 90}ms` }"
                         >
                             <h3
                                 class="text-lg font-black tracking-tight text-[#0b2545]"
@@ -345,31 +352,54 @@ onUnmounted(() => {
                         </p>
                     </div>
 
-                    <div class="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+                    <div
+                        data-stagger-group
+                        class="stagger-grid mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3"
+                    >
                         <article
-                            v-for="role in roles"
+                            v-for="(role, index) in roles"
                             :key="role.slug"
-                            class="flex flex-col rounded-2xl border border-[#eceee6] bg-white p-7 transition hover:-translate-y-0.5 hover:border-[#7bc043] hover:shadow-lg hover:shadow-[#0b2545]/5"
+                            :style="{ '--stagger-delay': `${index * 90}ms` }"
+                            class="stagger-item mk-lift group flex flex-col overflow-hidden rounded-2xl border border-[#eceee6] bg-white hover:border-[#7bc043]/60"
                         >
-                            <h3
-                                class="text-lg font-black tracking-tight text-[#0b2545]"
+                            <div
+                                class="relative aspect-[16/9] overflow-hidden bg-[#0b2545]"
                             >
-                                {{ role.label }}
-                            </h3>
-                            <p
-                                class="mt-3 flex-1 text-sm leading-7 text-[#4b6074]"
-                            >
-                                {{ role.description }}
-                            </p>
-                            <Link
-                                :href="`/services/${role.slug}`"
-                                class="group mt-6 inline-flex items-center gap-2 text-sm font-bold text-[#7bc043] transition hover:text-[#69a935]"
-                            >
-                                {{ role.cta }}
-                                <ArrowRight
-                                    class="h-4 w-4 transition group-hover:translate-x-0.5"
+                                <img
+                                    :src="role.photo.card"
+                                    :alt="role.photo.alt"
+                                    loading="lazy"
+                                    decoding="async"
+                                    width="800"
+                                    height="450"
+                                    class="mk-zoom h-full w-full object-cover"
                                 />
-                            </Link>
+                                <div
+                                    class="absolute inset-0 bg-gradient-to-t from-[#0b2545]/60 to-transparent"
+                                    aria-hidden="true"
+                                ></div>
+                            </div>
+                            <div class="flex flex-1 flex-col p-7">
+                                <h3
+                                    class="text-lg font-black tracking-tight text-[#0b2545]"
+                                >
+                                    {{ role.label }}
+                                </h3>
+                                <p
+                                    class="mt-3 flex-1 text-sm leading-7 text-[#4b6074]"
+                                >
+                                    {{ role.description }}
+                                </p>
+                                <Link
+                                    :href="`/services/${role.slug}`"
+                                    class="group mt-6 inline-flex items-center gap-2 text-sm font-bold text-[#7bc043] transition hover:text-[#69a935]"
+                                >
+                                    {{ role.cta }}
+                                    <ArrowRight
+                                        class="h-4 w-4 transition group-hover:translate-x-1"
+                                    />
+                                </Link>
+                            </div>
                         </article>
                     </div>
 
@@ -585,27 +615,3 @@ onUnmounted(() => {
         </main>
     </MarketingLayout>
 </template>
-
-<style scoped>
-.stagger-grid .stagger-item {
-    opacity: 0;
-    transform: translateY(20px);
-    transition:
-        opacity 600ms cubic-bezier(0.2, 0.8, 0.2, 1),
-        transform 600ms cubic-bezier(0.2, 0.8, 0.2, 1);
-    transition-delay: var(--stagger-delay, 0ms);
-}
-
-.stagger-grid.is-visible .stagger-item {
-    opacity: 1;
-    transform: translateY(0);
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .stagger-grid .stagger-item {
-        transition: none !important;
-        opacity: 1 !important;
-        transform: none !important;
-    }
-}
-</style>

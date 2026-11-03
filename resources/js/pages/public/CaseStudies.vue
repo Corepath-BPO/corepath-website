@@ -41,12 +41,16 @@ const heroPhoto = '/services.jpg';
         <main class="bg-white">
             <!-- HERO -->
             <section
-                class="relative flex min-h-[50vh] items-end overflow-hidden bg-[#0b2545] bg-cover bg-no-repeat"
-                :style="{
-                    backgroundImage: `url(${heroPhoto})`,
-                    backgroundPosition: '100% 45%',
-                }"
+                class="relative flex min-h-[50vh] items-end overflow-hidden bg-[#0b2545]"
             >
+                <div
+                    class="mk-kenburns absolute inset-0 bg-cover bg-no-repeat"
+                    :style="{
+                        backgroundImage: `url(${heroPhoto})`,
+                        backgroundPosition: '100% 45%',
+                    }"
+                    aria-hidden="true"
+                ></div>
                 <div
                     class="absolute inset-0 bg-gradient-to-r from-[#0b2545] via-[#0b2545]/85 via-55% to-[#0b2545]/40"
                     aria-hidden="true"
@@ -70,7 +74,7 @@ const heroPhoto = '/services.jpg';
                     class="relative mx-auto w-full max-w-7xl px-5 pt-36 pb-16 text-white lg:px-8 lg:pt-44 lg:pb-24"
                 >
                     <nav
-                        class="flex items-center gap-2 text-xs font-bold tracking-wider text-white/50 uppercase"
+                        class="mk-enter flex items-center gap-2 text-xs font-bold tracking-wider text-white/50 uppercase"
                         aria-label="Breadcrumb"
                     >
                         <Link
@@ -84,12 +88,14 @@ const heroPhoto = '/services.jpg';
                     </nav>
 
                     <p
-                        class="mt-7 text-xs font-bold tracking-wider text-[#7bc043] uppercase"
+                        class="mk-enter mt-7 text-xs font-bold tracking-wider text-[#7bc043] uppercase"
+                        style="--enter-delay: 50ms"
                     >
                         {{ page.eyebrow }}
                     </p>
                     <h1
-                        class="mt-4 text-4xl leading-[1.05] font-black tracking-tight md:text-5xl lg:text-6xl"
+                        class="mk-enter mt-4 text-4xl leading-[1.05] font-black tracking-tight md:text-5xl lg:text-6xl"
+                        style="--enter-delay: 100ms"
                     >
                         <HeroHeadline
                             :text="page.headline"
@@ -97,7 +103,8 @@ const heroPhoto = '/services.jpg';
                         />
                     </h1>
                     <p
-                        class="mt-5 max-w-2xl text-base leading-7 text-white/75 md:text-lg md:leading-8"
+                        class="mk-enter mt-5 max-w-2xl text-base leading-7 text-white/75 md:text-lg md:leading-8"
+                        style="--enter-delay: 220ms"
                     >
                         {{ page.text }}
                     </p>
@@ -185,12 +192,16 @@ const heroPhoto = '/services.jpg';
 
                             <dl
                                 v-if="entry.outcomes.length"
-                                class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3"
+                                data-stagger-group
+                                class="stagger-grid mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3"
                             >
                                 <div
-                                    v-for="outcome in entry.outcomes"
+                                    v-for="(outcome, index) in entry.outcomes"
                                     :key="outcome.label"
-                                    class="rounded-xl border border-[#dbe8d2] bg-[#edf7e8] px-6 py-5"
+                                    class="stagger-item mk-lift rounded-xl border border-[#dbe8d2] bg-[#edf7e8] px-6 py-5 hover:border-[#7bc043]/60"
+                                    :style="{
+                                        '--stagger-delay': `${index * 90}ms`,
+                                    }"
                                 >
                                     <dt
                                         class="text-xs font-bold tracking-wider text-[#4b6074] uppercase"

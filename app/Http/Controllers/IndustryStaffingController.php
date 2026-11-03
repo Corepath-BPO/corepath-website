@@ -71,6 +71,7 @@ class IndustryStaffingController extends Controller
                     'label' => $page['label'],
                     'slug' => $page['slug'],
                     'headline' => $page['hero']['headline'],
+                    'photo' => $page['photo']['card'],
                 ])
                 ->values(),
             'industryOptions' => ConsultationIndustry::options(),

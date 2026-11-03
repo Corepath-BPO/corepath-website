@@ -347,6 +347,12 @@ watch(menuOpen, (isOpen) => {
 
 let revealObserver: IntersectionObserver | null = null;
 
+/**
+ * What plays its entrance as it scrolls in: whole sections, and the card
+ * grids every marketing page marks [data-stagger-group] (see app.css).
+ */
+const revealTargets = '.reveal-section, [data-stagger-group]';
+
 onMounted(() => {
     updateScrollTopVisibility();
     window.addEventListener('scroll', updateScrollTopVisibility, {
@@ -355,7 +361,7 @@ onMounted(() => {
 
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
         document
-            .querySelectorAll<HTMLElement>('.reveal-section')
+            .querySelectorAll<HTMLElement>(revealTargets)
             .forEach((section) => section.classList.add('is-visible'));
 
         return;
@@ -374,7 +380,7 @@ onMounted(() => {
     );
 
     document
-        .querySelectorAll<HTMLElement>('.reveal-section')
+        .querySelectorAll<HTMLElement>(revealTargets)
         .forEach((section) => revealObserver?.observe(section));
 });
 
