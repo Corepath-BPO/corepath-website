@@ -6,6 +6,7 @@ use App\Enums\AttendanceRequestStatus;
 use App\Http\Controllers\Controller;
 use App\Models\AttendanceChangeRequest;
 use App\Models\TimeEntry;
+use App\Notifications\AttendanceRequestReviewed;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
@@ -219,6 +220,8 @@ class AttendanceChangeRequestController extends Controller
             'reviewed_by' => $request->user()->id,
             'reviewed_at' => now(),
         ]);
+
+        $attendanceChangeRequest->user?->notify(new AttendanceRequestReviewed($attendanceChangeRequest));
 
         Inertia::flash('toast', [
             'type' => 'success',

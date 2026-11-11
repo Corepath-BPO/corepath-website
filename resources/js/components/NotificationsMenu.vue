@@ -5,6 +5,8 @@ import {
     Banknote,
     Bell,
     CalendarClock,
+    CircleCheck,
+    CircleX,
     FileClock,
     FileSignature,
     Inbox,
@@ -36,6 +38,7 @@ import * as adminLeaveMonetizations from '@/routes/admin/leave-monetizations';
 import * as adminLeaveRequests from '@/routes/admin/leave-requests';
 import * as adminRequests from '@/routes/admin/requests';
 import * as announcementRoutes from '@/routes/announcements';
+import * as decisionNotifications from '@/routes/decision-notifications';
 import * as disciplinaryRecords from '@/routes/disciplinary-records';
 import * as teamDisciplinaryRecords from '@/routes/team/disciplinary-records';
 
@@ -55,6 +58,13 @@ type ApprovalItem = {
     icon: FunctionalComponent;
     message: string;
     href: string;
+};
+
+type Decision = {
+    id: string;
+    message: string;
+    approved: boolean;
+    at: string | null;
 };
 
 type AwardNews = {
@@ -106,6 +116,15 @@ const approvals = computed(
             attendanceRequests: 0,
             disciplineReviews: 0,
         },
+);
+
+/** HR's or a supervisor's ruling on the user's own requests, unread only. */
+const decisions = computed<Decision[]>(
+    () => (page.props.decisionFeed as Decision[] | undefined) ?? [],
+);
+
+const unreadDecisions = computed<number>(
+    () => (page.props.unreadDecisions as number | undefined) ?? 0,
 );
 
 const pendingAgreements = computed<number>(
@@ -269,6 +288,7 @@ const unreadAnnouncements = computed<number>(
 const totalCount = computed(
     () =>
         approvalItems.value.length +
+        unreadDecisions.value +
         unreadAnnouncements.value +
         (award.value === null ? 0 : 1),
 );
@@ -325,9 +345,70 @@ const canManageAnnouncements = computed(
                 </Link>
             </DropdownMenuItem>
 
+            <!-- DECISIONS ON MY REQUESTS -->
+            <template v-if="decisions.length > 0">
+                <DropdownMenuSeparator v-if="approvalItems.length > 0" />
+                <DropdownMenuLabel
+                    class="flex items-center justify-between gap-1.5 text-xs text-muted-foreground"
+                >
+                    <span class="flex items-center gap-1.5">
+                        <CircleCheck class="h-3.5 w-3.5" />
+                        Your requests
+                    </span>
+                    <Link
+                        :href="decisionNotifications.readAll().url"
+                        method="post"
+                        as="button"
+                        preserve-scroll
+                        class="font-medium text-primary hover:underline"
+                    >
+                        Mark all read
+                    </Link>
+                </DropdownMenuLabel>
+                <DropdownMenuItem
+                    v-for="decision in decisions"
+                    :key="decision.id"
+                    as-child
+                >
+                    <Link
+                        :href="decisionNotifications.open(decision.id).url"
+                        method="post"
+                        as="button"
+                        class="flex w-full items-start gap-2 text-left"
+                    >
+                        <component
+                            :is="decision.approved ? CircleCheck : CircleX"
+                            :class="[
+                                'mt-0.5 h-4 w-4 shrink-0',
+                                decision.approved
+                                    ? 'text-emerald-600'
+                                    : 'text-destructive',
+                            ]"
+                        />
+                        <span class="flex flex-col gap-0.5">
+                            <span class="text-sm">{{ decision.message }}</span>
+                            <span
+                                v-if="decision.at"
+                                class="text-[10px] text-muted-foreground"
+                            >
+                                {{ decision.at }}
+                            </span>
+                        </span>
+                    </Link>
+                </DropdownMenuItem>
+                <p
+                    v-if="unreadDecisions > decisions.length"
+                    class="px-2 pb-1 text-xs text-muted-foreground"
+                >
+                    and {{ unreadDecisions - decisions.length }} more
+                </p>
+            </template>
+
             <!-- RECOGNITION -->
             <template v-if="award">
-                <DropdownMenuSeparator v-if="approvalItems.length > 0" />
+                <DropdownMenuSeparator
+                    v-if="approvalItems.length > 0 || decisions.length > 0"
+                />
                 <DropdownMenuLabel
                     class="flex items-center gap-1.5 text-xs text-muted-foreground"
                 >
@@ -348,7 +429,7 @@ const canManageAnnouncements = computed(
             <!-- ANNOUNCEMENTS -->
             <template v-if="announcements.length > 0">
                 <DropdownMenuSeparator
-                    v-if="approvalItems.length > 0 || award"
+                    v-if="approvalItems.length > 0 || decisions.length > 0 || award"
                 />
                 <DropdownMenuLabel
                     class="flex items-center gap-1.5 text-xs text-muted-foreground"

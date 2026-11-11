@@ -46,6 +46,13 @@ return [
         'calendar_sync' => (bool) env('MICROSOFT_CALENDAR_SYNC', false),
     ],
 
+    // Signs the booking webhooks CoreSched sends. Issued by CoreSched when its
+    // API key is pointed at this app; until it is set, deliveries answer 503.
+    'coresched' => [
+        'webhook_secret' => env('CORESCHED_WEBHOOK_SECRET'),
+        'timestamp_tolerance' => (int) env('CORESCHED_TIMESTAMP_TOLERANCE', 300),
+    ],
+
     'resume_screening' => [
         'provider' => env('RESUME_SCREENING_PROVIDER', 'openai'),
         'openai' => [

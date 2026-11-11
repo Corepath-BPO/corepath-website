@@ -20,7 +20,7 @@ class LeaveReviewed extends Notification implements ShouldQueue
      */
     public function via(object $notifiable): array
     {
-        return ['mail'];
+        return ['mail', 'database'];
     }
 
     public function toMail(object $notifiable): MailMessage
@@ -43,5 +43,28 @@ class LeaveReviewed extends Notification implements ShouldQueue
         }
 
         return $mail->action('View My Leaves', route('leaves.index'));
+    }
+
+    /**
+     * What the header bell shows.
+     *
+     * @return array{leave_request_id: int, status: string, approved: bool, message: string, route: string}
+     */
+    public function toArray(object $notifiable): array
+    {
+        $leave = $this->leave;
+
+        return [
+            'leave_request_id' => $leave->id,
+            'status' => $leave->status->value,
+            'approved' => $leave->status === LeaveStatus::Approved,
+            'message' => __('Your :type for :start – :end was :decision.', [
+                'type' => $leave->leave_type->label(),
+                'start' => $leave->start_date->format('M j'),
+                'end' => $leave->end_date->format('M j, Y'),
+                'decision' => strtolower($leave->status->label()),
+            ]),
+            'route' => 'leaves.index',
+        ];
     }
 }

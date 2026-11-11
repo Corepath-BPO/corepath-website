@@ -2,6 +2,7 @@
 
 namespace App\Notifications;
 
+use App\Enums\CashAdvanceStatus;
 use App\Models\CashAdvance;
 use Illuminate\Bus\Queueable;
 use Illuminate\Notifications\Messages\MailMessage;
@@ -47,6 +48,11 @@ class CashAdvanceReviewed extends Notification
         return [
             'cash_advance_id' => $this->cashAdvance->id,
             'status' => $this->cashAdvance->status->value,
+            'approved' => $this->cashAdvance->status === CashAdvanceStatus::Approved,
+            'message' => __('Your cash advance request was :status.', [
+                'status' => strtolower($this->cashAdvance->status->label()),
+            ]),
+            'route' => 'cash-advances.index',
         ];
     }
 }

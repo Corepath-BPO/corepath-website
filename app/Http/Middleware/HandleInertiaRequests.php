@@ -21,6 +21,7 @@ use App\Notifications\DisciplinaryReplyReceived;
 use App\Support\AnnouncementFeed;
 use App\Support\AssetRequestApproval;
 use App\Support\AwardFeed;
+use App\Support\DecisionFeed;
 use App\Support\LeaveApproval;
 use App\Support\OvertimeApproval;
 use App\Support\TradeShow;
@@ -84,6 +85,10 @@ class HandleInertiaRequests extends Middleware
             'kpiReviewsAwaitingMe' => fn () => $this->kpiReviewsAwaitingMe($request),
             'evaluationsAwaitingMe' => fn () => $this->evaluationsAwaitingMe($request),
             'awardFeed' => fn () => $this->awardFeed($request),
+            // Approvals and refusals of the user's own leave, overtime,
+            // attendance corrections and cash requests, for the bell.
+            'decisionFeed' => fn (): array => $request->user() === null ? [] : DecisionFeed::unread($request->user()),
+            'unreadDecisions' => fn (): int => $request->user() === null ? 0 : DecisionFeed::unreadCount($request->user()),
             // Whether to offer the approvals screen at all, which is not the
             // same question as whether anything is waiting on it today.
             'supervisesStaff' => fn (): bool => $request->user()?->supervisesAnyone() ?? false,

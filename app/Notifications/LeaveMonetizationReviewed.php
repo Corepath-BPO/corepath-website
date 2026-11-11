@@ -20,7 +20,7 @@ class LeaveMonetizationReviewed extends Notification implements ShouldQueue
      */
     public function via(object $notifiable): array
     {
-        return ['mail'];
+        return ['mail', 'database'];
     }
 
     public function toMail(object $notifiable): MailMessage
@@ -43,5 +43,26 @@ class LeaveMonetizationReviewed extends Notification implements ShouldQueue
         }
 
         return $mail->action('View My Leaves', route('leaves.index'));
+    }
+
+    /**
+     * What the header bell shows.
+     *
+     * @return array{leave_monetization_id: int, status: string, approved: bool, message: string, route: string}
+     */
+    public function toArray(object $notifiable): array
+    {
+        $monetization = $this->monetization;
+
+        return [
+            'leave_monetization_id' => $monetization->id,
+            'status' => $monetization->status->value,
+            'approved' => $monetization->status === LeaveStatus::Approved,
+            'message' => __('Your request to cash out :days leave day(s) was :decision.', [
+                'days' => $monetization->days,
+                'decision' => strtolower($monetization->status->label()),
+            ]),
+            'route' => 'leaves.index',
+        ];
     }
 }

@@ -75,6 +75,7 @@ use App\Http\Controllers\CompanyPolicyController;
 use App\Http\Controllers\ConsultationController as PublicConsultationController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\DecisionNotificationController;
 use App\Http\Controllers\DisciplinaryRecordController;
 use App\Http\Controllers\Employee\AttendanceChangeRequestController;
 use App\Http\Controllers\Employee\EmployeeChangeRequestController;
@@ -344,6 +345,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('my/announcements', [AnnouncementController::class, 'index'])->name('announcements.index');
         Route::post('my/announcements/read-all', [AnnouncementController::class, 'readAll'])->name('announcements.read-all');
         Route::post('my/announcements/{announcement}/read', [AnnouncementController::class, 'read'])->name('announcements.read');
+
+        // Decisions on the user's own requests, as the header bell lists them.
+        Route::post('my/notifications/decisions/read-all', [DecisionNotificationController::class, 'readAll'])->name('decision-notifications.read-all');
+        Route::post('my/notifications/decisions/{notification}', [DecisionNotificationController::class, 'open'])->name('decision-notifications.open');
 
         // A staff member's own disciplinary records. Who else may read them is
         // App\Policies\DisciplinaryRecordPolicy's to say.
