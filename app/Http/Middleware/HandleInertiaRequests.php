@@ -21,6 +21,7 @@ use App\Notifications\DisciplinaryReplyReceived;
 use App\Support\AnnouncementFeed;
 use App\Support\AssetRequestApproval;
 use App\Support\AwardFeed;
+use App\Support\DecisionFeed;
 use App\Support\LeaveApproval;
 use App\Support\OvertimeApproval;
 use Illuminate\Http\Request;
@@ -84,6 +85,10 @@ class HandleInertiaRequests extends Middleware
             // same question as whether anything is waiting on it today.
             'supervisesStaff' => fn (): bool => $request->user()?->supervisesAnyone() ?? false,
             // Whether to offer the cash advance queue. Deliberately not tied
+            // Approvals and refusals of the user's own leave, overtime,
+            // attendance corrections and cash requests, for the bell.
+            'decisionFeed' => fn (): array => $request->user() === null ? [] : DecisionFeed::unread($request->user()),
+            'unreadDecisions' => fn (): int => $request->user() === null ? 0 : DecisionFeed::unreadCount($request->user()),
             // to admin: see User::isCashAdvanceApprover().
             'reviewsCashAdvances' => fn (): bool => $request->user()?->isCashAdvanceApprover() ?? false,
             'cashAdvancesAwaitingMe' => fn (): int => $request->user()?->isCashAdvanceApprover()

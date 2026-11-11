@@ -75,6 +75,7 @@ use App\Http\Controllers\CompanyPolicyController;
 use App\Http\Controllers\ConsultationController as PublicConsultationController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\DecisionNotificationController;
 use App\Http\Controllers\DisciplinaryRecordController;
 use App\Http\Controllers\Employee\AttendanceChangeRequestController;
 use App\Http\Controllers\Employee\EmployeeChangeRequestController;
@@ -345,6 +346,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::post('my/disciplinary-records/{record}/reply', [DisciplinaryRecordController::class, 'reply'])->name('disciplinary-records.reply');
         // The one door for these files, used by every screen that shows the
         // records, so there is a single idea of who may read them.
+        // Decisions on the user's own requests, as the header bell lists them.
+        Route::post('my/notifications/decisions/read-all', [DecisionNotificationController::class, 'readAll'])->name('decision-notifications.read-all');
+        Route::post('my/notifications/decisions/{notification}', [DecisionNotificationController::class, 'open'])->name('decision-notifications.open');
+
         Route::get('disciplinary-records/{record}/notice', [DisciplinaryRecordController::class, 'notice'])->name('disciplinary-records.notice');
         Route::get('disciplinary-records/{record}/attachments/{attachment}', [DisciplinaryRecordController::class, 'attachment'])->name('disciplinary-records.attachments.show');
         Route::get('disciplinary-records/{record}/attachments/{attachment}/preview', [DisciplinaryRecordController::class, 'preview'])->name('disciplinary-records.attachments.preview');
