@@ -27,12 +27,16 @@ const heroPhoto = '/hero-bg.jpg';
         <main class="bg-white">
             <!-- HERO -->
             <section
-                class="relative flex min-h-[50vh] items-end overflow-hidden bg-[#0b2545] bg-cover bg-no-repeat"
-                :style="{
-                    backgroundImage: `url(${heroPhoto})`,
-                    backgroundPosition: '65% 35%',
-                }"
+                class="relative flex min-h-[50vh] items-end overflow-hidden bg-[#0b2545]"
             >
+                <div
+                    class="mk-kenburns absolute inset-0 bg-cover bg-no-repeat"
+                    :style="{
+                        backgroundImage: `url(${heroPhoto})`,
+                        backgroundPosition: '65% 35%',
+                    }"
+                    aria-hidden="true"
+                ></div>
                 <div
                     class="absolute inset-0 bg-gradient-to-r from-[#0b2545] via-[#0b2545]/85 via-55% to-[#0b2545]/40"
                     aria-hidden="true"
@@ -56,7 +60,7 @@ const heroPhoto = '/hero-bg.jpg';
                     class="relative mx-auto w-full max-w-7xl px-5 pt-36 pb-16 text-white lg:px-8 lg:pt-44 lg:pb-24"
                 >
                     <nav
-                        class="flex items-center gap-2 text-xs font-bold tracking-wider text-white/50 uppercase"
+                        class="mk-enter flex items-center gap-2 text-xs font-bold tracking-wider text-white/50 uppercase"
                         aria-label="Breadcrumb"
                     >
                         <Link
@@ -71,12 +75,14 @@ const heroPhoto = '/hero-bg.jpg';
                         >
                     </nav>
                     <p
-                        class="mt-6 text-xs font-bold tracking-wider text-[#7bc043] uppercase"
+                        class="mk-enter mt-6 text-xs font-bold tracking-wider text-[#7bc043] uppercase"
+                        style="--enter-delay: 50ms"
                     >
                         Trust &amp; due diligence
                     </p>
                     <h1
-                        class="mt-4 max-w-3xl text-4xl leading-[1.05] font-black tracking-tight md:text-5xl lg:text-6xl"
+                        class="mk-enter mt-4 max-w-3xl text-4xl leading-[1.05] font-black tracking-tight md:text-5xl lg:text-6xl"
+                        style="--enter-delay: 100ms"
                     >
                         <HeroHeadline
                             :text="heading"
@@ -86,7 +92,8 @@ const heroPhoto = '/hero-bg.jpg';
                     <!-- eslint-disable-next-line vue/no-v-html -- sanitized through the HTMLPurifier "policy" profile on save -->
                     <div
                         v-if="intro"
-                        class="rich-text rich-text-on-dark mt-5 max-w-2xl text-base leading-7 text-white/75 md:text-lg md:leading-8"
+                        class="mk-enter rich-text rich-text-on-dark mt-5 max-w-2xl text-base leading-7 text-white/75 md:text-lg md:leading-8"
+                        style="--enter-delay: 220ms"
                         v-html="intro"
                     ></div>
                 </div>
@@ -103,13 +110,15 @@ const heroPhoto = '/hero-bg.jpg';
                     class="mk-spin-slow pointer-events-none absolute -top-20 -right-16 hidden h-56 w-56 opacity-10 lg:block"
                 />
                 <div
-                    class="mx-auto flex max-w-7xl flex-wrap gap-2.5 px-5 lg:px-8"
+                    data-stagger-group
+                    class="stagger-grid mx-auto flex max-w-7xl flex-wrap gap-2.5 px-5 lg:px-8"
                 >
                     <a
-                        v-for="section in sections"
+                        v-for="(section, index) in sections"
                         :key="section.slug"
                         :href="`#${section.slug}`"
-                        class="inline-flex items-center gap-2 rounded-full border border-[#dfe4e9] bg-white px-4 py-2 text-xs font-bold text-[#2b415b] transition hover:border-[#7bc043] hover:text-[#7bc043]"
+                        :style="{ '--stagger-delay': `${index * 60}ms` }"
+                        class="stagger-item inline-flex items-center gap-2 rounded-full border border-[#dfe4e9] bg-white px-4 py-2 text-xs font-bold text-[#2b415b] transition hover:border-[#7bc043] hover:text-[#7bc043]"
                     >
                         <component
                             :is="trustIcon(section.icon)"
@@ -166,11 +175,17 @@ const heroPhoto = '/hero-bg.jpg';
                             ></div>
                         </div>
 
-                        <ul class="grid gap-x-8 gap-y-4 sm:grid-cols-2">
+                        <ul
+                            data-stagger-group
+                            class="stagger-grid grid gap-x-8 gap-y-4 sm:grid-cols-2"
+                        >
                             <li
-                                v-for="item in section.items"
+                                v-for="(item, itemIndex) in section.items"
                                 :key="item"
-                                class="flex gap-3"
+                                class="stagger-item flex gap-3"
+                                :style="{
+                                    '--stagger-delay': `${itemIndex * 90}ms`,
+                                }"
                             >
                                 <span
                                     class="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-[#7bc043]/15 text-[#7bc043]"

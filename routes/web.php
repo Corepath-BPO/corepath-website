@@ -122,6 +122,7 @@ use App\Http\Controllers\SpotlightController;
 use App\Http\Controllers\TeamDisciplinaryRecordController;
 use App\Http\Controllers\TimeClockController;
 use App\Http\Controllers\ToolUsageController;
+use App\Http\Controllers\TradeShowController;
 use App\Http\Controllers\WallOfFameController;
 use Illuminate\Support\Facades\Route;
 
@@ -144,6 +145,7 @@ Route::middleware('track.pageview')->group(function () {
     Route::get('/services/property-management-offshore-staffing', [IndustryStaffingController::class, 'propertyManagement'])->name('services.property-management');
     Route::get('/services/construction-offshore-staffing', [IndustryStaffingController::class, 'construction'])->name('services.construction');
     Route::get('/services/home-services-offshore-staffing', [IndustryStaffingController::class, 'homeServices'])->name('services.home-services');
+    Route::get('/services/accounting-offshore-staffing', [IndustryStaffingController::class, 'accounting'])->name('services.accounting');
 
     // One page per position we staff. Same shape as the industry pages: a
     // shared component, with the content that makes each distinct in config.
@@ -155,6 +157,8 @@ Route::middleware('track.pageview')->group(function () {
     Route::get('/services/senior-accountant', [RoleStaffingController::class, 'seniorAccountant'])->name('roles.senior-accountant');
     Route::get('/services/executive-assistant', [RoleStaffingController::class, 'executiveAssistant'])->name('roles.executive-assistant');
     Route::get('/how-it-works', HowItWorksController::class)->name('how-it-works');
+    // Where the booth's QR code lands. The show is in config/events.php.
+    Route::get('/ibs2027', [TradeShowController::class, 'show'])->name('trade-show');
     // Due diligence reading for a U.S. buyer: what protects their data, what
     // keeps the office running, and what we carry as the employer.
     Route::get('/security', SecurityController::class)->name('security');
@@ -233,6 +237,11 @@ Route::post('/contact/sample-profiles', [SampleProfileController::class, 'store'
 Route::post('/services/staffing-enquiry', [IndustryStaffingController::class, 'store'])
     ->middleware('throttle:3,10')
     ->name('industry-staffing.store');
+
+// A meeting request from the trade show page, tagged with the show's name.
+Route::post('/ibs2027/meet', [TradeShowController::class, 'store'])
+    ->middleware('throttle:3,10')
+    ->name('trade-show.store');
 
 Route::post('/services/role-enquiry', [RoleStaffingController::class, 'store'])
     ->middleware('throttle:3,10')
@@ -337,6 +346,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::post('my/announcements/read-all', [AnnouncementController::class, 'readAll'])->name('announcements.read-all');
         Route::post('my/announcements/{announcement}/read', [AnnouncementController::class, 'read'])->name('announcements.read');
 
+        // Decisions on the user's own requests, as the header bell lists them.
+        Route::post('my/notifications/decisions/read-all', [DecisionNotificationController::class, 'readAll'])->name('decision-notifications.read-all');
+        Route::post('my/notifications/decisions/{notification}', [DecisionNotificationController::class, 'open'])->name('decision-notifications.open');
+
         // A staff member's own disciplinary records. Who else may read them is
         // App\Policies\DisciplinaryRecordPolicy's to say.
         Route::get('my/disciplinary-records', [DisciplinaryRecordController::class, 'index'])->name('disciplinary-records.index');
@@ -346,10 +359,6 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::post('my/disciplinary-records/{record}/reply', [DisciplinaryRecordController::class, 'reply'])->name('disciplinary-records.reply');
         // The one door for these files, used by every screen that shows the
         // records, so there is a single idea of who may read them.
-        // Decisions on the user's own requests, as the header bell lists them.
-        Route::post('my/notifications/decisions/read-all', [DecisionNotificationController::class, 'readAll'])->name('decision-notifications.read-all');
-        Route::post('my/notifications/decisions/{notification}', [DecisionNotificationController::class, 'open'])->name('decision-notifications.open');
-
         Route::get('disciplinary-records/{record}/notice', [DisciplinaryRecordController::class, 'notice'])->name('disciplinary-records.notice');
         Route::get('disciplinary-records/{record}/attachments/{attachment}', [DisciplinaryRecordController::class, 'attachment'])->name('disciplinary-records.attachments.show');
         Route::get('disciplinary-records/{record}/attachments/{attachment}/preview', [DisciplinaryRecordController::class, 'preview'])->name('disciplinary-records.attachments.preview');

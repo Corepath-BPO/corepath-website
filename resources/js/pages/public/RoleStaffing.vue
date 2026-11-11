@@ -8,12 +8,14 @@ import {
     Info,
     Minus,
     Network,
+    Phone,
     Plus,
     Target,
     X,
 } from 'lucide-vue-next';
 import { ref } from 'vue';
 import DecorShape from '@/components/marketing/DecorShape.vue';
+import EnquiryDialog from '@/components/marketing/EnquiryDialog.vue';
 import HeroHeadline from '@/components/marketing/HeroHeadline.vue';
 import RoleStaffingForm from '@/components/marketing/RoleStaffingForm.vue';
 import MarketingLayout from '@/layouts/MarketingLayout.vue';
@@ -26,6 +28,8 @@ type Listed = { heading: string; items: string[] };
 type Role = {
     slug: string;
     label: string;
+    /** This page's hero, and its card on /services. */
+    photo: { hero: string; card: string; alt: string };
     consultation_industry: string;
     industry_page: string | null;
     industry_label: string | null;
@@ -66,7 +70,12 @@ defineProps<{
         };
         systems_disclaimer: string;
     };
-    related: { slug: string; label: string; description: string }[];
+    related: {
+        slug: string;
+        label: string;
+        description: string;
+        photo: string;
+    }[];
     industryOptions: Choice[];
     engagementTypes: Choice[];
 }>();
@@ -76,7 +85,11 @@ const toggleFaq = (index: number) => {
     openFaq.value = openFaq.value === index ? null : index;
 };
 
-const heroPhoto = '/services.jpg';
+/** The booking buttons open the enquiry form in a pop-up rather than scrolling to it. */
+const enquiryOpen = ref(false);
+const openEnquiry = () => {
+    enquiryOpen.value = true;
+};
 </script>
 
 <template>
@@ -88,12 +101,16 @@ const heroPhoto = '/services.jpg';
         <main class="bg-white">
             <!-- HERO -->
             <section
-                class="relative flex min-h-[50vh] items-end overflow-hidden bg-[#0b2545] bg-cover bg-no-repeat"
-                :style="{
-                    backgroundImage: `url(${heroPhoto})`,
-                    backgroundPosition: '100% 45%',
-                }"
+                class="relative flex min-h-[50vh] items-end overflow-hidden bg-[#0b2545]"
             >
+                <div
+                    class="mk-kenburns absolute inset-0 bg-cover bg-no-repeat"
+                    :style="{
+                        backgroundImage: `url(${role.photo.hero})`,
+                        backgroundPosition: '100% 45%',
+                    }"
+                    aria-hidden="true"
+                ></div>
                 <div
                     class="absolute inset-0 bg-gradient-to-r from-[#0b2545] via-[#0b2545]/85 via-55% to-[#0b2545]/40"
                     aria-hidden="true"
@@ -132,12 +149,13 @@ const heroPhoto = '/services.jpg';
                     </nav>
 
                     <p
-                        class="mt-7 text-xs font-bold tracking-wider text-[#7bc043] uppercase"
+                        class="mk-enter mt-7 text-xs font-bold tracking-wider text-[#7bc043] uppercase"
                     >
                         {{ role.hero.eyebrow }}
                     </p>
                     <h1
-                        class="mt-4 max-w-3xl text-4xl leading-[1.05] font-black tracking-tight md:text-5xl"
+                        class="mk-enter mt-4 max-w-3xl text-4xl leading-[1.05] font-black tracking-tight md:text-5xl"
+                        style="--enter-delay: 100ms"
                     >
                         <HeroHeadline
                             :text="role.hero.headline"
@@ -145,28 +163,32 @@ const heroPhoto = '/services.jpg';
                         />
                     </h1>
                     <p
-                        class="mt-5 max-w-2xl text-base leading-7 text-white/75 md:text-lg md:leading-8"
+                        class="mk-enter mt-5 max-w-2xl text-base leading-7 text-white/75 md:text-lg md:leading-8"
+                        style="--enter-delay: 200ms"
                     >
                         {{ role.hero.text }}
                     </p>
                     <p
-                        class="mt-4 flex max-w-2xl items-start gap-2.5 rounded-lg border border-white/15 bg-white/5 px-4 py-3 text-sm leading-6 text-white/90"
+                        class="mk-enter mt-4 flex max-w-2xl items-start gap-2.5 rounded-lg border border-white/15 bg-white/5 px-4 py-3 text-sm leading-6 text-white/90"
+                        style="--enter-delay: 280ms"
                     >
                         <Clock class="mt-0.5 h-4 w-4 shrink-0 text-[#7bc043]" />
                         {{ role.hero.availability }}
                     </p>
                     <div
-                        class="mt-8 flex flex-col items-stretch gap-3 sm:flex-row sm:items-center"
+                        class="mk-enter mt-8 flex flex-col items-stretch gap-3 sm:flex-row sm:items-center"
+                        style="--enter-delay: 360ms"
                     >
-                        <a
-                            href="#enquiry"
+                        <button
+                            type="button"
                             class="group inline-flex items-center justify-center gap-2 rounded-md bg-[#7bc043] px-6 py-3.5 text-sm font-bold text-white transition hover:bg-[#69a935]"
+                            @click="openEnquiry()"
                         >
                             {{ role.hero.primary_cta }}
                             <ArrowRight
                                 class="h-4 w-4 transition group-hover:translate-x-0.5"
                             />
-                        </a>
+                        </button>
                         <Link
                             :href="contact.url()"
                             class="inline-flex items-center justify-center gap-2 rounded-md border border-white/30 bg-white/5 px-6 py-3.5 text-sm font-bold text-white transition hover:bg-white/15"
@@ -188,11 +210,15 @@ const heroPhoto = '/services.jpg';
                     >
                         {{ role.titles.heading }}
                     </h2>
-                    <ul class="mt-4 flex flex-wrap gap-2.5 pb-8">
+                    <ul
+                        data-stagger-group
+                        class="stagger-grid mt-4 flex flex-wrap gap-2.5 pb-8"
+                    >
                         <li
-                            v-for="title in role.titles.items"
+                            v-for="(title, index) in role.titles.items"
                             :key="title"
-                            class="rounded-full border border-[#7bc043]/30 bg-[#edf7e8] px-4 py-2 text-sm font-bold text-[#2b415b]"
+                            :style="{ '--stagger-delay': `${index * 50}ms` }"
+                            class="stagger-item rounded-full border border-[#7bc043]/30 bg-[#edf7e8] px-4 py-2 text-sm font-bold text-[#2b415b]"
                         >
                             {{ title }}
                         </li>
@@ -216,11 +242,15 @@ const heroPhoto = '/services.jpg';
                             {{ role.problem.text }}
                         </p>
                     </div>
-                    <ul class="mt-10 grid gap-x-8 gap-y-4 md:grid-cols-2">
+                    <ul
+                        data-stagger-group
+                        class="stagger-grid mt-10 grid gap-x-8 gap-y-4 md:grid-cols-2"
+                    >
                         <li
-                            v-for="point in role.problem.points"
+                            v-for="(point, index) in role.problem.points"
                             :key="point"
-                            class="flex gap-3"
+                            :style="{ '--stagger-delay': `${index * 50}ms` }"
+                            class="stagger-item flex gap-3"
                         >
                             <span
                                 class="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-[#f4d3d3] text-[#b93b3b]"
@@ -258,12 +288,14 @@ const heroPhoto = '/services.jpg';
                         {{ role.responsibilities.heading }}
                     </h2>
                     <ul
-                        class="mt-8 grid gap-x-8 gap-y-3 sm:grid-cols-2 lg:grid-cols-3"
+                        data-stagger-group
+                        class="stagger-grid mt-8 grid gap-x-8 gap-y-3 sm:grid-cols-2 lg:grid-cols-3"
                     >
                         <li
-                            v-for="item in role.responsibilities.items"
+                            v-for="(item, index) in role.responsibilities.items"
                             :key="item"
-                            class="flex gap-3"
+                            :style="{ '--stagger-delay': `${index * 50}ms` }"
+                            class="stagger-item flex gap-3"
                         >
                             <span
                                 class="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-[#7bc043]/15 text-[#7bc043]"
@@ -289,11 +321,18 @@ const heroPhoto = '/services.jpg';
                         >
                             {{ role.qualifications.heading }}
                         </h2>
-                        <ul class="mt-7 space-y-3">
+                        <ul
+                            data-stagger-group
+                            class="stagger-grid mt-7 space-y-3"
+                        >
                             <li
-                                v-for="item in role.qualifications.items"
+                                v-for="(item, index) in role.qualifications
+                                    .items"
                                 :key="item"
-                                class="flex gap-3"
+                                :style="{
+                                    '--stagger-delay': `${index * 50}ms`,
+                                }"
+                                class="stagger-item flex gap-3"
                             >
                                 <span
                                     class="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-[#7bc043]/15 text-[#7bc043]"
@@ -349,12 +388,14 @@ const heroPhoto = '/services.jpg';
                         {{ role.kpis.heading }}
                     </h2>
                     <ul
-                        class="mt-8 grid gap-x-8 gap-y-3 sm:grid-cols-2 lg:grid-cols-3"
+                        data-stagger-group
+                        class="stagger-grid mt-8 grid gap-x-8 gap-y-3 sm:grid-cols-2 lg:grid-cols-3"
                     >
                         <li
-                            v-for="item in role.kpis.items"
+                            v-for="(item, index) in role.kpis.items"
                             :key="item"
-                            class="flex gap-3"
+                            :style="{ '--stagger-delay': `${index * 50}ms` }"
+                            class="stagger-item flex gap-3"
                         >
                             <span
                                 class="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-[#7bc043]/20 text-[#7bc043]"
@@ -388,11 +429,17 @@ const heroPhoto = '/services.jpg';
                         <p class="mt-4 text-sm leading-7 text-[#4b6074]">
                             {{ role.reporting.text }}
                         </p>
-                        <ul class="mt-6 space-y-3">
+                        <ul
+                            data-stagger-group
+                            class="stagger-grid mt-6 space-y-3"
+                        >
                             <li
-                                v-for="point in role.reporting.points"
+                                v-for="(point, index) in role.reporting.points"
                                 :key="point"
-                                class="flex gap-3"
+                                :style="{
+                                    '--stagger-delay': `${index * 50}ms`,
+                                }"
+                                class="stagger-item flex gap-3"
                             >
                                 <span
                                     class="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-[#7bc043]/15 text-[#7bc043]"
@@ -447,14 +494,18 @@ const heroPhoto = '/services.jpg';
                     >
                         {{ shared.process.heading }}
                     </h2>
-                    <ol class="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-5">
+                    <ol
+                        data-stagger-group
+                        class="stagger-grid mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-5"
+                    >
                         <li
                             v-for="(step, index) in shared.process.steps"
                             :key="step.title"
-                            class="rounded-xl border border-[#eceee6] bg-white p-6"
+                            :style="{ '--stagger-delay': `${index * 90}ms` }"
+                            class="stagger-item mk-lift group rounded-xl border border-[#eceee6] bg-white p-6 hover:border-[#7bc043]/60"
                         >
                             <span
-                                class="grid h-9 w-9 place-items-center rounded-full bg-[#0b2545] text-sm font-black text-white"
+                                class="grid h-9 w-9 place-items-center rounded-full bg-[#0b2545] text-sm font-black text-white transition duration-300 group-hover:scale-110 group-hover:bg-[#7bc043]"
                             >
                                 {{ index + 1 }}
                             </span>
@@ -484,11 +535,12 @@ const heroPhoto = '/services.jpg';
                     >
                         {{ shared.faq.heading }}
                     </h2>
-                    <div class="mt-8 space-y-3">
+                    <div data-stagger-group class="stagger-grid mt-8 space-y-3">
                         <div
                             v-for="(item, index) in shared.faq.items"
                             :key="item.question"
-                            class="overflow-hidden rounded-xl border border-[#eceee6] bg-white"
+                            :style="{ '--stagger-delay': `${index * 60}ms` }"
+                            class="stagger-item overflow-hidden rounded-xl border border-[#eceee6] bg-white"
                         >
                             <button
                                 type="button"
@@ -554,15 +606,16 @@ const heroPhoto = '/services.jpg';
                             <div
                                 class="mt-8 flex w-full flex-col gap-3 sm:w-auto sm:flex-row"
                             >
-                                <a
-                                    href="#enquiry"
+                                <button
+                                    type="button"
                                     class="group inline-flex items-center justify-center gap-2 rounded-md bg-[#7bc043] px-6 py-3.5 text-sm font-bold whitespace-nowrap text-white transition hover:bg-[#69a935]"
+                                    @click="openEnquiry()"
                                 >
                                     {{ role.cta.button }}
                                     <ArrowRight
                                         class="h-4 w-4 transition group-hover:translate-x-0.5"
                                     />
-                                </a>
+                                </button>
                                 <a
                                     href="tel:+12815457685"
                                     class="inline-flex items-center justify-center gap-2 rounded-md border border-white/30 px-6 py-3.5 text-sm font-bold whitespace-nowrap text-white transition hover:bg-white/10"
@@ -576,25 +629,25 @@ const heroPhoto = '/services.jpg';
                 </div>
             </section>
 
-            <!-- ENQUIRY FORM -->
-            <section
-                id="enquiry"
-                class="scroll-mt-24 bg-[#f5f7f9] py-16 lg:py-20"
+            <!-- ENQUIRY FORM: opened by the booking buttons -->
+            <EnquiryDialog
+                v-model:open="enquiryOpen"
+                :title="shared.form.heading"
+                :description="shared.form.text"
             >
-                <div class="mx-auto max-w-4xl px-5 lg:px-8">
-                    <RoleStaffingForm
-                        :industries="industryOptions"
-                        :engagement-types="engagementTypes"
-                        :default-industry="role.consultation_industry"
-                        :default-position="role.label"
-                        :heading="shared.form.heading"
-                        :text="shared.form.text"
-                        :submit-label="shared.form.submit"
-                        :consent="shared.form.consent"
-                        :confirmation="shared.form.confirmation"
-                    />
-                </div>
-            </section>
+                <RoleStaffingForm
+                    class="border-0! p-0! lg:p-0!"
+                    :industries="industryOptions"
+                    :engagement-types="engagementTypes"
+                    :default-industry="role.consultation_industry"
+                    :default-position="role.label"
+                    :heading="shared.form.heading"
+                    :text="shared.form.text"
+                    :submit-label="shared.form.submit"
+                    :consent="shared.form.consent"
+                    :confirmation="shared.form.confirmation"
+                />
+            </EnquiryDialog>
 
             <!-- INTERNAL LINKS -->
             <section class="border-t border-[#eceee6] bg-white py-14 lg:py-16">
@@ -604,28 +657,48 @@ const heroPhoto = '/services.jpg';
                     >
                         Related roles and reading
                     </h2>
-                    <div class="mt-6 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+                    <div
+                        data-stagger-group
+                        class="stagger-grid mt-6 grid gap-4 md:grid-cols-2 lg:grid-cols-4"
+                    >
                         <Link
-                            v-for="other in related"
+                            v-for="(other, index) in related"
                             :key="other.slug"
                             :href="`/services/${other.slug}`"
-                            class="rounded-xl border border-[#eceee6] bg-white p-6 transition hover:-translate-y-0.5 hover:border-[#7bc043] hover:shadow-lg hover:shadow-[#0b2545]/5"
+                            :style="{ '--stagger-delay': `${index * 90}ms` }"
+                            class="stagger-item mk-lift group overflow-hidden rounded-xl border border-[#eceee6] bg-white hover:border-[#7bc043]/60"
                         >
-                            <p
-                                class="text-xs font-bold tracking-wider text-[#7bc043] uppercase"
+                            <div
+                                class="aspect-[16/9] overflow-hidden bg-[#0b2545]"
                             >
-                                Related role
-                            </p>
-                            <p
-                                class="mt-2 text-base leading-6 font-bold text-[#0b2545]"
-                            >
-                                {{ other.label }}
-                            </p>
+                                <img
+                                    :src="other.photo"
+                                    alt=""
+                                    loading="lazy"
+                                    decoding="async"
+                                    class="mk-zoom h-full w-full object-cover"
+                                />
+                            </div>
+                            <div class="p-6">
+                                <p
+                                    class="text-xs font-bold tracking-wider text-[#7bc043] uppercase"
+                                >
+                                    Related role
+                                </p>
+                                <p
+                                    class="mt-2 text-base leading-6 font-bold text-[#0b2545]"
+                                >
+                                    {{ other.label }}
+                                </p>
+                            </div>
                         </Link>
                         <Link
                             v-if="role.industry_page"
                             :href="`/services/${role.industry_page}`"
-                            class="rounded-xl border border-[#eceee6] bg-white p-6 transition hover:-translate-y-0.5 hover:border-[#7bc043] hover:shadow-lg hover:shadow-[#0b2545]/5"
+                            class="stagger-item mk-lift group flex flex-col justify-end rounded-xl border border-[#eceee6] bg-[#f7fbf3] p-6 hover:border-[#7bc043]/60"
+                            :style="{
+                                '--stagger-delay': `${related.length * 90}ms`,
+                            }"
                         >
                             <p
                                 class="text-xs font-bold tracking-wider text-[#7bc043] uppercase"
@@ -640,7 +713,10 @@ const heroPhoto = '/services.jpg';
                         </Link>
                         <Link
                             :href="blog.index.url()"
-                            class="rounded-xl border border-[#eceee6] bg-white p-6 transition hover:-translate-y-0.5 hover:border-[#7bc043] hover:shadow-lg hover:shadow-[#0b2545]/5"
+                            class="stagger-item mk-lift group flex flex-col justify-end rounded-xl border border-[#eceee6] bg-[#f7fbf3] p-6 hover:border-[#7bc043]/60"
+                            :style="{
+                                '--stagger-delay': `${(related.length + 1) * 90}ms`,
+                            }"
                         >
                             <p
                                 class="text-xs font-bold tracking-wider text-[#7bc043] uppercase"

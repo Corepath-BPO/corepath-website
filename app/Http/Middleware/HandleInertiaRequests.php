@@ -24,6 +24,7 @@ use App\Support\AwardFeed;
 use App\Support\DecisionFeed;
 use App\Support\LeaveApproval;
 use App\Support\OvertimeApproval;
+use App\Support\TradeShow;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -71,6 +72,9 @@ class HandleInertiaRequests extends Middleware
             // The marketing footer offers /case-studies only once there is a
             // study to read: until then the route answers 404.
             'caseStudiesPublished' => config('case-studies.entries', []) !== [],
+            // The trade show strip across the public site; null outside the
+            // dates it runs. See config/events.php.
+            'tradeShowBanner' => fn (): ?array => TradeShow::banner(),
             'timeClock' => fn () => $this->timeClock($request),
             'announcementFeed' => fn () => $this->announcementFeed($request),
             'unreadAnnouncements' => fn () => $this->unreadAnnouncements($request),
@@ -81,14 +85,14 @@ class HandleInertiaRequests extends Middleware
             'kpiReviewsAwaitingMe' => fn () => $this->kpiReviewsAwaitingMe($request),
             'evaluationsAwaitingMe' => fn () => $this->evaluationsAwaitingMe($request),
             'awardFeed' => fn () => $this->awardFeed($request),
-            // Whether to offer the approvals screen at all, which is not the
-            // same question as whether anything is waiting on it today.
-            'supervisesStaff' => fn (): bool => $request->user()?->supervisesAnyone() ?? false,
-            // Whether to offer the cash advance queue. Deliberately not tied
             // Approvals and refusals of the user's own leave, overtime,
             // attendance corrections and cash requests, for the bell.
             'decisionFeed' => fn (): array => $request->user() === null ? [] : DecisionFeed::unread($request->user()),
             'unreadDecisions' => fn (): int => $request->user() === null ? 0 : DecisionFeed::unreadCount($request->user()),
+            // Whether to offer the approvals screen at all, which is not the
+            // same question as whether anything is waiting on it today.
+            'supervisesStaff' => fn (): bool => $request->user()?->supervisesAnyone() ?? false,
+            // Whether to offer the cash advance queue. Deliberately not tied
             // to admin: see User::isCashAdvanceApprover().
             'reviewsCashAdvances' => fn (): bool => $request->user()?->isCashAdvanceApprover() ?? false,
             'cashAdvancesAwaitingMe' => fn (): int => $request->user()?->isCashAdvanceApprover()

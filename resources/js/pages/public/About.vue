@@ -12,7 +12,6 @@ import {
     Wifi,
     Workflow,
 } from 'lucide-vue-next';
-import { onMounted, onUnmounted } from 'vue';
 import DecorShape from '@/components/marketing/DecorShape.vue';
 import MarketingLayout from '@/layouts/MarketingLayout.vue';
 import { contact, home } from '@/routes';
@@ -89,41 +88,6 @@ const philippinesAdvantages = [
         result: 'Reduced hiring disruption and long-term team continuity.',
     },
 ];
-
-let staggerObserver: IntersectionObserver | null = null;
-
-onMounted(() => {
-    const reduceMotion = window.matchMedia(
-        '(prefers-reduced-motion: reduce)',
-    ).matches;
-    const targets = document.querySelectorAll<HTMLElement>(
-        '[data-stagger-group]',
-    );
-
-    if (reduceMotion) {
-        targets.forEach((el) => el.classList.add('is-visible'));
-
-        return;
-    }
-
-    staggerObserver = new IntersectionObserver(
-        (entries) => {
-            entries.forEach((entry) => {
-                if (entry.isIntersecting) {
-                    entry.target.classList.add('is-visible');
-                    staggerObserver?.unobserve(entry.target);
-                }
-            });
-        },
-        { threshold: 0.18 },
-    );
-    targets.forEach((el) => staggerObserver?.observe(el));
-});
-
-onUnmounted(() => {
-    staggerObserver?.disconnect();
-    staggerObserver = null;
-});
 </script>
 
 <template>
@@ -135,12 +99,16 @@ onUnmounted(() => {
         <main class="bg-white">
             <!-- HERO -->
             <section
-                class="relative flex min-h-[50vh] items-end overflow-hidden bg-[#0b2545] bg-cover bg-no-repeat"
-                :style="{
-                    backgroundImage: `url(${heroPhoto})`,
-                    backgroundPosition: '100% 60%',
-                }"
+                class="relative flex min-h-[50vh] items-end overflow-hidden bg-[#0b2545]"
             >
+                <div
+                    class="mk-kenburns absolute inset-0 bg-cover bg-no-repeat"
+                    :style="{
+                        backgroundImage: `url(${heroPhoto})`,
+                        backgroundPosition: '100% 60%',
+                    }"
+                    aria-hidden="true"
+                ></div>
                 <div
                     class="absolute inset-0 bg-gradient-to-r from-[#0b2545] via-[#0b2545]/85 via-55% to-[#0b2545]/40"
                     aria-hidden="true"
@@ -164,7 +132,7 @@ onUnmounted(() => {
                     class="relative mx-auto w-full max-w-7xl px-5 pt-36 pb-16 text-white lg:px-8 lg:pt-44 lg:pb-24"
                 >
                     <nav
-                        class="flex items-center gap-2 text-xs font-bold tracking-wider text-white/50 uppercase"
+                        class="mk-enter flex items-center gap-2 text-xs font-bold tracking-wider text-white/50 uppercase"
                         aria-label="Breadcrumb"
                     >
                         <Link
@@ -177,13 +145,15 @@ onUnmounted(() => {
                         <span class="text-white">About</span>
                     </nav>
                     <h1
-                        class="mt-6 text-4xl leading-[1.05] font-black tracking-tight md:text-5xl lg:text-6xl"
+                        class="mk-enter mt-6 text-4xl leading-[1.05] font-black tracking-tight md:text-5xl lg:text-6xl"
+                        style="--enter-delay: 100ms"
                     >
                         Offshore workforce solutions for
                         <span class="text-[#7bc043]">U.S. companies</span>
                     </h1>
                     <p
-                        class="mt-5 max-w-xl text-base leading-7 text-white/75 md:text-lg md:leading-8"
+                        class="mk-enter mt-5 max-w-xl text-base leading-7 text-white/75 md:text-lg md:leading-8"
+                        style="--enter-delay: 220ms"
                     >
                         CorePathBPO.com Corp helps small and mid-sized U.S.
                         businesses build dedicated teams without the cost and
@@ -294,14 +264,18 @@ onUnmounted(() => {
                             Standards that shape how we support every client.
                         </h2>
                     </div>
-                    <div class="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                    <div
+                        data-stagger-group
+                        class="stagger-grid mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-3"
+                    >
                         <div
-                            v-for="value in values"
+                            v-for="(value, index) in values"
                             :key="value"
-                            class="flex items-center gap-3 rounded-xl border border-[#eceee6] bg-white p-5 transition hover:border-[#7bc043] hover:shadow-lg hover:shadow-[#0b2545]/5"
+                            class="stagger-item mk-lift group flex items-center gap-3 rounded-xl border border-[#eceee6] bg-white p-5 hover:border-[#7bc043]/60"
+                            :style="{ '--stagger-delay': `${index * 90}ms` }"
                         >
                             <span
-                                class="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-[#edf7e8] text-[#7bc043]"
+                                class="mk-icon-pop grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-[#edf7e8] text-[#7bc043]"
                             >
                                 <CheckCircle2 class="h-4 w-4" />
                             </span>
@@ -345,11 +319,11 @@ onUnmounted(() => {
                         <article
                             v-for="(item, index) in whyChooseUs"
                             :key="item.title"
-                            class="stagger-item group rounded-xl border border-[#eceee6] bg-white p-6 transition hover:border-[#7bc043] hover:shadow-lg hover:shadow-[#0b2545]/5"
+                            class="stagger-item mk-lift group rounded-xl border border-[#eceee6] bg-white p-6 hover:border-[#7bc043]/60"
                             :style="{ '--stagger-delay': `${index * 80}ms` }"
                         >
                             <div
-                                class="grid h-11 w-11 place-items-center rounded-lg bg-[#edf7e8] text-[#7bc043] transition group-hover:bg-[#7bc043] group-hover:text-white"
+                                class="mk-icon-pop grid h-11 w-11 place-items-center rounded-lg bg-[#edf7e8] text-[#7bc043]"
                             >
                                 <component :is="item.icon" class="h-5 w-5" />
                             </div>
@@ -404,7 +378,7 @@ onUnmounted(() => {
                         <article
                             v-for="(item, index) in philippinesAdvantages"
                             :key="item.title"
-                            class="stagger-item rounded-xl border border-[#eceee6] bg-white p-6"
+                            class="stagger-item mk-lift rounded-xl border border-[#eceee6] bg-white p-6 hover:border-[#7bc043]/60"
                             :style="{ '--stagger-delay': `${index * 80}ms` }"
                         >
                             <CheckCircle2 class="h-6 w-6 text-[#7bc043]" />
@@ -513,27 +487,3 @@ onUnmounted(() => {
         </main>
     </MarketingLayout>
 </template>
-
-<style scoped>
-.stagger-grid .stagger-item {
-    opacity: 0;
-    transform: translateY(20px);
-    transition:
-        opacity 600ms cubic-bezier(0.2, 0.8, 0.2, 1),
-        transform 600ms cubic-bezier(0.2, 0.8, 0.2, 1);
-    transition-delay: var(--stagger-delay, 0ms);
-}
-
-.stagger-grid.is-visible .stagger-item {
-    opacity: 1;
-    transform: translateY(0);
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .stagger-grid .stagger-item {
-        transition: none !important;
-        opacity: 1 !important;
-        transform: none !important;
-    }
-}
-</style>

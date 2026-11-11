@@ -34,6 +34,7 @@ import {
     security,
     services,
     spotlight,
+    tradeShow,
     wallOfFame,
 } from '@/routes';
 import * as blog from '@/routes/blog';
@@ -151,6 +152,12 @@ const navItems = computed<NavEntry[]>(() => [
                 description:
                     'Scheduling, dispatch, work orders, estimates, and invoicing.',
             },
+            {
+                label: 'Accounting Firm',
+                href: '/services/accounting-offshore-staffing',
+                description:
+                    'Bookkeeping, AP/AR, staff accounting, payroll, and tax-season support.',
+            },
         ],
     },
     { label: 'Careers', href: careers.index.url() },
@@ -194,6 +201,113 @@ const isEntryActive = (item: NavEntry): boolean => {
         : isActive(item.href);
 };
 
+type TradeShowBanner = {
+    phase: 'upcoming' | 'live' | 'past';
+    label: string;
+    short_name: string;
+    booth: string | null;
+    dates: string;
+};
+
+/**
+ * The trade show card in the corner, shared while config/events.php says it
+ * runs. Left off the show's own page, which already says all of it.
+ */
+const tradeShowBanner = computed<TradeShowBanner | null>(() =>
+    currentPath.value === tradeShow.url() ||
+    tradeShowDismissed.value ||
+    !tradeShowReady.value
+        ? null
+        : ((page.props.tradeShowBanner as TradeShowBanner | null) ?? null),
+);
+
+/**
+ * Closing the card keeps it closed for this visitor for an hour, or until
+ * its message changes, whichever comes first: the key carries the phase, so
+ * it also comes back when the show opens and when it turns into "missed us?".
+ * Hidden until mounted, so a visitor who closed it never sees it flash in.
+ */
+const tradeShowDismissed = ref(true);
+const TRADE_SHOW_DISMISS_MS = 60 * 60 * 1000;
+
+const tradeShowDismissKey = computed(() => {
+    const banner = page.props.tradeShowBanner as TradeShowBanner | null;
+
+    return banner
+        ? `trade-show-dismissed:${banner.short_name}:${banner.phase}`
+        : null;
+});
+
+/**
+ * The card slides in a moment after the first page of a visit, once the
+ * visitor has seen what they came for. On every page after that it is simply
+ * there: replaying the entrance on each click would be the thing people
+ * close it to stop.
+ */
+const tradeShowReady = ref(false);
+const tradeShowAnimates = ref(false);
+const TRADE_SHOW_SEEN_KEY = 'trade-show-seen';
+
+onMounted(() => {
+    try {
+        tradeShowDismissed.value =
+            tradeShowDismissKey.value !== null &&
+            Date.now() -
+                Number(localStorage.getItem(tradeShowDismissKey.value)) <
+                TRADE_SHOW_DISMISS_MS;
+    } catch {
+        tradeShowDismissed.value = false;
+    }
+
+    let seenThisVisit = false;
+
+    try {
+        seenThisVisit = sessionStorage.getItem(TRADE_SHOW_SEEN_KEY) === '1';
+        sessionStorage.setItem(TRADE_SHOW_SEEN_KEY, '1');
+    } catch {
+        // Storage blocked: animate every page rather than never show it.
+    }
+
+    if (seenThisVisit) {
+        tradeShowReady.value = true;
+
+        return;
+    }
+
+    tradeShowAnimates.value = true;
+    window.setTimeout(() => {
+        tradeShowReady.value = true;
+    }, 1500);
+});
+
+function dismissTradeShow(): void {
+    tradeShowDismissed.value = true;
+
+    try {
+        if (tradeShowDismissKey.value) {
+            localStorage.setItem(tradeShowDismissKey.value, String(Date.now()));
+        }
+    } catch {
+        // Storage blocked: it stays closed for this page view only.
+    }
+}
+
+const tradeShowBannerText = computed(() => {
+    const banner = tradeShowBanner.value;
+
+    if (!banner) {
+        return '';
+    }
+
+    const booth = banner.booth ? ` · Booth ${banner.booth}` : '';
+
+    return {
+        upcoming: `Meet us in Las Vegas · ${banner.dates}${booth}`,
+        live: `We're at the show this week${booth}`,
+        past: `Missed us at ${banner.short_name}? Book a call with us.`,
+    }[banner.phase];
+});
+
 /** True while the header is floating over a hero photo rather than over white. */
 const isHeaderTransparent = computed(
     () => props.transparentHeader && isAtTop.value && !menuOpen.value,
@@ -205,12 +319,13 @@ const isHeaderTransparent = computed(
  */
 const navLinkClass = (item: NavEntry): string => {
     if (isEntryActive(item)) {
-        return 'text-[#7bc043]';
+        return 'text-[#7bc043] focus:text-[#7bc043]';
     }
 
+    // The focus colours stop the theme's accent text taking over after a click.
     return isHeaderTransparent.value
-        ? 'text-white hover:text-[#7bc043]'
-        : 'text-[#2b415b] hover:text-[#7bc043]';
+        ? 'text-white hover:text-[#7bc043] focus:text-white'
+        : 'text-[#2b415b] hover:text-[#7bc043] focus:text-[#2b415b]';
 };
 
 const updateScrollTopVisibility = () => {
@@ -232,6 +347,12 @@ watch(menuOpen, (isOpen) => {
 
 let revealObserver: IntersectionObserver | null = null;
 
+/**
+ * What plays its entrance as it scrolls in: whole sections, and the card
+ * grids every marketing page marks [data-stagger-group] (see app.css).
+ */
+const revealTargets = '.reveal-section, [data-stagger-group]';
+
 onMounted(() => {
     updateScrollTopVisibility();
     window.addEventListener('scroll', updateScrollTopVisibility, {
@@ -240,7 +361,7 @@ onMounted(() => {
 
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
         document
-            .querySelectorAll<HTMLElement>('.reveal-section')
+            .querySelectorAll<HTMLElement>(revealTargets)
             .forEach((section) => section.classList.add('is-visible'));
 
         return;
@@ -259,7 +380,7 @@ onMounted(() => {
     );
 
     document
-        .querySelectorAll<HTMLElement>('.reveal-section')
+        .querySelectorAll<HTMLElement>(revealTargets)
         .forEach((section) => revealObserver?.observe(section));
 });
 
@@ -348,8 +469,9 @@ onUnmounted(() => {
                                 >
                                     {{ item.label }}
                                 </NavigationMenuTrigger>
+                                <!-- Pinned to white so the dark theme's popover colour never reaches the public site. -->
                                 <NavigationMenuContent
-                                    class="border-[#dbe8d2] shadow-lg shadow-[#0b2545]/5"
+                                    class="border-[#dbe8d2] shadow-lg shadow-[#0b2545]/5 group-data-[viewport=false]/navigation-menu:bg-white group-data-[viewport=false]/navigation-menu:text-[#0b2545]"
                                 >
                                     <ul class="w-72">
                                         <li
@@ -617,6 +739,70 @@ onUnmounted(() => {
             </div>
         </footer>
 
+        <!-- TRADE SHOW, above the scroll-to-top button -->
+        <Transition
+            :enter-active-class="
+                tradeShowAnimates
+                    ? 'transition duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none'
+                    : ''
+            "
+            :enter-from-class="
+                tradeShowAnimates
+                    ? 'translate-x-6 translate-y-10 scale-95 opacity-0'
+                    : ''
+            "
+            leave-active-class="transition duration-200 ease-in motion-reduce:transition-none"
+            leave-to-class="translate-y-4 scale-95 opacity-0"
+        >
+            <aside
+                v-if="tradeShowBanner"
+                class="fixed right-5 bottom-20 z-50 w-[calc(100%-2.5rem)] max-w-sm overflow-hidden rounded-2xl border border-white/10 bg-[#0b2545] text-white shadow-2xl shadow-[#0b2545]/30 md:right-8 md:bottom-24"
+                aria-label="Trade show"
+            >
+                <div class="h-1 bg-[#7bc043]"></div>
+                <div class="relative p-5">
+                    <button
+                        type="button"
+                        aria-label="Close"
+                        class="absolute top-3 right-3 grid h-7 w-7 place-items-center rounded-full text-white/60 transition hover:bg-white/10 hover:text-white"
+                        @click="dismissTradeShow"
+                    >
+                        <X class="h-4 w-4" />
+                    </button>
+                    <p
+                        class="flex items-start gap-2.5 pr-8 text-2xl leading-tight font-black text-[#7bc043]"
+                    >
+                        <!-- A live dot: something is happening. -->
+                        <span class="relative mt-2.5 flex h-2.5 w-2.5 shrink-0">
+                            <span
+                                class="absolute inline-flex h-full w-full rounded-full bg-[#7bc043] opacity-75 motion-safe:animate-ping"
+                            ></span>
+                            <span
+                                class="relative inline-flex h-2.5 w-2.5 rounded-full bg-[#7bc043]"
+                            ></span>
+                        </span>
+                        {{ tradeShowBanner.label }}
+                    </p>
+                    <p
+                        class="mt-2 pr-6 text-base leading-snug font-bold text-white"
+                    >
+                        {{ tradeShowBannerText }}
+                    </p>
+                    <Link
+                        :href="tradeShow.url()"
+                        class="group mt-4 inline-flex items-center gap-2 rounded-md bg-[#7bc043] px-4 py-2.5 text-sm font-bold text-white transition hover:bg-[#69a935]"
+                    >
+                        {{
+                            tradeShowBanner.phase === 'past'
+                                ? 'Book a call'
+                                : 'See the details'
+                        }}
+                        <ArrowRight class="trade-show-nudge h-4 w-4" />
+                    </Link>
+                </div>
+            </aside>
+        </Transition>
+
         <button
             type="button"
             aria-label="Scroll to top"
@@ -636,6 +822,37 @@ onUnmounted(() => {
 </template>
 
 <style scoped>
+/* The card's arrow nudges now and then, so the button reads as the way in. */
+.trade-show-nudge {
+    animation: trade-show-nudge 3.2s ease-in-out 2.5s infinite;
+}
+
+@keyframes trade-show-nudge {
+    0%,
+    80%,
+    100% {
+        transform: translateX(0);
+    }
+
+    86% {
+        transform: translateX(4px);
+    }
+
+    92% {
+        transform: translateX(0);
+    }
+
+    96% {
+        transform: translateX(3px);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .trade-show-nudge {
+        animation: none;
+    }
+}
+
 .reveal-section {
     opacity: 0;
     transform: translateY(28px);

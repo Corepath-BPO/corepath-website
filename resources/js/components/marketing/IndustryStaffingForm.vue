@@ -48,6 +48,8 @@ watch(
             form.position_wanted = position;
         }
     },
+    // The pop-up mounts the form after the position was chosen.
+    { immediate: true },
 );
 
 const submit = () => {

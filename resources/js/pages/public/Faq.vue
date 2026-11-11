@@ -69,6 +69,9 @@ const extendedFaqItems = [
 ];
 
 const openFaq = ref<number | null>(0);
+
+/** Delay between items as a list staggers into view. */
+const stagger = (index: number) => ({ '--stagger-delay': `${index * 90}ms` });
 const toggleFaq = (index: number) => {
     openFaq.value = openFaq.value === index ? null : index;
 };
@@ -83,12 +86,16 @@ const toggleFaq = (index: number) => {
         <main class="bg-white">
             <!-- HERO -->
             <section
-                class="relative flex min-h-[50vh] items-end overflow-hidden bg-[#0b2545] bg-cover bg-no-repeat"
-                :style="{
-                    backgroundImage: `url(${heroPhoto})`,
-                    backgroundPosition: '100% 60%',
-                }"
+                class="relative flex min-h-[50vh] items-end overflow-hidden bg-[#0b2545]"
             >
+                <div
+                    class="mk-kenburns absolute inset-0 bg-cover bg-no-repeat"
+                    :style="{
+                        backgroundImage: `url(${heroPhoto})`,
+                        backgroundPosition: '100% 60%',
+                    }"
+                    aria-hidden="true"
+                ></div>
                 <div
                     class="absolute inset-0 bg-gradient-to-r from-[#0b2545] via-[#0b2545]/85 via-55% to-[#0b2545]/40"
                     aria-hidden="true"
@@ -112,7 +119,8 @@ const toggleFaq = (index: number) => {
                     class="relative mx-auto w-full max-w-7xl px-5 pt-36 pb-16 text-white lg:px-8 lg:pt-44 lg:pb-24"
                 >
                     <nav
-                        class="flex items-center gap-2 text-xs font-bold tracking-wider text-white/50 uppercase"
+                        class="mk-enter flex items-center gap-2 text-xs font-bold tracking-wider text-white/50 uppercase"
+                        style="--enter-delay: 0ms"
                         aria-label="Breadcrumb"
                     >
                         <Link
@@ -125,14 +133,16 @@ const toggleFaq = (index: number) => {
                         <span class="text-white">FAQ</span>
                     </nav>
                     <h1
-                        class="mt-6 text-4xl leading-[1.05] font-black tracking-tight md:text-5xl lg:text-6xl"
+                        class="mk-enter mt-6 text-4xl leading-[1.05] font-black tracking-tight md:text-5xl lg:text-6xl"
+                        style="--enter-delay: 100ms"
                     >
                         Common questions before
                         <span class="text-[#7bc043]">building</span>
                         your team.
                     </h1>
                     <p
-                        class="mt-5 max-w-xl text-base leading-7 text-white/75 md:text-lg md:leading-8"
+                        class="mk-enter mt-5 max-w-xl text-base leading-7 text-white/75 md:text-lg md:leading-8"
+                        style="--enter-delay: 220ms"
                     >
                         Everything you need to know about pricing, team
                         management, working hours, and how the CorePathBPO model
@@ -166,11 +176,12 @@ const toggleFaq = (index: number) => {
                     class="mk-float-alt pointer-events-none absolute right-8 bottom-20 h-24 w-24 opacity-15"
                 />
                 <div class="relative mx-auto max-w-4xl px-5 lg:px-8">
-                    <div class="space-y-3">
+                    <div data-stagger-group class="stagger-grid space-y-3">
                         <div
                             v-for="(item, index) in extendedFaqItems"
                             :key="item.question"
-                            class="overflow-hidden rounded-xl border border-[#eceee6] bg-white"
+                            :style="stagger(index)"
+                            class="stagger-item overflow-hidden rounded-xl border border-[#eceee6] bg-white"
                         >
                             <button
                                 type="button"
@@ -321,11 +332,12 @@ const toggleFaq = (index: number) => {
                     >
                         {{ pricing.faq_heading }}
                     </h2>
-                    <div class="mt-8 space-y-3">
+                    <div data-stagger-group class="stagger-grid mt-8 space-y-3">
                         <div
                             v-for="(item, index) in pricing.faqs"
                             :key="item.question"
-                            class="overflow-hidden rounded-xl border border-[#eceee6] bg-white"
+                            :style="stagger(index)"
+                            class="stagger-item overflow-hidden rounded-xl border border-[#eceee6] bg-white"
                         >
                             <button
                                 type="button"

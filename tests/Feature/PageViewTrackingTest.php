@@ -128,3 +128,26 @@ test('admin dashboard exposes analytics stats', function () {
         ->and($analytics['topReferrers'])->toContain(['host' => 'www.google.com', 'views' => 1])
         ->and($analytics['daily'])->toHaveCount(30);
 });
+
+test('hidden referrers are left out of the top referrers', function () {
+    $admin = User::factory()->create(['is_admin' => true, 'email_verified_at' => now()]);
+    config(['analytics.hidden_referrers' => ['ronilcajan.com']]);
+
+    foreach (['ronilcajan.com', 'www.ronilcajan.com', 'www.google.com'] as $index => $host) {
+        PageView::create([
+            'path' => '/services',
+            'route_name' => 'services',
+            'referer_host' => $host,
+            'ip_hash' => str_repeat((string) $index, 64),
+            'user_agent' => REAL_UA,
+            'created_at' => now(),
+        ]);
+    }
+
+    $analytics = $this->actingAs($admin)
+        ->get(route('admin.company.dashboard'))
+        ->viewData('page')['props']['analytics'];
+
+    expect($analytics['topReferrers'])->toBe([['host' => 'www.google.com', 'views' => 1]])
+        ->and($analytics['views30d'])->toBe(3);
+});

@@ -149,7 +149,7 @@ class PostController extends Controller
             // loads, since the hash is all the tracker keeps.
             'visitors' => (clone $views)->distinct('ip_hash')->count('ip_hash'),
             'top_referrers' => (clone $views)
-                ->whereNotNull('referer_host')
+                ->fromShownReferrers()
                 ->selectRaw('referer_host, COUNT(*) as views')
                 ->groupBy('referer_host')
                 ->orderByDesc('views')

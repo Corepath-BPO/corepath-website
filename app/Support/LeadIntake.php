@@ -25,6 +25,9 @@ use Illuminate\Support\Str;
 class LeadIntake
 {
     /**
+     * @param  Request|null  $request  The visitor's request. Null when the lead
+     *                                 arrives from another system, whose address
+     *                                 says nothing about the client.
      * @param  array<string, mixed>  $attributes
      * @param  User|null  $owner  Who the lead goes to. Defaults to the general
      *                            contact; a booked call goes to its host.
@@ -32,7 +35,7 @@ class LeadIntake
      *                            call emails its host instead.
      */
     public static function record(
-        Request $request,
+        ?Request $request,
         array $attributes,
         ConsultationRequestType $type,
         ?User $owner = null,
@@ -44,8 +47,8 @@ class LeadIntake
             ...$attributes,
             'request_type' => $type,
             'assigned_to' => $owner?->id,
-            'ip_address' => $request->ip(),
-            'user_agent' => $request->userAgent(),
+            'ip_address' => $request?->ip(),
+            'user_agent' => $request?->userAgent(),
         ]);
 
         // Opens the lead's history, so its timeline starts where the client
@@ -62,7 +65,9 @@ class LeadIntake
             ]);
         }
 
-        self::claimToolRuns($request, $consultation);
+        if ($request !== null) {
+            self::claimToolRuns($request, $consultation);
+        }
 
         if ($notifyTeam) {
             Mail::to(config('mail.contacts.general'))->send(new NewConsultationMail($consultation));

@@ -20,6 +20,7 @@ enum ConsultationRequestType: string
     case RoleStaffing = 'role_staffing';
     case ArticleChecklist = 'article_checklist';
     case BookedCall = 'booked_call';
+    case TradeShow = 'trade_show';
 
     public function label(): string
     {
@@ -33,6 +34,7 @@ enum ConsultationRequestType: string
             self::RoleStaffing => 'Role Staffing Enquiry',
             self::ArticleChecklist => 'Blog Checklist',
             self::BookedCall => 'Booked Call',
+            self::TradeShow => 'Trade Show Lead',
         };
     }
 
@@ -51,6 +53,7 @@ enum ConsultationRequestType: string
             self::RoleStaffing => 'role staffing request',
             self::ArticleChecklist => 'blog checklist request',
             self::BookedCall => 'booked consultation call',
+            self::TradeShow => 'trade show meeting request',
         };
     }
 

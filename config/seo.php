@@ -194,6 +194,18 @@ return [
             'sitemap' => ['priority' => 0.9, 'changefreq' => 'monthly'],
         ],
 
+        'services.accounting' => [
+            'title' => 'Dedicated Offshore Accounting Staff for U.S. Accounting Firms | CorePathBPO',
+            'description' => 'Hire dedicated offshore bookkeepers and accounting support staff in the Philippines. Office-based teams, U.S. hours, and cost-efficient staffing.',
+            'breadcrumb' => ['label' => 'Accounting', 'parent' => 'services'],
+            'service' => [
+                'name' => 'Accounting Offshore Staffing',
+                'service_type' => 'Dedicated offshore accounting staffing',
+                'audience' => 'CPA firms, accounting firms, and bookkeeping companies',
+            ],
+            'sitemap' => ['priority' => 0.9, 'changefreq' => 'monthly'],
+        ],
+
         'roles.construction-estimator' => [
             'title' => 'Hire an Offshore Construction Estimator | CorePathBPO',
             'description' => 'Hire a dedicated offshore construction estimator for plan review, quantity takeoffs, cost estimates, bid coordination, and subcontractor outreach.',
@@ -389,6 +401,14 @@ return [
             'description' => 'Compare the estimated annual cost of a U.S.-based employee with a dedicated offshore professional supported by CorePathBPO — wages, payroll tax, benefits, and recruiting included.',
             'breadcrumb' => ['label' => 'Savings Calculator'],
             'sitemap' => ['priority' => 0.7, 'changefreq' => 'monthly'],
+        ],
+
+        'trade-show' => [
+            'title' => 'Meet CorePathBPO at IBS 2027 — Booth W4963',
+            'description' => 'Meet CorePathBPO at IBS 2027 in Las Vegas, Booth W4963. Discover dedicated offshore construction estimators, coordinators, CAD and accounting support.',
+            'breadcrumb' => ['label' => 'IBS 2027'],
+            'faq_config' => 'events.show.faq.items',
+            'sitemap' => ['priority' => 0.7, 'changefreq' => 'weekly', 'include_when_config' => 'events.show.published'],
         ],
 
         'contact' => [

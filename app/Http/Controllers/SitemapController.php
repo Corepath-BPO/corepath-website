@@ -27,9 +27,10 @@ class SitemapController extends Controller
                 continue;
             }
 
-            // A page that is only published once its content exists. Listing it
-            // while empty would submit a URL that answers 404.
-            if (isset($sitemap['include_when_config']) && config($sitemap['include_when_config'], []) === []) {
+            // A page that is only published once its content exists, or once it
+            // is switched on. Listing it before then would submit a URL that
+            // answers 404.
+            if (isset($sitemap['include_when_config']) && empty(config($sitemap['include_when_config']))) {
                 continue;
             }
 

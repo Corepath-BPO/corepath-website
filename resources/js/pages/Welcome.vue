@@ -316,7 +316,7 @@ const pricingIncludes = [
 const sampleTestimonials: Testimonial[] = [
     {
         id: 1,
-        quote: 'CorePathBPO transformed our operations. We replaced three U.S. positions with a dedicated offshore team and cut $130,000 in annual cost without sacrificing quality, response time, or control.',
+        quote: 'CorePathBPO transformed our operations. We replaced three U.S. positions with a dedicated offshore team and cut $130,000 in annual cost without sacrificing quality, response time, or control. Onboarding was organized from the first week: they learned our property management software, documented every process, and sent daily reports so we always knew where things stood. A year later, the team handles leasing follow-ups, maintenance coordination, and tenant communication, and our U.S. staff finally have time to focus on growth instead of paperwork.',
         name: 'Michael Carter',
         title: 'CEO',
         company: 'Coastal Property Group',
@@ -326,7 +326,7 @@ const sampleTestimonials: Testimonial[] = [
     },
     {
         id: 2,
-        quote: 'The team became part of our daily workflow quickly. CorePathBPO gave us reliable office-based support with the structure we could not get from freelance hiring.',
+        quote: 'The team became part of our daily workflow quickly. CorePathBPO gave us reliable office-based support with the structure we could not get from freelance hiring. Before CorePathBPO, we cycled through contractors who disappeared during busy months or worked hours that never overlapped with ours. Now we have a consistent team on our schedule, a supervisor who keeps quality in check, and backup coverage whenever someone is out. Our response times to residents improved within the first month, and they have stayed that way.',
         name: 'Sarah Mitchell',
         title: 'Operations Director',
         company: 'Lone Star Rentals',
@@ -336,7 +336,7 @@ const sampleTestimonials: Testimonial[] = [
     },
     {
         id: 3,
-        quote: 'We scaled customer support and admin coverage without adding office overhead. The reliability, communication, and cost savings have been exactly what we needed.',
+        quote: 'We scaled customer support and admin coverage without adding office overhead. The reliability, communication, and cost savings have been exactly what we needed. We were hesitant about offshore support because of past experiences with call centers, but this felt like opening a second office. The team joins our meetings, uses our tools, and takes ownership of their work. With fiber, Starlink, and generator backup, we have not lost a single day to outages, and the savings let us reinvest in the parts of the business that matter most.',
         name: 'David Ramirez',
         title: 'Managing Partner',
         company: 'Axis Property Services',
@@ -347,18 +347,62 @@ const sampleTestimonials: Testimonial[] = [
 ];
 
 const displayedTestimonials = computed(() => {
-    return props.testimonials.length > 0
-        ? props.testimonials
-        : sampleTestimonials;
+    return (
+        props.testimonials.length > 0 ? props.testimonials : sampleTestimonials
+    ).slice(0, 3);
 });
 
-const activeTestimonialIndex = ref(0);
-const activeTestimonial = computed(() => {
-    return displayedTestimonials.value[activeTestimonialIndex.value];
-});
+/**
+ * Quotes longer than this are clamped to six lines with a "Read more" toggle,
+ * so one long testimonial doesn't stretch all three cards.
+ */
+const testimonialClampLength = 220;
+const expandedTestimonialIds = ref<number[]>([]);
 
-const setActiveTestimonial = (index: number) => {
-    activeTestimonialIndex.value = index;
+const isTestimonialExpanded = (id: number): boolean =>
+    expandedTestimonialIds.value.includes(id);
+
+/**
+ * On mobile the cards become a swipeable row; the dots track whichever card
+ * is centred and scroll to a card when tapped.
+ */
+const testimonialTrack = ref<HTMLElement | null>(null);
+const activeTestimonialSlide = ref(0);
+
+const testimonialSlideWidth = (): number => {
+    const track = testimonialTrack.value;
+    const firstCard = track?.firstElementChild as HTMLElement | undefined;
+
+    if (!track || !firstCard) {
+        return 0;
+    }
+
+    return (
+        firstCard.offsetWidth + parseFloat(getComputedStyle(track).columnGap)
+    );
+};
+
+const updateActiveTestimonialSlide = () => {
+    const slideWidth = testimonialSlideWidth();
+
+    if (testimonialTrack.value && slideWidth > 0) {
+        activeTestimonialSlide.value = Math.round(
+            testimonialTrack.value.scrollLeft / slideWidth,
+        );
+    }
+};
+
+const goToTestimonialSlide = (index: number) => {
+    testimonialTrack.value?.scrollTo({
+        left: index * testimonialSlideWidth(),
+        behavior: 'smooth',
+    });
+};
+
+const toggleTestimonial = (id: number) => {
+    expandedTestimonialIds.value = isTestimonialExpanded(id)
+        ? expandedTestimonialIds.value.filter((expanded) => expanded !== id)
+        : [...expandedTestimonialIds.value, id];
 };
 
 /**
@@ -371,6 +415,123 @@ const setActiveTestimonial = (index: number) => {
 const brandLogos = computed<PartnerLogo[]>(() =>
     [...props.partnerLogos].sort((a, b) => a.name.localeCompare(b.name)),
 );
+
+/**
+ * Each marquee track repeats the logos until it holds at least this many, so
+ * a short list still spans a wide screen instead of scrolling past a gap.
+ */
+const minimumLogosPerTrack = 14;
+
+const brandTrackLogos = computed<PartnerLogo[]>(() => {
+    if (brandLogos.value.length === 0) {
+        return [];
+    }
+
+    const repeats = Math.ceil(minimumLogosPerTrack / brandLogos.value.length);
+
+    return Array.from({ length: repeats }, () => brandLogos.value).flat();
+});
+
+/** Roughly three seconds per logo keeps the scroll speed steady. */
+const brandMarqueeDuration = computed(
+    () => `${brandTrackLogos.value.length * 3}s`,
+);
+
+/**
+ * Logos are sized to a shared visual area rather than a shared height, so a
+ * round badge renders taller than a wide wordmark and both read at the same
+ * weight. Aspect ratios are measured once each image loads.
+ */
+const logoAspectRatios = ref<Record<string, number>>({});
+
+const recordLogoAspectRatio = (src: string, event: Event) => {
+    const image = event.target as HTMLImageElement;
+
+    if (image.naturalHeight > 0) {
+        logoAspectRatios.value[src] = image.naturalWidth / image.naturalHeight;
+    }
+};
+
+const logoSize = (
+    src: string,
+    area = 12000,
+    minHeight = 48,
+    maxWidth = 220,
+): { height: string; maxWidth: string } => {
+    const aspectRatio = logoAspectRatios.value[src];
+
+    if (!aspectRatio) {
+        return { height: '64px', maxWidth: `${maxWidth}px` };
+    }
+
+    const height = Math.min(
+        88,
+        Math.max(minHeight, Math.sqrt(area / aspectRatio)),
+    );
+
+    return { height: `${Math.round(height)}px`, maxWidth: `${maxWidth}px` };
+};
+
+/** Phone slides use a smaller shared area so two logos fit side by side. */
+const slideLogoArea = 7000;
+const slideLogoMinHeight = 40;
+
+/** How long the phone slides wait after a swipe or tap before moving again. */
+const logoAutoplayResumeDelay = 6000;
+
+/**
+ * Phones get the logos as swipeable slides of two that auto-advance, pausing
+ * briefly whenever the visitor swipes or taps a dot.
+ */
+const logoSlides = computed<PartnerLogo[][]>(() => {
+    const slides: PartnerLogo[][] = [];
+
+    for (let index = 0; index < brandLogos.value.length; index += 2) {
+        slides.push(brandLogos.value.slice(index, index + 2));
+    }
+
+    return slides;
+});
+
+const logoSlideTrack = ref<HTMLElement | null>(null);
+const activeLogoSlide = ref(0);
+let logoAutoplayPausedUntil = 0;
+
+const pauseLogoAutoplay = () => {
+    logoAutoplayPausedUntil = Date.now() + logoAutoplayResumeDelay;
+};
+let logoAutoplayInterval: ReturnType<typeof setInterval> | null = null;
+
+const updateActiveLogoSlide = () => {
+    const track = logoSlideTrack.value;
+
+    if (track && track.clientWidth > 0) {
+        activeLogoSlide.value = Math.round(
+            track.scrollLeft / track.clientWidth,
+        );
+    }
+};
+
+const goToLogoSlide = (index: number) => {
+    const track = logoSlideTrack.value;
+
+    track?.scrollTo({ left: index * track.clientWidth, behavior: 'smooth' });
+};
+
+const advanceLogoSlide = () => {
+    const track = logoSlideTrack.value;
+
+    // offsetParent is null while the slider is hidden above the phone breakpoint.
+    if (
+        Date.now() < logoAutoplayPausedUntil ||
+        !track ||
+        track.offsetParent === null
+    ) {
+        return;
+    }
+
+    goToLogoSlide((activeLogoSlide.value + 1) % logoSlides.value.length);
+};
 
 const tickerItems = [
     'Dedicated Offshore Teams',
@@ -388,51 +549,17 @@ const toggleFaq = (index: number) => {
     openFaq.value = openFaq.value === index ? null : index;
 };
 
-let staggerObserver: IntersectionObserver | null = null;
-let testimonialInterval: ReturnType<typeof setInterval> | null = null;
-
 onMounted(() => {
-    const reduceMotion = window.matchMedia(
-        '(prefers-reduced-motion: reduce)',
-    ).matches;
-
-    const targets = document.querySelectorAll<HTMLElement>(
-        '[data-stagger-group]',
-    );
-
-    if (reduceMotion) {
-        targets.forEach((el) => el.classList.add('is-visible'));
-
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
         return;
     }
 
-    staggerObserver = new IntersectionObserver(
-        (entries) => {
-            entries.forEach((entry) => {
-                if (entry.isIntersecting) {
-                    entry.target.classList.add('is-visible');
-                    staggerObserver?.unobserve(entry.target);
-                }
-            });
-        },
-        { threshold: 0.18 },
-    );
-
-    targets.forEach((el) => staggerObserver?.observe(el));
-
-    testimonialInterval = setInterval(() => {
-        activeTestimonialIndex.value =
-            (activeTestimonialIndex.value + 1) %
-            displayedTestimonials.value.length;
-    }, 5500);
+    logoAutoplayInterval = setInterval(advanceLogoSlide, 3500);
 });
 
 onUnmounted(() => {
-    staggerObserver?.disconnect();
-    staggerObserver = null;
-
-    if (testimonialInterval) {
-        clearInterval(testimonialInterval);
+    if (logoAutoplayInterval) {
+        clearInterval(logoAutoplayInterval);
     }
 });
 </script>
@@ -612,102 +739,235 @@ onUnmounted(() => {
 
             <!-- TESTIMONIALS -->
             <section class="bg-white py-16 lg:py-20">
-                <div class="mx-auto max-w-5xl px-5 lg:px-8">
+                <div class="mx-auto max-w-7xl px-5 lg:px-8">
                     <div
-                        class="relative overflow-hidden rounded-2xl bg-[#f5f7f9] px-6 py-12 lg:px-16 lg:py-16"
+                        ref="testimonialTrack"
+                        class="testimonial-track -mx-5 flex snap-x snap-mandatory scroll-px-5 gap-4 overflow-x-auto px-5 md:mx-0 md:grid md:grid-cols-3 md:gap-6 md:overflow-visible md:px-0"
+                        @scroll.passive="updateActiveTestimonialSlide"
                     >
-                        <Quote
-                            class="absolute top-6 left-6 h-12 w-12 text-[#7bc043]/15"
-                            aria-hidden="true"
-                        />
-                        <div
-                            class="relative grid items-center gap-8 lg:grid-cols-[0.35fr_0.65fr]"
+                        <figure
+                            v-for="testimonial in displayedTestimonials"
+                            :key="testimonial.id"
+                            class="relative flex w-[85%] shrink-0 snap-center flex-col overflow-hidden rounded-2xl bg-[#f5f7f9] p-8 md:w-auto"
                         >
+                            <Quote
+                                class="absolute top-5 right-5 h-10 w-10 text-[#7bc043]/15"
+                                aria-hidden="true"
+                            />
                             <div
-                                class="flex flex-col items-center text-center lg:items-start lg:text-left"
+                                class="flex items-center gap-0.5 text-[#f5a524]"
+                            >
+                                <Star
+                                    v-for="i in testimonial.rating"
+                                    :key="i"
+                                    class="h-4 w-4 fill-current"
+                                />
+                            </div>
+                            <div class="mt-5 flex-1">
+                                <blockquote
+                                    :class="[
+                                        'text-base leading-7 font-medium text-[#0b2545]',
+                                        testimonial.quote.length >
+                                            testimonialClampLength &&
+                                        !isTestimonialExpanded(testimonial.id)
+                                            ? 'line-clamp-6'
+                                            : '',
+                                    ]"
+                                >
+                                    “{{ testimonial.quote }}”
+                                </blockquote>
+                                <button
+                                    v-if="
+                                        testimonial.quote.length >
+                                        testimonialClampLength
+                                    "
+                                    type="button"
+                                    class="mt-3 text-sm font-bold text-[#7bc043] hover:text-[#5f9a32]"
+                                    :aria-expanded="
+                                        isTestimonialExpanded(testimonial.id)
+                                    "
+                                    @click="toggleTestimonial(testimonial.id)"
+                                >
+                                    {{
+                                        isTestimonialExpanded(testimonial.id)
+                                            ? 'Show less'
+                                            : 'Read more'
+                                    }}
+                                </button>
+                            </div>
+                            <figcaption
+                                class="mt-8 flex items-center gap-4 border-t border-[#0b2545]/10 pt-6"
                             >
                                 <img
-                                    v-if="activeTestimonial.avatar_url"
-                                    :src="activeTestimonial.avatar_url"
-                                    :alt="activeTestimonial.name"
-                                    class="h-24 w-24 rounded-full object-cover ring-4 ring-white"
+                                    v-if="testimonial.avatar_url"
+                                    :src="testimonial.avatar_url"
+                                    :alt="testimonial.name"
+                                    class="h-14 w-14 shrink-0 rounded-full object-cover ring-4 ring-white"
                                 />
                                 <div
                                     v-else
-                                    class="grid h-24 w-24 place-items-center rounded-full bg-[#0b2545] text-white ring-4 ring-white"
-                                    :aria-label="activeTestimonial.name"
+                                    class="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-[#0b2545] text-white ring-4 ring-white"
+                                    :aria-label="testimonial.name"
                                 >
-                                    <UserRound class="h-12 w-12" />
+                                    <UserRound class="h-7 w-7" />
                                 </div>
-                                <p
-                                    class="mt-4 text-base font-black text-[#0b2545]"
-                                >
-                                    {{ activeTestimonial.name }}
-                                </p>
-                                <p
-                                    class="mt-1 text-xs font-bold text-[#4b6074]"
-                                >
-                                    {{
-                                        [
-                                            activeTestimonial.title,
-                                            activeTestimonial.company,
-                                        ]
-                                            .filter(Boolean)
-                                            .join(', ')
-                                    }}
-                                </p>
-                                <div
-                                    class="mt-3 flex items-center gap-0.5 text-[#f5a524]"
-                                >
-                                    <Star
-                                        v-for="i in activeTestimonial.rating"
-                                        :key="i"
-                                        class="h-4 w-4 fill-current"
-                                    />
+                                <div>
+                                    <p
+                                        class="text-base font-black text-[#0b2545]"
+                                    >
+                                        {{ testimonial.name }}
+                                    </p>
+                                    <p
+                                        class="mt-1 text-xs font-bold text-[#4b6074]"
+                                    >
+                                        {{
+                                            [
+                                                testimonial.title,
+                                                testimonial.company,
+                                            ]
+                                                .filter(Boolean)
+                                                .join(', ')
+                                        }}
+                                    </p>
                                 </div>
-                            </div>
-                            <div>
-                                <p
-                                    class="text-lg leading-7 font-medium text-[#0b2545] md:text-xl md:leading-8"
-                                >
-                                    “{{ activeTestimonial.quote }}”
-                                </p>
-                                <div
-                                    class="mt-8 flex items-center gap-2"
-                                    aria-label="Select testimonial"
-                                >
-                                    <button
-                                        v-for="(
-                                            testimonial, index
-                                        ) in displayedTestimonials"
-                                        :key="testimonial.id"
-                                        type="button"
-                                        :aria-label="`Show testimonial from ${testimonial.name}`"
-                                        :class="[
-                                            'h-2.5 rounded-full transition',
-                                            activeTestimonialIndex === index
-                                                ? 'w-8 bg-[#7bc043]'
-                                                : 'w-2.5 bg-[#0b2545]/20 hover:bg-[#0b2545]/40',
-                                        ]"
-                                        @click="setActiveTestimonial(index)"
-                                    ></button>
-                                </div>
-                            </div>
-                        </div>
+                            </figcaption>
+                        </figure>
+                    </div>
+                    <div
+                        v-if="displayedTestimonials.length > 1"
+                        class="mt-6 flex items-center justify-center gap-2 md:hidden"
+                    >
+                        <button
+                            v-for="(
+                                testimonial, index
+                            ) in displayedTestimonials"
+                            :key="testimonial.id"
+                            type="button"
+                            :aria-label="`Show testimonial from ${testimonial.name}`"
+                            :aria-current="
+                                activeTestimonialSlide === index
+                                    ? 'true'
+                                    : undefined
+                            "
+                            :class="[
+                                'h-2.5 rounded-full transition-all',
+                                activeTestimonialSlide === index
+                                    ? 'w-8 bg-[#7bc043]'
+                                    : 'w-2.5 bg-[#0b2545]/20',
+                            ]"
+                            @click="goToTestimonialSlide(index)"
+                        ></button>
                     </div>
                 </div>
             </section>
 
             <!-- BRANDS LOGO STRIP -->
-            <section class="border-y border-[#eceee6] bg-white py-12">
+            <section
+                v-if="brandLogos.length > 0"
+                class="border-y border-[#eceee6] bg-white py-14"
+            >
                 <div class="mx-auto max-w-7xl px-5 lg:px-8">
-                    <p
-                        class="text-center text-xs font-bold tracking-wider text-[#7d8a9a] uppercase"
+                    <div class="flex items-center justify-center gap-4">
+                        <span
+                            class="hidden h-px w-16 bg-[#0b2545]/15 sm:block"
+                            aria-hidden="true"
+                        ></span>
+                        <p
+                            class="text-center text-sm font-bold tracking-wider text-[#0b2545]/70 uppercase"
+                        >
+                            Trusted by U.S. Small &amp; Mid-Sized Businesses
+                        </p>
+                        <span
+                            class="hidden h-px w-16 bg-[#0b2545]/15 sm:block"
+                            aria-hidden="true"
+                        ></span>
+                    </div>
+                    <div class="mt-8 md:hidden">
+                        <div
+                            ref="logoSlideTrack"
+                            class="logo-slide-track flex snap-x snap-mandatory overflow-x-auto"
+                            @scroll.passive="updateActiveLogoSlide"
+                            @pointerdown="pauseLogoAutoplay"
+                        >
+                            <div
+                                v-for="(slide, slideIndex) in logoSlides"
+                                :key="slideIndex"
+                                class="grid w-full shrink-0 snap-center grid-cols-2 items-center justify-items-center gap-6 px-2 py-2"
+                            >
+                                <component
+                                    :is="logo.href ? 'a' : 'span'"
+                                    v-for="logo in slide"
+                                    :key="logo.name"
+                                    :href="logo.href ?? undefined"
+                                    :target="logo.href ? '_blank' : undefined"
+                                    :rel="
+                                        logo.href
+                                            ? 'noopener noreferrer'
+                                            : undefined
+                                    "
+                                    class="flex items-center justify-center"
+                                    :class="
+                                        slide.length === 1 ? 'col-span-2' : ''
+                                    "
+                                >
+                                    <img
+                                        :src="logo.src"
+                                        :alt="logo.name"
+                                        :style="
+                                            logoSize(
+                                                logo.src,
+                                                slideLogoArea,
+                                                slideLogoMinHeight,
+                                                150,
+                                            )
+                                        "
+                                        class="w-auto object-contain opacity-70 grayscale"
+                                        @load="
+                                            recordLogoAspectRatio(
+                                                logo.src,
+                                                $event,
+                                            )
+                                        "
+                                    />
+                                </component>
+                            </div>
+                        </div>
+                        <div
+                            v-if="logoSlides.length > 1"
+                            class="mt-5 flex items-center justify-center gap-2"
+                        >
+                            <button
+                                v-for="(slide, slideIndex) in logoSlides"
+                                :key="slideIndex"
+                                type="button"
+                                :aria-label="`Show partner logos ${slideIndex + 1} of ${logoSlides.length}`"
+                                :aria-current="
+                                    activeLogoSlide === slideIndex
+                                        ? 'true'
+                                        : undefined
+                                "
+                                :class="[
+                                    'h-2 rounded-full transition-all',
+                                    activeLogoSlide === slideIndex
+                                        ? 'w-6 bg-[#7bc043]'
+                                        : 'w-2 bg-[#0b2545]/20',
+                                ]"
+                                @click="
+                                    pauseLogoAutoplay();
+                                    goToLogoSlide(slideIndex);
+                                "
+                            ></button>
+                        </div>
+                    </div>
+                    <div
+                        class="brands-viewport mt-10 hidden overflow-hidden md:block"
                     >
-                        Trusted by U.S. Small &amp; Mid-Sized Businesses
-                    </p>
-                    <div class="mt-8 overflow-hidden">
-                        <div class="brands-marquee flex whitespace-nowrap">
+                        <div
+                            class="brands-marquee flex whitespace-nowrap"
+                            :style="{
+                                '--brands-duration': brandMarqueeDuration,
+                            }"
+                        >
                             <div
                                 v-for="loop in 2"
                                 :key="loop"
@@ -717,14 +977,15 @@ onUnmounted(() => {
                                 <!--
                                     A link only where there is a site to visit,
                                     so an unlinked partner never renders as a
-                                    dead anchor. The duplicated marquee track
-                                    is aria-hidden, and its copy is taken out
-                                    of the tab order to match.
+                                    dead anchor. Only the first pass through the
+                                    logos is exposed; every repeat and the
+                                    duplicated marquee track are hidden from
+                                    assistive tech and the tab order.
                                 -->
                                 <component
                                     :is="logo.href ? 'a' : 'span'"
-                                    v-for="logo in brandLogos"
-                                    :key="loop + '-' + logo.name"
+                                    v-for="(logo, index) in brandTrackLogos"
+                                    :key="loop + '-' + index"
                                     :href="logo.href ?? undefined"
                                     :target="logo.href ? '_blank' : undefined"
                                     :rel="
@@ -733,18 +994,29 @@ onUnmounted(() => {
                                             : undefined
                                     "
                                     :tabindex="
-                                        logo.href && loop === 1 ? undefined : -1
+                                        logo.href &&
+                                        loop === 1 &&
+                                        index < brandLogos.length
+                                            ? undefined
+                                            : -1
                                     "
-                                    class="shrink-0"
+                                    :aria-hidden="
+                                        loop === 1 && index >= brandLogos.length
+                                            ? true
+                                            : undefined
+                                    "
+                                    class="group flex shrink-0 items-center justify-center"
                                 >
                                     <img
                                         :src="logo.src"
                                         :alt="logo.name"
-                                        class="h-12 w-auto object-contain transition duration-300"
-                                        :class="
-                                            logo.href
-                                                ? 'hover:scale-105'
-                                                : undefined
+                                        :style="logoSize(logo.src)"
+                                        class="w-auto object-contain opacity-60 grayscale transition duration-300 group-hover:opacity-100 group-hover:grayscale-0"
+                                        @load="
+                                            recordLogoAspectRatio(
+                                                logo.src,
+                                                $event,
+                                            )
                                         "
                                     />
                                 </component>
@@ -1949,11 +2221,35 @@ onUnmounted(() => {
 }
 
 .brands-marquee {
-    animation: ticker-scroll 32s linear infinite;
+    animation: ticker-scroll var(--brands-duration, 42s) linear infinite;
 }
 
 .brands-track {
     flex-shrink: 0;
+}
+
+.brands-viewport:hover .brands-marquee {
+    animation-play-state: paused;
+}
+
+.brands-viewport {
+    mask-image: linear-gradient(
+        to right,
+        transparent,
+        #000 10%,
+        #000 90%,
+        transparent
+    );
+}
+
+.testimonial-track,
+.logo-slide-track {
+    scrollbar-width: none;
+}
+
+.testimonial-track::-webkit-scrollbar,
+.logo-slide-track::-webkit-scrollbar {
+    display: none;
 }
 
 .stats-marquee {
@@ -1964,39 +2260,16 @@ onUnmounted(() => {
     flex-shrink: 0;
 }
 
-.stagger-grid .stagger-item {
-    opacity: 0;
-    transform: translateY(20px);
-    transition:
-        opacity 600ms cubic-bezier(0.2, 0.8, 0.2, 1),
-        transform 600ms cubic-bezier(0.2, 0.8, 0.2, 1);
-    transition-delay: var(--stagger-delay, 0ms);
-}
-
-.stagger-grid.is-visible .stagger-item {
-    opacity: 1;
-    transform: translateY(0);
-}
-
 @media (prefers-reduced-motion: reduce) {
     /* Marquees keep moving but slow way down — gentle ambient motion */
     .ticker {
         animation-duration: 95s;
     }
     .brands-marquee {
-        animation-duration: 80s;
+        animation-duration: calc(var(--brands-duration, 42s) * 2.5);
     }
     .stats-marquee {
         animation-duration: 60s;
-    }
-    /* Stagger items fade in (opacity only); no slide */
-    .stagger-grid .stagger-item {
-        transform: none !important;
-        transition: opacity 600ms cubic-bezier(0.2, 0.8, 0.2, 1) !important;
-        transition-delay: var(--stagger-delay, 0ms);
-    }
-    .stagger-grid.is-visible .stagger-item {
-        transform: none !important;
     }
 }
 </style>

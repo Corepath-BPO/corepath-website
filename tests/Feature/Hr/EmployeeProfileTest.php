@@ -157,8 +157,8 @@ it('summarises tenure, today\'s schedule, latest released reviews and leave bala
     WorkShiftAssignment::factory()->create([
         'employee_id' => $employee->id, 'work_shift_id' => $shift->id, 'effective_from' => now()->subMonth()->toDateString(),
     ]);
-    KpiReview::factory()->for($employee)->forPeriod(now()->subMonths(2)->startOfMonth()->toDateString())->released(3.0)->create();
-    KpiReview::factory()->for($employee)->forPeriod(now()->subMonth()->startOfMonth()->toDateString())->released(4.6)->create();
+    KpiReview::factory()->for($employee)->forPeriod(now()->startOfMonth()->subMonths(2)->toDateString())->released(3.0)->create();
+    KpiReview::factory()->for($employee)->forPeriod(now()->startOfMonth()->subMonth()->toDateString())->released(4.6)->create();
     // A draft is HR's work in progress, never the "latest result".
     KpiReview::factory()->for($employee)->forPeriod(now()->startOfMonth()->toDateString())->create(['overall_score' => 1.0]);
     PerformanceEvaluation::factory()->for($employee)->released(3.8)->create();

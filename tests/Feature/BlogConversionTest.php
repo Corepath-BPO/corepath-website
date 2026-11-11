@@ -371,7 +371,7 @@ test('the post editor is offered only pages and offers that exist', function () 
         ->get(route('admin.posts.create'))
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
-            ->has('serviceLinkOptions', 11)
+            ->has('serviceLinkOptions', 12)
             ->has('caseStudyOptions', 1)
             ->has('checklistOptions', count(config('blog.checklists')))
         );
