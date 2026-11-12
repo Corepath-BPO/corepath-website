@@ -54,16 +54,20 @@ return [
                 '6-19' => 'Juneteenth',
                 '7-4' => 'Independence Day',
                 '11-11' => 'Veterans Day',
+                '12-24' => 'Christmas Eve',
                 '12-25' => 'Christmas Day',
+                '12-31' => "New Year's Eve",
             ],
 
+            // Optional fifth element: days to add after resolving the weekday.
             'floating' => [
                 [3, 1, 1, 'Martin Luther King Jr. Day'],
                 [3, 1, 2, "Presidents' Day"],
                 ['last', 1, 5, 'Memorial Day'],
                 [1, 1, 9, 'Labor Day'],
-                [2, 1, 10, 'Columbus Day'],
+                [2, 1, 10, "Columbus Day / Indigenous Peoples' Day"],
                 [4, 4, 11, 'Thanksgiving Day'],
+                [4, 4, 11, 'Day after Thanksgiving', 1],
             ],
 
             'easter' => [],

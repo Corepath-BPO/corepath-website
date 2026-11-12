@@ -81,8 +81,11 @@ class HolidayService
             $add(static::ymd($year, (int) $month, (int) $day), $name);
         }
 
-        foreach (($config['floating'] ?? []) as [$nth, $weekday, $month, $name]) {
-            $add(static::nthWeekday($year, (int) $month, (int) $weekday, $nth), $name);
+        foreach (($config['floating'] ?? []) as $rule) {
+            [$nth, $weekday, $month, $name] = $rule;
+            $date = Carbon::parse(static::nthWeekday($year, (int) $month, (int) $weekday, $nth))
+                ->addDays((int) ($rule[4] ?? 0));
+            $add($date->toDateString(), $name);
         }
 
         if (! empty($config['easter'])) {

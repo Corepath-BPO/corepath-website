@@ -45,3 +45,13 @@ test('the dashboard exposes upcoming holidays', function () {
         ->get(route('dashboard'))
         ->assertInertia(fn (Assert $page) => $page->has('upcomingHolidays'));
 });
+
+test('the day after Thanksgiving follows Thanksgiving even when the month starts on a Friday', function () {
+    // November 2024 starts on a Friday: Thanksgiving is the 28th, so the 4th Friday (the 22nd) would be wrong.
+    $dates = collect(HolidayService::forMonth(Carbon::create(2024, 11, 1)))
+        ->where('country', 'US')
+        ->pluck('date', 'name');
+
+    expect($dates['Thanksgiving Day'])->toBe('2024-11-28')
+        ->and($dates['Day after Thanksgiving'])->toBe('2024-11-29');
+});
