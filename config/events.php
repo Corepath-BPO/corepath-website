@@ -43,6 +43,9 @@ return [
 
         'starts_on' => '2027-02-02',
         'ends_on' => '2027-02-04',
+        // The page's countdown runs to this moment: 8 AM Pacific on the first
+        // day, the same opening the show's own site counts down to.
+        'opens_at' => '2027-02-02T08:00:00-08:00',
         'banner_from' => '2026-11-01',
         'follow_up_until' => '2027-03-06',
 

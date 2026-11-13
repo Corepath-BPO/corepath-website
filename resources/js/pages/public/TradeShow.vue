@@ -23,7 +23,7 @@ import {
     Workflow,
     X,
 } from 'lucide-vue-next';
-import { computed, ref } from 'vue';
+import { computed, onMounted, onUnmounted, ref } from 'vue';
 import DecorShape from '@/components/marketing/DecorShape.vue';
 import OptimizedPicture from '@/components/marketing/OptimizedPicture.vue';
 import TradeShowForm from '@/components/marketing/TradeShowForm.vue';
@@ -52,6 +52,8 @@ type Show = {
     hall: string | null;
     booth: string | null;
     dates: string;
+    /** When the show floor opens (ISO 8601); the countdown runs to it. */
+    opens_at: string;
     /** Follow the show's phase: before, during, or after it. */
     eyebrow: string;
     primary_cta: string;
@@ -212,6 +214,40 @@ const toggleFaq = (index: number) => {
     openFaq.value = openFaq.value === index ? null : index;
 };
 
+// --- Countdown to the show floor opening ---
+// Ticks only in the browser: the time left is the visitor's "now", which the
+// server cannot know. Until the first tick the numbers read as dashes.
+const now = ref<number | null>(null);
+let ticker: ReturnType<typeof setInterval> | undefined;
+
+onMounted(() => {
+    now.value = Date.now();
+    ticker = setInterval(() => (now.value = Date.now()), 1000);
+});
+
+onUnmounted(() => clearInterval(ticker));
+
+const countdown = computed(() => {
+    const units = ['days', 'hours', 'minutes', 'seconds'] as const;
+
+    if (now.value === null) {
+        return units.map((label) => ({ label, value: '--' }));
+    }
+
+    const left = Math.max(0, Date.parse(props.show.opens_at) - now.value);
+    const values = [
+        Math.floor(left / 86_400_000),
+        Math.floor(left / 3_600_000) % 24,
+        Math.floor(left / 60_000) % 60,
+        Math.floor(left / 1000) % 60,
+    ];
+
+    return units.map((label, index) => ({
+        label,
+        value: String(values[index]).padStart(2, '0'),
+    }));
+});
+
 /** Delay between cards as a grid staggers into view. */
 const stagger = (index: number) => ({ '--stagger-delay': `${index * 90}ms` });
 </script>
@@ -345,6 +381,58 @@ const stagger = (index: number) => ({ '--stagger-delay': `${index * 90}ms` });
                             </dt>
                             <dd class="mt-1 text-sm text-white/70">
                                 {{ stat.label }}
+                            </dd>
+                        </div>
+                    </dl>
+                </div>
+            </section>
+
+            <!-- COUNTDOWN to the show floor opening; gone once it opens -->
+            <section
+                v-if="phase === 'upcoming'"
+                class="relative overflow-hidden bg-gradient-to-r from-[#0b2545] via-[#13365f] to-[#0b2545] text-white"
+            >
+                <div
+                    class="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#7bc043]/50 to-transparent"
+                    aria-hidden="true"
+                ></div>
+                <div
+                    class="relative mx-auto grid max-w-7xl items-center gap-8 px-5 py-12 lg:grid-cols-[1fr_auto_1.35fr] lg:gap-12 lg:px-8 lg:py-14"
+                >
+                    <div>
+                        <p
+                            class="text-xs font-bold tracking-wider text-[#7bc043] uppercase"
+                        >
+                            {{ show.eyebrow }}
+                        </p>
+                        <h2
+                            class="mt-2 text-3xl font-black tracking-tight uppercase md:text-4xl"
+                        >
+                            Countdown to {{ show.short_name }}
+                        </h2>
+                        <p class="mt-3 text-base leading-7 text-white/75">
+                            {{ showLine }}
+                        </p>
+                    </div>
+                    <div
+                        class="hidden h-28 w-px bg-white/20 lg:block"
+                        aria-hidden="true"
+                    ></div>
+                    <dl class="grid grid-cols-4 gap-2 text-center sm:gap-4">
+                        <div
+                            v-for="unit in countdown"
+                            :key="unit.label"
+                            class="rounded-xl border border-white/10 bg-white/5 px-2 py-4 sm:py-5"
+                        >
+                            <dt
+                                class="text-4xl font-black tracking-tight tabular-nums sm:text-6xl"
+                            >
+                                {{ unit.value }}
+                            </dt>
+                            <dd
+                                class="mt-1 text-xs font-bold tracking-wider text-[#7bc043] uppercase sm:text-sm"
+                            >
+                                {{ unit.label }}
                             </dd>
                         </div>
                     </dl>

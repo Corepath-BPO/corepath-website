@@ -53,6 +53,7 @@ test('the show page renders the show, its roles and its form', function () {
             ->where('show.dates', 'February 2–4, 2027')
             ->where('show.booth', 'W4963')
             ->where('show.primary_cta', 'Book a Meeting at IBS 2027')
+            ->where('show.opens_at', '2027-02-02T08:00:00-08:00')
             ->where('phase', 'upcoming')
             ->has('show.roles')
             ->has('meetingOptions', 2));
