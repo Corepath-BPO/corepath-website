@@ -50,10 +50,13 @@ const props = withDefaults(
         canonical?: string;
         canRegister?: boolean;
         transparentHeader?: boolean;
+        /** Drop the header's Book Consultation button, for a page that carries its own booking path. */
+        hideHeaderCta?: boolean;
     }>(),
     {
         canRegister: true,
         transparentHeader: false,
+        hideHeaderCta: false,
         seoImage: '/logo.png',
         description:
             'Build a dedicated offshore team for your U.S. business with office space, equipment, IT infrastructure, and administrative support included.',
@@ -524,7 +527,13 @@ onUnmounted(() => {
                     </NavigationMenuList>
                 </NavigationMenu>
 
-                <div class="hidden items-center gap-3 md:flex">
+                <!-- Hidden, not removed: it keeps its width so the nav sits where it does on every other page. -->
+                <div
+                    :class="[
+                        'hidden items-center gap-3 md:flex',
+                        { invisible: hideHeaderCta },
+                    ]"
+                >
                     <Link
                         :href="contact.url()"
                         class="inline-flex items-center gap-2 rounded-full bg-[#7bc043] px-5 py-2.5 text-sm font-black text-white shadow-lg shadow-[#7bc043]/25 transition hover:bg-[#69a935]"
@@ -584,6 +593,7 @@ onUnmounted(() => {
                         </Link>
                     </template>
                     <Link
+                        v-if="!hideHeaderCta"
                         :href="contact.url()"
                         class="mt-2 rounded-full bg-[#7bc043] px-5 py-3 text-center font-black text-white"
                         @click="menuOpen = false"

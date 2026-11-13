@@ -93,8 +93,9 @@ type Show = {
         heading: string;
         subheading: string;
         paragraphs: string[];
-        spotlight: NamedLink;
-        tour: NamedLink & { text: string };
+        /** Either link may be null, and the page leaves it out. */
+        spotlight: NamedLink | null;
+        tour: (NamedLink & { text: string }) | null;
     };
     accountability: {
         heading: string;
@@ -188,6 +189,11 @@ const triggers = computed(() => ({
     call: meetingTrigger('call'),
 }));
 
+/** Whether the team section has any links to show beside its text. */
+const hasTeamLinks = computed(
+    () => props.show.team.spotlight !== null || props.show.team.tour !== null,
+);
+
 const reasonIcons = [UserCheck, Building2, Clock, Workflow, Layers, PiggyBank];
 const accountabilityIcons = [
     BadgeCheck,
@@ -215,6 +221,7 @@ const stagger = (index: number) => ({ '--stagger-delay': `${index * 90}ms` });
         :title="`Meet CorePathBPO at ${show.short_name}${show.booth ? ` — Booth ${show.booth}` : ''}`"
         description="Meet CorePathBPO at IBS 2027 in Las Vegas, Booth W4963. Discover dedicated offshore construction estimators, coordinators, CAD and accounting support."
         transparent-header
+        hide-header-cta
     >
         <main class="bg-white">
             <!-- HERO -->
@@ -629,9 +636,16 @@ const stagger = (index: number) => ({ '--stagger-delay': `${index * 90}ms` });
                     class="mk-spin-slow pointer-events-none absolute -bottom-16 -left-16 h-64 w-64 opacity-10"
                 />
                 <div
-                    class="relative mx-auto grid max-w-7xl gap-10 px-5 text-white lg:grid-cols-2 lg:items-center lg:px-8"
+                    :class="[
+                        'relative mx-auto grid max-w-7xl gap-10 px-5 text-white lg:items-center lg:px-8',
+                        { 'lg:grid-cols-2': hasTeamLinks },
+                    ]"
                 >
-                    <div>
+                    <div
+                        :class="{
+                            'mx-auto max-w-3xl text-center': !hasTeamLinks,
+                        }"
+                    >
                         <h2
                             class="text-2xl font-black tracking-tight md:text-3xl"
                         >
@@ -651,8 +665,13 @@ const stagger = (index: number) => ({ '--stagger-delay': `${index * 90}ms` });
                             </p>
                         </div>
                     </div>
-                    <div data-stagger-group class="stagger-grid grid gap-4">
+                    <div
+                        v-if="hasTeamLinks"
+                        data-stagger-group
+                        class="stagger-grid grid gap-4"
+                    >
                         <Link
+                            v-if="show.team.spotlight"
                             :href="show.team.spotlight.href"
                             :style="stagger(0)"
                             class="stagger-item group flex items-center justify-between gap-4 rounded-xl border border-white/15 bg-white/5 p-6 transition hover:border-[#7bc043] hover:bg-white/10"
@@ -672,6 +691,7 @@ const stagger = (index: number) => ({ '--stagger-delay': `${index * 90}ms` });
                             />
                         </Link>
                         <Link
+                            v-if="show.team.tour"
                             :href="show.team.tour.href"
                             :style="stagger(1)"
                             class="stagger-item group flex items-center justify-between gap-4 rounded-xl border border-white/15 bg-white/5 p-6 transition hover:border-[#7bc043] hover:bg-white/10"

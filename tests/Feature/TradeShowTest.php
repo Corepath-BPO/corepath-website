@@ -91,6 +91,23 @@ test('meeting buttons go to the coresched booking page once it is set, before an
     'after' => ['2027-02-10'],
 ]);
 
+test('the team spotlight and office tour links can be left off and put back', function () {
+    config(['events.show.team.spotlight' => null, 'events.show.team.tour' => null]);
+
+    $this->get(route('trade-show'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('show.team.spotlight', null)
+            ->where('show.team.tour', null)
+            ->has('show.team.heading'));
+
+    config(['events.show.team.tour' => ['label' => 'Watch Our Office Tour', 'text' => 'See the office.', 'href' => '/life-at-corepath']]);
+
+    $this->get(route('trade-show'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('show.team.tour.href', '/life-at-corepath')
+            ->where('show.team.spotlight', null));
+});
+
 test('the page speaks to the show as it stands: before, during, after', function (string $today, string $phase, int $meetingOptions, string $primaryCta) {
     $this->travelTo($today);
 

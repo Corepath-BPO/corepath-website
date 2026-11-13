@@ -20,8 +20,9 @@
 | TRADE_SHOW_PUBLISHED in .env, so a local copy can preview the page while
 | production stays dark. Hold it at false until the show has been approved.
 |
-| 'booth', 'venue', 'hall' and 'offer' may be null. The page leaves out
-| whatever is null, so it never prints a placeholder.
+| 'booth', 'venue', 'hall', 'offer' and the team section's 'spotlight' and
+| 'tour' links may be null. The page leaves out whatever is null, so it never
+| prints a placeholder.
 |
 */
 
@@ -184,17 +185,10 @@ return [
                 'Our offshore staffing model connects U.S. businesses with professionals working from our office in the Philippines.',
                 'Meet members of our team supporting construction-related operations, including estimating, quantity takeoffs, project coordination, and technical documentation.',
             ],
-            'spotlight' => [
-                'label' => 'Employee Spotlight: Construction Estimator & Project Coordinator',
-                // Point this at the estimator's own spotlight once it is published.
-                'href' => '/spotlight',
-            ],
-            'tour' => [
-                'label' => 'Watch Our Office Tour',
-                'text' => 'See the people, work environment, and infrastructure behind our services.',
-                // Swap for the office tour video once it is uploaded.
-                'href' => '/life-at-corepath',
-            ],
+            // Off the page until their videos are ready. Each takes
+            // ['label' => ..., 'href' => ...]; the tour also takes 'text'.
+            'spotlight' => null,
+            'tour' => null,
         ],
 
         'accountability' => [
