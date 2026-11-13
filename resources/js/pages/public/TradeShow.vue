@@ -39,6 +39,7 @@ import type { Choice } from '@/lib/forms';
 import { home } from '@/routes';
 
 type Card = { title: string; text: string };
+type Meeting = 'booth' | 'call';
 type NamedLink = { label: string; href: string };
 
 type Show = {
@@ -54,6 +55,8 @@ type Show = {
     /** Follow the show's phase: before, during, or after it. */
     eyebrow: string;
     primary_cta: string;
+    /** The CoreSched booking page; null falls back to the request form. */
+    booking_url: string | null;
     offer: { heading: string; text: string } | null;
     hero: {
         headline: string;
@@ -158,12 +161,32 @@ const meeting = ref(props.meetingOptions[0]?.value ?? 'call');
 const formOpen = ref(false);
 
 /** Opens the form in its pop-up, on the given tab. */
-const openForm = (value: 'booth' | 'call') => {
+const openForm = (value: Meeting) => {
     meeting.value = value === 'booth' && !boothOpen.value ? 'call' : value;
     formOpen.value = true;
 };
 
-const openPrimary = () => openForm(props.phase === 'past' ? 'call' : 'booth');
+/**
+ * What a meeting button renders as: a link straight to the CoreSched booking
+ * page when one is set, otherwise a button that opens the request form on the
+ * meeting it asks for.
+ */
+const meetingTrigger = (value: Meeting) => {
+    const href = props.show.booking_url;
+
+    return href
+        ? { tag: 'a', attrs: { href, target: '_blank', rel: 'noopener' } }
+        : {
+              tag: 'button',
+              attrs: { type: 'button', onClick: () => openForm(value) },
+          };
+};
+
+const triggers = computed(() => ({
+    primary: meetingTrigger(props.phase === 'past' ? 'call' : 'booth'),
+    booth: meetingTrigger('booth'),
+    call: meetingTrigger('call'),
+}));
 
 const reasonIcons = [UserCheck, Building2, Clock, Workflow, Layers, PiggyBank];
 const accountabilityIcons = [
@@ -277,16 +300,16 @@ const stagger = (index: number) => ({ '--stagger-delay': `${index * 90}ms` });
                         class="mk-enter mt-8 flex w-full flex-col items-stretch gap-3 sm:w-auto sm:flex-row sm:items-center"
                         style="--enter-delay: 420ms"
                     >
-                        <button
-                            type="button"
+                        <component
+                            :is="triggers.primary.tag"
+                            v-bind="triggers.primary.attrs"
                             class="group inline-flex items-center justify-center gap-2 rounded-md bg-[#7bc043] px-6 py-3.5 text-sm font-bold text-white transition hover:bg-[#69a935]"
-                            @click="openPrimary"
                         >
                             {{ show.primary_cta }}
                             <ArrowRight
                                 class="h-4 w-4 transition group-hover:translate-x-0.5"
                             />
-                        </button>
+                        </component>
                         <Link
                             :href="show.hero.secondary_href"
                             class="inline-flex items-center justify-center gap-2 rounded-md border border-white/30 bg-white/5 px-6 py-3.5 text-sm font-bold text-white transition hover:bg-white/15"
@@ -349,14 +372,14 @@ const stagger = (index: number) => ({ '--stagger-delay': `${index * 90}ms` });
                             {{ show.offer.text }}
                         </p>
                     </div>
-                    <button
-                        type="button"
+                    <component
+                        :is="triggers.primary.tag"
+                        v-bind="triggers.primary.attrs"
                         class="inline-flex items-center justify-center gap-2 rounded-md bg-[#0b2545] px-5 py-3 text-sm font-bold whitespace-nowrap text-white transition hover:bg-[#13365f]"
-                        @click="openPrimary"
                     >
                         Claim it
                         <ArrowRight class="h-4 w-4" />
-                    </button>
+                    </component>
                 </div>
             </section>
 
@@ -523,16 +546,16 @@ const stagger = (index: number) => ({ '--stagger-delay': `${index * 90}ms` });
                                 >
                                     {{ show.roles.other.text }}
                                 </p>
-                                <button
-                                    type="button"
+                                <component
+                                    :is="triggers.call.tag"
+                                    v-bind="triggers.call.attrs"
                                     class="group/cta mt-5 inline-flex items-center justify-center gap-2 self-start rounded-md bg-[#7bc043] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#69a935]"
-                                    @click="openForm('call')"
                                 >
                                     {{ show.roles.other.cta }}
                                     <ArrowRight
                                         class="h-4 w-4 transition group-hover/cta:translate-x-1"
                                     />
-                                </button>
+                                </component>
                             </div>
                         </div>
                     </div>
@@ -770,16 +793,16 @@ const stagger = (index: number) => ({ '--stagger-delay': `${index * 90}ms` });
                         <p class="mt-3 text-sm leading-7 text-[#4b6074]">
                             {{ show.savings.request_text }}
                         </p>
-                        <button
-                            type="button"
+                        <component
+                            :is="triggers.call.tag"
+                            v-bind="triggers.call.attrs"
                             class="group mt-6 inline-flex w-full items-center justify-center gap-2 rounded-md bg-[#7bc043] px-6 py-3.5 text-sm font-bold text-white transition hover:bg-[#69a935] sm:w-auto"
-                            @click="openForm('call')"
                         >
                             {{ show.savings.cta }}
                             <ArrowRight
                                 class="h-4 w-4 transition group-hover:translate-x-0.5"
                             />
-                        </button>
+                        </component>
                         <p class="mt-5 text-xs leading-6 text-[#7d8a9a]">
                             {{ show.savings.disclaimer }}
                         </p>
@@ -925,29 +948,29 @@ const stagger = (index: number) => ({ '--stagger-delay': `${index * 90}ms` });
                     <div
                         class="mt-8 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center"
                     >
-                        <button
+                        <component
                             v-if="boothOpen"
-                            type="button"
+                            :is="triggers.booth.tag"
+                            v-bind="triggers.booth.attrs"
                             class="group inline-flex items-center justify-center gap-2 rounded-md bg-[#7bc043] px-6 py-3.5 text-sm font-bold text-white transition hover:bg-[#69a935]"
-                            @click="openForm('booth')"
                         >
                             {{ show.closing.booth_cta }}
                             <ArrowRight
                                 class="h-4 w-4 transition group-hover:translate-x-0.5"
                             />
-                        </button>
-                        <button
-                            type="button"
+                        </component>
+                        <component
+                            :is="triggers.call.tag"
+                            v-bind="triggers.call.attrs"
                             :class="[
                                 'inline-flex items-center justify-center gap-2 rounded-md px-6 py-3.5 text-sm font-bold text-white transition',
                                 boothOpen
                                     ? 'border border-white/30 bg-white/5 hover:bg-white/15'
                                     : 'bg-[#7bc043] hover:bg-[#69a935]',
                             ]"
-                            @click="openForm('call')"
                         >
                             {{ show.closing.virtual_cta }}
-                        </button>
+                        </component>
                     </div>
 
                     <p class="mt-8 text-sm text-white/70">

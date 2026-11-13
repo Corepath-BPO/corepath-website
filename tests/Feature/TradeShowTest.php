@@ -21,6 +21,7 @@ beforeEach(function () {
             'banner_from' => '2027-01-05',
             'follow_up_until' => '2027-03-06',
             'offer' => null,
+            'booking_url' => null,
         ],
     ]);
 });
@@ -73,6 +74,22 @@ test('the booth, venue and offer stay hidden until they are filled in', function
             ->where('show.booth', 'W1234')
             ->where('show.offer.heading', 'Free sample takeoff'));
 });
+
+test('meeting buttons go to the coresched booking page once it is set, before and after the show', function (string $today) {
+    $this->travelTo($today);
+
+    $this->get(route('trade-show'))
+        ->assertInertia(fn (Assert $page) => $page->where('show.booking_url', null));
+
+    config(['events.show.booking_url' => 'https://coresched.com/book/corepathbpocom/ibs-2027']);
+
+    $this->get(route('trade-show'))
+        ->assertInertia(fn (Assert $page) => $page->where('show.booking_url', 'https://coresched.com/book/corepathbpocom/ibs-2027'));
+})->with([
+    'before' => ['2027-01-20'],
+    // The page books online meetings too, so it outlasts the booth.
+    'after' => ['2027-02-10'],
+]);
 
 test('the page speaks to the show as it stands: before, during, after', function (string $today, string $phase, int $meetingOptions, string $primaryCta) {
     $this->travelTo($today);

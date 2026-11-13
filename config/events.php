@@ -48,6 +48,11 @@ return [
         // e.g. ['heading' => 'Free sample takeoff', 'text' => 'Bring a plan set...']
         'offer' => null,
 
+        // The CoreSched page a visitor books a meeting on, in person at the
+        // booth or online. Every meeting button on the page goes straight to
+        // it; while null they open the page's own request form instead.
+        'booking_url' => 'https://coresched.com/book/corepathbpocom/nahb-internation-builders-show-2027',
+
         'hero' => [
             'headline' => 'Build More.',
             // Printed in the brand green, on its own line.
