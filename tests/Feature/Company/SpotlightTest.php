@@ -4,6 +4,7 @@ use App\Models\Employee;
 use App\Models\PageView;
 use App\Models\Spotlight;
 use App\Models\User;
+use App\Support\YouTube;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -225,4 +226,122 @@ test('the sitemap lists published spotlights at their own address', function () 
         ->assertOk()
         ->assertSee('https://corepathbpo.com/spotlight/meet-maria', false)
         ->assertDontSee('not-ready', false);
+});
+
+test('a spotlight with a youtube link plays it, and one without shows its graphic', function () {
+    Spotlight::factory()->create(['title' => 'With video', 'featured_on' => '2026-10-01', 'video_url' => 'https://youtu.be/MwpMEbgC7DA']);
+    Spotlight::factory()->create(['title' => 'Graphic only', 'featured_on' => '2026-09-01']);
+
+    $this
+        ->get(route('spotlight'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('spotlights.0.video', 'https://www.youtube-nocookie.com/embed/MwpMEbgC7DA?autoplay=1&rel=0')
+            ->where('spotlights.1.video', null));
+});
+
+test('site managers can add a youtube video to a spotlight and take it off again', function () {
+    $site = User::factory()->withModules(['company'])->create();
+    $spotlight = Spotlight::factory()->create();
+
+    $this
+        ->actingAs($site)
+        ->put(route('admin.spotlights.update', $spotlight), spotlightPayload(['image' => null, 'video_url' => 'https://www.youtube.com/watch?v=MwpMEbgC7DA']))
+        ->assertSessionHasNoErrors();
+
+    expect($spotlight->refresh()->video_url)->toBe('https://www.youtube.com/watch?v=MwpMEbgC7DA');
+
+    $this
+        ->actingAs($site)
+        ->put(route('admin.spotlights.update', $spotlight), spotlightPayload(['image' => null, 'video_url' => '']))
+        ->assertSessionHasNoErrors();
+
+    expect($spotlight->refresh()->video_url)->toBeNull();
+});
+
+test('a spotlight video must be a youtube video link', function (string $videoUrl) {
+    $site = User::factory()->withModules(['company'])->create();
+
+    $this
+        ->actingAs($site)
+        ->post(route('admin.spotlights.store'), spotlightPayload(['video_url' => $videoUrl]))
+        ->assertSessionHasErrors('video_url');
+
+    expect(Spotlight::count())->toBe(0);
+})->with([
+    'another site' => ['https://vimeo.com/123456789'],
+    'a look-alike host' => ['https://youtube.com.evil.example/watch?v=MwpMEbgC7DA'],
+    'a channel, not a video' => ['https://www.youtube.com/@CorePathBPO'],
+    'not a link' => ['Maria interview'],
+]);
+
+test('youtube links of every shape become a privacy-enhanced embed', function (string $url, string $videoId) {
+    expect(YouTube::embedUrl($url))->toBe("https://www.youtube-nocookie.com/embed/{$videoId}?autoplay=1&rel=0");
+})->with([
+    'watch' => ['https://www.youtube.com/watch?v=MwpMEbgC7DA', 'MwpMEbgC7DA'],
+    'watch with other params first' => ['https://youtube.com/watch?feature=share&v=MwpMEbgC7DA', 'MwpMEbgC7DA'],
+    'short link with tracking' => ['https://youtu.be/MwpMEbgC7DA?si=abc123', 'MwpMEbgC7DA'],
+    'shorts' => ['https://www.youtube.com/shorts/MwpMEbgC7DA', 'MwpMEbgC7DA'],
+    'mobile' => ['https://m.youtube.com/watch?v=MwpMEbgC7DA', 'MwpMEbgC7DA'],
+]);
+
+test('a spotlight can be a youtube video alone, carded by its youtube thumbnail', function () {
+    $site = User::factory()->withModules(['company'])->create();
+
+    $this
+        ->actingAs($site)
+        ->post(route('admin.spotlights.store'), spotlightPayload(['image' => null, 'video_url' => 'https://youtu.be/MwpMEbgC7DA']))
+        ->assertSessionHasNoErrors();
+
+    $spotlight = Spotlight::sole();
+    expect($spotlight->image_path)->toBeNull();
+
+    $this
+        ->get(route('spotlight'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('spotlights.0.thumb', 'https://i.ytimg.com/vi/MwpMEbgC7DA/hqdefault.jpg')
+            ->where('spotlights.0.width', 480)
+            ->where('spotlights.0.height', 270)
+            ->where('spotlights.0.video', 'https://www.youtube-nocookie.com/embed/MwpMEbgC7DA?autoplay=1&rel=0'));
+
+    // A shared link previews the video's thumbnail as it is, not prefixed with the site.
+    $this
+        ->get($spotlight->publicPath())
+        ->assertOk()
+        ->assertSee('<meta data-inertia head-key="og:image" property="og:image" content="https://i.ytimg.com/vi/MwpMEbgC7DA/hqdefault.jpg">', false);
+});
+
+test('a spotlight needs a graphic, a youtube video, or both', function () {
+    $site = User::factory()->withModules(['company'])->create();
+
+    $this
+        ->actingAs($site)
+        ->post(route('admin.spotlights.store'), spotlightPayload(['image' => null, 'video_url' => '']))
+        ->assertSessionHasErrors(['image' => 'Add a graphic, a YouTube video, or both.']);
+
+    expect(Spotlight::count())->toBe(0);
+});
+
+test('a video-only spotlight cannot lose its video without gaining a graphic', function () {
+    $site = User::factory()->withModules(['company'])->create();
+    $spotlight = Spotlight::factory()->create([
+        'image_path' => null, 'thumb_path' => null, 'thumb_width' => null, 'thumb_height' => null,
+        'video_url' => 'https://youtu.be/MwpMEbgC7DA',
+    ]);
+
+    $this
+        ->actingAs($site)
+        ->put(route('admin.spotlights.update', $spotlight), spotlightPayload(['image' => null, 'video_url' => '']))
+        ->assertSessionHasErrors('image');
+
+    expect($spotlight->refresh()->video_url)->toBe('https://youtu.be/MwpMEbgC7DA');
+
+    // Leaving the video out of the request leaves it as it is.
+    $this
+        ->actingAs($site)
+        ->put(route('admin.spotlights.update', $spotlight), ['title' => 'Renamed', 'featured_on' => '2026-10-02', 'is_published' => true])
+        ->assertSessionHasNoErrors();
+
+    expect($spotlight->refresh())
+        ->title->toBe('Renamed')
+        ->video_url->toBe('https://youtu.be/MwpMEbgC7DA');
 });

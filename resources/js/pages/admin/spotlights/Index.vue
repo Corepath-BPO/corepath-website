@@ -51,6 +51,9 @@ type Spotlight = {
     employee_name: string | null;
     image: string;
     thumb: string;
+    /** False for a video-only spotlight, whose image and thumb are YouTube's. */
+    has_graphic: boolean;
+    video_url: string | null;
     featured_on: string;
     featured_label: string;
     is_published: boolean;
@@ -88,6 +91,7 @@ const form = useForm({
     title: '',
     employee_id: NO_EMPLOYEE,
     image: null as File | null,
+    video_url: '',
     featured_on: today(),
     is_published: true,
 });
@@ -126,7 +130,7 @@ const openCreate = () => {
 
 const openEdit = (spotlight: Spotlight) => {
     editingId.value = spotlight.id;
-    existingImage.value = spotlight.thumb;
+    existingImage.value = spotlight.has_graphic ? spotlight.thumb : null;
     resetPreview();
     form.clearErrors();
     form.title = spotlight.title;
@@ -135,6 +139,7 @@ const openEdit = (spotlight: Spotlight) => {
             ? NO_EMPLOYEE
             : String(spotlight.employee_id);
     form.image = null;
+    form.video_url = spotlight.video_url ?? '';
     form.featured_on = spotlight.featured_on;
     form.is_published = spotlight.is_published;
     dialogOpen.value = true;
@@ -158,6 +163,8 @@ const submit = () => {
                 data.employee_id === NO_EMPLOYEE
                     ? null
                     : Number(data.employee_id),
+            // Always sent, so clearing the field removes the video.
+            video_url: data.video_url,
             featured_on: data.featured_on,
             // FormData carries strings; '1'/'0' pass the boolean rule.
             is_published: data.is_published ? 1 : 0,
@@ -264,7 +271,11 @@ defineOptions({
                 class="flex flex-col overflow-hidden rounded-xl border border-sidebar-border/70 bg-card shadow-sm dark:border-sidebar-border"
             >
                 <a
-                    :href="spotlight.image"
+                    :href="
+                        spotlight.has_graphic
+                            ? spotlight.image
+                            : (spotlight.video_url ?? spotlight.image)
+                    "
                     target="_blank"
                     rel="noopener noreferrer"
                     class="block bg-muted/40"
@@ -272,7 +283,7 @@ defineOptions({
                     <img
                         :src="spotlight.thumb"
                         :alt="spotlight.title"
-                        class="aspect-[4/5] w-full object-contain"
+                        class="h-56 w-full object-contain"
                         loading="lazy"
                     />
                 </a>
@@ -489,7 +500,7 @@ defineOptions({
                             >
                                 <Upload class="h-4 w-4" />
                                 {{
-                                    editingId !== null && !form.image
+                                    existingImage !== null && !form.image
                                         ? 'Replace file'
                                         : 'Choose file'
                                 }}
@@ -502,7 +513,33 @@ defineOptions({
                                 />
                             </label>
                         </div>
+                        <p class="mt-2 text-xs text-muted-foreground">
+                            Optional when a YouTube video is added below; the
+                            card then uses the video's thumbnail.
+                        </p>
                         <InputError class="mt-2" :message="form.errors.image" />
+                    </div>
+
+                    <div>
+                        <label class="text-sm font-medium" for="video_url">
+                            YouTube video (optional)
+                        </label>
+                        <Input
+                            id="video_url"
+                            v-model="form.video_url"
+                            type="url"
+                            inputmode="url"
+                            placeholder="https://youtu.be/…"
+                            class="mt-2"
+                        />
+                        <p class="mt-2 text-xs text-muted-foreground">
+                            The graphic stays the card on the public page;
+                            opening it plays this video.
+                        </p>
+                        <InputError
+                            class="mt-2"
+                            :message="form.errors.video_url"
+                        />
                     </div>
 
                     <label class="flex items-center gap-3 text-sm">

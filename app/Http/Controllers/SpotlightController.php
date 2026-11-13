@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Spotlight;
 use App\Support\PageSeo;
+use App\Support\YouTube;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -35,7 +36,8 @@ class SpotlightController extends Controller
         $request->attributes->set('seoOverrides', [
             'title' => $spotlight->title.' | Employee Spotlight | '.config('seo.defaults.site_name'),
             'description' => 'Employee Spotlight from CorePathBPO: '.$spotlight->title.'.',
-            'image' => PageSeo::siteUrl().$spotlight->image_path,
+            // The graphic is a site path; a video-only spotlight's YouTube thumbnail is already absolute.
+            'image' => $spotlight->image_path !== null ? PageSeo::siteUrl().$spotlight->image_path : $spotlight->fullImage(),
             'canonical' => $url,
         ]);
 
@@ -53,10 +55,12 @@ class SpotlightController extends Controller
                     'id' => $spotlight->id,
                     'slug' => $spotlight->slug,
                     'title' => $spotlight->title,
-                    'image' => $spotlight->image_path,
-                    'thumb' => $spotlight->thumb_path,
-                    'width' => $spotlight->thumb_width,
-                    'height' => $spotlight->thumb_height,
+                    'image' => $spotlight->fullImage(),
+                    'thumb' => $spotlight->card()['src'],
+                    'width' => $spotlight->card()['width'],
+                    'height' => $spotlight->card()['height'],
+                    'video' => YouTube::embedUrl($spotlight->video_url),
+                    'has_graphic' => $spotlight->image_path !== null,
                     'featured' => $spotlight->featured_on->format('F Y'),
                     'url' => $spotlight->publicPath(),
                     'share_url' => PageSeo::canonicalFor($spotlight->publicPath()),

@@ -5,6 +5,7 @@ import {
     ChevronLeft,
     ChevronRight,
     Link2,
+    Play,
     Share2,
     Sparkles,
     X,
@@ -23,6 +24,10 @@ type Spotlight = {
     thumb: string;
     width: number;
     height: number;
+    /** A YouTube embed URL; opening the spotlight plays it instead of the graphic. */
+    video: string | null;
+    /** False for a video-only spotlight, whose thumb is YouTube's 16:9 frame. */
+    has_graphic: boolean;
     featured: string;
     /** This spotlight's own address on the site. */
     url: string;
@@ -252,15 +257,55 @@ onBeforeUnmount(() => {
                             :aria-label="`View ${spotlight.title}`"
                             @click.exact.prevent="open(index)"
                         >
-                            <div class="overflow-hidden bg-muted/40">
+                            <!-- One portrait frame for every card, so a row
+                                 lines up whether it holds graphics or videos. -->
+                            <div
+                                :class="[
+                                    'relative aspect-[4/5] overflow-hidden',
+                                    spotlight.has_graphic
+                                        ? 'bg-muted/40'
+                                        : 'bg-[#0b2545]',
+                                ]"
+                            >
+                                <span
+                                    v-if="spotlight.video"
+                                    class="absolute inset-0 z-10 grid place-items-center"
+                                    aria-hidden="true"
+                                >
+                                    <span
+                                        class="grid h-16 w-16 place-items-center rounded-full bg-black/60 text-white ring-2 ring-white/80 transition group-hover:scale-110 group-hover:bg-black/75"
+                                    >
+                                        <Play
+                                            class="ml-1 h-7 w-7 fill-current"
+                                        />
+                                    </span>
+                                </span>
                                 <img
+                                    v-if="spotlight.has_graphic"
                                     :src="spotlight.thumb"
                                     :alt="spotlight.title"
                                     :width="spotlight.width"
                                     :height="spotlight.height"
-                                    class="h-auto w-full transition duration-300 group-hover:scale-105"
+                                    class="h-full w-full object-contain transition duration-300 group-hover:scale-105"
                                     :loading="index < 3 ? 'eager' : 'lazy'"
                                 />
+                                <!-- A video alone: its frame, blurred, fills the
+                                     portrait card behind the frame itself. -->
+                                <template v-else>
+                                    <img
+                                        :src="spotlight.thumb"
+                                        alt=""
+                                        aria-hidden="true"
+                                        class="absolute inset-0 h-full w-full scale-125 object-cover opacity-50 blur-2xl"
+                                        :loading="index < 3 ? 'eager' : 'lazy'"
+                                    />
+                                    <img
+                                        :src="spotlight.thumb"
+                                        :alt="spotlight.title"
+                                        class="absolute inset-x-0 top-1/2 aspect-video w-full -translate-y-1/2 object-cover shadow-xl transition duration-300 group-hover:scale-105"
+                                        :loading="index < 3 ? 'eager' : 'lazy'"
+                                    />
+                                </template>
                             </div>
                             <div class="flex flex-1 flex-col p-5">
                                 <p
@@ -334,7 +379,23 @@ onBeforeUnmount(() => {
                         <X class="h-5 w-5" />
                     </button>
 
+                    <!-- Keyed by spotlight, so stepping or closing tears the
+                         player down and its sound stops with it. -->
+                    <iframe
+                        v-if="current.video"
+                        :key="`video-${current.id}`"
+                        :src="current.video"
+                        :title="current.title"
+                        class="aspect-video max-h-[80vh] w-full max-w-5xl rounded-lg shadow-2xl"
+                        allow="
+                            autoplay;
+                            encrypted-media;
+                            picture-in-picture;
+                            fullscreen;
+                        "
+                    ></iframe>
                     <img
+                        v-else
                         :key="current.id"
                         :src="current.image"
                         :alt="current.title"

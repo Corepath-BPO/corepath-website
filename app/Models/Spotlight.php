@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Support\ImageStorage;
+use App\Support\YouTube;
 use Database\Factories\SpotlightFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
@@ -12,7 +13,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Str;
 
 /**
- * An Employee Spotlight: a title and a finished graphic about a colleague.
+ * An Employee Spotlight: a title and a finished graphic about a colleague,
+ * a YouTube video, or both. With both, the graphic is the card and opening
+ * it plays the video; a video alone is carded by its YouTube thumbnail.
  *
  * Not an award. The Wall of Fame builds its cards from structured fields and
  * waits on the recipient's consent; a spotlight is a designed image that
@@ -26,6 +29,7 @@ use Illuminate\Support\Str;
     'thumb_path',
     'thumb_width',
     'thumb_height',
+    'video_url',
     'featured_on',
     'is_published',
     'created_by',
@@ -95,6 +99,30 @@ class Spotlight extends Model
     {
         ImageStorage::deletePublicly($this->image_path);
         ImageStorage::deletePublicly($this->thumb_path);
+    }
+
+    /**
+     * The card the public grid and the admin list show: the graphic's
+     * thumbnail, or the video's YouTube thumbnail cropped to 16:9.
+     *
+     * @return array{src: string|null, width: int, height: int}
+     */
+    public function card(): array
+    {
+        if ($this->thumb_path !== null) {
+            return ['src' => $this->thumb_path, 'width' => $this->thumb_width, 'height' => $this->thumb_height];
+        }
+
+        return ['src' => YouTube::thumbnailUrl($this->video_url), 'width' => 480, 'height' => 270];
+    }
+
+    /**
+     * The full-size picture, for the viewer and a shared link's preview:
+     * the graphic, or the video's thumbnail when there is no graphic.
+     */
+    public function fullImage(): ?string
+    {
+        return $this->image_path ?? YouTube::thumbnailUrl($this->video_url);
     }
 
     /**

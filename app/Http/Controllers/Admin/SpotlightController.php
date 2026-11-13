@@ -37,8 +37,10 @@ class SpotlightController extends Controller
                     'title' => $spotlight->title,
                     'employee_id' => $spotlight->employee_id,
                     'employee_name' => $spotlight->employee?->displayName(),
-                    'image' => $spotlight->image_path,
-                    'thumb' => $spotlight->thumb_path,
+                    'image' => $spotlight->fullImage(),
+                    'thumb' => $spotlight->card()['src'],
+                    'has_graphic' => $spotlight->image_path !== null,
+                    'video_url' => $spotlight->video_url,
                     'featured_on' => $spotlight->featured_on->format('Y-m-d'),
                     'featured_label' => $spotlight->featured_on->format('F j, Y'),
                     'is_published' => $spotlight->is_published,
@@ -56,7 +58,7 @@ class SpotlightController extends Controller
     {
         Spotlight::create([
             ...$request->safe()->except('image'),
-            ...$this->storeImage($request->file('image')),
+            ...($request->hasFile('image') ? $this->storeImage($request->file('image')) : []),
             'created_by' => $request->user()?->id,
         ]);
 
