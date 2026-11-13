@@ -24,6 +24,7 @@ import {
 } from 'lucide-vue-next';
 import { computed, onMounted, onUnmounted, ref } from 'vue';
 import DecorShape from '@/components/marketing/DecorShape.vue';
+import OptimizedPicture from '@/components/marketing/OptimizedPicture.vue';
 import MarketingLayout from '@/layouts/MarketingLayout.vue';
 import { faqItems, photos, processSteps, roles } from '@/lib/marketing';
 import { contact } from '@/routes';
@@ -574,12 +575,15 @@ onUnmounted(() => {
         <main class="bg-white">
             <!-- HERO -->
             <section
-                class="relative flex min-h-screen flex-col overflow-hidden bg-[#0b2545] bg-cover bg-no-repeat"
-                :style="{
-                    backgroundImage: `url(${heroPhoto})`,
-                    backgroundPosition: '100% 75%',
-                }"
+                class="relative isolate flex min-h-screen flex-col overflow-hidden bg-[#0b2545]"
             >
+                <OptimizedPicture
+                    :src="heroPhoto"
+                    alt=""
+                    fetchpriority="high"
+                    class="absolute inset-0 -z-10 h-full w-full object-cover"
+                    :style="{ objectPosition: '100% 75%' }"
+                />
                 <div
                     class="absolute inset-0 bg-gradient-to-r from-[#0b2545] via-[#0b2545]/80 via-55% to-transparent"
                     aria-hidden="true"

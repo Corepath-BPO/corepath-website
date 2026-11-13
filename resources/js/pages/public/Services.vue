@@ -10,6 +10,7 @@ import {
     ShieldCheck,
 } from 'lucide-vue-next';
 import DecorShape from '@/components/marketing/DecorShape.vue';
+import OptimizedPicture from '@/components/marketing/OptimizedPicture.vue';
 import MarketingLayout from '@/layouts/MarketingLayout.vue';
 import { practiceAreas } from '@/lib/marketing';
 import { contact, home } from '@/routes';
@@ -96,14 +97,13 @@ const pricingIncludes = [
             <section
                 class="relative flex min-h-[50vh] items-end overflow-hidden bg-[#0b2545]"
             >
-                <div
-                    class="mk-kenburns absolute inset-0 bg-cover bg-no-repeat"
-                    :style="{
-                        backgroundImage: `url(${heroPhoto})`,
-                        backgroundPosition: '100% 60%',
-                    }"
-                    aria-hidden="true"
-                ></div>
+                <OptimizedPicture
+                    :src="heroPhoto"
+                    alt=""
+                    fetchpriority="high"
+                    class="mk-kenburns absolute inset-0 h-full w-full object-cover"
+                    :style="{ objectPosition: '100% 60%' }"
+                />
                 <div
                     class="absolute inset-0 bg-gradient-to-r from-[#0b2545] via-[#0b2545]/85 via-55% to-[#0b2545]/40"
                     aria-hidden="true"
@@ -201,7 +201,7 @@ const pricingIncludes = [
                             <div
                                 class="relative aspect-[16/10] overflow-hidden bg-[#0b2545]"
                             >
-                                <img
+                                <OptimizedPicture
                                     :src="industry.photo"
                                     :alt="industry.alt"
                                     loading="lazy"
@@ -365,7 +365,7 @@ const pricingIncludes = [
                             <div
                                 class="relative aspect-[16/9] overflow-hidden bg-[#0b2545]"
                             >
-                                <img
+                                <OptimizedPicture
                                     :src="role.photo.card"
                                     :alt="role.photo.alt"
                                     loading="lazy"

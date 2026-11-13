@@ -25,6 +25,7 @@ import {
 } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 import DecorShape from '@/components/marketing/DecorShape.vue';
+import OptimizedPicture from '@/components/marketing/OptimizedPicture.vue';
 import TradeShowForm from '@/components/marketing/TradeShowForm.vue';
 import {
     Dialog,
@@ -195,11 +196,12 @@ const stagger = (index: number) => ({ '--stagger-delay': `${index * 90}ms` });
         <main class="bg-white">
             <!-- HERO -->
             <section class="relative overflow-hidden bg-[#0b2545]">
-                <div
-                    class="mk-kenburns absolute inset-0 bg-cover bg-center bg-no-repeat"
-                    :style="{ backgroundImage: `url(${heroPhoto})` }"
-                    aria-hidden="true"
-                ></div>
+                <OptimizedPicture
+                    :src="heroPhoto"
+                    alt=""
+                    fetchpriority="high"
+                    class="mk-kenburns absolute inset-0 h-full w-full object-cover"
+                />
                 <div
                     class="absolute inset-0 bg-gradient-to-b from-[#0b2545]/90 via-[#0b2545]/75 to-[#0b2545]/95"
                     aria-hidden="true"
@@ -455,7 +457,7 @@ const stagger = (index: number) => ({ '--stagger-delay': `${index * 90}ms` });
                             <div
                                 class="relative aspect-[16/10] overflow-hidden bg-[#0b2545]"
                             >
-                                <img
+                                <OptimizedPicture
                                     :src="role.image"
                                     :alt="role.image_alt"
                                     loading="lazy"
@@ -501,7 +503,7 @@ const stagger = (index: number) => ({ '--stagger-delay': `${index * 90}ms` });
                             class="stagger-item mk-lift group relative flex flex-col justify-end overflow-hidden rounded-2xl bg-[#0b2545] p-7 text-white"
                             :style="stagger(show.roles.items.length)"
                         >
-                            <img
+                            <OptimizedPicture
                                 :src="show.roles.other.image"
                                 alt=""
                                 loading="lazy"

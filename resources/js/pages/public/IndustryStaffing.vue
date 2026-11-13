@@ -24,6 +24,7 @@ import DecorShape from '@/components/marketing/DecorShape.vue';
 import EnquiryDialog from '@/components/marketing/EnquiryDialog.vue';
 import HeroHeadline from '@/components/marketing/HeroHeadline.vue';
 import IndustryStaffingForm from '@/components/marketing/IndustryStaffingForm.vue';
+import OptimizedPicture from '@/components/marketing/OptimizedPicture.vue';
 import MarketingLayout from '@/layouts/MarketingLayout.vue';
 import type { Choice } from '@/lib/forms';
 import { contact, home, pricing, security, services } from '@/routes';
@@ -241,14 +242,13 @@ const openEnquiry = (position: string | null = null) => {
             <section
                 class="relative flex min-h-[50vh] items-end overflow-hidden bg-[#0b2545]"
             >
-                <div
-                    class="mk-kenburns absolute inset-0 bg-cover bg-no-repeat"
-                    :style="{
-                        backgroundImage: `url(${industry.photo.hero})`,
-                        backgroundPosition: '100% 55%',
-                    }"
-                    aria-hidden="true"
-                ></div>
+                <OptimizedPicture
+                    :src="industry.photo.hero"
+                    alt=""
+                    fetchpriority="high"
+                    class="mk-kenburns absolute inset-0 h-full w-full object-cover"
+                    :style="{ objectPosition: '100% 55%' }"
+                />
                 <div
                     class="absolute inset-0 bg-gradient-to-r from-[#0b2545] via-[#0b2545]/85 via-55% to-[#0b2545]/40"
                     aria-hidden="true"
@@ -672,7 +672,7 @@ const openEnquiry = (position: string | null = null) => {
                             class="stagger-item mk-lift group overflow-hidden rounded-xl border border-[#eceee6] bg-white hover:border-[#7bc043]/60"
                         >
                             <div class="aspect-[16/10] overflow-hidden">
-                                <img
+                                <OptimizedPicture
                                     :src="reason.image"
                                     :alt="reason.image_alt"
                                     loading="lazy"
@@ -1300,7 +1300,7 @@ const openEnquiry = (position: string | null = null) => {
                             <div
                                 class="aspect-[16/9] overflow-hidden bg-[#0b2545]"
                             >
-                                <img
+                                <OptimizedPicture
                                     :src="page.photo"
                                     alt=""
                                     loading="lazy"

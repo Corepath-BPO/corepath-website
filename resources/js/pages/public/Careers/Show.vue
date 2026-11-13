@@ -7,6 +7,7 @@ import {
     MapPin,
 } from 'lucide-vue-next';
 import DecorShape from '@/components/marketing/DecorShape.vue';
+import OptimizedPicture from '@/components/marketing/OptimizedPicture.vue';
 import MarketingLayout from '@/layouts/MarketingLayout.vue';
 import { home } from '@/routes';
 import * as careers from '@/routes/careers';
@@ -45,12 +46,15 @@ const applicationChecklist = [
         <main class="bg-white">
             <!-- HERO -->
             <section
-                class="relative flex min-h-[50vh] items-end overflow-hidden bg-[#0b2545] bg-cover bg-no-repeat"
-                :style="{
-                    backgroundImage: `url(${heroPhoto})`,
-                    backgroundPosition: '100% 60%',
-                }"
+                class="relative isolate flex min-h-[50vh] items-end overflow-hidden bg-[#0b2545]"
             >
+                <OptimizedPicture
+                    :src="heroPhoto"
+                    alt=""
+                    fetchpriority="high"
+                    class="absolute inset-0 -z-10 h-full w-full object-cover"
+                    :style="{ objectPosition: '100% 60%' }"
+                />
                 <div
                     class="absolute inset-0 bg-gradient-to-r from-[#0b2545] via-[#0b2545]/85 via-55% to-[#0b2545]/40"
                     aria-hidden="true"

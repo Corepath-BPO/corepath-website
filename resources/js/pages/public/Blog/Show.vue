@@ -19,6 +19,7 @@ import ArticleInlineCta from '@/components/marketing/ArticleInlineCta.vue';
 import ArticleServiceLinks from '@/components/marketing/ArticleServiceLinks.vue';
 import type { ServiceLinkData } from '@/components/marketing/ArticleServiceLinks.vue';
 import DecorShape from '@/components/marketing/DecorShape.vue';
+import OptimizedPicture from '@/components/marketing/OptimizedPicture.vue';
 import PostCard from '@/components/marketing/PostCard.vue';
 import type { PostCardData } from '@/components/marketing/PostCard.vue';
 import MarketingLayout from '@/layouts/MarketingLayout.vue';
@@ -103,12 +104,14 @@ const hasMidBreak = computed(() => props.post.body_after !== '');
 
             <!-- HERO -->
             <section
-                class="relative flex min-h-[55vh] items-end overflow-hidden bg-[#0b2545] bg-cover bg-no-repeat"
-                :style="{
-                    backgroundImage: `url(${post.cover_path ?? '/hero-bg.jpg'})`,
-                    backgroundPosition: 'center',
-                }"
+                class="relative isolate flex min-h-[55vh] items-end overflow-hidden bg-[#0b2545]"
             >
+                <OptimizedPicture
+                    :src="post.cover_path ?? '/hero-bg.jpg'"
+                    alt=""
+                    fetchpriority="high"
+                    class="absolute inset-0 -z-10 h-full w-full object-cover"
+                />
                 <div
                     class="absolute inset-0 bg-gradient-to-t from-[#0b2545] via-[#0b2545]/85 to-[#0b2545]/55"
                     aria-hidden="true"

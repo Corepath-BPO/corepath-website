@@ -3,6 +3,7 @@ import { Link } from '@inertiajs/vue3';
 import { ArrowRight, Check, ChevronRight, Phone } from 'lucide-vue-next';
 import DecorShape from '@/components/marketing/DecorShape.vue';
 import HeroHeadline from '@/components/marketing/HeroHeadline.vue';
+import OptimizedPicture from '@/components/marketing/OptimizedPicture.vue';
 import MarketingLayout from '@/layouts/MarketingLayout.vue';
 import { trustIcon } from '@/lib/trust';
 import type { TrustSection } from '@/lib/trust';
@@ -29,14 +30,13 @@ const heroPhoto = '/hero-bg.jpg';
             <section
                 class="relative flex min-h-[50vh] items-end overflow-hidden bg-[#0b2545]"
             >
-                <div
-                    class="mk-kenburns absolute inset-0 bg-cover bg-no-repeat"
-                    :style="{
-                        backgroundImage: `url(${heroPhoto})`,
-                        backgroundPosition: '65% 35%',
-                    }"
-                    aria-hidden="true"
-                ></div>
+                <OptimizedPicture
+                    :src="heroPhoto"
+                    alt=""
+                    fetchpriority="high"
+                    class="mk-kenburns absolute inset-0 h-full w-full object-cover"
+                    :style="{ objectPosition: '65% 35%' }"
+                />
                 <div
                     class="absolute inset-0 bg-gradient-to-r from-[#0b2545] via-[#0b2545]/85 via-55% to-[#0b2545]/40"
                     aria-hidden="true"

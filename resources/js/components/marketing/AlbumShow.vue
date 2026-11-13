@@ -2,6 +2,7 @@
 import { Link } from '@inertiajs/vue3';
 import { ChevronLeft, ChevronRight, Images, Loader2, X } from 'lucide-vue-next';
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
+import OptimizedPicture from '@/components/marketing/OptimizedPicture.vue';
 import { home } from '@/routes';
 
 export type Photo = {
@@ -181,12 +182,15 @@ const isAboveTheFold = (index: number): boolean => index < 6;
     <div>
         <!-- HERO -->
         <section
-            class="relative flex min-h-[45vh] items-end overflow-hidden bg-[#0b2545] bg-cover bg-no-repeat"
-            :style="{
-                backgroundImage: `url(${heroPhoto})`,
-                backgroundPosition: '100% 45%',
-            }"
+            class="relative isolate flex min-h-[45vh] items-end overflow-hidden bg-[#0b2545]"
         >
+            <OptimizedPicture
+                :src="heroPhoto"
+                alt=""
+                fetchpriority="high"
+                class="absolute inset-0 -z-10 h-full w-full object-cover"
+                :style="{ objectPosition: '100% 45%' }"
+            />
             <div
                 class="absolute inset-0 bg-gradient-to-r from-[#0b2545] via-[#0b2545]/85 via-55% to-[#0b2545]/40"
                 aria-hidden="true"
