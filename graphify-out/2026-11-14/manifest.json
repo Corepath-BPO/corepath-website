@@ -4416,15 +4416,15 @@
     "semantic_hash": ""
   },
   "resources/js/components/marketing/AlbumIndex.vue": {
-    "mtime": 1788901155.5763273,
-    "seen": 1790797899.722,
-    "ast_hash": "dcec97c3a0fcdf6a79fac4a8378f4c32",
+    "mtime": 1794589811.4479606,
+    "seen": 1794589887.385029,
+    "ast_hash": "405ebff1dcbea66f508c548560a2065e",
     "semantic_hash": ""
   },
   "resources/js/components/marketing/AlbumShow.vue": {
-    "mtime": 1793038096.5501509,
-    "seen": 1793038225.187814,
-    "ast_hash": "f91a43d2c6a5c8264afb0f9b49bba6f1",
+    "mtime": 1794589811.4938536,
+    "seen": 1794589887.3850298,
+    "ast_hash": "07f5e939b44c0a2d8b8da789e68e992f",
     "semantic_hash": ""
   },
   "resources/js/components/marketing/ArticleAuthorCard.vue": {
@@ -5802,9 +5802,9 @@
     "semantic_hash": ""
   },
   "resources/js/pages/Welcome.vue": {
-    "mtime": 1794431010.1640303,
-    "seen": 1794494372.788797,
-    "ast_hash": "f5b04c9bdcbe1cf2d979a17a44065182",
+    "mtime": 1794589811.5821633,
+    "seen": 1794589887.385175,
+    "ast_hash": "2a12a1d36f6757ea4efcdf44430d266c",
     "semantic_hash": ""
   },
   "resources/js/pages/admin/accounts/Index.vue": {
@@ -6264,21 +6264,21 @@
     "semantic_hash": ""
   },
   "resources/js/pages/public/About.vue": {
-    "mtime": 1794431010.1642656,
-    "seen": 1794494372.788842,
-    "ast_hash": "a32d78d653ac7498b0960c24788c6b1e",
+    "mtime": 1794589810.6346614,
+    "seen": 1794589887.385228,
+    "ast_hash": "9d2038fd7749c90535afeb86f9b690e4",
     "semantic_hash": ""
   },
   "resources/js/pages/public/Blog/Index.vue": {
-    "mtime": 1793038429.1756766,
-    "seen": 1793038458.865536,
-    "ast_hash": "b27893b671d519e9eacb1ae1822b4ebf",
+    "mtime": 1794589811.6147146,
+    "seen": 1794589887.385228,
+    "ast_hash": "103a677a33c7d0b7c382eaee9994a7ad",
     "semantic_hash": ""
   },
   "resources/js/pages/public/Blog/Show.vue": {
-    "mtime": 1787777020.0445995,
-    "seen": 1790797899.72212,
-    "ast_hash": "fa7f06ed8375b952fd59d23ffcc02a19",
+    "mtime": 1794589795.9446275,
+    "seen": 1794589887.385229,
+    "ast_hash": "de83983d7526e429ee213cd04544581e",
     "semantic_hash": ""
   },
   "resources/js/pages/public/Careers/Apply.vue": {
@@ -6288,21 +6288,21 @@
     "semantic_hash": ""
   },
   "resources/js/pages/public/Careers/Index.vue": {
-    "mtime": 1787680383.9239101,
-    "seen": 1790797899.722121,
-    "ast_hash": "0e1932bf0c965462bc6ed879dbc8c6e4",
+    "mtime": 1794589811.6461806,
+    "seen": 1794589887.3852339,
+    "ast_hash": "48e85c63606be1d495280298367b790b",
     "semantic_hash": ""
   },
   "resources/js/pages/public/Careers/Show.vue": {
-    "mtime": 1785531489.9938898,
-    "seen": 1790797899.722122,
-    "ast_hash": "ae3a7217be94b090dfaf68be4422d2f7",
+    "mtime": 1794589811.655718,
+    "seen": 1794589887.3852348,
+    "ast_hash": "6e8c302ffc2e07c6ad3f255ada83bdd8",
     "semantic_hash": ""
   },
   "resources/js/pages/public/CaseStudies.vue": {
-    "mtime": 1794431010.1644077,
-    "seen": 1794494372.7888472,
-    "ast_hash": "312881428ce640ecdf61fd953be9bb1a",
+    "mtime": 1794589810.6347244,
+    "seen": 1794589887.3852348,
+    "ast_hash": "f8d335a541d76bb555310dad36a090ed",
     "semantic_hash": ""
   },
   "resources/js/pages/public/Community/Index.vue": {
@@ -6318,27 +6318,27 @@
     "semantic_hash": ""
   },
   "resources/js/pages/public/Contact.vue": {
-    "mtime": 1794431010.1645446,
-    "seen": 1794494372.7888482,
-    "ast_hash": "9721cf19e5bdb6e5d8c66d06b41150e1",
+    "mtime": 1794589810.6347327,
+    "seen": 1794589887.385237,
+    "ast_hash": "975c8bd750c399d64f0cfcc2137b1c5d",
     "semantic_hash": ""
   },
   "resources/js/pages/public/Faq.vue": {
-    "mtime": 1794431010.1646705,
-    "seen": 1794494372.7888498,
-    "ast_hash": "b1257b07df2a14e3ba414b3e6a2e72d4",
+    "mtime": 1794589810.6347654,
+    "seen": 1794589887.385238,
+    "ast_hash": "ff46e98e4216d83c961652ba83d855b6",
     "semantic_hash": ""
   },
   "resources/js/pages/public/HowItWorks.vue": {
-    "mtime": 1794431010.1647549,
-    "seen": 1794494372.7888498,
-    "ast_hash": "994f31c45e5ebe6a53d32363019f7164",
+    "mtime": 1794589810.6347935,
+    "seen": 1794589887.3852391,
+    "ast_hash": "29f152f75c42585c8d8b262faf52c2d7",
     "semantic_hash": ""
   },
   "resources/js/pages/public/IndustryStaffing.vue": {
-    "mtime": 1794431010.1648605,
-    "seen": 1794494372.788851,
-    "ast_hash": "92f8e8b22d9b38f26841bf356f409a9e",
+    "mtime": 1794589810.6348433,
+    "seen": 1794589887.3852391,
+    "ast_hash": "01c2b2134de3d85a888d710c29b4625c",
     "semantic_hash": ""
   },
   "resources/js/pages/public/Life/Index.vue": {
@@ -6354,9 +6354,9 @@
     "semantic_hash": ""
   },
   "resources/js/pages/public/Pricing.vue": {
-    "mtime": 1794431010.164979,
-    "seen": 1794494372.788852,
-    "ast_hash": "b26c2f784f47b690fa43d640e41e32bf",
+    "mtime": 1794589810.6348429,
+    "seen": 1794589887.385241,
+    "ast_hash": "eee88599610202bc91322cc518e42fff",
     "semantic_hash": ""
   },
   "resources/js/pages/public/ReadinessAssessment.vue": {
@@ -6366,9 +6366,9 @@
     "semantic_hash": ""
   },
   "resources/js/pages/public/RoleStaffing.vue": {
-    "mtime": 1794431010.1651003,
-    "seen": 1794494372.788853,
-    "ast_hash": "8207ae7419806839d2fd22f6f1b232af",
+    "mtime": 1794589810.6348505,
+    "seen": 1794589887.3852422,
+    "ast_hash": "8302a8ca695e8da162f7124e5f44765e",
     "semantic_hash": ""
   },
   "resources/js/pages/public/SavingsCalculator.vue": {
@@ -6378,15 +6378,15 @@
     "semantic_hash": ""
   },
   "resources/js/pages/public/Security.vue": {
-    "mtime": 1794431010.1653297,
-    "seen": 1794494372.7888541,
-    "ast_hash": "05c55273a928173cde8c6598458ed72d",
+    "mtime": 1794589810.6348836,
+    "seen": 1794589887.385243,
+    "ast_hash": "6c539c935c73749a9b151cc97ce2f944",
     "semantic_hash": ""
   },
   "resources/js/pages/public/Services.vue": {
-    "mtime": 1794431010.1654506,
-    "seen": 1794494372.7888541,
-    "ast_hash": "bdc621eed9bdedb4b12ef953a3c10ae8",
+    "mtime": 1794589810.6349626,
+    "seen": 1794589887.385243,
+    "ast_hash": "48a91951c7c4177abb18bb6ac9721eca",
     "semantic_hash": ""
   },
   "resources/js/pages/public/WallOfFame.vue": {
@@ -8100,9 +8100,9 @@
     "semantic_hash": ""
   },
   "public/about-us.jpg": {
-    "mtime": 1781625657.1141546,
-    "seen": 1790797899.722243,
-    "ast_hash": "d8720f805524cffe5bda5985ad935b95",
+    "mtime": 1794589730.6936426,
+    "seen": 1794589887.3854778,
+    "ast_hash": "2e7d03c7835f6043dc1136cf79062680",
     "semantic_hash": ""
   },
   "public/apple-touch-icon.png": {
@@ -8118,9 +8118,9 @@
     "semantic_hash": ""
   },
   "public/contact-us.jpg": {
-    "mtime": 1781625657.1151965,
-    "seen": 1790797899.722244,
-    "ast_hash": "9c3d073e706840da920d959d8bbce0e9",
+    "mtime": 1794589731.8027136,
+    "seen": 1794589887.38548,
+    "ast_hash": "d430dd60c0c3c3b72dfcb0978153553a",
     "semantic_hash": ""
   },
   "public/crystal-creek-logo.png": {
@@ -8130,9 +8130,9 @@
     "semantic_hash": ""
   },
   "public/faq.jpg": {
-    "mtime": 1781625657.1180727,
-    "seen": 1790797899.7222452,
-    "ast_hash": "3cde724f5f1b490fbeb4eb68b5024d0b",
+    "mtime": 1794589732.9006743,
+    "seen": 1794589887.385482,
+    "ast_hash": "07f50b59d1f70545f9243e0a15b59162",
     "semantic_hash": ""
   },
   "public/favicon.svg": {
@@ -8142,15 +8142,15 @@
     "semantic_hash": ""
   },
   "public/hero-bg.jpg": {
-    "mtime": 1781625657.118898,
-    "seen": 1790797899.722246,
+    "mtime": 1794589730.1743877,
+    "seen": 1794589887.385484,
     "ast_hash": "1173245dd2e8852312c8054f31ad9dce",
     "semantic_hash": ""
   },
   "public/how-it-works.jpg": {
-    "mtime": 1781625657.1210556,
-    "seen": 1790797899.722246,
-    "ast_hash": "05cf1d4ce2af7f6ff11bfff44f8ce5f4",
+    "mtime": 1794589735.0516548,
+    "seen": 1794589887.3854852,
+    "ast_hash": "e289e1c85a968cf580f3fd14cf621ed9",
     "semantic_hash": ""
   },
   "public/logo-transparent.png": {
@@ -8166,9 +8166,9 @@
     "semantic_hash": ""
   },
   "public/services.jpg": {
-    "mtime": 1781625657.1231043,
-    "seen": 1790797899.722251,
-    "ast_hash": "83cad7d071e36f1deabf16d16e597fbd",
+    "mtime": 1794589747.0229285,
+    "seen": 1794589887.385513,
+    "ast_hash": "3a25088fd46e81b59ea479d233105fca",
     "semantic_hash": ""
   },
   "public/texasrenters-logo.webp": {
@@ -9546,9 +9546,9 @@
     "semantic_hash": ""
   },
   "resources/js/pages/public/TradeShow.vue": {
-    "mtime": 1794431010.1655545,
-    "seen": 1794494372.788856,
-    "ast_hash": "414aa670078d0b3dad77e8956552e8c6",
+    "mtime": 1794589810.6349838,
+    "seen": 1794589887.3852448,
+    "ast_hash": "14b9e237678decc39673fbd0f207f673",
     "semantic_hash": ""
   },
   "tests/Feature/TradeShowTest.php": {
@@ -9648,9 +9648,9 @@
     "semantic_hash": ""
   },
   "public/ibs-hero.jpg": {
-    "mtime": 1794431010.1482236,
-    "seen": 1794494372.789061,
-    "ast_hash": "7b4238844fd57f33d56d39f8a99e7a65",
+    "mtime": 1794589735.9934452,
+    "seen": 1794589887.3854861,
+    "ast_hash": "6ca7a5829e59555b5e1e165e01534965",
     "semantic_hash": ""
   },
   ".playwright-mcp/page-2026-11-02T14-33-48-816Z.yml": {
@@ -9690,9 +9690,9 @@
     "semantic_hash": ""
   },
   "public/ibs-role-admin.jpg": {
-    "mtime": 1794431010.148573,
-    "seen": 1794494372.7890618,
-    "ast_hash": "19b7d66eb01c5af5c83f8d20a5c911b0",
+    "mtime": 1794589737.173707,
+    "seen": 1794589887.385487,
+    "ast_hash": "0362b2f01cdbe998a09d3216603d6a14",
     "semantic_hash": ""
   },
   ".playwright-mcp/page-2026-11-03T21-34-40-852Z.yml": {
@@ -9714,135 +9714,135 @@
     "semantic_hash": ""
   },
   "public/photo-accounting-card.jpg": {
-    "mtime": 1794431010.1490345,
-    "seen": 1794494372.789063,
-    "ast_hash": "43d656039704d7780f59a756bf7b04b5",
+    "mtime": 1794589737.3891158,
+    "seen": 1794589887.38549,
+    "ast_hash": "7663e6672fcfdf057f2519628608cb89",
     "semantic_hash": ""
   },
   "public/photo-accounting.jpg": {
-    "mtime": 1794431010.1496756,
-    "seen": 1794494372.789064,
-    "ast_hash": "f028b95909933240da8a13d46b65709b",
+    "mtime": 1794589737.5877955,
+    "seen": 1794589887.385491,
+    "ast_hash": "8237c008a7769f6387e2dc4174c800ea",
     "semantic_hash": ""
   },
   "public/photo-construction-card.jpg": {
-    "mtime": 1794431010.1502182,
-    "seen": 1794494372.789064,
-    "ast_hash": "c4ddd4bf7539202bd2f15d57f6c090b2",
+    "mtime": 1794589738.016385,
+    "seen": 1794589887.385492,
+    "ast_hash": "a921e87a79f8934913fd458278f3dfb8",
     "semantic_hash": ""
   },
   "public/photo-construction-estimator-card.jpg": {
-    "mtime": 1794431010.150483,
-    "seen": 1794494372.789065,
-    "ast_hash": "38e006d2a126c613d1ac44cc17b55a29",
+    "mtime": 1794589738.3408546,
+    "seen": 1794589887.385493,
+    "ast_hash": "0c87aa1dc379c20055432f596d35da99",
     "semantic_hash": ""
   },
   "public/photo-construction-estimator.jpg": {
-    "mtime": 1794431010.1513474,
-    "seen": 1794494372.789065,
-    "ast_hash": "4a9c287ffc73155d911b3c030b434701",
+    "mtime": 1794589738.5546336,
+    "seen": 1794589887.385494,
+    "ast_hash": "c438c18c33b1488fc3033569cbd2cc86",
     "semantic_hash": ""
   },
   "public/photo-construction.jpg": {
-    "mtime": 1794431010.1528795,
-    "seen": 1794494372.789066,
-    "ast_hash": "b99e52eeaf885e686d4ff147a535a989",
+    "mtime": 1794589739.044248,
+    "seen": 1794589887.385495,
+    "ast_hash": "711ce2fc6b233ce20f8f9b28b0157f48",
     "semantic_hash": ""
   },
   "public/photo-executive-assistant-card.jpg": {
-    "mtime": 1794431010.1530874,
-    "seen": 1794494372.789066,
-    "ast_hash": "e8c5c2a5657efcc522eff06d15ddd8e1",
+    "mtime": 1794589739.859361,
+    "seen": 1794589887.3854961,
+    "ast_hash": "1a7a3b996fa17d358c0fddcf8cd85642",
     "semantic_hash": ""
   },
   "public/photo-executive-assistant.jpg": {
-    "mtime": 1794431010.154689,
-    "seen": 1794494372.789067,
-    "ast_hash": "7317f17eb0aefc3611d529dae5d3291c",
+    "mtime": 1794589740.0949636,
+    "seen": 1794589887.385497,
+    "ast_hash": "8a8bc8a91f6753eeeff5643f117af359",
     "semantic_hash": ""
   },
   "public/photo-home-services-card.jpg": {
-    "mtime": 1794431010.1551502,
-    "seen": 1794494372.789067,
-    "ast_hash": "d0047eb8ae1fe3cb90c71be1791f1f9d",
+    "mtime": 1794589740.6552117,
+    "seen": 1794589887.385498,
+    "ast_hash": "9658d3be9dcc5187fb05489777bbfe9e",
     "semantic_hash": ""
   },
   "public/photo-home-services.jpg": {
-    "mtime": 1794431010.1562989,
-    "seen": 1794494372.789068,
-    "ast_hash": "3f65960e8d118ddc1a31c394ba28fc5d",
+    "mtime": 1794589740.8929768,
+    "seen": 1794589887.3854988,
+    "ast_hash": "29317f05ed1fe67ceff1848bba5c9239",
     "semantic_hash": ""
   },
   "public/photo-offshore-bookkeeper-card.jpg": {
-    "mtime": 1794431010.1565585,
-    "seen": 1794494372.789068,
-    "ast_hash": "5a0cf92e07cca9ac58bb90f4a863f9ce",
+    "mtime": 1794589741.4354622,
+    "seen": 1794589887.385501,
+    "ast_hash": "79e111daf8eb9a0ec8309bd9bf52ebe4",
     "semantic_hash": ""
   },
   "public/photo-offshore-bookkeeper.jpg": {
-    "mtime": 1794431010.1571946,
-    "seen": 1794494372.789069,
-    "ast_hash": "18517a6b46cc9c582efe7405f3ff508f",
+    "mtime": 1794589741.6645052,
+    "seen": 1794589887.385501,
+    "ast_hash": "2e3e9e3bd43b0d6eeb3b2ce522159c10",
     "semantic_hash": ""
   },
   "public/photo-offshore-cad-drafting-card.jpg": {
-    "mtime": 1794431010.1573577,
-    "seen": 1794494372.789069,
-    "ast_hash": "c20504b3ab02819cea9aa2963ade87fa",
+    "mtime": 1794589742.1496236,
+    "seen": 1794589887.385503,
+    "ast_hash": "1843b2c6be1e37b9f1d5b315155330be",
     "semantic_hash": ""
   },
   "public/photo-offshore-cad-drafting.jpg": {
-    "mtime": 1794431010.1580355,
-    "seen": 1794494372.7890701,
-    "ast_hash": "9c245ff8444822ff06665cb5d547e7b9",
+    "mtime": 1794589742.3820539,
+    "seen": 1794589887.385504,
+    "ast_hash": "c0f54e0e17404bd35fc3a8bde1a40801",
     "semantic_hash": ""
   },
   "public/photo-project-coordinator-card.jpg": {
-    "mtime": 1794431010.158316,
-    "seen": 1794494372.7890701,
-    "ast_hash": "38bbb0fd827f0082cb4e336b647fd89b",
+    "mtime": 1794589742.8705838,
+    "seen": 1794589887.385505,
+    "ast_hash": "328b3a2c9e8afe7a11734309f55ecc7a",
     "semantic_hash": ""
   },
   "public/photo-project-coordinator.jpg": {
-    "mtime": 1794431010.1596875,
-    "seen": 1794494372.789071,
-    "ast_hash": "809728c2f45fcc3385b16f72bc029646",
+    "mtime": 1794589743.225759,
+    "seen": 1794589887.3855062,
+    "ast_hash": "730b4ec8edd652c3e1a1eae1ece9deb5",
     "semantic_hash": ""
   },
   "public/photo-property-management-card.jpg": {
-    "mtime": 1794431010.1599128,
-    "seen": 1794494372.789071,
-    "ast_hash": "6fa395059ef3d1d0504fa5ec350f4fe7",
+    "mtime": 1794589744.1911705,
+    "seen": 1794589887.385507,
+    "ast_hash": "79678ee7fca44786df78121988a2d433",
     "semantic_hash": ""
   },
   "public/photo-property-management.jpg": {
-    "mtime": 1794431010.1608987,
-    "seen": 1794494372.7890718,
-    "ast_hash": "b556293d573dd372beaae5741c7b8b07",
+    "mtime": 1794589744.4915545,
+    "seen": 1794589887.385508,
+    "ast_hash": "994f6cfeb0bb85c5b5dc52f7c3887396",
     "semantic_hash": ""
   },
   "public/photo-senior-accountant-card.jpg": {
-    "mtime": 1794431010.161125,
-    "seen": 1794494372.789073,
-    "ast_hash": "fd43ab00a788a4091eba0bcd1f71f0ef",
+    "mtime": 1794589745.2286737,
+    "seen": 1794589887.385509,
+    "ast_hash": "fe5a428e49e4a541a7e4add276b1f8b4",
     "semantic_hash": ""
   },
   "public/photo-senior-accountant.jpg": {
-    "mtime": 1794431010.1619081,
-    "seen": 1794494372.789073,
-    "ast_hash": "1115601b68de3ae308fad3b7772c7023",
+    "mtime": 1794589745.4973335,
+    "seen": 1794589887.38551,
+    "ast_hash": "4caed5ddc941cbae6e8ef70811474f53",
     "semantic_hash": ""
   },
   "public/photo-work-order-coordinator-card.jpg": {
-    "mtime": 1794431010.1622205,
-    "seen": 1794494372.789074,
-    "ast_hash": "1674ae6ced20530d0d961b597e3e5294",
+    "mtime": 1794589746.079249,
+    "seen": 1794589887.385511,
+    "ast_hash": "f8c4ac7d96b9edd05092bf20a874c634",
     "semantic_hash": ""
   },
   "public/photo-work-order-coordinator.jpg": {
-    "mtime": 1794431010.16294,
-    "seen": 1794494372.789074,
-    "ast_hash": "98d3b6ea57995e81537e342ac4681f27",
+    "mtime": 1794589746.2869303,
+    "seen": 1794589887.3855119,
+    "ast_hash": "f081a2a949e05a171ced6e03fa9f728a",
     "semantic_hash": ""
   },
   "app/Http/Controllers/CoreSchedWebhookController.php": {
@@ -9915,6 +9915,216 @@
     "mtime": 1794431010.3716366,
     "seen": 1794494372.788906,
     "ast_hash": "92120a58c7eb97162e261045c456c3f6",
+    "semantic_hash": ""
+  },
+  "resources/js/components/marketing/OptimizedPicture.vue": {
+    "mtime": 1794589768.8725042,
+    "seen": 1794589887.385037,
+    "ast_hash": "74b3e4edbd7d82bde60dea698a60d9a8",
+    "semantic_hash": ""
+  },
+  "tests/Feature/PublicImageVariantsTest.php": {
+    "mtime": 1794589832.1001668,
+    "seen": 1794589887.3853781,
+    "ast_hash": "237b4b657b1e78591406408d2c18dd0e",
+    "semantic_hash": ""
+  },
+  ".playwright-mcp/page-2026-11-13T17-10-52-449Z.yml": {
+    "mtime": 1794589852.4498248,
+    "seen": 1794589887.385459,
+    "ast_hash": "ee9ed6da3bdeae9f1e6cacf8b064909d",
+    "semantic_hash": ""
+  },
+  ".playwright-mcp/page-2026-11-13T17-11-02-136Z.yml": {
+    "mtime": 1794589862.1371534,
+    "seen": 1794589887.385459,
+    "ast_hash": "bb81f6b151e722467ed267890a7c8c5e",
+    "semantic_hash": ""
+  },
+  ".playwright-mcp/page-2026-11-13T17-11-13-326Z.yml": {
+    "mtime": 1794589873.326742,
+    "seen": 1794589887.38546,
+    "ast_hash": "d4c9a30d3c4afa3cffef8c4c7f3a3578",
+    "semantic_hash": ""
+  },
+  "public/about-us.webp": {
+    "mtime": 1794589731.5505013,
+    "seen": 1794589887.3854778,
+    "ast_hash": "442991e37bd78b8f577151107aa795eb",
+    "semantic_hash": ""
+  },
+  "public/contact-us.webp": {
+    "mtime": 1794589732.6147468,
+    "seen": 1794589887.3854809,
+    "ast_hash": "6c4e866d1fdf268274a7a311a9f6a77d",
+    "semantic_hash": ""
+  },
+  "public/faq.webp": {
+    "mtime": 1794589733.7362187,
+    "seen": 1794589887.385483,
+    "ast_hash": "e1b3715b8a3b46c64446de9c3f0bb31e",
+    "semantic_hash": ""
+  },
+  "public/hero-bg.webp": {
+    "mtime": 1794589734.6963124,
+    "seen": 1794589887.385484,
+    "ast_hash": "fccea052927aa91cc330c36737565b2f",
+    "semantic_hash": ""
+  },
+  "public/how-it-works.webp": {
+    "mtime": 1794589735.9202628,
+    "seen": 1794589887.3854861,
+    "ast_hash": "74461ffd1ca7208a383d7bf40f10844f",
+    "semantic_hash": ""
+  },
+  "public/ibs-hero.webp": {
+    "mtime": 1794589737.1488261,
+    "seen": 1794589887.385487,
+    "ast_hash": "541a4ff6359e4288229fe34715b4b232",
+    "semantic_hash": ""
+  },
+  "public/ibs-role-admin.webp": {
+    "mtime": 1794589737.3652346,
+    "seen": 1794589887.3854878,
+    "ast_hash": "dfad02d2a80210934d23ec2910cf1193",
+    "semantic_hash": ""
+  },
+  "public/photo-accounting-card.webp": {
+    "mtime": 1794589737.5482287,
+    "seen": 1794589887.38549,
+    "ast_hash": "6a01f3a59178c6946000ca7e938ac313",
+    "semantic_hash": ""
+  },
+  "public/photo-accounting.webp": {
+    "mtime": 1794589737.9894176,
+    "seen": 1794589887.385491,
+    "ast_hash": "9f752cea61e95d73413642d711ae5f0b",
+    "semantic_hash": ""
+  },
+  "public/photo-construction-card.webp": {
+    "mtime": 1794589738.3172686,
+    "seen": 1794589887.385492,
+    "ast_hash": "1741068db672c2ecb150f0753cacfc82",
+    "semantic_hash": ""
+  },
+  "public/photo-construction-estimator-card.webp": {
+    "mtime": 1794589738.5153797,
+    "seen": 1794589887.385494,
+    "ast_hash": "f791ddb8a1adefb7100f6ad2ee6ebe6f",
+    "semantic_hash": ""
+  },
+  "public/photo-construction-estimator.webp": {
+    "mtime": 1794589738.9914145,
+    "seen": 1794589887.385494,
+    "ast_hash": "d47822d082ab46e25144b5ff7a7edbd8",
+    "semantic_hash": ""
+  },
+  "public/photo-construction.webp": {
+    "mtime": 1794589739.833874,
+    "seen": 1794589887.3854961,
+    "ast_hash": "a98a3fa89b6a68a4faa193d432117d4e",
+    "semantic_hash": ""
+  },
+  "public/photo-executive-assistant-card.webp": {
+    "mtime": 1794589740.052574,
+    "seen": 1794589887.385497,
+    "ast_hash": "9456ba7ad6615a1683b4dff441a45d04",
+    "semantic_hash": ""
+  },
+  "public/photo-executive-assistant.webp": {
+    "mtime": 1794589740.6311119,
+    "seen": 1794589887.385498,
+    "ast_hash": "29ee9fddd8b0bd116603b2d7c6955fff",
+    "semantic_hash": ""
+  },
+  "public/photo-home-services-card.webp": {
+    "mtime": 1794589740.8507495,
+    "seen": 1794589887.3854988,
+    "ast_hash": "71249260ebff9202f6e908fd1c3fb24c",
+    "semantic_hash": ""
+  },
+  "public/photo-home-services.webp": {
+    "mtime": 1794589741.4112172,
+    "seen": 1794589887.3855,
+    "ast_hash": "189c1cae76fd197b7e70ae493199dc98",
+    "semantic_hash": ""
+  },
+  "public/photo-offshore-bookkeeper-card.webp": {
+    "mtime": 1794589741.6246321,
+    "seen": 1794589887.385501,
+    "ast_hash": "e479ee6171c88677eb23b99a400f04da",
+    "semantic_hash": ""
+  },
+  "public/photo-offshore-bookkeeper.webp": {
+    "mtime": 1794589742.1253576,
+    "seen": 1794589887.3855019,
+    "ast_hash": "aab913dc2d7a267f5e9c2539966d9077",
+    "semantic_hash": ""
+  },
+  "public/photo-offshore-cad-drafting-card.webp": {
+    "mtime": 1794589742.3409715,
+    "seen": 1794589887.385503,
+    "ast_hash": "22ff3eacbd4bba5873057a5b258a5b52",
+    "semantic_hash": ""
+  },
+  "public/photo-offshore-cad-drafting.webp": {
+    "mtime": 1794589742.8430605,
+    "seen": 1794589887.385504,
+    "ast_hash": "cc901c20a39bd2f4af892c9ffc05feed",
+    "semantic_hash": ""
+  },
+  "public/photo-project-coordinator-card.webp": {
+    "mtime": 1794589743.1645725,
+    "seen": 1794589887.385505,
+    "ast_hash": "4dfae1a7251789279c3e7a2c1b606017",
+    "semantic_hash": ""
+  },
+  "public/photo-project-coordinator.webp": {
+    "mtime": 1794589744.1649725,
+    "seen": 1794589887.3855062,
+    "ast_hash": "08e60cb702298300924425bf4c29c5de",
+    "semantic_hash": ""
+  },
+  "public/photo-property-management-card.webp": {
+    "mtime": 1794589744.4424155,
+    "seen": 1794589887.385507,
+    "ast_hash": "d99a0956aeea307571707807871232d3",
+    "semantic_hash": ""
+  },
+  "public/photo-property-management.webp": {
+    "mtime": 1794589745.2051988,
+    "seen": 1794589887.385508,
+    "ast_hash": "af24d7a76596d6197e2160062f13fb29",
+    "semantic_hash": ""
+  },
+  "public/photo-senior-accountant-card.webp": {
+    "mtime": 1794589745.4577696,
+    "seen": 1794589887.38551,
+    "ast_hash": "daf0c1105bd3fabf90b7abcc062a2467",
+    "semantic_hash": ""
+  },
+  "public/photo-senior-accountant.webp": {
+    "mtime": 1794589746.0549867,
+    "seen": 1794589887.385511,
+    "ast_hash": "194753f78c23a5b66d375945ab81b3bf",
+    "semantic_hash": ""
+  },
+  "public/photo-work-order-coordinator-card.webp": {
+    "mtime": 1794589746.2459161,
+    "seen": 1794589887.3855119,
+    "ast_hash": "beeaf471837f9a5e45af777b63d12353",
+    "semantic_hash": ""
+  },
+  "public/photo-work-order-coordinator.webp": {
+    "mtime": 1794589746.715147,
+    "seen": 1794589887.385513,
+    "ast_hash": "0418e0c342c4429bc38e605359d0e3c9",
+    "semantic_hash": ""
+  },
+  "public/services.webp": {
+    "mtime": 1794589747.820054,
+    "seen": 1794589887.385514,
+    "ast_hash": "44ac70a5dc7657545d648ab342487125",
     "semantic_hash": ""
   }
 }

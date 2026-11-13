@@ -9516,8 +9516,8 @@
     "semantic_hash": ""
   },
   "app/Http/Controllers/TradeShowController.php": {
-    "mtime": 1794431010.1427042,
-    "seen": 1794494372.78827,
+    "mtime": 1794601869.3899817,
+    "seen": 1794601933.217102,
     "ast_hash": "a8650e9907b6c73f782e12e44065b313",
     "semantic_hash": ""
   },
@@ -9528,15 +9528,15 @@
     "semantic_hash": ""
   },
   "app/Support/TradeShow.php": {
-    "mtime": 1794431010.1438272,
-    "seen": 1794494372.788463,
+    "mtime": 1794601869.390322,
+    "seen": 1794601933.217268,
     "ast_hash": "96545bf136fc28dc5140c4311a7e8ca6",
     "semantic_hash": ""
   },
   "config/events.php": {
-    "mtime": 1794431010.1440578,
-    "seen": 1794494372.7884731,
-    "ast_hash": "2bc8bf3b9a84e8e64432c3527cd2a56c",
+    "mtime": 1794601924.802255,
+    "seen": 1794601933.217278,
+    "ast_hash": "98f1186994f0f9baa2d45356c53fa7c3",
     "semantic_hash": ""
   },
   "resources/js/components/marketing/TradeShowForm.vue": {
@@ -9546,15 +9546,15 @@
     "semantic_hash": ""
   },
   "resources/js/pages/public/TradeShow.vue": {
-    "mtime": 1794589810.6349838,
-    "seen": 1794589887.3852448,
-    "ast_hash": "14b9e237678decc39673fbd0f207f673",
+    "mtime": 1794601869.4112008,
+    "seen": 1794601933.217665,
+    "ast_hash": "89d27e094e3c4f978cb3cd5fcda8dbb4",
     "semantic_hash": ""
   },
   "tests/Feature/TradeShowTest.php": {
-    "mtime": 1794431010.1660283,
-    "seen": 1794494372.78898,
-    "ast_hash": "68b783722db1eba9113079cd76a15566",
+    "mtime": 1794601891.3064945,
+    "seen": 1794601933.2178,
+    "ast_hash": "03f2d693785150204e1e1b3200d9dadf",
     "semantic_hash": ""
   },
   "resources/js/components/marketing/EnquiryDialog.vue": {
@@ -10125,6 +10125,18 @@
     "mtime": 1794589747.820054,
     "seen": 1794589887.385514,
     "ast_hash": "44ac70a5dc7657545d648ab342487125",
+    "semantic_hash": ""
+  },
+  ".playwright-mcp/page-2026-11-13T20-31-38-847Z.yml": {
+    "mtime": 1794601898.848137,
+    "seen": 1794601933.217876,
+    "ast_hash": "ab21c89b4c146b4630b49b5e87820c4a",
+    "semantic_hash": ""
+  },
+  ".playwright-mcp/page-2026-11-13T20-31-59-575Z.yml": {
+    "mtime": 1794601919.5757582,
+    "seen": 1794601933.217877,
+    "ast_hash": "f3f4a3928889d41b776248ec4fe38216",
     "semantic_hash": ""
   }
 }
