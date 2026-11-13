@@ -9258,9 +9258,9 @@
     "semantic_hash": ""
   },
   "app/Http/Controllers/SpotlightController.php": {
-    "mtime": 1794603391.0542917,
-    "seen": 1794603483.3256042,
-    "ast_hash": "34fa0599ee772aeeaed886b3c2330d76",
+    "mtime": 1794603935.4573932,
+    "seen": 1794603992.120498,
+    "ast_hash": "802ced1879467bb566693d92a51cbcec",
     "semantic_hash": ""
   },
   "app/Http/Requests/StoreSpotlightRequest.php": {
@@ -9294,15 +9294,15 @@
     "semantic_hash": ""
   },
   "resources/js/pages/admin/spotlights/Index.vue": {
-    "mtime": 1794603419.782956,
-    "seen": 1794603483.326179,
-    "ast_hash": "580751ebd0f86679a349cf214c894164",
+    "mtime": 1794603811.044804,
+    "seen": 1794603992.121074,
+    "ast_hash": "61fc995a044b2830da8c19f8a8b38bbe",
     "semantic_hash": ""
   },
   "resources/js/pages/public/Spotlight.vue": {
-    "mtime": 1794603419.7832172,
-    "seen": 1794603483.326216,
-    "ast_hash": "94f90620a7eac38f9e6889d572482bdd",
+    "mtime": 1794603964.2092047,
+    "seen": 1794603992.1211069,
+    "ast_hash": "4883fae3380c03be40554d8cd505f835",
     "semantic_hash": ""
   },
   "tests/Feature/Company/SpotlightTest.php": {
@@ -9534,9 +9534,9 @@
     "semantic_hash": ""
   },
   "config/events.php": {
-    "mtime": 1794603078.1334267,
-    "seen": 1794603303.702263,
-    "ast_hash": "0c3d3469aa64e0ee51d2b77d47e4de70",
+    "mtime": 1794604406.1687384,
+    "seen": 1794604595.970999,
+    "ast_hash": "cd4fae3dbe39d102f4ada387f9d573df",
     "semantic_hash": ""
   },
   "resources/js/components/marketing/TradeShowForm.vue": {
@@ -9546,9 +9546,9 @@
     "semantic_hash": ""
   },
   "resources/js/pages/public/TradeShow.vue": {
-    "mtime": 1794603078.1337612,
-    "seen": 1794603303.702751,
-    "ast_hash": "bd5af6cb30a1561dcc240f60e0630cb5",
+    "mtime": 1794604565.3138766,
+    "seen": 1794604595.9714282,
+    "ast_hash": "a9840cd9bb07b2fbd4c6a965c4c1f2f6",
     "semantic_hash": ""
   },
   "tests/Feature/TradeShowTest.php": {
@@ -10209,6 +10209,54 @@
     "mtime": 1794603375.4540675,
     "seen": 1794603483.3259451,
     "ast_hash": "6d9c171336956bd1e6520cd8aa329c53",
+    "semantic_hash": ""
+  },
+  ".playwright-mcp/page-2026-11-13T20-59-10-985Z.yml": {
+    "mtime": 1794603550.986196,
+    "seen": 1794603992.121326,
+    "ast_hash": "30ee08a2ea5138bda600ea655cf39e9d",
+    "semantic_hash": ""
+  },
+  ".playwright-mcp/page-2026-11-13T21-05-09-769Z.yml": {
+    "mtime": 1794603909.7707124,
+    "seen": 1794603992.121326,
+    "ast_hash": "576aaa58d3e9676c4a7ba8d5fa984f25",
+    "semantic_hash": ""
+  },
+  ".playwright-mcp/page-2026-11-13T21-05-50-273Z.yml": {
+    "mtime": 1794603950.2739456,
+    "seen": 1794603992.1213272,
+    "ast_hash": "41de46c7c1a5b863190a596ee8d44ad0",
+    "semantic_hash": ""
+  },
+  ".playwright-mcp/page-2026-11-13T21-06-11-247Z.yml": {
+    "mtime": 1794603971.247666,
+    "seen": 1794603992.1213272,
+    "ast_hash": "b02607cdc6d74870b7d9253d55b8873d",
+    "semantic_hash": ""
+  },
+  ".playwright-mcp/page-2026-11-13T21-11-28-792Z.yml": {
+    "mtime": 1794604288.7927105,
+    "seen": 1794604595.971649,
+    "ast_hash": "4f31bc1242878a70ef77304dd3695be9",
+    "semantic_hash": ""
+  },
+  ".playwright-mcp/page-2026-11-13T21-14-37-924Z.yml": {
+    "mtime": 1794604477.9250712,
+    "seen": 1794604595.9716501,
+    "ast_hash": "922cd8e6979c3d49af21075de992e345",
+    "semantic_hash": ""
+  },
+  ".playwright-mcp/page-2026-11-13T21-15-50-451Z.yml": {
+    "mtime": 1794604550.4517028,
+    "seen": 1794604595.9716501,
+    "ast_hash": "671a9a78e4c26bc4126bc5eb5a807909",
+    "semantic_hash": ""
+  },
+  ".playwright-mcp/page-2026-11-13T21-16-11-993Z.yml": {
+    "mtime": 1794604571.993879,
+    "seen": 1794604595.971651,
+    "ast_hash": "37c644c8bc247589a6c460c07f374eed",
     "semantic_hash": ""
   }
 }
