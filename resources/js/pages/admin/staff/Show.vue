@@ -229,6 +229,9 @@ const props = defineProps<{
         job_description: { title: string; body: string }[];
         position_has_job_description: boolean;
         job_description_files: JobDescriptionFile[];
+        job_description_addenda: JobDescriptionFile[];
+        /** Shared by everyone who holds the position. */
+        position_job_description_files: JobDescriptionFile[];
     };
     /** Null for an admin without HR access: they are not sent these at all. */
     discipline: DisciplinaryRecordRow[] | null;
@@ -754,6 +757,40 @@ const requestTone = (status: string) => {
                                 title=""
                                 description=""
                             />
+                            <template
+                                v-if="staff.job_description_addenda.length"
+                            >
+                                <h4
+                                    class="mt-5 mb-3 text-sm font-medium text-muted-foreground"
+                                >
+                                    Addenda
+                                </h4>
+                                <JobDescriptionFileCard
+                                    bare
+                                    :files="staff.job_description_addenda"
+                                    title=""
+                                    description=""
+                                />
+                            </template>
+                            <template
+                                v-if="
+                                    staff.position_job_description_files.length
+                                "
+                            >
+                                <h4
+                                    class="mt-5 mb-3 text-sm font-medium text-muted-foreground"
+                                >
+                                    From the position template
+                                </h4>
+                                <JobDescriptionFileCard
+                                    bare
+                                    :files="
+                                        staff.position_job_description_files
+                                    "
+                                    title=""
+                                    description=""
+                                />
+                            </template>
                         </section>
 
                         <section

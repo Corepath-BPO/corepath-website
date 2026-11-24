@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Enums\JobDescriptionFileKind;
 use App\Models\Employee;
 use App\Models\JobDescriptionFile;
 use App\Models\Position;
@@ -21,10 +22,11 @@ class JobDescriptionFiles
     /**
      * @param  list<UploadedFile>  $files
      */
-    public static function store(Employee|Position $owner, array $files, ?int $uploadedBy): void
+    public static function store(Employee|Position $owner, array $files, ?int $uploadedBy, JobDescriptionFileKind $kind = JobDescriptionFileKind::Document): void
     {
         foreach ($files as $file) {
             $owner->jobDescriptionFiles()->create([
+                'kind' => $kind,
                 // The local disk: a job description names duties and
                 // reporting lines, and has no business being publicly
                 // reachable.
@@ -40,25 +42,80 @@ class JobDescriptionFiles
     }
 
     /**
-     * The owner's files as the card renders them.
+     * The owner's files as the card renders them, for HR to manage.
      *
-     * @return list<array{id: int, name: string, uploaded_at: string|null, preview_kind: string, preview_url: string, download_url: string, destroy_url: string}>
+     * Every kind unless one is named. An employee's screens name one, so
+     * addenda are listed apart from the documents they amend.
+     *
+     * @return list<array{id: int, name: string, uploaded_at: string|null, uploaded_by: string|null, preview_kind: string, preview_url: string, download_url: string, destroy_url: string|null}>
      */
-    public static function payload(Employee|Position $owner): array
+    public static function payload(Employee|Position $owner, ?JobDescriptionFileKind $kind = null): array
     {
         $prefix = $owner instanceof Employee
             ? 'admin.job-descriptions.files.'
             : 'admin.positions.job-description.files.';
 
+        $owner->loadMissing('jobDescriptionFiles.uploader:id,name');
+
+        return self::rows($owner, $kind, fn (JobDescriptionFile $file): array => [
+            'uploaded_by' => $file->uploader?->name,
+            'preview_url' => route($prefix.'preview', [$owner, $file], absolute: false),
+            'download_url' => route($prefix.'download', [$owner, $file], absolute: false),
+            'destroy_url' => route($prefix.'destroy', [$owner, $file], absolute: false),
+        ]);
+    }
+
+    /**
+     * The same files for the employee they describe: read and save, never
+     * remove. Served from their own routes, which name no owner -- the
+     * signed-in employee is the owner.
+     *
+     * @return list<array{id: int, name: string, uploaded_at: string|null, uploaded_by: string|null, preview_kind: string, preview_url: string, download_url: string, destroy_url: string|null}>
+     */
+    public static function ownPayload(Employee|Position $owner, ?JobDescriptionFileKind $kind = null): array
+    {
+        return self::rows($owner, $kind, fn (JobDescriptionFile $file): array => [
+            // Which of HR's people filed it is HR's business.
+            'uploaded_by' => null,
+            'preview_url' => route('my.job-description.files.preview', $file, absolute: false),
+            'download_url' => route('my.job-description.files.download', $file, absolute: false),
+            'destroy_url' => null,
+        ]);
+    }
+
+    /**
+     * Whichever of the employee or their position the file is filed with.
+     *
+     * A 404 for anything else: somebody else's job description is not theirs
+     * to know exists.
+     */
+    public static function ownerAmong(Employee $employee, JobDescriptionFile $file): Employee|Position
+    {
+        if ($file->belongsToOwner($employee)) {
+            return $employee;
+        }
+
+        abort_unless($employee->position !== null && $file->belongsToOwner($employee->position), 404);
+
+        return $employee->position;
+    }
+
+    /**
+     * @param  callable(JobDescriptionFile): array{uploaded_by: string|null, preview_url: string, download_url: string, destroy_url: string|null}  $urls
+     * @return list<array{id: int, name: string, uploaded_at: string|null, uploaded_by: string|null, preview_kind: string, preview_url: string, download_url: string, destroy_url: string|null}>
+     */
+    private static function rows(Employee|Position $owner, ?JobDescriptionFileKind $kind, callable $urls): array
+    {
         return $owner->jobDescriptionFiles
+            ->when($kind !== null, fn ($files) => $files->where('kind', $kind))
+            // Addenda newest first: the latest one is the one in force.
+            ->when($kind === JobDescriptionFileKind::Addendum, fn ($files) => $files->sortByDesc('id'))
             ->map(fn (JobDescriptionFile $file): array => [
                 'id' => $file->id,
                 'name' => $file->original_name,
                 'uploaded_at' => $file->created_at?->diffForHumans(),
                 'preview_kind' => $file->previewKind(),
-                'preview_url' => route($prefix.'preview', [$owner, $file], absolute: false),
-                'download_url' => route($prefix.'download', [$owner, $file], absolute: false),
-                'destroy_url' => route($prefix.'destroy', [$owner, $file], absolute: false),
+                ...$urls($file),
             ])
             ->values()
             ->all();

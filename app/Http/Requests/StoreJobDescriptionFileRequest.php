@@ -2,9 +2,11 @@
 
 namespace App\Http\Requests;
 
+use App\Enums\JobDescriptionFileKind;
 use App\Enums\Module;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 /**
  * Documents filed with a job description: the signed copy, SOPs.
@@ -30,9 +32,16 @@ class StoreJobDescriptionFileRequest extends FormRequest
     public function rules(): array
     {
         return [
+            // Left out by the documents card; the addenda card names it.
+            'kind' => ['sometimes', Rule::enum(JobDescriptionFileKind::class)],
             'files' => ['required', 'array', 'min:1', 'max:'.self::MAX_FILES],
             'files.*' => ['required', 'file', 'mimes:pdf,doc,docx', 'max:'.self::MAX_FILE_KILOBYTES],
         ];
+    }
+
+    public function kind(): JobDescriptionFileKind
+    {
+        return $this->enum('kind', JobDescriptionFileKind::class) ?? JobDescriptionFileKind::Document;
     }
 
     /**

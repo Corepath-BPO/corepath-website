@@ -12,10 +12,13 @@ export type JobDescriptionFile = {
     id: number;
     name: string;
     uploaded_at: string | null;
+    /** Who filed it. Null for a reader who is not told. */
+    uploaded_by: string | null;
     preview_kind: string;
     preview_url: string;
     download_url: string;
-    destroy_url: string;
+    /** Null for a reader who may not remove it. */
+    destroy_url: string | null;
 };
 
 /**
@@ -30,6 +33,10 @@ const props = withDefaults(
     defineProps<{
         files: JobDescriptionFile[];
         uploadUrl?: string;
+        /** What an upload from this card is filed as. */
+        uploadKind?: 'document' | 'addendum';
+        /** Shown in place of the list when there is nothing in it. */
+        emptyText?: string;
         title?: string;
         description?: string;
         /** Drop the card shell, for a page that nests this inside one. */
@@ -37,6 +44,8 @@ const props = withDefaults(
     }>(),
     {
         uploadUrl: '',
+        uploadKind: 'document',
+        emptyText: '',
         title: 'Uploaded documents',
         description:
             'The signed job description, SOPs, or anything else that belongs with it. PDF or Word, up to 5 MB each, up to 10 at a time.',
@@ -49,7 +58,10 @@ const { confirm } = useConfirm();
 const canManage = computed(() => props.uploadUrl !== '');
 
 const fileInput = ref<HTMLInputElement | null>(null);
-const form = useForm<{ files: File[] }>({ files: [] });
+const form = useForm<{ files: File[]; kind: string }>({
+    files: [],
+    kind: props.uploadKind,
+});
 
 /** Validation answers per file as files.0, files.1 ...; show them all. */
 const uploadErrors = computed(() =>
@@ -93,7 +105,7 @@ async function remove(file: JobDescriptionFile): Promise<void> {
         confirmLabel: 'Remove',
     });
 
-    if (ok) {
+    if (ok && file.destroy_url) {
         router.delete(file.destroy_url, { preserveScroll: true });
     }
 }
@@ -161,6 +173,9 @@ async function remove(file: JobDescriptionFile): Promise<void> {
                             </p>
                             <p class="text-xs text-muted-foreground">
                                 Uploaded {{ file.uploaded_at }}
+                                <template v-if="file.uploaded_by">
+                                    by {{ file.uploaded_by }}
+                                </template>
                             </p>
                         </div>
                     </div>
@@ -197,7 +212,8 @@ async function remove(file: JobDescriptionFile): Promise<void> {
                 :class="{ 'mt-4': title || canManage }"
                 class="rounded-lg border border-dashed px-4 py-6 text-center text-sm text-muted-foreground"
             >
-                <template v-if="canManage">
+                <template v-if="emptyText">{{ emptyText }}</template>
+                <template v-else-if="canManage">
                     No documents uploaded. Writing the sections below is enough
                     on its own.
                 </template>

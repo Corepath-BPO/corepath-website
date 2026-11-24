@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\JobDescriptionFileKind;
 use App\Models\Concerns\PreviewsInline;
 use Database\Factories\JobDescriptionFileFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -12,18 +13,28 @@ use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Support\Facades\Storage;
 
 /**
- * A document filed with a job description: the signed copy, an SOP.
+ * A document filed with a job description: the signed copy, an SOP, or an
+ * addendum to it.
  *
  * Owned by an employee or by the position template behind them, so one SOP
  * uploaded on the position reaches everyone who holds it.
  */
-#[Fillable(['owner_type', 'owner_id', 'file_path', 'original_name', 'mime_type', 'size', 'uploaded_by'])]
+#[Fillable(['owner_type', 'owner_id', 'kind', 'file_path', 'original_name', 'mime_type', 'size', 'uploaded_by'])]
 class JobDescriptionFile extends Model
 {
     /** @use HasFactory<JobDescriptionFileFactory> */
     use HasFactory;
 
     use PreviewsInline;
+
+    /**
+     * A row made without naming a kind is a document, as the column defaults.
+     *
+     * @var array<string, string>
+     */
+    protected $attributes = [
+        'kind' => JobDescriptionFileKind::Document->value,
+    ];
 
     protected static function booted(): void
     {
@@ -38,6 +49,7 @@ class JobDescriptionFile extends Model
     protected function casts(): array
     {
         return [
+            'kind' => JobDescriptionFileKind::class,
             'size' => 'integer',
         ];
     }

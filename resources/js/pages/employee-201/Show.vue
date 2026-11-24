@@ -10,6 +10,8 @@ import type { ChecklistEntry } from '@/components/employee-201/RequiredDocuments
 import EvaluationHistory from '@/components/evaluations/EvaluationHistory.vue';
 import type { EvaluationRow } from '@/components/evaluations/EvaluationHistory.vue';
 import JobDescriptionEditor from '@/components/JobDescriptionEditor.vue';
+import JobDescriptionFileCard from '@/components/JobDescriptionFileCard.vue';
+import type { JobDescriptionFile } from '@/components/JobDescriptionFileCard.vue';
 import type { KpiRow } from '@/components/kpis/KpiList.vue';
 import KpiReviewHistory from '@/components/kpis/KpiReviewHistory.vue';
 import type { KpiReviewRow } from '@/components/kpis/KpiReviewHistory.vue';
@@ -74,6 +76,12 @@ const props = defineProps<{
     checklist: ChecklistEntry[];
     employment: { label: string; value: string | null }[];
     jobDescription: { title: string; body: string }[];
+    /** Filed with their own job description by HR. Read and save only. */
+    jobDescriptionFiles: JobDescriptionFile[];
+    /** Changes to it made since. Newest first. */
+    jobDescriptionAddenda: JobDescriptionFile[];
+    /** Shared by everyone who holds their position. */
+    positionJobDescriptionFiles: JobDescriptionFile[];
     /** What they are measured on, read from their position. */
     kpis: KpiRow[];
     /** Their own monthly results. A draft's HR ratings are absent. */
@@ -243,6 +251,10 @@ defineOptions({
                     :kpis="kpis"
                     :leading-sections="[
                         {
+                            id: 'job-description-file',
+                            title: 'Uploaded Documents',
+                        },
+                        {
                             id: 'employment-details',
                             title: 'Employment Details',
                         },
@@ -250,6 +262,52 @@ defineOptions({
                     ]"
                 >
                     <template #leading>
+                        <!--
+                            What HR filed with the job description: the signed
+                            copy, an addendum, SOPs. Theirs first, then the
+                            ones every holder of the position shares.
+                        -->
+                        <section
+                            id="job-description-file"
+                            class="scroll-mt-4 rounded-xl border bg-card p-5"
+                        >
+                            <h3 class="mb-3 font-semibold">
+                                Uploaded Documents
+                            </h3>
+                            <JobDescriptionFileCard
+                                bare
+                                :files="jobDescriptionFiles"
+                                title=""
+                                description=""
+                            />
+                            <template v-if="jobDescriptionAddenda.length">
+                                <h4
+                                    class="mt-5 mb-3 text-sm font-medium text-muted-foreground"
+                                >
+                                    Addenda
+                                </h4>
+                                <JobDescriptionFileCard
+                                    bare
+                                    :files="jobDescriptionAddenda"
+                                    title=""
+                                    description=""
+                                />
+                            </template>
+                            <template v-if="positionJobDescriptionFiles.length">
+                                <h4
+                                    class="mt-5 mb-3 text-sm font-medium text-muted-foreground"
+                                >
+                                    Shared by everyone in your position
+                                </h4>
+                                <JobDescriptionFileCard
+                                    bare
+                                    :files="positionJobDescriptionFiles"
+                                    title=""
+                                    description=""
+                                />
+                            </template>
+                        </section>
+
                         <section
                             id="employment-details"
                             class="scroll-mt-4 rounded-xl border bg-card p-5"

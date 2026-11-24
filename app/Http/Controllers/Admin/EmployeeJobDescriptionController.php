@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Enums\JobDescriptionFileKind;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreJobDescriptionFileRequest;
 use App\Models\Employee;
@@ -102,7 +103,10 @@ class EmployeeJobDescriptionController extends Controller
                 'position_id' => $employee->position_id,
                 'job_description' => $employee->job_description ?? [],
                 'position_has_job_description' => (bool) $employee->position?->hasWrittenJobDescription(),
-                'files' => JobDescriptionFiles::payload($employee),
+                'files' => JobDescriptionFiles::payload($employee, JobDescriptionFileKind::Document),
+                // Changes to the job made after it was written: listed apart,
+                // newest first.
+                'addenda' => JobDescriptionFiles::payload($employee, JobDescriptionFileKind::Addendum),
                 // The position's documents reach everyone who holds it; shown
                 // here read-only, managed on the position's own page.
                 'position_files' => $employee->position === null ? [] : JobDescriptionFiles::payload($employee->position),
@@ -118,9 +122,13 @@ class EmployeeJobDescriptionController extends Controller
     {
         $files = $request->file('files');
 
-        JobDescriptionFiles::store($employee, $files, $request->user()?->id);
+        $kind = $request->kind();
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => trans_choice('{1} Document uploaded.|[2,*] :count documents uploaded.', count($files))]);
+        JobDescriptionFiles::store($employee, $files, $request->user()?->id, $kind);
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => $kind === JobDescriptionFileKind::Addendum
+            ? trans_choice('{1} Addendum uploaded.|[2,*] :count addenda uploaded.', count($files))
+            : trans_choice('{1} Document uploaded.|[2,*] :count documents uploaded.', count($files))]);
 
         return back();
     }

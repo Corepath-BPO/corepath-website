@@ -91,6 +91,7 @@ use App\Http\Controllers\Employee\EmployeeTrainingController;
 use App\Http\Controllers\Employee\EmployeeVoluntaryWorkController;
 use App\Http\Controllers\Employee\EmployeeWorkExperienceController;
 use App\Http\Controllers\Employee\My201FileController;
+use App\Http\Controllers\Employee\MyJobDescriptionFileController;
 use App\Http\Controllers\FaqController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\HowItWorksController;
@@ -410,6 +411,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('my/201-file', [My201FileController::class, 'show'])->name('my.pds.show');
         Route::get('my/201-file/pdf', [My201FileController::class, 'pdf'])->name('my.pds.pdf');
         Route::post('my/201-file/submit', [My201FileController::class, 'submit'])->name('my.pds.submit');
+        Route::get('my/201-file/job-description/files/{file}', [MyJobDescriptionFileController::class, 'download'])->name('my.job-description.files.download');
+        Route::get('my/201-file/job-description/files/{file}/preview', [MyJobDescriptionFileController::class, 'preview'])->name('my.job-description.files.preview');
         Route::post('my/201-file/change-requests', [EmployeeChangeRequestController::class, 'store'])->name('my.change-requests.store');
         Route::put('my/201-file/personal', [EmployeePdsController::class, 'update'])->name('my.pds.update');
         Route::post('my/201-file/educations', [EmployeeEducationController::class, 'store'])->name('my.educations.store');

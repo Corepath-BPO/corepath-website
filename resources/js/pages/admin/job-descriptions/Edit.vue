@@ -29,6 +29,8 @@ const props = defineProps<{
         job_description: { title: string; body: string }[];
         position_has_job_description: boolean;
         files: JobDescriptionFile[];
+        /** Changes made after the job description was written. */
+        addenda: JobDescriptionFile[];
         position_files: JobDescriptionFile[];
     };
     kpis: KpiRow[];
@@ -116,6 +118,7 @@ defineOptions({
             "
             :leading-sections="[
                 { id: 'uploaded-documents', title: 'Uploaded Documents' },
+                { id: 'addenda', title: 'Addenda' },
                 ...(employee.position_files.length
                     ? [
                           {
@@ -142,6 +145,27 @@ defineOptions({
                         :upload-url="
                             adminJobDescriptionFiles.store.url(employee.id)
                         "
+                    />
+                </section>
+                <!--
+                    Apart from the documents above on purpose: an addendum
+                    changes the job after it was written and signed, and the
+                    latest one has to be findable without reading file names.
+                -->
+                <section
+                    id="addenda"
+                    class="scroll-mt-4 rounded-xl border bg-card p-5"
+                >
+                    <JobDescriptionFileCard
+                        bare
+                        :files="employee.addenda"
+                        :upload-url="
+                            adminJobDescriptionFiles.store.url(employee.id)
+                        "
+                        upload-kind="addendum"
+                        title="Addenda"
+                        description="Changes to this job description made after it was written: added duties, a new reporting line. Newest first. PDF or Word, up to 5 MB each."
+                        empty-text="No addenda. Upload one when this employee's duties change."
                     />
                 </section>
                 <section

@@ -7,6 +7,7 @@ use App\Enums\DisciplinaryOffense;
 use App\Enums\EmploymentStatus;
 use App\Enums\EvidenceSource;
 use App\Enums\Generation;
+use App\Enums\JobDescriptionFileKind;
 use App\Enums\LeaveCreditType;
 use App\Enums\ProbablePenalty;
 use App\Enums\ProbableViolation;
@@ -204,7 +205,7 @@ class StaffController extends Controller
 
     public function show(Request $request, Employee $employee): Response
     {
-        $employee->load(['user:id,name,email,photo_path,onboarded_at,created_at', 'department:id,name', 'position:id,title,job_description', 'jobDescriptionFiles']);
+        $employee->load(['user:id,name,email,photo_path,onboarded_at,created_at', 'department:id,name', 'position:id,title,job_description', 'position.jobDescriptionFiles', 'jobDescriptionFiles']);
         $user = $employee->user;
 
         $attendanceWindow = $this->historyWindow($request, 'attendance');
@@ -263,7 +264,11 @@ class StaffController extends Controller
                 'position_has_job_description' => (bool) $employee->position?->hasWrittenJobDescription(),
                 // Written on the job descriptions screen; shown here so the
                 // Employment tab is the whole picture in one place.
-                'job_description_files' => JobDescriptionFiles::payload($employee),
+                'job_description_files' => JobDescriptionFiles::payload($employee, JobDescriptionFileKind::Document),
+                'job_description_addenda' => JobDescriptionFiles::payload($employee, JobDescriptionFileKind::Addendum),
+                // Shared by everyone who holds the position; managed on the
+                // position's own page.
+                'position_job_description_files' => $employee->position === null ? [] : JobDescriptionFiles::payload($employee->position),
             ],
             // Read from the position, not the person: everyone in a role is
             // measured the same way. Empty for someone between roles.

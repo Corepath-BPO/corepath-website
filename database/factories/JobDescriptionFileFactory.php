@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Enums\JobDescriptionFileKind;
 use App\Models\Employee;
 use App\Models\JobDescriptionFile;
 use App\Models\Position;
@@ -25,6 +26,11 @@ class JobDescriptionFileFactory extends Factory
             'mime_type' => 'application/pdf',
             'size' => fake()->numberBetween(1000, 5_000_000),
         ];
+    }
+
+    public function addendum(): static
+    {
+        return $this->state(fn (): array => ['kind' => JobDescriptionFileKind::Addendum]);
     }
 
     public function forPosition(?Position $position = null): static

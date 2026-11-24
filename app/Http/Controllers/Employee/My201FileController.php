@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Employee;
 
+use App\Enums\JobDescriptionFileKind;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\SubmitEmployeeFileRequest;
 use App\Models\EmployeeSalary;
@@ -9,6 +10,7 @@ use App\Support\Declaration;
 use App\Support\Employee201Pdf;
 use App\Support\EmployeeFilePayload;
 use App\Support\EvaluationPayload;
+use App\Support\JobDescriptionFiles;
 use App\Support\KpiPayload;
 use App\Support\KpiReviewPayload;
 use Illuminate\Http\RedirectResponse;
@@ -29,7 +31,7 @@ class My201FileController extends Controller
 
         $this->authorize('view', $employee);
 
-        $employee->loadMissing(['department:id,name', 'position:id,title']);
+        $employee->loadMissing(['department:id,name', 'position:id,title', 'position.jobDescriptionFiles', 'jobDescriptionFiles']);
 
         return Inertia::render('employee-201/Show', [
             ...EmployeeFilePayload::for(
@@ -47,6 +49,13 @@ class My201FileController extends Controller
                 ['label' => 'Phone', 'value' => $employee->phone],
             ],
             'jobDescription' => $employee->job_description ?? [],
+            // The documents HR filed with it: the signed copy, an addendum,
+            // SOPs. Their own, then the ones shared by everyone in the
+            // position. A job description they cannot open is not one they
+            // can be held to.
+            'jobDescriptionFiles' => JobDescriptionFiles::ownPayload($employee, JobDescriptionFileKind::Document),
+            'jobDescriptionAddenda' => JobDescriptionFiles::ownPayload($employee, JobDescriptionFileKind::Addendum),
+            'positionJobDescriptionFiles' => $employee->position === null ? [] : JobDescriptionFiles::ownPayload($employee->position),
             // What they are measured on, read from their position. Written by
             // HR and read here -- the whole reason for writing them down is
             // that the person being measured can see them.

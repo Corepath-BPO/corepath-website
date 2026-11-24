@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\EmploymentStatus;
+use App\Enums\JobDescriptionFileKind;
 use App\Models\Employee;
 use App\Models\JobDescriptionFile;
 use App\Models\Position;
@@ -345,6 +346,82 @@ test('the employment tab is sent the uploaded documents', function () {
             ->has('staff.job_description_files', 1)
             ->where('staff.job_description_files.0.name', 'jd.pdf')
             ->has('staff.job_description_files.0.download_url')
+        );
+});
+
+/**
+ * An addendum changes the job after it was signed, so it is filed and listed
+ * apart from the documents it amends.
+ */
+test('HR can upload an addendum, kept apart from the documents', function () {
+    Storage::fake('local');
+    $employee = Employee::factory()->create();
+    $admin = hrAdmin();
+    JobDescriptionFile::factory()->create(['owner_id' => $employee->id, 'original_name' => 'jd.pdf']);
+
+    foreach (['addendum-1.pdf', 'addendum-2.pdf'] as $name) {
+        $this->actingAs($admin)
+            ->post(route('admin.job-descriptions.files.store', $employee), [
+                'kind' => 'addendum',
+                'files' => [UploadedFile::fake()->create($name, 40, 'application/pdf')],
+            ])
+            ->assertRedirect()
+            ->assertSessionHasNoErrors();
+    }
+
+    $this->actingAs($admin)
+        ->get(route('admin.job-descriptions.edit', $employee))
+        ->assertInertia(fn (Assert $page) => $page
+            ->has('employee.files', 1)
+            ->where('employee.files.0.name', 'jd.pdf')
+            ->has('employee.addenda', 2)
+            // Newest first: the latest addendum is the one in force.
+            ->where('employee.addenda.0.name', 'addendum-2.pdf')
+            ->where('employee.addenda.0.uploaded_by', $admin->name)
+            ->where('employee.addenda.1.name', 'addendum-1.pdf')
+        );
+});
+
+test('an upload that names no kind is filed as a document', function () {
+    Storage::fake('local');
+    $employee = Employee::factory()->create();
+
+    $this->actingAs(hrAdmin())->post(route('admin.job-descriptions.files.store', $employee), [
+        'files' => [UploadedFile::fake()->create('jd.pdf', 40, 'application/pdf')],
+    ]);
+
+    expect($employee->jobDescriptionFiles()->sole()->kind)->toBe(JobDescriptionFileKind::Document);
+});
+
+test('an upload cannot be filed as a kind that does not exist', function () {
+    Storage::fake('local');
+    $employee = Employee::factory()->create();
+
+    $this->actingAs(hrAdmin())
+        ->post(route('admin.job-descriptions.files.store', $employee), [
+            'kind' => 'contract',
+            'files' => [UploadedFile::fake()->create('jd.pdf', 40, 'application/pdf')],
+        ])
+        ->assertSessionHasErrors('kind');
+
+    expect($employee->jobDescriptionFiles()->count())->toBe(0);
+});
+
+test('the employment tab is sent the addenda and the position\'s documents', function () {
+    $employee = Employee::factory()->create();
+    JobDescriptionFile::factory()->addendum()->create(['owner_id' => $employee->id, 'original_name' => 'addendum.pdf']);
+    JobDescriptionFile::factory()->forPosition($employee->position)->create(['original_name' => 'sop.pdf']);
+
+    $this
+        ->actingAs(hrAdmin())
+        ->get(route('admin.staff.show', $employee))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->has('staff.job_description_files', 0)
+            ->has('staff.job_description_addenda', 1)
+            ->where('staff.job_description_addenda.0.name', 'addendum.pdf')
+            ->has('staff.position_job_description_files', 1)
+            ->where('staff.position_job_description_files.0.name', 'sop.pdf')
         );
 });
 
