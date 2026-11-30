@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { Clock, Coffee, LogIn, LogOut, Utensils } from 'lucide-vue-next';
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
+import { computed } from 'vue';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 import { usePunch } from '@/composables/usePunch';
+import { useServerClock } from '@/composables/useServerClock';
 import * as timeClock from '@/routes/time-clock';
 
 type TimeClockStatus = 'not_started' | 'working' | 'on_break' | 'completed';
@@ -23,22 +24,14 @@ const props = withDefaults(
     { compact: false },
 );
 
-const now = ref(new Date());
-let timer: ReturnType<typeof setInterval> | undefined;
-onMounted(() => {
-    timer = setInterval(() => (now.value = new Date()), 1000);
-});
-onBeforeUnmount(() => {
-    if (timer) {
-        clearInterval(timer);
-    }
-});
+const { now, timeZone } = useServerClock();
 
 const clockTime = computed(() =>
     now.value.toLocaleTimeString('en-US', {
         hour: 'numeric',
         minute: '2-digit',
         second: '2-digit',
+        timeZone: timeZone.value,
     }),
 );
 const clockDate = computed(() =>
@@ -47,6 +40,7 @@ const clockDate = computed(() =>
         month: 'long',
         day: 'numeric',
         year: 'numeric',
+        timeZone: timeZone.value,
     }),
 );
 

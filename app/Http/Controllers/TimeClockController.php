@@ -7,6 +7,7 @@ use App\Models\User;
 use App\Support\PunchDevice;
 use Carbon\CarbonInterface;
 use Closure;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -25,6 +26,23 @@ class TimeClockController extends Controller
      * works a shift, shorter than this.
      */
     public const REPEAT_WINDOW_SECONDS = 60;
+
+    /**
+     * The moment a punch made right now would be stamped with.
+     *
+     * The card's clock used to tick on the device's own time while punches are
+     * stamped with the server's, so a device running slow showed 10:02:40 as
+     * the punch was recorded at 10:03. The card reads this instead and shows
+     * the clock the punch is actually taken on, in the timezone it is
+     * reported in.
+     */
+    public function now(): JsonResponse
+    {
+        return response()->json([
+            'now' => now()->getTimestampMs(),
+            'timezone' => config('app.timezone'),
+        ])->header('Cache-Control', 'no-store');
+    }
 
     /**
      * Start a shift.

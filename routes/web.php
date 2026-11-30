@@ -276,6 +276,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('dashboard', DashboardController::class)->name('dashboard');
 
         // Self-service time clock.
+        Route::get('time-clock/now', [TimeClockController::class, 'now'])->name('time-clock.now');
         Route::post('time-clock/punch-in', [TimeClockController::class, 'punchIn'])->name('time-clock.punch-in');
         Route::post('time-clock/break-start', [TimeClockController::class, 'startMealBreak'])->name('time-clock.break-start');
         Route::post('time-clock/break-end', [TimeClockController::class, 'endMealBreak'])->name('time-clock.break-end');

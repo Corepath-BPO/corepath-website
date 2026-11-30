@@ -294,3 +294,21 @@ test('a punch a minute after the last one is recorded', function () {
 
     expect(TimeEntry::openShiftFor($staff)?->meal_break_end_at?->format('H:i:s'))->toBe('12:01:00');
 });
+
+test('the clock on the card reads the time a punch would be stamped with', function () {
+    $staff = User::factory()->staff()->create();
+
+    Carbon::setTestNow('2026-06-04 10:02:40');
+
+    $this->actingAs($staff)
+        ->getJson(route('time-clock.now'))
+        ->assertOk()
+        ->assertExactJson([
+            'now' => Carbon::parse('2026-06-04 10:02:40')->getTimestampMs(),
+            'timezone' => config('app.timezone'),
+        ]);
+});
+
+test('the punch clock is not readable without signing in', function () {
+    $this->getJson(route('time-clock.now'))->assertUnauthorized();
+});
