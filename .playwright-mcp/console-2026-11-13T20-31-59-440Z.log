@@ -1,0 +1,2 @@
+[      53ms] [LOG] 🔍 Browser logger active (MCP server detected). Posting to: https://corepath.test/_boost/browser-logs @ https://corepath.test/ibs2027:69
+[     801ms] [ERROR] Failed to load resource: the server responded with a status of 400 () @ https://aplo-evnt.com/api/v1/intent_pixel/track_request?app_id=6a7bab7953e4cb001869c853:1

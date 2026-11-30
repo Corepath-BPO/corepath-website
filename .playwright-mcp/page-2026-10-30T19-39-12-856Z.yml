@@ -1,0 +1,445 @@
+- generic [ref=f6e3]:
+  - banner [ref=f6e4]:
+    - generic [ref=f6e5]:
+      - link [ref=f6e6] [cursor=pointer]:
+        - /url: /
+        - img "CorePathBPO.com" [ref=f6e7]
+      - navigation [ref=f6e8]:
+        - list [ref=f6e10]:
+          - listitem [ref=f6e11]:
+            - link "Home" [ref=f6e12] [cursor=pointer]:
+              - /url: /
+          - listitem [ref=f6e13]:
+            - button "About" [ref=f6e14]
+          - listitem [ref=f6e17]:
+            - button "Services" [ref=f6e18]
+          - listitem [ref=f6e21]:
+            - link "Careers" [ref=f6e22] [cursor=pointer]:
+              - /url: /careers
+          - listitem [ref=f6e23]:
+            - link "Blog" [ref=f6e24] [cursor=pointer]:
+              - /url: /blog
+          - listitem [ref=f6e25]:
+            - button "How It Works" [ref=f6e26]
+          - listitem [ref=f6e29]:
+            - link "Pricing" [ref=f6e30] [cursor=pointer]:
+              - /url: /pricing
+          - listitem [ref=f6e31]:
+            - link "FAQ" [ref=f6e32] [cursor=pointer]:
+              - /url: /faq
+          - listitem [ref=f6e33]:
+            - link "Contact" [ref=f6e34] [cursor=pointer]:
+              - /url: /contact
+      - link "Book Consultation" [ref=f6e36] [cursor=pointer]:
+        - /url: /contact
+  - main [ref=f6e40]:
+    - generic [ref=f6e44]:
+      - navigation "Breadcrumb" [ref=f6e45]:
+        - link "Home" [ref=f6e46] [cursor=pointer]:
+          - /url: /
+        - link "Services" [ref=f6e49] [cursor=pointer]:
+          - /url: /services
+        - generic [ref=f6e52]: Construction
+      - paragraph [ref=f6e53]: Construction Offshore Staffing
+      - heading "Expand Your Construction Team Without Adding Local Overhead" [level=1] [ref=f6e54]
+      - paragraph [ref=f6e56]: Dedicated professionals supporting estimating, preconstruction, project coordination, CAD drafting, documentation, accounting, and administrative operations during your U.S. business hours.
+      - paragraph [ref=f6e57]: Staff estimating, project coordination, and CAD drafting roles full-time or part-time, on a schedule approved for your workload.
+      - generic [ref=f6e61]:
+        - button "Discuss Your Construction Role" [ref=f6e62]
+        - link "View Construction Roles" [ref=f6e65] [cursor=pointer]:
+          - /url: "#roles"
+      - generic [ref=f6e66]:
+        - generic [ref=f6e67]: Dedicated Employees
+        - generic [aria-hidden] [ref=f6e68]: •
+        - generic [ref=f6e69]: U.S. Business Hours
+        - generic [aria-hidden] [ref=f6e70]: •
+        - generic [ref=f6e71]: Office-Based Operations
+        - generic [aria-hidden] [ref=f6e72]: •
+        - generic [ref=f6e73]: Reliable Infrastructure
+    - generic [ref=f6e75]:
+      - heading "Is Administrative and Preconstruction Work Slowing Down Your Projects?" [level=2] [ref=f6e77]
+      - list [ref=f6e78]:
+        - listitem [ref=f6e79]:
+          - generic [ref=f6e84]: Estimators do not have enough time to evaluate every opportunity.
+        - listitem [ref=f6e85]:
+          - generic [ref=f6e90]: Bid invitations and subcontractor quotes require constant follow-up.
+        - listitem [ref=f6e91]:
+          - generic [ref=f6e96]: Project managers spend too much time updating records and documents.
+        - listitem [ref=f6e97]:
+          - generic [ref=f6e102]: Purchase orders and change orders are not processed consistently.
+        - listitem [ref=f6e103]:
+          - generic [ref=f6e108]: Project files are incomplete or difficult to locate.
+        - listitem [ref=f6e109]:
+          - generic [ref=f6e114]: Daily reports and cost updates are delayed.
+        - listitem [ref=f6e115]:
+          - generic [ref=f6e120]: Accounting teams struggle with invoice and job-costing backlogs.
+        - listitem [ref=f6e121]:
+          - generic [ref=f6e126]: Local hiring costs make support positions difficult to fill.
+    - generic [ref=f6e128]:
+      - heading "Dedicated Construction Support Integrated With Your Existing Team" [level=2] [ref=f6e129]
+      - paragraph [ref=f6e130]: CorePathBPO recruits professionals based on your construction specialty, project type, software, and workflow. Your offshore employee works as a dedicated member of your organization, following your estimating standards, approval process, reporting structure, and project procedures.
+    - generic [ref=f6e132]:
+      - heading "Construction Roles You Can Build Through CorePathBPO" [level=2] [ref=f6e133]
+      - list [ref=f6e134]:
+        - listitem [ref=f6e135]:
+          - link [ref=f6e136] [cursor=pointer]:
+            - /url: /services/construction-estimator
+            - generic [ref=f6e140]:
+              - heading "Construction Estimating & Preconstruction" [level=3] [ref=f6e141]
+              - paragraph [ref=f6e142]: Construction Estimators, Senior Estimators, Project Estimators, Preconstruction Estimators
+        - listitem [ref=f6e145]:
+          - link [ref=f6e146] [cursor=pointer]:
+            - /url: /services/project-coordinator
+            - generic [ref=f6e151]:
+              - heading "Project Coordination & Administration" [level=3] [ref=f6e152]
+              - paragraph [ref=f6e153]: Preconstruction Coordinators, Project Coordinators, Construction Project Coordinators, Project Administrators, Project Support Specialists
+        - listitem [ref=f6e156]:
+          - link [ref=f6e157] [cursor=pointer]:
+            - /url: /services/offshore-cad-drafting
+            - generic [ref=f6e166]:
+              - heading "CAD & Drafting Support" [level=3] [ref=f6e167]
+              - paragraph [ref=f6e168]: AutoCAD Drafters, CAD Drafters, CAD Technicians, Drafting Technicians, Construction Drafters, Architectural Drafters, Civil Drafters
+    - generic [ref=f6e172]:
+      - generic [ref=f6e173]:
+        - paragraph [ref=f6e174]: CAD & Drafting Support
+        - heading "Offshore CAD & Drafting Support" [level=2] [ref=f6e175]
+        - paragraph [ref=f6e176]: Expand Your Drafting Capacity With Dedicated Offshore CAD Professionals
+        - paragraph [ref=f6e177]: Add office-based drafters who work only for your company — producing and revising 2D construction, architectural, and civil drawings to your CAD standards, in your software, during your U.S. hours.
+        - list [ref=f6e178]:
+          - listitem [ref=f6e179]: AutoCAD Drafter
+          - listitem [ref=f6e180]: CAD Drafter
+          - listitem [ref=f6e181]: CAD Technician
+          - listitem [ref=f6e182]: Drafting Technician
+          - listitem [ref=f6e183]: Construction Drafter
+          - listitem [ref=f6e184]: Architectural Drafter
+          - listitem [ref=f6e185]: Civil Drafter
+      - generic [ref=f6e186]:
+        - button "Hire an Offshore CAD Drafter" [ref=f6e187]
+        - link "Explore offshore CAD drafting" [ref=f6e190] [cursor=pointer]:
+          - /url: /services/offshore-cad-drafting
+    - generic [ref=f6e192]:
+      - heading "Construction Workflows Your Team Can Support" [level=2] [ref=f6e193]
+      - list [ref=f6e194]:
+        - listitem [ref=f6e195]:
+          - generic [ref=f6e199]: Reviewing plans and specifications
+        - listitem [ref=f6e200]:
+          - generic [ref=f6e204]: Preparing quantity takeoffs
+        - listitem [ref=f6e205]:
+          - generic [ref=f6e209]: Building estimate worksheets
+        - listitem [ref=f6e210]:
+          - generic [ref=f6e214]: Organizing bid invitations
+        - listitem [ref=f6e215]:
+          - generic [ref=f6e219]: Following up with subcontractors
+        - listitem [ref=f6e220]:
+          - generic [ref=f6e224]: Compiling subcontractor quotes
+        - listitem [ref=f6e225]:
+          - generic [ref=f6e229]: Maintaining bid calendars
+        - listitem [ref=f6e230]:
+          - generic [ref=f6e234]: Creating project folders
+        - listitem [ref=f6e235]:
+          - generic [ref=f6e239]: Updating budgets and cost codes
+        - listitem [ref=f6e240]:
+          - generic [ref=f6e244]: Preparing purchase orders
+        - listitem [ref=f6e245]:
+          - generic [ref=f6e249]: Tracking submittals and requests for information
+        - listitem [ref=f6e250]:
+          - generic [ref=f6e254]: Maintaining change-order logs
+        - listitem [ref=f6e255]:
+          - generic [ref=f6e259]: Updating project schedules
+        - listitem [ref=f6e260]:
+          - generic [ref=f6e264]: Processing vendor invoices
+        - listitem [ref=f6e265]:
+          - generic [ref=f6e269]: Preparing daily or weekly project reports
+        - listitem [ref=f6e270]:
+          - generic [ref=f6e274]: Organizing closeout documentation
+    - generic [ref=f6e276]:
+      - generic [ref=f6e277]:
+        - heading "Work Within the Systems You Already Use" [level=2] [ref=f6e278]
+        - paragraph [ref=f6e279]: "CorePathBPO recruits based on your operational and technical requirements. Team members can be trained to work within platforms such as:"
+      - generic [ref=f6e280]:
+        - generic [ref=f6e281]: Buildertrend
+        - generic [ref=f6e282]: Procore
+        - generic [ref=f6e283]: BuildingConnected
+        - generic [ref=f6e284]: Bluebeam
+        - generic [ref=f6e285]: PlanSwift
+        - generic [ref=f6e286]: STACK
+        - generic [ref=f6e287]: Autodesk Construction Cloud
+        - generic [ref=f6e288]: CoConstruct
+        - generic [ref=f6e289]: Sage
+        - generic [ref=f6e290]: QuickBooks
+        - generic [ref=f6e291]: Xero
+        - generic [ref=f6e292]: Microsoft Project
+        - generic [ref=f6e293]: Smartsheet
+        - generic [ref=f6e294]: Monday.com
+        - generic [ref=f6e295]: Asana
+        - generic [ref=f6e296]: Microsoft 365
+        - generic [ref=f6e297]: Google Workspace
+      - paragraph [ref=f6e298]: Software names are shown as examples of platforms commonly used by construction companies. CorePathBPO is not affiliated with or endorsed by these providers.
+    - generic [ref=f6e300]:
+      - generic [ref=f6e301]:
+        - heading "Construction KPIs You Can Track" [level=2] [ref=f6e307]
+        - paragraph [ref=f6e308]: "Your employee’s scorecard can be built around measurable operational outcomes, including:"
+      - list [ref=f6e309]:
+        - listitem [ref=f6e310]:
+          - generic [ref=f6e314]: Takeoff turnaround time
+        - listitem [ref=f6e315]:
+          - generic [ref=f6e319]: Estimate completion rate
+        - listitem [ref=f6e320]:
+          - generic [ref=f6e324]: Bid submission timeliness
+        - listitem [ref=f6e325]:
+          - generic [ref=f6e329]: Bid invitation response rate
+        - listitem [ref=f6e330]:
+          - generic [ref=f6e334]: Subcontractor quote coverage
+        - listitem [ref=f6e335]:
+          - generic [ref=f6e339]: Estimate accuracy
+        - listitem [ref=f6e340]:
+          - generic [ref=f6e344]: Project-file completeness
+        - listitem [ref=f6e345]:
+          - generic [ref=f6e349]: Purchase-order processing time
+        - listitem [ref=f6e350]:
+          - generic [ref=f6e354]: Change-order log accuracy
+        - listitem [ref=f6e355]:
+          - generic [ref=f6e359]: Submittal and RFI tracking accuracy
+        - listitem [ref=f6e360]:
+          - generic [ref=f6e364]: Invoice coding accuracy
+        - listitem [ref=f6e365]:
+          - generic [ref=f6e369]: Schedule update completion
+        - listitem [ref=f6e370]:
+          - generic [ref=f6e374]: On-time reporting rate
+        - listitem [ref=f6e375]:
+          - generic [ref=f6e379]: Open-item aging
+    - generic [ref=f6e381]:
+      - heading "Start With One Role or Build a Complete Support Team" [level=2] [ref=f6e382]
+      - generic [ref=f6e383]:
+        - article [ref=f6e384]:
+          - heading "Estimating support" [level=3] [ref=f6e385]
+          - list [ref=f6e386]:
+            - listitem [ref=f6e387]: Takeoff Specialist
+            - listitem [ref=f6e391]: Estimator or Bid Coordinator
+          - paragraph [ref=f6e395]: Reports to your Chief Estimator or Preconstruction Manager.
+        - article [ref=f6e396]:
+          - heading "Project support" [level=3] [ref=f6e397]
+          - list [ref=f6e398]:
+            - listitem [ref=f6e399]: Project Coordinator
+            - listitem [ref=f6e403]: Document Control Specialist
+            - listitem [ref=f6e407]: Purchasing or Accounting Assistant
+          - paragraph [ref=f6e411]: Reports to your Project Manager or Operations Manager.
+        - article [ref=f6e412]:
+          - heading "Scaled construction support team" [level=3] [ref=f6e413]
+          - list [ref=f6e414]:
+            - listitem [ref=f6e415]: Estimator
+            - listitem [ref=f6e419]: Bid Coordinator
+            - listitem [ref=f6e423]: Project Coordinator
+            - listitem [ref=f6e427]: Accounting Specialist
+            - listitem [ref=f6e431]: Administrative Team Lead
+      - paragraph [ref=f6e435]: Final team structure should be based on project volume, bid activity, contract type, operating hours, and existing management capacity.
+    - generic [ref=f6e437]:
+      - paragraph [ref=f6e438]: In practice
+      - heading "Turn Repetitive Construction Work Into a Managed Process" [level=2] [ref=f6e439]
+      - paragraph [ref=f6e440]: CorePathBPO can help a construction company document a role around its estimating or project-management workflow, recruit for the required technical background, and establish measurable expectations for turnaround time, accuracy, communication, and follow-up.
+    - generic [ref=f6e442]:
+      - heading "How CorePathBPO Builds Your Dedicated Team" [level=2] [ref=f6e443]
+      - list [ref=f6e444]:
+        - listitem [ref=f6e445]:
+          - generic [ref=f6e446]: "1"
+          - heading "Discovery" [level=3] [ref=f6e447]
+          - paragraph [ref=f6e448]: We identify the responsibilities, systems, schedule, experience requirements, and expected outcomes.
+        - listitem [ref=f6e449]:
+          - generic [ref=f6e450]: "2"
+          - heading "Role Design" [level=3] [ref=f6e451]
+          - paragraph [ref=f6e452]: We create a clear position profile and performance scorecard.
+        - listitem [ref=f6e453]:
+          - generic [ref=f6e454]: "3"
+          - heading "Recruitment and Selection" [level=3] [ref=f6e455]
+          - paragraph [ref=f6e456]: We recruit, screen, and present qualified candidates for your review.
+        - listitem [ref=f6e457]:
+          - generic [ref=f6e458]: "4"
+          - heading "Onboarding and Integration" [level=3] [ref=f6e459]
+          - paragraph [ref=f6e460]: Your selected employee is onboarded into your systems, procedures, and team structure.
+        - listitem [ref=f6e461]:
+          - generic [ref=f6e462]: "5"
+          - heading "Ongoing Support" [level=3] [ref=f6e463]
+          - paragraph [ref=f6e464]: CorePathBPO provides office infrastructure, HR administration, attendance monitoring, payroll support, and workplace supervision.
+    - generic [ref=f6e466]:
+      - heading "Questions U.S. Companies Ask Us" [level=2] [ref=f6e467]
+      - generic [ref=f6e468]:
+        - generic [ref=f6e469]:
+          - button "Is the employee dedicated exclusively to our company?" [expanded] [ref=f6e470]
+          - generic [ref=f6e474]: Yes. Your employee works only for your business. They are not shared across clients and their day is not split between accounts.
+        - button "What hours will the employee work?" [ref=f6e476]
+        - button "Can we interview and select the candidate?" [ref=f6e481]
+        - button "Can the employee use our current software?" [ref=f6e486]
+        - button "Who trains and manages the employee?" [ref=f6e491]
+        - button "What office and technology support does CorePathBPO provide?" [ref=f6e496]
+        - button "Can we begin with one employee?" [ref=f6e501]
+        - button "Can we expand the team later?" [ref=f6e506]
+        - button "How long does recruitment usually take?" [ref=f6e511]
+        - button "How is pricing determined?" [ref=f6e516]
+    - generic [ref=f6e523]:
+      - heading "Give Your Construction Team More Capacity" [level=2] [ref=f6e524]
+      - paragraph [ref=f6e525]: Tell us about your projects, software, workflow, and current bottlenecks. We’ll help you design a role that supports measurable operational outcomes.
+      - generic [ref=f6e526]:
+        - button "Schedule a Construction Staffing Consultation" [ref=f6e527]
+        - link "Request a Construction Role Scorecard" [ref=f6e530] [cursor=pointer]:
+          - /url: /contact
+    - generic [ref=f6e533]:
+      - heading "Tell Us What You Need" [level=2] [ref=f6e534]
+      - paragraph [ref=f6e535]: Share the role, the systems, and the schedule. We will come back within one business day with the roles that fit and what they cost.
+      - generic [ref=f6e536]:
+        - generic [ref=f6e537]:
+          - generic [ref=f6e538]:
+            - generic [ref=f6e539]: First Name*
+            - textbox "First Name*" [ref=f6e540]
+          - generic [ref=f6e541]:
+            - generic [ref=f6e542]: Last Name*
+            - textbox "Last Name*" [ref=f6e543]
+          - generic [ref=f6e544]:
+            - generic [ref=f6e545]: Work Email*
+            - textbox "Work Email*" [ref=f6e546]:
+              - /placeholder: you@company.com
+          - generic [ref=f6e547]:
+            - generic [ref=f6e548]: Phone Number
+            - textbox "Phone Number" [ref=f6e549]
+          - generic [ref=f6e550]:
+            - generic [ref=f6e551]: Company Name*
+            - textbox "Company Name*" [ref=f6e552]
+          - generic [ref=f6e553]:
+            - generic [ref=f6e554]: Company Website
+            - textbox "Company Website" [ref=f6e555]:
+              - /placeholder: company.com
+          - generic [ref=f6e556]:
+            - generic [ref=f6e557]: Industry*
+            - combobox "Industry*" [ref=f6e558]:
+              - option "Select your industry" [disabled]
+              - option "Construction" [selected]
+              - option "Property Management"
+              - option "Home Services"
+              - option "Accounting and Finance"
+              - option "Real Estate"
+              - option "Professional Services"
+              - option "Other"
+          - generic [ref=f6e559]:
+            - generic [ref=f6e560]: Role Needed*
+            - textbox "Role Needed*" [ref=f6e561]:
+              - /placeholder: Leasing coordinator, estimator, dispatcher…
+          - generic [ref=f6e562]:
+            - generic [ref=f6e563]: Number of Employees Needed
+            - spinbutton "Number of Employees Needed" [ref=f6e564]
+          - generic [ref=f6e565]:
+            - generic [ref=f6e566]: Preferred Work Schedule
+            - textbox "Preferred Work Schedule" [ref=f6e567]:
+              - /placeholder: 8am–5pm CST, Monday to Friday
+          - generic [ref=f6e568]:
+            - generic [ref=f6e569]: Target Start Date
+            - textbox "Target Start Date" [ref=f6e570]
+        - generic [ref=f6e571]:
+          - generic [ref=f6e572]: Required Systems or Software
+          - textbox "Required Systems or Software" [ref=f6e573]:
+            - /placeholder: AppFolio, Procore, ServiceTitan, QuickBooks…
+        - generic [ref=f6e574]:
+          - generic [ref=f6e575]: Additional Information
+          - textbox "Additional Information" [ref=f6e576]:
+            - /placeholder: The workload you want covered, and anything that would make or break the role.
+        - generic [ref=f6e577]:
+          - button "Build My Offshore Team" [ref=f6e578]
+          - paragraph [ref=f6e582]: By submitting this form, you agree that CorePathBPO may contact you regarding your inquiry. We respect your privacy and will not sell your information.
+    - generic [ref=f6e584]:
+      - heading "Explore more" [level=2] [ref=f6e585]
+      - generic [ref=f6e586]:
+        - link [ref=f6e587] [cursor=pointer]:
+          - /url: /services/property-management-offshore-staffing
+          - paragraph [ref=f6e588]: Property Management
+          - paragraph [ref=f6e589]: Build a More Efficient Property Management Team
+        - link [ref=f6e590] [cursor=pointer]:
+          - /url: /services/home-services-offshore-staffing
+          - paragraph [ref=f6e591]: Home Services
+          - paragraph [ref=f6e592]: Keep Your Technicians Productive and Your Customers Informed
+        - link [ref=f6e593] [cursor=pointer]:
+          - /url: /services/accounting-offshore-staffing
+          - paragraph [ref=f6e594]: Accounting
+          - paragraph [ref=f6e595]: Expand Your Accounting Firm With Dedicated Offshore Staff
+        - link [ref=f6e596] [cursor=pointer]:
+          - /url: /security
+          - paragraph [ref=f6e597]: Due diligence
+          - paragraph [ref=f6e598]: Security, Reliability & Compliance
+      - generic [ref=f6e599]:
+        - link "+1 (281) 545-7685" [ref=f6e600] [cursor=pointer]:
+          - /url: tel:+12815457685
+        - link "All services" [ref=f6e603] [cursor=pointer]:
+          - /url: /services
+        - link "Contact us" [ref=f6e604] [cursor=pointer]:
+          - /url: /contact
+  - contentinfo [ref=f6e605]:
+    - generic [ref=f6e606]:
+      - generic [ref=f6e607]:
+        - img "CorePathBPO.com" [ref=f6e608]
+        - paragraph [ref=f6e609]: Dedicated, office-based professionals for construction, property management, and home-service companies—working U.S. hours with reliable infrastructure, local management, and full HR support.
+        - generic [ref=f6e610]:
+          - link "CorePathBPO on Facebook" [ref=f6e611] [cursor=pointer]:
+            - /url: https://www.facebook.com/profile.php?id=61579484210731
+          - link "CorePathBPO on LinkedIn" [ref=f6e614] [cursor=pointer]:
+            - /url: https://www.linkedin.com/company/corepathbpo-com-corp/
+      - generic [ref=f6e619]:
+        - generic [ref=f6e620]:
+          - heading "Company" [level=3] [ref=f6e621]
+          - generic [ref=f6e622]:
+            - link "About" [ref=f6e623] [cursor=pointer]:
+              - /url: /about
+            - link "Services" [ref=f6e624] [cursor=pointer]:
+              - /url: /services
+            - link "Careers" [ref=f6e625] [cursor=pointer]:
+              - /url: /careers
+            - link "Blog" [ref=f6e626] [cursor=pointer]:
+              - /url: /blog
+            - link "Life at CorePath" [ref=f6e627] [cursor=pointer]:
+              - /url: /life-at-corepath
+            - link "Wall of Fame" [ref=f6e628] [cursor=pointer]:
+              - /url: /wall-of-fame
+            - link "Employee Spotlight" [ref=f6e629] [cursor=pointer]:
+              - /url: /spotlight
+            - link "Community Services" [ref=f6e630] [cursor=pointer]:
+              - /url: /community-services
+        - generic [ref=f6e631]:
+          - heading "Resources" [level=3] [ref=f6e632]
+          - generic [ref=f6e633]:
+            - link "How It Works" [ref=f6e634] [cursor=pointer]:
+              - /url: /how-it-works
+            - link "Pricing" [ref=f6e635] [cursor=pointer]:
+              - /url: /pricing
+            - link "Security & Compliance" [ref=f6e636] [cursor=pointer]:
+              - /url: /security
+            - link "FAQ" [ref=f6e637] [cursor=pointer]:
+              - /url: /faq
+            - link "Readiness Assessment" [ref=f6e638] [cursor=pointer]:
+              - /url: /offshore-readiness-assessment
+            - link "Savings Calculator" [ref=f6e639] [cursor=pointer]:
+              - /url: /offshore-savings-calculator
+        - generic [ref=f6e640]:
+          - heading "Contact" [level=3] [ref=f6e641]
+          - generic [ref=f6e642]:
+            - link "john@corepathbpo.com" [ref=f6e643] [cursor=pointer]:
+              - /url: mailto:john@corepathbpo.com
+            - link "+1 (281) 545-7685" [ref=f6e644] [cursor=pointer]:
+              - /url: tel:+12815457685
+            - generic [ref=f6e645]: 2/F Pormento Bldg, Fag St, Poblacion II, 7207 Oroquieta City, Philippines
+            - link "Book Consultation" [ref=f6e646] [cursor=pointer]:
+              - /url: /contact
+    - generic [ref=f6e648]:
+      - paragraph [ref=f6e649]: © CorePathBPO.com Corp. All rights reserved.
+      - generic [ref=f6e650]:
+        - paragraph [ref=f6e651]: Dedicated Staff | Office-Based | Fully Supported
+        - link "Cookie Policy" [ref=f6e652] [cursor=pointer]:
+          - /url: /cookie-policy
+        - button "Cookie settings" [ref=f6e653] [cursor=pointer]
+  - button "Scroll to top"
+  - region [ref=f6e654]:
+    - heading "We Value Your Privacy" [level=2] [ref=f6e655]
+    - paragraph [ref=f6e658]:
+      - text: We use cookies to ensure our website functions properly, understand visitor activity, and improve your experience. You can accept all cookies, reject non-essential cookies, or customize your preferences. Read our
+      - link "Cookie Policy" [ref=f6e659] [cursor=pointer]:
+        - /url: /cookie-policy
+      - text: .
+    - generic [ref=f6e663]:
+      - button "Accept All" [ref=f6e664] [cursor=pointer]
+      - button "Reject Optional" [ref=f6e665] [cursor=pointer]
+      - button "Customize" [ref=f6e666] [cursor=pointer]

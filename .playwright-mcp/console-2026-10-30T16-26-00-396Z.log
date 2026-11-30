@@ -1,0 +1,5 @@
+[      90ms] [ERROR] Failed to load resource: net::ERR_CONNECTION_REFUSED @ http://[::1]:5173/@vite/client:0
+[      91ms] [ERROR] Failed to load resource: net::ERR_CONNECTION_REFUSED @ http://[::1]:5173/resources/css/app.css:0
+[      91ms] [ERROR] Failed to load resource: net::ERR_CONNECTION_REFUSED @ http://[::1]:5173/resources/js/app.ts:0
+[      91ms] [ERROR] Failed to load resource: net::ERR_CONNECTION_REFUSED @ http://[::1]:5173/resources/js/pages/public/Pricing.vue:0
+[     253ms] [LOG] 🔍 Browser logger active (MCP server detected). Posting to: https://corepath.test/_boost/browser-logs @ https://corepath.test/pricing:67

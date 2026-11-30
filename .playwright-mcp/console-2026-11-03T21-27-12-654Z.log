@@ -1,0 +1,19 @@
+[   15921ms] [ERROR] Failed to load resource: the server responded with a status of 400 () @ https://aplo-evnt.com/api/v1/intent_pixel/track_request?app_id=6a7bab7953e4cb001869c853:0
+[   23407ms] [LOG] 🔍 Browser logger active (MCP server detected). Posting to: https://corepath.test/_boost/browser-logs @ https://corepath.test/ibs2027:68
+[   24308ms] [ERROR] Failed to load resource: the server responded with a status of 400 () @ https://aplo-evnt.com/api/v1/intent_pixel/track_request?app_id=6a7bab7953e4cb001869c853:0
+[   30903ms] [LOG] 🔍 Browser logger active (MCP server detected). Posting to: https://corepath.test/_boost/browser-logs @ https://corepath.test/ibs2027:68
+[   31024ms] [LOG] 🔍 Browser logger active (MCP server detected). Posting to: https://corepath.test/_boost/browser-logs @ https://corepath.test/ibs2027:68
+[   31126ms] [LOG] 🔍 Browser logger active (MCP server detected). Posting to: https://corepath.test/_boost/browser-logs @ https://corepath.test/ibs2027:68
+[   31929ms] [ERROR] Failed to load resource: the server responded with a status of 400 () @ https://aplo-evnt.com/api/v1/intent_pixel/track_request?app_id=6a7bab7953e4cb001869c853:0
+[  196611ms] [LOG] 🔍 Browser logger active (MCP server detected). Posting to: https://corepath.test/_boost/browser-logs @ https://corepath.test/ibs2027:68
+[  196845ms] [LOG] 🔍 Browser logger active (MCP server detected). Posting to: https://corepath.test/_boost/browser-logs @ https://corepath.test/ibs2027:68
+[  197985ms] [ERROR] Failed to load resource: the server responded with a status of 400 () @ https://aplo-evnt.com/api/v1/intent_pixel/track_request?app_id=6a7bab7953e4cb001869c853:0
+[  233524ms] [ERROR] Failed to load resource: the server responded with a status of 400 () @ https://aplo-evnt.com/api/v1/intent_pixel/track_request?app_id=6a7bab7953e4cb001869c853:0
+[  298202ms] [LOG] 🔍 Browser logger active (MCP server detected). Posting to: https://corepath.test/_boost/browser-logs @ https://corepath.test/about:68
+[  299214ms] [ERROR] Failed to load resource: the server responded with a status of 400 () @ https://aplo-evnt.com/api/v1/intent_pixel/track_request?app_id=6a7bab7953e4cb001869c853:0
+[  315147ms] [LOG] 🔍 Browser logger active (MCP server detected). Posting to: https://corepath.test/_boost/browser-logs @ https://corepath.test/about:68
+[  315893ms] [ERROR] Failed to load resource: the server responded with a status of 400 () @ https://aplo-evnt.com/api/v1/intent_pixel/track_request?app_id=6a7bab7953e4cb001869c853:0
+[  387412ms] [LOG] 🔍 Browser logger active (MCP server detected). Posting to: https://corepath.test/_boost/browser-logs @ https://corepath.test/about:68
+[  388300ms] [ERROR] Failed to load resource: the server responded with a status of 400 () @ https://aplo-evnt.com/api/v1/intent_pixel/track_request?app_id=6a7bab7953e4cb001869c853:0
+[  421007ms] [LOG] 🔍 Browser logger active (MCP server detected). Posting to: https://corepath.test/_boost/browser-logs @ https://corepath.test/about:68
+[  421871ms] [ERROR] Failed to load resource: the server responded with a status of 400 () @ https://aplo-evnt.com/api/v1/intent_pixel/track_request?app_id=6a7bab7953e4cb001869c853:0

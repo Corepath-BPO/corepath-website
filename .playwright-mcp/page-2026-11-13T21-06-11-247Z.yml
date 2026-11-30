@@ -1,0 +1,127 @@
+- generic [ref=f24e3]:
+  - banner [ref=f24e4]:
+    - generic [ref=f24e5]:
+      - link [ref=f24e6] [cursor=pointer]:
+        - /url: /
+        - img "CorePathBPO.com" [ref=f24e7]
+      - navigation [ref=f24e8]:
+        - list [ref=f24e10]:
+          - listitem [ref=f24e11]:
+            - link "Home" [ref=f24e12] [cursor=pointer]:
+              - /url: /
+          - listitem [ref=f24e13]:
+            - button "About" [ref=f24e14]
+          - listitem [ref=f24e17]:
+            - button "Services" [ref=f24e18]
+          - listitem [ref=f24e21]:
+            - link "Careers" [ref=f24e22] [cursor=pointer]:
+              - /url: /careers
+          - listitem [ref=f24e23]:
+            - link "Blog" [ref=f24e24] [cursor=pointer]:
+              - /url: /blog
+          - listitem [ref=f24e25]:
+            - button "How It Works" [ref=f24e26]
+          - listitem [ref=f24e29]:
+            - link "Pricing" [ref=f24e30] [cursor=pointer]:
+              - /url: /pricing
+          - listitem [ref=f24e31]:
+            - link "FAQ" [ref=f24e32] [cursor=pointer]:
+              - /url: /faq
+          - listitem [ref=f24e33]:
+            - link "Contact" [ref=f24e34] [cursor=pointer]:
+              - /url: /contact
+      - link "Book Consultation" [ref=f24e36] [cursor=pointer]:
+        - /url: /contact
+  - generic [ref=f24e40]:
+    - generic [ref=f24e43]:
+      - generic [ref=f24e44]: Employee Spotlight
+      - heading "Meet the people behind the work" [level=1] [ref=f24e47]
+      - paragraph [ref=f24e48]: One colleague at a time — who they are, what they do, and what they bring to the clients and teams they work with.
+    - generic [ref=f24e51]:
+      - link "View Ipsam autem adipisci" [ref=f24e52] [cursor=pointer]:
+        - /url: /spotlight/ipsam-autem-adipisci
+        - img "Ipsam autem adipisci" [ref=f24e59]
+        - generic [ref=f24e60]:
+          - paragraph [ref=f24e61]: September 2023
+          - paragraph [ref=f24e62]: Ipsam autem adipisci
+      - link "View Quae quis molestiae" [ref=f24e63] [cursor=pointer]:
+        - /url: /spotlight/quae-quis-molestiae
+        - img "Quae quis molestiae" [ref=f24e65]
+        - generic [ref=f24e66]:
+          - paragraph [ref=f24e67]: August 2016
+          - paragraph [ref=f24e68]: Quae quis molestiae
+    - generic [ref=f24e70]:
+      - heading "Want to work with them?" [level=2] [ref=f24e71]
+      - paragraph [ref=f24e72]: We are usually hiring.
+      - link "See open roles" [ref=f24e73] [cursor=pointer]:
+        - /url: /careers
+  - contentinfo [ref=f24e74]:
+    - generic [ref=f24e75]:
+      - generic [ref=f24e76]:
+        - img "CorePathBPO.com" [ref=f24e77]
+        - paragraph [ref=f24e78]: Dedicated, office-based professionals for construction, property management, and home-service companies—working U.S. hours with reliable infrastructure, local management, and full HR support.
+        - generic [ref=f24e79]:
+          - link "CorePathBPO on Facebook" [ref=f24e80] [cursor=pointer]:
+            - /url: https://www.facebook.com/profile.php?id=61579484210731
+          - link "CorePathBPO on LinkedIn" [ref=f24e83] [cursor=pointer]:
+            - /url: https://www.linkedin.com/company/corepathbpo-com-corp/
+      - generic [ref=f24e88]:
+        - generic [ref=f24e89]:
+          - heading "Company" [level=3] [ref=f24e90]
+          - generic [ref=f24e91]:
+            - link "About" [ref=f24e92] [cursor=pointer]:
+              - /url: /about
+            - link "Services" [ref=f24e93] [cursor=pointer]:
+              - /url: /services
+            - link "Careers" [ref=f24e94] [cursor=pointer]:
+              - /url: /careers
+            - link "Blog" [ref=f24e95] [cursor=pointer]:
+              - /url: /blog
+            - link "Life at CorePath" [ref=f24e96] [cursor=pointer]:
+              - /url: /life-at-corepath
+            - link "Wall of Fame" [ref=f24e97] [cursor=pointer]:
+              - /url: /wall-of-fame
+            - link "Employee Spotlight" [ref=f24e98] [cursor=pointer]:
+              - /url: /spotlight
+            - link "Community Services" [ref=f24e99] [cursor=pointer]:
+              - /url: /community-services
+        - generic [ref=f24e100]:
+          - heading "Resources" [level=3] [ref=f24e101]
+          - generic [ref=f24e102]:
+            - link "How It Works" [ref=f24e103] [cursor=pointer]:
+              - /url: /how-it-works
+            - link "Pricing" [ref=f24e104] [cursor=pointer]:
+              - /url: /pricing
+            - link "Security & Compliance" [ref=f24e105] [cursor=pointer]:
+              - /url: /security
+            - link "FAQ" [ref=f24e106] [cursor=pointer]:
+              - /url: /faq
+            - link "Readiness Assessment" [ref=f24e107] [cursor=pointer]:
+              - /url: /offshore-readiness-assessment
+            - link "Savings Calculator" [ref=f24e108] [cursor=pointer]:
+              - /url: /offshore-savings-calculator
+        - generic [ref=f24e109]:
+          - heading "Contact" [level=3] [ref=f24e110]
+          - generic [ref=f24e111]:
+            - link "john@corepathbpo.com" [ref=f24e112] [cursor=pointer]:
+              - /url: mailto:john@corepathbpo.com
+            - link "+1 (281) 545-7685" [ref=f24e113] [cursor=pointer]:
+              - /url: tel:+12815457685
+            - generic [ref=f24e114]: 2/F Pormento Bldg, Fag St, Poblacion II, 7207 Oroquieta City, Philippines
+            - link "Book Consultation" [ref=f24e115] [cursor=pointer]:
+              - /url: /contact
+    - generic [ref=f24e117]:
+      - paragraph [ref=f24e118]: © CorePathBPO.com Corp. All rights reserved.
+      - generic [ref=f24e119]:
+        - paragraph [ref=f24e120]: Dedicated Staff | Office-Based | Fully Supported
+        - link "Cookie Policy" [ref=f24e121] [cursor=pointer]:
+          - /url: /cookie-policy
+        - button "Cookie settings" [ref=f24e122] [cursor=pointer]
+  - complementary "Trade show" [ref=f24e123]:
+    - generic [ref=f24e125]:
+      - button "Close" [ref=f24e126]
+      - paragraph [ref=f24e130]: NAHB International Builders' Show (IBS) 2027
+      - paragraph [ref=f24e134]: Meet us in Las Vegas · February 2–4, 2027 · Booth W4963
+      - link "See the details" [ref=f24e135] [cursor=pointer]:
+        - /url: /ibs2027
+  - button "Scroll to top"

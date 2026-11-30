@@ -1,0 +1,30 @@
+- generic [ref=f7e5]:
+  - paragraph [ref=f7e6]:
+    - link "CorePathBPO.com" [ref=f7e7] [cursor=pointer]:
+      - /url: https://coresched.com/book/corepathbpocom
+  - banner [ref=f7e10]:
+    - heading "NAHB Internation Builders Show 2027" [level=1] [ref=f7e11]
+    - paragraph [ref=f7e12]: Pick a meeting below to see when we are free.
+  - list [ref=f7e13]:
+    - listitem [ref=f7e14]:
+      - link "NAHB International Builders Show In-Person Appointment NAHB IBS 2027; Booth W4963 30 min Round robin In person" [ref=f7e15] [cursor=pointer]:
+        - /url: https://coresched.com/book/corepathbpocom/nahb-international-builders-show-in-person-appointment
+        - generic [ref=f7e17]:
+          - generic [ref=f7e18]: NAHB International Builders Show In-Person Appointment
+          - generic [ref=f7e19]: NAHB IBS 2027; Booth W4963
+          - generic [ref=f7e20]:
+            - generic [ref=f7e21]: 30 min
+            - generic [ref=f7e26]: Round robin
+            - generic [ref=f7e32]: In person
+    - listitem [ref=f7e38]:
+      - link "NAHB International Builders Show Online Consultation 30 min Round robin Microsoft Teams" [ref=f7e39] [cursor=pointer]:
+        - /url: https://coresched.com/book/corepathbpocom/nahb-international-builders-show-online-consultation
+        - generic [ref=f7e41]:
+          - generic [ref=f7e42]: NAHB International Builders Show Online Consultation
+          - generic [ref=f7e43]:
+            - generic [ref=f7e44]: 30 min
+            - generic [ref=f7e49]: Round robin
+            - generic [ref=f7e55]: Microsoft Teams
+  - paragraph [ref=f7e61]:
+    - link "CorePathBPO.com website" [ref=f7e62] [cursor=pointer]:
+      - /url: https://corepathbpo.com

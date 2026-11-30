@@ -1,0 +1,433 @@
+- generic [active] [ref=f25e1]:
+  - alert [ref=f25e2]: Press Option+1 for screen-reader mode, Option+0 to cancel
+  - button "Use Website In a Screen-Reader Mode" [ref=f25e3]
+  - link "Accessibility Screen-Reader Guide, Feedback, and Issue Reporting | New window" [ref=f25e4] [cursor=pointer]:
+    - /url: https://accessibe.com/blog/knowledgebase/screen-reader-guide
+  - generic:
+    - generic:
+      - region "Skip Links":
+        - generic:
+          - link "Skip to Content":
+            - /url: "#acsbContent"
+            - text: Skip to Content
+            - generic [aria-hidden]:
+              - generic: ↵
+              - text: ENTER
+  - dialog [aria-hidden] [ref=f25e5]:
+    - generic [ref=f25e6]: Simplify Text
+    - button [ref=f25e9] [cursor=pointer]
+  - 'button "Open accessiBe: accessibility options, statement and help" [ref=f25e13] [cursor=pointer]'
+  - region "We value your privacy" [ref=f25e17]:
+    - generic [ref=f25e21]:
+      - generic [ref=f25e22]:
+        - heading "We value your privacy" [level=2] [ref=f25e23]
+        - paragraph [ref=f25e25]:
+          - text: The NAHB website uses cookies. We do this to provide a personalized experience, improve our content, and monitor the site performance. By clicking
+          - strong [ref=f25e26]: Accept
+          - text: you consent to NAHB’s use of cookies in accordance with its
+          - link "Privacy Policy" [ref=f25e27] [cursor=pointer]:
+            - /url: /privacy-policy
+          - text: .
+      - group [ref=f25e28]:
+        - button "Manage Cookies" [ref=f25e29] [cursor=pointer]
+        - button "Accept" [ref=f25e30] [cursor=pointer]
+  - banner [ref=f25e32]:
+    - generic [ref=f25e34]:
+      - link [ref=f25e35] [cursor=pointer]:
+        - /url: /
+        - img "IBS Logo" [ref=f25e36]
+      - generic [ref=f25e37]:
+        - generic [ref=f25e38]: Feb 2-4, 2027
+        - generic [ref=f25e39]: Las Vegas
+      - navigation "Primary navigation" [ref=f25e40]:
+        - navigation "Primary navigation" [ref=f25e43]:
+          - listitem [ref=f25e44]:
+            - button "Show" [ref=f25e45] [cursor=pointer]
+          - listitem [ref=f25e49]:
+            - button "Attend" [ref=f25e50] [cursor=pointer]
+          - listitem [ref=f25e54]:
+            - button "Exhibits" [ref=f25e55] [cursor=pointer]
+          - listitem [ref=f25e59]:
+            - button "Education & Events" [ref=f25e60] [cursor=pointer]
+          - listitem [ref=f25e64]:
+            - button "Communities & NAHB" [ref=f25e65] [cursor=pointer]
+      - generic [ref=f25e69]:
+        - link "Register Now" [ref=f25e70] [cursor=pointer]:
+          - /url: https://registration.experientevent.com/ShowNHB271/
+        - link "Exhibit" [ref=f25e71] [cursor=pointer]:
+          - /url: /applyforspace
+      - button "Open search" [ref=f25e72] [cursor=pointer]
+  - main [ref=f25e75]:
+    - generic [ref=f25e76]:
+      - generic [ref=f25e82]:
+        - generic [ref=f25e85]:
+          - generic [ref=f25e87]:
+            - heading "Industry Education You Can Find Only at IBS 2027" [level=1] [ref=f25e88]
+            - paragraph [ref=f25e89]: Register for an Expo+Education Pass to unlock 120+ education sessions during IBS 2027.
+          - link "Play video" [ref=f25e93] [cursor=pointer]:
+            - /url: "#"
+        - generic [ref=f25e97]:
+          - generic [ref=f25e99]:
+            - heading "Book Your Room Now!" [level=1] [ref=f25e100]
+            - paragraph [ref=f25e101]: Hotels fill up fast, so book your room in the IBS hotel block while registering for the Builders’ Show. A deposit will not be charged until January.
+            - link "Opens in a New Window" [ref=f25e103] [cursor=pointer]:
+              - /url: /hotel-and-travel
+              - text: BOOK YOUR HOTEL
+          - link "Book Your Hotel" [ref=f25e105] [cursor=pointer]:
+            - /url: /hotel-and-travel
+        - generic [ref=f25e109]:
+          - generic [ref=f25e111]:
+            - heading "IBS Closing Concert" [level=1] [ref=f25e112]
+            - paragraph [ref=f25e113]:
+              - generic [ref=f25e114]: Close out three incredible days at the Builders’ Show with a high-energy performance during the IBS Closing Concert featuring Counting Crows! Join fellow industry pros for an unforgettable night of live music, great vibes and one last chance to connect. It’s the perfect finale after three days of inspiration, innovation and business-building.
+            - generic [ref=f25e115]:
+              - link "Opens in a New Window" [ref=f25e116] [cursor=pointer]:
+                - /url: /Search/SpecialEvent.aspx?id=1020
+                - text: Add tickets to your IBS registration!
+              - group "Homepage slider controls" [ref=f25e118]:
+                - button "Previous slide" [ref=f25e119] [cursor=pointer]
+                - group "Homepage slide selection" [ref=f25e122]:
+                  - button "Go to slide 1" [pressed] [ref=f25e123] [cursor=pointer]
+                  - button "Go to slide 2" [ref=f25e124] [cursor=pointer]
+                  - button "Go to slide 3" [ref=f25e125] [cursor=pointer]
+                  - button "Go to slide 4" [ref=f25e126] [cursor=pointer]
+                - button "Next slide" [ref=f25e127] [cursor=pointer]
+          - link "One Epic Show. One Unforgettable Finale." [ref=f25e131] [cursor=pointer]:
+            - /url: /Search/SpecialEvent.aspx?id=1020
+        - generic [ref=f25e135]:
+          - generic [ref=f25e137]:
+            - heading "Kevin O’Leary Ignites Design & Construction Week" [level=1] [ref=f25e138]
+            - paragraph [ref=f25e139]: Kick off your week with Kevin O’Leary, star of ABC’s Shark Tank, serial entrepreneur, venture capitalist, investor and headliner for the Design & Construction Week® (DCW) Opening Ceremonies. Get ready for candid insights into entrepreneurship, investing, leadership, growth and what it takes to turn a big idea into a profitable business.
+            - link "Opens in a New Window" [ref=f25e141] [cursor=pointer]:
+              - /url: https://www.buildersshow.com/Search/SpecialEvent.aspx?id=1018
+              - text: Kick Off IBS 2027
+          - link [ref=f25e143] [cursor=pointer]:
+            - /url: https://www.buildersshow.com/Search/SpecialEvent.aspx?id=1018
+        - generic [ref=f25e147]:
+          - generic [ref=f25e149]:
+            - heading "Industry Education You Can Find Only at IBS 2027" [level=1] [ref=f25e150]
+            - paragraph [ref=f25e151]: Register for an Expo+Education Pass to unlock 120+ education sessions during IBS 2027.
+          - link "Play video" [ref=f25e155] [cursor=pointer]:
+            - /url: "#"
+        - generic [ref=f25e159]:
+          - generic [ref=f25e161]:
+            - heading "Book Your Room Now!" [level=1] [ref=f25e162]
+            - paragraph [ref=f25e163]: Hotels fill up fast, so book your room in the IBS hotel block while registering for the Builders’ Show. A deposit will not be charged until January.
+            - link "Opens in a New Window" [ref=f25e165] [cursor=pointer]:
+              - /url: /hotel-and-travel
+              - text: BOOK YOUR HOTEL
+          - link "Book Your Hotel" [ref=f25e167] [cursor=pointer]:
+            - /url: /hotel-and-travel
+        - generic [ref=f25e171]:
+          - generic [ref=f25e173]:
+            - heading "IBS Closing Concert" [level=1] [ref=f25e174]
+            - paragraph [ref=f25e175]:
+              - generic [ref=f25e176]: Close out three incredible days at the Builders’ Show with a high-energy performance during the IBS Closing Concert featuring Counting Crows! Join fellow industry pros for an unforgettable night of live music, great vibes and one last chance to connect. It’s the perfect finale after three days of inspiration, innovation and business-building.
+            - link "Opens in a New Window" [ref=f25e178] [cursor=pointer]:
+              - /url: /Search/SpecialEvent.aspx?id=1020
+              - text: Add tickets to your IBS registration!
+          - link "One Epic Show. One Unforgettable Finale." [ref=f25e180] [cursor=pointer]:
+            - /url: /Search/SpecialEvent.aspx?id=1020
+        - generic [ref=f25e184]:
+          - generic [ref=f25e186]:
+            - heading "Kevin O’Leary Ignites Design & Construction Week" [level=1] [ref=f25e187]
+            - paragraph [ref=f25e188]: Kick off your week with Kevin O’Leary, star of ABC’s Shark Tank, serial entrepreneur, venture capitalist, investor and headliner for the Design & Construction Week® (DCW) Opening Ceremonies. Get ready for candid insights into entrepreneurship, investing, leadership, growth and what it takes to turn a big idea into a profitable business.
+            - link "Opens in a New Window" [ref=f25e190] [cursor=pointer]:
+              - /url: https://www.buildersshow.com/Search/SpecialEvent.aspx?id=1018
+              - text: Kick Off IBS 2027
+          - link [ref=f25e192] [cursor=pointer]:
+            - /url: https://www.buildersshow.com/Search/SpecialEvent.aspx?id=1018
+      - generic [ref=f25e199]:
+        - link "Search Exhibitors" [ref=f25e200] [cursor=pointer]:
+          - /url: /Search/ExhibitorList.aspx
+        - link "Search Education" [ref=f25e202] [cursor=pointer]:
+          - /url: /education-info
+        - link "Apply To Exhibit" [ref=f25e204] [cursor=pointer]:
+          - /url: /apply-to-exhibit
+      - generic [ref=f25e210]:
+        - generic [ref=f25e212]:
+          - heading [level=3]
+          - heading "Countdown to IBS 2027" [level=2] [ref=f25e213]
+          - paragraph [ref=f25e215]: Don't miss the largest gathering for residential building professionals in North America.
+        - generic [ref=f25e218]:
+          - generic [ref=f25e220]:
+            - paragraph [ref=f25e221]: "80"
+            - paragraph [ref=f25e222]: days
+          - generic [ref=f25e224]:
+            - paragraph [ref=f25e225]: "18"
+            - paragraph [ref=f25e226]: hours
+          - generic [ref=f25e228]:
+            - paragraph [ref=f25e229]: "48"
+            - paragraph [ref=f25e230]: minutes
+          - generic [ref=f25e232]:
+            - paragraph [ref=f25e233]: "32"
+            - paragraph [ref=f25e234]: seconds
+      - complementary "Featured Videos" [ref=f25e237]:
+        - 'heading "Get Ready: IBS Heads Back to Vegas" [level=2] [ref=f25e241]'
+        - generic [ref=f25e244]:
+          - link [ref=f25e245] [cursor=pointer]:
+            - /url: "#"
+            - img "Thumbnail for" [ref=f25e247]
+          - generic [ref=f25e248]:
+            - paragraph
+      - complementary "IBS News" [ref=f25e251]:
+        - generic [ref=f25e252]:
+          - heading "Latest News" [level=2] [ref=f25e255]
+          - generic [ref=f25e258]:
+            - generic [ref=f25e260]:
+              - generic [ref=f25e261]:
+                - heading [level=3] [ref=f25e262]:
+                  - link "Opens in a New Window" [ref=f25e263] [cursor=pointer]:
+                    - /url: https://blog.buildersshow.com/2026/11/remodeling-guide-to-make-the-most-of-the-builders-show/
+                    - text: Remodeling Guide to Make the Most of the Builders’ Show
+                - paragraph [ref=f25e265]: Remodeling professionals, get ready to discover what’s next for your business at the NAHB International Builders’ Show® (IBS), February 2–4, 2027, in Las Vegas! The largest annual residential construction show brings together thousands of industry professionals for three days of networking, education, product discovery and inspiration. Whether you specialize in whole-home renovations, kitchen and bath […]
+              - link "Open in a New Window" [ref=f25e267] [cursor=pointer]:
+                - /url: https://blog.buildersshow.com/2026/11/remodeling-guide-to-make-the-most-of-the-builders-show/
+                - img "Speaker presents to a crowd at Remodeling Central" [ref=f25e268]
+            - generic [ref=f25e270]:
+              - generic [ref=f25e271]:
+                - heading [level=3] [ref=f25e272]:
+                  - link "Opens in a New Window" [ref=f25e273] [cursor=pointer]:
+                    - /url: https://blog.buildersshow.com/2026/11/the-home-sales-marketing-professionals-guide-to-the-builders-show/
+                    - text: The Home Sales & Marketing Professional’s Guide to the Builders’ Show
+                - paragraph [ref=f25e275]: Discover smarter sales strategies, marketing ideas and technology to attract more buyers, close more sales and create standout customer experiences. If you work in home sales or marketing, the NAHB International Builders’ Show® (IBS) is where you go to sharpen your skills, discover what’s next and find new ways to grow your business. Returning to […]
+              - link "Open in a New Window" [ref=f25e277] [cursor=pointer]:
+                - /url: https://blog.buildersshow.com/2026/11/the-home-sales-marketing-professionals-guide-to-the-builders-show/
+                - img "Attendees meet with an exhibitor at IBS" [ref=f25e278]
+            - generic [ref=f25e280]:
+              - generic [ref=f25e281]:
+                - heading [level=3] [ref=f25e282]:
+                  - link "Opens in a New Window" [ref=f25e283] [cursor=pointer]:
+                    - /url: https://blog.buildersshow.com/2026/11/first-time-attendees-guide-to-navigating-the-builders-show-2/
+                    - text: First-Time Attendees’ Guide to Navigating the Builders’ Show
+                - paragraph [ref=f25e285]: Is the 2027 NAHB International Builders’ Show® (IBS) your first time attending the Builders’ Show? For IBS first-timers, the show’s sheer scale can be overwhelming. After all, it is the premier industry event of the year, drawing tens of thousands of residential construction professionals worldwide, 1,700+ brands and companies, 120+ education sessions, special events and more. […]
+              - link "Open in a New Window" [ref=f25e287] [cursor=pointer]:
+                - /url: https://blog.buildersshow.com/2026/11/first-time-attendees-guide-to-navigating-the-builders-show-2/
+                - img "Attendees view products in the IBS exhibit hall" [ref=f25e288]
+            - generic [ref=f25e290]:
+              - generic [ref=f25e291]:
+                - heading [level=3] [ref=f25e292]:
+                  - link "Opens in a New Window" [ref=f25e293] [cursor=pointer]:
+                    - /url: https://blog.buildersshow.com/2026/11/remodeling-guide-to-make-the-most-of-the-builders-show/
+                    - text: Remodeling Guide to Make the Most of the Builders’ Show
+                - paragraph [ref=f25e295]: Remodeling professionals, get ready to discover what’s next for your business at the NAHB International Builders’ Show® (IBS), February 2–4, 2027, in Las Vegas! The largest annual residential construction show brings together thousands of industry professionals for three days of networking, education, product discovery and inspiration. Whether you specialize in whole-home renovations, kitchen and bath […]
+              - link "Open in a New Window" [ref=f25e297] [cursor=pointer]:
+                - /url: https://blog.buildersshow.com/2026/11/remodeling-guide-to-make-the-most-of-the-builders-show/
+                - img "Speaker presents to a crowd at Remodeling Central" [ref=f25e298]
+            - generic [ref=f25e300]:
+              - generic [ref=f25e301]:
+                - heading [level=3] [ref=f25e302]:
+                  - link "Opens in a New Window" [ref=f25e303] [cursor=pointer]:
+                    - /url: https://blog.buildersshow.com/2026/11/the-home-sales-marketing-professionals-guide-to-the-builders-show/
+                    - text: The Home Sales & Marketing Professional’s Guide to the Builders’ Show
+                - paragraph [ref=f25e305]: Discover smarter sales strategies, marketing ideas and technology to attract more buyers, close more sales and create standout customer experiences. If you work in home sales or marketing, the NAHB International Builders’ Show® (IBS) is where you go to sharpen your skills, discover what’s next and find new ways to grow your business. Returning to […]
+              - link "Open in a New Window" [ref=f25e307] [cursor=pointer]:
+                - /url: https://blog.buildersshow.com/2026/11/the-home-sales-marketing-professionals-guide-to-the-builders-show/
+                - img "Attendees meet with an exhibitor at IBS" [ref=f25e308]
+            - generic [ref=f25e310]:
+              - generic [ref=f25e311]:
+                - heading [level=3] [ref=f25e312]:
+                  - link "Opens in a New Window" [ref=f25e313] [cursor=pointer]:
+                    - /url: https://blog.buildersshow.com/2026/11/first-time-attendees-guide-to-navigating-the-builders-show-2/
+                    - text: First-Time Attendees’ Guide to Navigating the Builders’ Show
+                - paragraph [ref=f25e315]: Is the 2027 NAHB International Builders’ Show® (IBS) your first time attending the Builders’ Show? For IBS first-timers, the show’s sheer scale can be overwhelming. After all, it is the premier industry event of the year, drawing tens of thousands of residential construction professionals worldwide, 1,700+ brands and companies, 120+ education sessions, special events and more. […]
+              - link "Open in a New Window" [ref=f25e317] [cursor=pointer]:
+                - /url: https://blog.buildersshow.com/2026/11/first-time-attendees-guide-to-navigating-the-builders-show-2/
+                - img "Attendees view products in the IBS exhibit hall" [ref=f25e318]
+            - generic [ref=f25e320]:
+              - generic [ref=f25e321]:
+                - heading [level=3] [ref=f25e322]:
+                  - link "Opens in a New Window" [ref=f25e323] [cursor=pointer]:
+                    - /url: https://blog.buildersshow.com/2026/11/remodeling-guide-to-make-the-most-of-the-builders-show/
+                    - text: Remodeling Guide to Make the Most of the Builders’ Show
+                - paragraph [ref=f25e325]: Remodeling professionals, get ready to discover what’s next for your business at the NAHB International Builders’ Show® (IBS), February 2–4, 2027, in Las Vegas! The largest annual residential construction show brings together thousands of industry professionals for three days of networking, education, product discovery and inspiration. Whether you specialize in whole-home renovations, kitchen and bath […]
+              - link "Open in a New Window" [ref=f25e327] [cursor=pointer]:
+                - /url: https://blog.buildersshow.com/2026/11/remodeling-guide-to-make-the-most-of-the-builders-show/
+                - img "Speaker presents to a crowd at Remodeling Central" [ref=f25e328]
+          - group "News slider controls" [ref=f25e329]:
+            - button "Previous article" [ref=f25e330] [cursor=pointer]
+            - group "News article selection" [ref=f25e333]:
+              - button "Go to article 1" [pressed] [ref=f25e334] [cursor=pointer]
+              - button "Go to article 2" [ref=f25e335] [cursor=pointer]
+              - button "Go to article 3" [ref=f25e336] [cursor=pointer]
+            - button "Next article" [ref=f25e337] [cursor=pointer]
+      - complementary "By the Numbers" [ref=f25e342]:
+        - generic [ref=f25e343]:
+          - generic [ref=f25e345]:
+            - heading "IBS 2027 BY THE NUMBERS" [level=3] [ref=f25e346]
+            - heading "Looking Ahead to Las Vegas" [level=2] [ref=f25e347]
+          - generic [ref=f25e350]:
+            - generic [ref=f25e351]:
+              - paragraph [ref=f25e352]: 78K
+              - paragraph [ref=f25e353]: Building Pros
+            - generic [ref=f25e354]:
+              - paragraph [ref=f25e355]: 27K+
+              - paragraph [ref=f25e356]: Organizations
+            - generic [ref=f25e357]:
+              - paragraph [ref=f25e358]: 1.7K+
+              - paragraph [ref=f25e359]: Exhibitors
+          - link "REGISTER NOW" [ref=f25e360] [cursor=pointer]:
+            - /url: https://registration.experientevent.com/ShowNHB271
+      - complementary "Featured Videos" [ref=f25e363]:
+        - heading "Featured Videos" [level=2] [ref=f25e367]
+        - generic [ref=f25e369]:
+          - generic [ref=f25e370]:
+            - link [ref=f25e371] [cursor=pointer]:
+              - /url: "#"
+              - img "Thumbnail for TNAH Phase 4" [ref=f25e373]
+            - paragraph [ref=f25e375]: TNAH Phase 4
+          - generic [ref=f25e376]:
+            - link [ref=f25e377] [cursor=pointer]:
+              - /url: "#"
+              - img "Thumbnail for TNAR Phase 3" [ref=f25e379]
+            - paragraph [ref=f25e381]: TNAR Phase 3
+          - generic [ref=f25e382]:
+            - link [ref=f25e383] [cursor=pointer]:
+              - /url: "#"
+              - img "Thumbnail for TNAH Phase 3" [ref=f25e385]
+            - paragraph [ref=f25e387]: TNAH Phase 3
+      - complementary "Explore highlights" [ref=f25e390]:
+        - generic [ref=f25e392]:
+          - heading "Discover" [level=3] [ref=f25e393]
+          - heading "Explore IBS 2027" [level=2] [ref=f25e395]
+        - generic [ref=f25e397]:
+          - article [ref=f25e398]:
+            - link [ref=f25e400] [cursor=pointer]:
+              - /url: /fees-and-deadlines
+              - img "Attendees gather in the IBS Exhibit Hall" [ref=f25e401]
+              - generic: IBS 2027 Fees & Deadlines
+          - article [ref=f25e402]:
+            - link [ref=f25e404] [cursor=pointer]:
+              - /url: https://www.buildersshow.com/generic.aspx?sectionID=2969
+              - img "Man wearing a dark suit stands on stage" [ref=f25e405]
+              - generic: IBS Education
+          - article [ref=f25e406]:
+            - link [ref=f25e408] [cursor=pointer]:
+              - /url: https://www.buildersshow.com/first-time-attendee-deal
+              - img "First-Time Attendees" [ref=f25e409]
+              - generic: First-Time Attendees
+          - article [ref=f25e410]:
+            - link [ref=f25e412] [cursor=pointer]:
+              - /url: https://www.buildersshow.com/hotel-and-travel
+              - img "Hotel & Travel" [ref=f25e413]
+              - generic: Hotel & Travel
+          - article [ref=f25e414]:
+            - link "Open in a New Window" [ref=f25e416] [cursor=pointer]:
+              - /url: https://blog.buildersshow.com/2026/05/6-nahb-ibs-education-webinars-designed-for-residential-construction-professionals/
+              - generic: Upcoming Webinars
+          - article [ref=f25e417]:
+            - link [ref=f25e419] [cursor=pointer]:
+              - /url: https://www.buildersshow.com/zones-and-pavilions
+              - img "Zones" [ref=f25e420]
+              - generic: Zones
+  - contentinfo [ref=f25e421]:
+    - generic [ref=f25e425]:
+      - heading "SIGN UP FOR UPDATES" [level=2] [ref=f25e427]
+      - generic [ref=f25e428]:
+        - generic [ref=f25e429]:
+          - generic [ref=f25e430]: Email address
+          - textbox "Email address" [ref=f25e431]:
+            - /placeholder: Enter email here
+        - group "Select update type" [ref=f25e432]:
+          - generic [ref=f25e434] [cursor=pointer]:
+            - radio "Attendee" [checked]
+            - generic [ref=f25e436]: Attendee
+          - generic [ref=f25e437] [cursor=pointer]:
+            - radio "Exhibitor"
+            - generic [ref=f25e439]: Exhibitor
+        - button "Sign Me Up" [ref=f25e440] [cursor=pointer]
+    - generic [ref=f25e441]:
+      - generic [ref=f25e442]:
+        - link "NAHB International Builders' Show":
+          - /url: /
+          - img "NAHB International Builders' Show"
+        - generic [ref=f25e443]: 1201 15th St NW|Washington, DC 20005
+        - generic [ref=f25e444]:
+          - paragraph [ref=f25e445]: Connect With Us
+          - list [ref=f25e446]:
+            - listitem [ref=f25e447]:
+              - link "Facebook" [ref=f25e448] [cursor=pointer]:
+                - /url: https://www.facebook.com/BuildersShow
+                - generic [aria-hidden] [ref=f25e449]: 
+            - listitem [ref=f25e450]:
+              - link "LinkedIn" [ref=f25e451] [cursor=pointer]:
+                - /url: https://www.linkedin.com/company/international-builder's-show
+                - generic [aria-hidden] [ref=f25e452]: 
+            - listitem [ref=f25e453]:
+              - link "YouTube" [ref=f25e454] [cursor=pointer]:
+                - /url: https://www.youtube.com/user/IBSTV
+                - generic [aria-hidden] [ref=f25e455]: 
+            - listitem [ref=f25e456]:
+              - link "Instagram" [ref=f25e457] [cursor=pointer]:
+                - /url: https://www.instagram.com/intlbuildersshow/
+                - generic [aria-hidden] [ref=f25e458]: 
+      - navigation "About the Show" [ref=f25e459]:
+        - paragraph [ref=f25e460]: About the Show
+        - list [ref=f25e462]:
+          - listitem [ref=f25e463]:
+            - link "Contact Us" [ref=f25e464] [cursor=pointer]:
+              - /url: /contact-us
+          - listitem [ref=f25e465]:
+            - link "September Deals" [ref=f25e466] [cursor=pointer]:
+              - /url: https://www.buildersshow.com/september-deals
+            - link:
+              - /url: /faqs
+          - listitem [ref=f25e467]:
+            - link "Apply to Exhibit" [ref=f25e468] [cursor=pointer]:
+              - /url: https://www.buildersshow.com/apply-to-exhibit
+          - listitem [ref=f25e469]:
+            - link "Hotel & Travel" [ref=f25e470] [cursor=pointer]:
+              - /url: https://www.buildersshow.com/hotel-and-travel
+      - navigation "Resources" [ref=f25e471]:
+        - paragraph [ref=f25e472]: Resources
+        - generic [ref=f25e473]:
+          - list [ref=f25e474]:
+            - list [ref=f25e475]:
+              - listitem [ref=f25e476]:
+                - link "IBS Code of Conduct" [ref=f25e477] [cursor=pointer]:
+                  - /url: /code-of-conduct
+              - listitem [ref=f25e478]:
+                - link "Health & Safety at IBS" [ref=f25e479] [cursor=pointer]:
+                  - /url: /health-and-safety-at-ibs
+              - listitem [ref=f25e480]:
+                - link "IBS Promo Tools" [ref=f25e481] [cursor=pointer]:
+                  - /url: /ibs-promo-tools
+              - listitem [ref=f25e482]:
+                - link "FAQs" [ref=f25e483] [cursor=pointer]:
+                  - /url: /faqs
+              - listitem [ref=f25e484]:
+                - link "Accessibility" [ref=f25e485] [cursor=pointer]:
+                  - /url: /Accessibility
+              - listitem [ref=f25e486]:
+                - link "Privacy/Legal" [ref=f25e487] [cursor=pointer]:
+                  - /url: /privacy-policy
+              - listitem [ref=f25e488]:
+                - link "Site Map" [ref=f25e489] [cursor=pointer]:
+                  - /url: /Sitemap
+          - paragraph
+      - navigation "Translate" [ref=f25e490]:
+        - paragraph [ref=f25e491]: Translate
+        - menu [ref=f25e492]:
+          - listitem [ref=f25e493]:
+            - link "Español" [ref=f25e494] [cursor=pointer]:
+              - /url: https://es.buildersshow.com/
+          - listitem [ref=f25e495]:
+            - link "中文" [ref=f25e496] [cursor=pointer]:
+              - /url: https://zh-CN.buildersshow.com/
+          - listitem [ref=f25e497]:
+            - link "Français" [ref=f25e498] [cursor=pointer]:
+              - /url: https://fr.buildersshow.com/
+          - listitem [ref=f25e499]:
+            - link "日本語" [ref=f25e500] [cursor=pointer]:
+              - /url: https://ja.buildersshow.com/
+          - listitem [ref=f25e501]:
+            - button "Other Languages" [ref=f25e502] [cursor=pointer]
+    - separator [ref=f25e503]
+    - generic [ref=f25e504]:
+      - generic [ref=f25e505]: © 2026 National Association of Home Builders of the United States. All rights reserved.
+      - paragraph [ref=f25e507]:
+        - link "Privacy Policy" [ref=f25e508] [cursor=pointer]:
+          - /url: /privacy-policy
+        - text: "|"
+        - link "Accessibility" [ref=f25e509] [cursor=pointer]:
+          - /url: /Accessibility

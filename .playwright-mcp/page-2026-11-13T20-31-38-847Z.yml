@@ -1,0 +1,331 @@
+- generic [ref=f3e3]:
+  - banner [ref=f3e4]:
+    - generic [ref=f3e5]:
+      - link [ref=f3e6] [cursor=pointer]:
+        - /url: /
+        - img "CorePathBPO.com" [ref=f3e7]
+      - navigation [ref=f3e8]:
+        - list [ref=f3e10]:
+          - listitem [ref=f3e11]:
+            - link "Home" [ref=f3e12] [cursor=pointer]:
+              - /url: /
+          - listitem [ref=f3e13]:
+            - button "About" [ref=f3e14]
+          - listitem [ref=f3e17]:
+            - button "Services" [ref=f3e18]
+          - listitem [ref=f3e21]:
+            - link "Careers" [ref=f3e22] [cursor=pointer]:
+              - /url: /careers
+          - listitem [ref=f3e23]:
+            - link "Blog" [ref=f3e24] [cursor=pointer]:
+              - /url: /blog
+          - listitem [ref=f3e25]:
+            - button "How It Works" [ref=f3e26]
+          - listitem [ref=f3e29]:
+            - link "Pricing" [ref=f3e30] [cursor=pointer]:
+              - /url: /pricing
+          - listitem [ref=f3e31]:
+            - link "FAQ" [ref=f3e32] [cursor=pointer]:
+              - /url: /faq
+          - listitem [ref=f3e33]:
+            - link "Contact" [ref=f3e34] [cursor=pointer]:
+              - /url: /contact
+      - link "Book Consultation" [ref=f3e36] [cursor=pointer]:
+        - /url: /contact
+  - main [ref=f3e40]:
+    - generic [ref=f3e41]:
+      - generic [ref=f3e45]:
+        - paragraph [ref=f3e46]: Meet us in Las Vegas · IBS 2027
+        - heading "Build More. Hire Smarter." [level=1] [ref=f3e47]:
+          - text: Build More.
+          - generic [ref=f3e48]: Hire Smarter.
+        - paragraph [ref=f3e49]: Meet CorePathBPO at the 2027 NAHB International Builders' Show
+        - list [ref=f3e50]:
+          - listitem [ref=f3e51]: February 2–4, 2027
+          - listitem [ref=f3e54]: Las Vegas Convention Center · West Hall
+          - listitem [ref=f3e58]: Booth W4963
+        - generic [ref=f3e64]:
+          - button "Book a Meeting at IBS 2027" [ref=f3e65]
+          - link "Explore Our Construction Staffing Solutions" [ref=f3e68] [cursor=pointer]:
+            - /url: /services/construction-offshore-staffing
+      - generic [ref=f3e70]:
+        - generic [ref=f3e71]:
+          - term [ref=f3e72]: 60–70%
+          - definition [ref=f3e73]: Potential labor cost savings
+        - generic [ref=f3e74]:
+          - term [ref=f3e75]: U.S. Hours
+          - definition [ref=f3e76]: Aligned work schedules
+        - generic [ref=f3e77]:
+          - term [ref=f3e78]: Full / Part
+          - definition [ref=f3e79]: Flexible staffing options
+    - generic [ref=f3e80]:
+      - generic [ref=f3e81]:
+        - generic [ref=f3e82]:
+          - heading "Expand Your Construction Team Without the Traditional Hiring Costs" [level=2] [ref=f3e83]
+          - generic [ref=f3e84]:
+            - paragraph [ref=f3e85]: Your construction business needs capable people to keep projects moving. But finding qualified employees, managing growing workloads, and controlling overhead can be challenging.
+            - paragraph [ref=f3e86]: CorePathBPO helps U.S. builders, general contractors, remodelers, and construction companies expand their teams through dedicated, office-based offshore professionals in the Philippines.
+            - paragraph [ref=f3e87]: Our employees work exclusively for your business, follow your processes, use your systems, and align their schedules with your U.S. operations.
+            - paragraph [ref=f3e88]: Whether you need full-time or part-time support, we help you build the team your business needs.
+        - generic [ref=f3e89]:
+          - heading "Construction Companies Need More Than Additional Labor. They Need Capacity." [level=2] [ref=f3e90]
+          - generic [ref=f3e91]:
+            - paragraph [ref=f3e92]: As your construction business grows, your office team can become overwhelmed by estimating requests, project documentation, vendor coordination, accounting tasks, and administrative responsibilities.
+            - paragraph [ref=f3e93]: These challenges can slow down your operations and take valuable time away from managing projects and serving customers.
+            - paragraph [ref=f3e94]: What if you could expand your team without significantly increasing your labor costs?
+            - paragraph [ref=f3e95]: With CorePathBPO, you can delegate suitable office-based responsibilities to dedicated offshore professionals while maintaining control over your operations.
+      - generic [ref=f3e97]:
+        - heading "More Time for What Matters" [level=3] [ref=f3e98]
+        - list [ref=f3e99]:
+          - listitem [ref=f3e100]: Reduce estimating and administrative backlogs.
+          - listitem [ref=f3e104]: Support project managers with day-to-day coordination.
+          - listitem [ref=f3e108]: Improve documentation and reporting consistency.
+          - listitem [ref=f3e112]: Give your U.S. team more time for clients, projects, and business development.
+          - listitem [ref=f3e116]: Expand staffing capacity with a more flexible cost structure.
+    - generic [ref=f3e121]:
+      - heading "Construction Roles We Can Support" [level=2] [ref=f3e122]
+      - generic [ref=f3e123]:
+        - link "Construction plans and blueprints on a desk 01 Construction Estimators & Quantity Takeoff Specialists Support your estimating process with material quantity takeoffs, bid preparation, estimate documentation, supplier pricing coordination, and cost tracking. Learn more" [ref=f3e124] [cursor=pointer]:
+          - /url: /services/construction-estimator
+          - generic [ref=f3e125]:
+            - img "Construction plans and blueprints on a desk" [ref=f3e127]
+            - generic [ref=f3e129]: "01"
+          - generic [ref=f3e130]:
+            - heading "Construction Estimators & Quantity Takeoff Specialists" [level=3] [ref=f3e131]
+            - paragraph [ref=f3e132]: Support your estimating process with material quantity takeoffs, bid preparation, estimate documentation, supplier pricing coordination, and cost tracking.
+            - generic [ref=f3e133]: Learn more
+        - link "A construction crew reviewing a job site 02 Construction Project Coordinators Keep project information organized through scheduling support, subcontractor communication, project documentation, purchase order tracking, and progress reporting. Learn more" [ref=f3e136] [cursor=pointer]:
+          - /url: /services/project-coordinator
+          - generic [ref=f3e137]:
+            - img "A construction crew reviewing a job site" [ref=f3e139]
+            - generic [ref=f3e141]: "02"
+          - generic [ref=f3e142]:
+            - heading "Construction Project Coordinators" [level=3] [ref=f3e143]
+            - paragraph [ref=f3e144]: Keep project information organized through scheduling support, subcontractor communication, project documentation, purchase order tracking, and progress reporting.
+            - generic [ref=f3e145]: Learn more
+        - link "Hands sketching technical drawings 03 CAD & Drafting Support Access professionals who can assist with drafting, drawing revisions, technical documentation, and design-related production tasks within their qualifications and assigned scope. Learn more" [ref=f3e148] [cursor=pointer]:
+          - /url: /services/offshore-cad-drafting
+          - generic [ref=f3e149]:
+            - img "Hands sketching technical drawings" [ref=f3e151]
+            - generic [ref=f3e153]: "03"
+          - generic [ref=f3e154]:
+            - heading "CAD & Drafting Support" [level=3] [ref=f3e155]
+            - paragraph [ref=f3e156]: Access professionals who can assist with drafting, drawing revisions, technical documentation, and design-related production tasks within their qualifications and assigned scope.
+            - generic [ref=f3e157]: Learn more
+        - link "Tax forms and a calculator on a desk 04 Construction Accounting & Bookkeeping Support your financial operations with accounts payable, accounts receivable, invoice processing, job-cost tracking, reconciliations, and financial reporting. Learn more" [ref=f3e160] [cursor=pointer]:
+          - /url: /services/offshore-bookkeeper
+          - generic [ref=f3e161]:
+            - img "Tax forms and a calculator on a desk" [ref=f3e163]
+            - generic [ref=f3e165]: "04"
+          - generic [ref=f3e166]:
+            - heading "Construction Accounting & Bookkeeping" [level=3] [ref=f3e167]
+            - paragraph [ref=f3e168]: Support your financial operations with accounts payable, accounts receivable, invoice processing, job-cost tracking, reconciliations, and financial reporting.
+            - generic [ref=f3e169]: Learn more
+        - article [ref=f3e172]:
+          - generic [ref=f3e173]:
+            - img "Paperwork and a laptop on an office desk" [ref=f3e175]
+            - generic [ref=f3e177]: "05"
+          - generic [ref=f3e178]:
+            - heading "Administrative & Operations Support" [level=3] [ref=f3e179]
+            - paragraph [ref=f3e180]: Reduce office workload with document management, data entry, scheduling, customer communication, vendor coordination, and general administrative support.
+        - generic [ref=f3e184]:
+          - heading "Need a different construction support role?" [level=3] [ref=f3e185]
+          - paragraph [ref=f3e186]: Tell us what your business needs. We'll help assess whether the position is suitable for dedicated offshore staffing.
+          - button "Discuss Your Staffing Requirements" [ref=f3e187]
+    - generic [ref=f3e191]:
+      - generic [ref=f3e192]:
+        - heading "Your Dedicated Offshore Employee. Your Team. Your Processes." [level=2] [ref=f3e193]
+        - generic [ref=f3e194]:
+          - paragraph [ref=f3e195]: CorePathBPO is not a traditional task-based virtual assistant service.
+          - paragraph [ref=f3e196]: We provide dedicated employees who work exclusively for your business as an extension of your existing team.
+          - paragraph [ref=f3e197]: You direct their day-to-day work, set priorities, establish procedures, and manage performance expectations.
+          - paragraph [ref=f3e198]: CorePathBPO handles the employment administration and office infrastructure that support your offshore employee.
+      - heading "Why Construction Companies Choose This Model" [level=3] [ref=f3e199]
+      - generic [ref=f3e200]:
+        - article [ref=f3e201]:
+          - heading "Dedicated Staff" [level=4] [ref=f3e207]
+          - paragraph [ref=f3e208]: Your employee works exclusively for your company rather than dividing time among multiple clients.
+        - article [ref=f3e209]:
+          - heading "Office-Based Operations" [level=4] [ref=f3e215]
+          - paragraph [ref=f3e216]: Employees work from our managed office in the Philippines, with local supervision and administrative support.
+        - article [ref=f3e217]:
+          - heading "U.S. Business-Hour Alignment" [level=4] [ref=f3e222]
+          - paragraph [ref=f3e223]: Your offshore employee follows an agreed schedule aligned with your U.S. operations.
+        - article [ref=f3e224]:
+          - heading "Your Systems and Processes" [level=4] [ref=f3e230]
+          - paragraph [ref=f3e231]: Your employee works within the software, workflows, communication platforms, and reporting requirements you establish.
+        - article [ref=f3e232]:
+          - heading "Full-Time or Part-Time Options" [level=4] [ref=f3e238]
+          - paragraph [ref=f3e239]: Build staffing capacity based on your workload, business needs, and available role arrangements.
+        - article [ref=f3e240]:
+          - heading "Potential Labor Cost Savings" [level=4] [ref=f3e245]
+          - paragraph [ref=f3e246]: Depending on the role and comparison assumptions, offshore staffing may reduce labor costs by approximately 60–70% compared with hiring an equivalent U.S.-based employee.
+    - generic [ref=f3e248]:
+      - generic [ref=f3e249]:
+        - heading "Meet the Professionals Behind CorePathBPO" [level=2] [ref=f3e250]
+        - paragraph [ref=f3e251]: Real People. Real Qualifications. Dedicated to Your Business.
+        - generic [ref=f3e252]:
+          - paragraph [ref=f3e253]: Our offshore staffing model connects U.S. businesses with professionals working from our office in the Philippines.
+          - paragraph [ref=f3e254]: Meet members of our team supporting construction-related operations, including estimating, quantity takeoffs, project coordination, and technical documentation.
+      - generic [ref=f3e255]:
+        - 'link "Employee Spotlight: Construction Estimator & Project Coordinator" [ref=f3e256] [cursor=pointer]':
+          - /url: /spotlight
+        - link "Watch Our Office Tour See the people, work environment, and infrastructure behind our services." [ref=f3e266] [cursor=pointer]:
+          - /url: /life-at-corepath
+          - generic [ref=f3e272]:
+            - generic [ref=f3e273]: Watch Our Office Tour
+            - generic [ref=f3e274]: See the people, work environment, and infrastructure behind our services.
+    - generic [ref=f3e278]:
+      - generic [ref=f3e279]:
+        - heading "How We Help Keep Your Offshore Team Accountable" [level=2] [ref=f3e280]
+        - generic [ref=f3e281]:
+          - paragraph [ref=f3e282]: We understand that hiring an employee in another country raises important questions.
+          - paragraph [ref=f3e283]: How do you know the employee is working? How do you communicate? Who supervises attendance? What happens if there is an internet or power interruption?
+          - paragraph [ref=f3e284]: CorePathBPO is structured to address these operational concerns.
+      - generic [ref=f3e285]:
+        - article [ref=f3e286]:
+          - heading "Attendance and Office Supervision" [level=3] [ref=f3e291]
+          - paragraph [ref=f3e292]: Employees work from our managed office environment. Attendance records and local supervision provide additional oversight.
+        - article [ref=f3e293]:
+          - heading "Direct Communication" [level=3] [ref=f3e298]
+          - paragraph [ref=f3e299]: Your employee communicates through your preferred business platforms, such as Microsoft Teams, email, or other approved systems.
+        - article [ref=f3e300]:
+          - heading "Performance Visibility" [level=3] [ref=f3e304]
+          - paragraph [ref=f3e305]: You can establish daily deliverables, task assignments, progress reports, and performance scorecards using your existing tools.
+        - article [ref=f3e306]:
+          - heading "Reliable Office Infrastructure" [level=3] [ref=f3e312]
+          - paragraph [ref=f3e313]: Our Philippine office is supported by fiber internet, Starlink backup connectivity, and generator power to help reduce operational interruptions.
+        - article [ref=f3e314]:
+          - heading "Data Access and Confidentiality" [level=3] [ref=f3e319]
+          - paragraph [ref=f3e320]: Client access permissions, confidentiality requirements, and information-handling procedures should be defined during onboarding according to your company's security requirements.
+      - paragraph [ref=f3e321]: You maintain control over the work. We provide the environment and employment support behind it.
+    - generic [ref=f3e323]:
+      - generic [ref=f3e324]:
+        - heading "How Much Could Your Construction Business Save?" [level=2] [ref=f3e325]
+        - generic [ref=f3e326]:
+          - paragraph [ref=f3e327]: Hiring additional U.S.-based office staff can involve salary, payroll taxes, benefits, equipment, and other employment-related costs.
+          - paragraph [ref=f3e328]: Dedicated offshore staffing offers an alternative cost structure.
+          - paragraph [ref=f3e329]: CorePathBPO's estimated labor cost savings can reach approximately 60–70% for suitable roles, depending on the position, compensation benchmarks, and services included.
+      - generic [ref=f3e330]:
+        - heading "Request Your Personalized Staffing Cost Comparison" [level=3] [ref=f3e331]
+        - paragraph [ref=f3e332]: Tell us which position you're considering, and we'll help you compare the potential cost of a U.S.-based employee with a dedicated offshore staffing arrangement.
+        - button "Get My Free Staffing Cost Comparison" [ref=f3e333]
+        - paragraph [ref=f3e336]: Illustrative savings are estimates, not guarantees. Actual costs vary by role, experience, schedule, and service requirements.
+    - generic [ref=f3e338]:
+      - heading "How to Build Your Offshore Construction Team" [level=2] [ref=f3e339]
+      - list [ref=f3e340]:
+        - listitem [ref=f3e341]:
+          - text: Step 1
+          - heading "Discuss Your Staffing Needs" [level=3] [ref=f3e342]
+          - paragraph [ref=f3e343]: We learn about your company, the role you need, and the tasks you want to delegate.
+        - listitem [ref=f3e344]:
+          - text: Step 2
+          - heading "Recruitment and Screening" [level=3] [ref=f3e345]
+          - paragraph [ref=f3e346]: CorePathBPO identifies and screens candidates based on the qualifications and requirements you establish.
+        - listitem [ref=f3e347]:
+          - text: Step 3
+          - heading "Interview and Select" [level=3] [ref=f3e348]
+          - paragraph [ref=f3e349]: You interview qualified candidates and decide who best fits your business.
+        - listitem [ref=f3e350]:
+          - text: Step 4
+          - heading "Onboarding and Integration" [level=3] [ref=f3e351]
+          - paragraph [ref=f3e352]: We coordinate the office setup, employment administration, and onboarding requirements while you introduce your systems and processes.
+        - listitem [ref=f3e353]:
+          - text: Step 5
+          - heading "Ongoing Operations" [level=3] [ref=f3e354]
+          - paragraph [ref=f3e355]: Your employee works with your team, while CorePathBPO provides local administrative, HR, and infrastructure support.
+    - generic [ref=f3e357]:
+      - heading "Frequently Asked Questions" [level=2] [ref=f3e358]
+      - generic [ref=f3e359]:
+        - generic [ref=f3e360]:
+          - button "Can I hire an offshore employee part-time?" [expanded] [ref=f3e361]
+          - generic [ref=f3e365]: Yes. CorePathBPO offers full-time and part-time staffing options, depending on the role and agreed work arrangement.
+        - button "Will my offshore employee work during U.S. business hours?" [ref=f3e367]
+        - button "Will the employee work for other clients?" [ref=f3e372]
+        - button "Who manages the employee's daily responsibilities?" [ref=f3e377]
+        - button "Can offshore employees use our construction software?" [ref=f3e382]
+        - button "Can I start with one employee?" [ref=f3e387]
+        - button "What if I am not attending IBS 2027?" [ref=f3e392]
+    - generic [ref=f3e397]:
+      - heading "Let's Meet at IBS 2027" [level=2] [ref=f3e398]
+      - paragraph [ref=f3e399]: Your Next Construction Team Member Could Be Working From Our Office in the Philippines.
+      - paragraph [ref=f3e400]: We're looking forward to meeting builders, contractors, and construction industry professionals at the 2027 NAHB International Builders' Show.
+      - generic [ref=f3e401]:
+        - generic [ref=f3e402]: Visit CorePathBPO at Booth W4963
+        - generic [ref=f3e403]: February 2–4, 2027 | West Hall | Booth W4963 | Las Vegas Convention Center
+      - paragraph [ref=f3e404]: Let's discuss how dedicated offshore staffing could help your construction business increase capacity, reduce administrative workload, and manage staffing costs.
+      - generic [ref=f3e405]:
+        - button "Schedule a Meeting at Booth W4963" [ref=f3e406]
+        - button "Request a Virtual Consultation" [ref=f3e409]
+      - paragraph [ref=f3e410]:
+        - text: Can't attend the show? We would still love to connect. Visit
+        - link "www.corepathbpo.com" [ref=f3e411] [cursor=pointer]:
+          - /url: /
+        - text: to learn more.
+    - generic [ref=f3e413]:
+      - paragraph [ref=f3e414]: CorePathBPO.com Corp is an exhibitor at IBS 2027. This is an independent exhibitor promotional page and is not an official NAHB event website.
+      - link "About IBS 2027" [ref=f3e415] [cursor=pointer]:
+        - /url: https://www.buildersshow.com
+  - contentinfo [ref=f3e420]:
+    - generic [ref=f3e421]:
+      - generic [ref=f3e422]:
+        - img "CorePathBPO.com" [ref=f3e423]
+        - paragraph [ref=f3e424]: Dedicated, office-based professionals for construction, property management, and home-service companies—working U.S. hours with reliable infrastructure, local management, and full HR support.
+        - generic [ref=f3e425]:
+          - link "CorePathBPO on Facebook" [ref=f3e426] [cursor=pointer]:
+            - /url: https://www.facebook.com/profile.php?id=61579484210731
+          - link "CorePathBPO on LinkedIn" [ref=f3e429] [cursor=pointer]:
+            - /url: https://www.linkedin.com/company/corepathbpo-com-corp/
+      - generic [ref=f3e434]:
+        - generic [ref=f3e435]:
+          - heading "Company" [level=3] [ref=f3e436]
+          - generic [ref=f3e437]:
+            - link "About" [ref=f3e438] [cursor=pointer]:
+              - /url: /about
+            - link "Services" [ref=f3e439] [cursor=pointer]:
+              - /url: /services
+            - link "Careers" [ref=f3e440] [cursor=pointer]:
+              - /url: /careers
+            - link "Blog" [ref=f3e441] [cursor=pointer]:
+              - /url: /blog
+            - link "Life at CorePath" [ref=f3e442] [cursor=pointer]:
+              - /url: /life-at-corepath
+            - link "Wall of Fame" [ref=f3e443] [cursor=pointer]:
+              - /url: /wall-of-fame
+            - link "Employee Spotlight" [ref=f3e444] [cursor=pointer]:
+              - /url: /spotlight
+            - link "Community Services" [ref=f3e445] [cursor=pointer]:
+              - /url: /community-services
+        - generic [ref=f3e446]:
+          - heading "Resources" [level=3] [ref=f3e447]
+          - generic [ref=f3e448]:
+            - link "How It Works" [ref=f3e449] [cursor=pointer]:
+              - /url: /how-it-works
+            - link "Pricing" [ref=f3e450] [cursor=pointer]:
+              - /url: /pricing
+            - link "Security & Compliance" [ref=f3e451] [cursor=pointer]:
+              - /url: /security
+            - link "FAQ" [ref=f3e452] [cursor=pointer]:
+              - /url: /faq
+            - link "Readiness Assessment" [ref=f3e453] [cursor=pointer]:
+              - /url: /offshore-readiness-assessment
+            - link "Savings Calculator" [ref=f3e454] [cursor=pointer]:
+              - /url: /offshore-savings-calculator
+        - generic [ref=f3e455]:
+          - heading "Contact" [level=3] [ref=f3e456]
+          - generic [ref=f3e457]:
+            - link "john@corepathbpo.com" [ref=f3e458] [cursor=pointer]:
+              - /url: mailto:john@corepathbpo.com
+            - link "+1 (281) 545-7685" [ref=f3e459] [cursor=pointer]:
+              - /url: tel:+12815457685
+            - generic [ref=f3e460]: 2/F Pormento Bldg, Fag St, Poblacion II, 7207 Oroquieta City, Philippines
+            - link "Book Consultation" [ref=f3e461] [cursor=pointer]:
+              - /url: /contact
+    - generic [ref=f3e463]:
+      - paragraph [ref=f3e464]: © CorePathBPO.com Corp. All rights reserved.
+      - generic [ref=f3e465]:
+        - paragraph [ref=f3e466]: Dedicated Staff | Office-Based | Fully Supported
+        - link "Cookie Policy" [ref=f3e467] [cursor=pointer]:
+          - /url: /cookie-policy
+        - button "Cookie settings" [ref=f3e468] [cursor=pointer]
+  - button "Scroll to top"

@@ -1,0 +1,292 @@
+- generic [ref=f13e3]:
+  - banner [ref=f13e4]:
+    - generic [ref=f13e5]:
+      - link [ref=f13e6] [cursor=pointer]:
+        - /url: /
+        - img "CorePathBPO.com" [ref=f13e7]
+      - navigation [ref=f13e8]:
+        - list [ref=f13e10]:
+          - listitem [ref=f13e11]:
+            - link "Home" [ref=f13e12] [cursor=pointer]:
+              - /url: /
+          - listitem [ref=f13e13]:
+            - button "About" [ref=f13e14]
+          - listitem [ref=f13e17]:
+            - button "Services" [ref=f13e18]
+          - listitem [ref=f13e21]:
+            - link "Careers" [ref=f13e22] [cursor=pointer]:
+              - /url: /careers
+          - listitem [ref=f13e23]:
+            - link "Blog" [ref=f13e24] [cursor=pointer]:
+              - /url: /blog
+          - listitem [ref=f13e25]:
+            - button "How It Works" [ref=f13e26]
+          - listitem [ref=f13e29]:
+            - link "Pricing" [ref=f13e30] [cursor=pointer]:
+              - /url: /pricing
+          - listitem [ref=f13e31]:
+            - link "FAQ" [ref=f13e32] [cursor=pointer]:
+              - /url: /faq
+          - listitem [ref=f13e33]:
+            - link "Contact" [ref=f13e34] [cursor=pointer]:
+              - /url: /contact
+      - link "Book Consultation" [ref=f13e36] [cursor=pointer]:
+        - /url: /contact
+  - main [ref=f13e40]:
+    - generic [ref=f13e45]:
+      - navigation "Breadcrumb" [ref=f13e46]:
+        - link "Home" [ref=f13e47] [cursor=pointer]:
+          - /url: /
+        - generic [ref=f13e50]: Services
+      - heading "Dedicated offshore staff for construction support" [level=1] [ref=f13e51]
+      - paragraph [ref=f13e52]: We staff three practice areas rather than a little of everything — so the people you hire already know the work.
+    - generic [ref=f13e54]:
+      - generic [ref=f13e55]:
+        - heading "Offshore Teams Built Around Your Industry" [level=2] [ref=f13e56]
+        - paragraph [ref=f13e57]: Effective offshore staffing requires more than matching a résumé to a job description. CorePathBPO builds dedicated, office-based teams around your industry’s workflows, systems, performance standards, and customer expectations.
+        - paragraph [ref=f13e58]: Our professionals work U.S. business hours and are supported by local management, reliable technology, backup internet, and business continuity infrastructure.
+      - generic [ref=f13e59]:
+        - article [ref=f13e60]:
+          - generic [ref=f13e61]:
+            - img "A modern apartment building" [ref=f13e62]
+            - paragraph [ref=f13e64]: Property Management
+          - generic [ref=f13e65]:
+            - heading "Offshore Staffing for Property Management Companies" [level=3] [ref=f13e66]
+            - paragraph [ref=f13e67]: Build a dedicated team to support leasing, applications, resident communication, maintenance coordination, accounting, renewals, inspections, and administrative operations.
+            - link "Explore Property Management Staffing" [ref=f13e68] [cursor=pointer]:
+              - /url: /services/property-management-offshore-staffing
+        - article [ref=f13e71]:
+          - generic [ref=f13e72]:
+            - img "A construction crew working on a job site" [ref=f13e73]
+            - paragraph [ref=f13e75]: Construction
+          - generic [ref=f13e76]:
+            - heading "Offshore Staffing for Construction Companies" [level=3] [ref=f13e77]
+            - paragraph [ref=f13e78]: Expand your preconstruction and project-management capacity with professionals who can assist with estimating, takeoffs, bid coordination, project documentation, purchasing, accounting, and administrative support.
+            - link "Explore Construction Staffing" [ref=f13e79] [cursor=pointer]:
+              - /url: /services/construction-offshore-staffing
+        - article [ref=f13e82]:
+          - generic [ref=f13e83]:
+            - img "An electrician working on a service panel" [ref=f13e84]
+            - paragraph [ref=f13e86]: Home Services
+          - generic [ref=f13e87]:
+            - heading "Offshore Staffing for Home-Service Companies" [level=3] [ref=f13e88]
+            - paragraph [ref=f13e89]: Strengthen your scheduling, dispatch, customer service, work-order coordination, estimating, invoicing, and operational follow-up with a dedicated offshore employee.
+            - link "Explore Home-Service Staffing" [ref=f13e90] [cursor=pointer]:
+              - /url: /services/home-services-offshore-staffing
+        - article [ref=f13e93]:
+          - generic [ref=f13e94]:
+            - img "Tax forms and a calculator on a desk" [ref=f13e95]
+            - paragraph [ref=f13e97]: Accounting
+          - generic [ref=f13e98]:
+            - heading "Offshore Staffing for Accounting Firms" [level=3] [ref=f13e99]
+            - paragraph [ref=f13e100]: Add dedicated bookkeepers, AP and AR specialists, staff accountants, and payroll and tax-season support to your CPA firm, accounting firm, or bookkeeping company.
+            - link "Explore Accounting Staffing" [ref=f13e101] [cursor=pointer]:
+              - /url: /services/accounting-offshore-staffing
+    - generic [ref=f13e105]:
+      - generic [ref=f13e106]:
+        - paragraph [ref=f13e107]: Practice Areas
+        - heading "Three areas, staffed deeply" [level=2] [ref=f13e108]
+        - paragraph [ref=f13e109]: We recruit against these roles year-round, so candidates arrive knowing the vocabulary, the software, and the deadlines your team works to.
+      - generic [ref=f13e110]:
+        - article [ref=f13e111]:
+          - heading "Construction Support" [level=3] [ref=f13e112]
+          - list [ref=f13e113]:
+            - listitem [ref=f13e114]: Construction Estimators
+            - listitem [ref=f13e115]: Project Coordinators
+            - listitem [ref=f13e116]: Administrative Assistants
+          - list [ref=f13e117]:
+            - listitem [ref=f13e118]: Quantity takeoffs and material surveys
+            - listitem [ref=f13e122]: Bid preparation and proposal assembly
+            - listitem [ref=f13e126]: Subcontractor RFQs and bid leveling
+            - listitem [ref=f13e130]: Submittals, RFIs, and drawing logs
+            - listitem [ref=f13e134]: Project scheduling and progress tracking
+            - listitem [ref=f13e138]: Change order and purchase order tracking
+            - listitem [ref=f13e142]: Permit and compliance document management
+            - listitem [ref=f13e146]: Daily reports and job cost entry
+        - article [ref=f13e150]:
+          - heading "Accounting & Finance" [level=3] [ref=f13e151]
+          - list [ref=f13e152]:
+            - listitem [ref=f13e153]: Bookkeepers
+            - listitem [ref=f13e154]: Staff Accountants
+            - listitem [ref=f13e155]: Payroll Specialists
+          - list [ref=f13e156]:
+            - listitem [ref=f13e157]: Accounts payable and receivable
+            - listitem [ref=f13e161]: Invoice processing and billing
+            - listitem [ref=f13e165]: Bank and credit card reconciliations
+            - listitem [ref=f13e169]: Month-end close support
+            - listitem [ref=f13e173]: Journal entries and financial reporting
+            - listitem [ref=f13e177]: Payroll processing and timesheet review
+            - listitem [ref=f13e181]: Expense tracking and categorization
+            - listitem [ref=f13e185]: Vendor payment tracking
+        - article [ref=f13e189]:
+          - heading "Customer Support & Operations" [level=3] [ref=f13e190]
+          - list [ref=f13e191]:
+            - listitem [ref=f13e192]: Customer Service Representatives
+            - listitem [ref=f13e193]: Dispatchers
+            - listitem [ref=f13e194]: Administrative Coordinators
+          - list [ref=f13e195]:
+            - listitem [ref=f13e196]: Inbound and outbound calls
+            - listitem [ref=f13e200]: Email and chat support
+            - listitem [ref=f13e204]: Appointment setting and confirmations
+            - listitem [ref=f13e208]: Technician and crew dispatching
+            - listitem [ref=f13e212]: Work order management
+            - listitem [ref=f13e216]: Complaint handling and escalation support
+            - listitem [ref=f13e220]: CRM updates and call logging
+            - listitem [ref=f13e224]: Internal reporting and SOP documentation
+    - generic [ref=f13e229]:
+      - generic [ref=f13e230]:
+        - heading "Build Your Offshore Team by Role" [level=2] [ref=f13e231]
+        - paragraph [ref=f13e232]: Hire dedicated, office-based professionals for clearly defined operational roles. CorePathBPO recruits based on your required experience, systems, schedule, and performance expectations.
+        - paragraph [ref=f13e233]: Your selected employee works your U.S. business hours and becomes a dedicated extension of your existing team.
+      - generic [ref=f13e234]:
+        - article [ref=f13e235]:
+          - img "Construction plans and blueprints on a desk" [ref=f13e237]
+          - generic [ref=f13e239]:
+            - heading "Construction Estimator" [level=3] [ref=f13e240]
+            - paragraph [ref=f13e241]: Increase estimating capacity with support for plan review, quantity takeoffs, bid preparation, subcontractor outreach, and cost analysis.
+            - link "Explore Construction Estimators" [ref=f13e242] [cursor=pointer]:
+              - /url: /services/construction-estimator
+        - article [ref=f13e245]:
+          - img "A construction crew reviewing a job site" [ref=f13e247]
+          - generic [ref=f13e249]:
+            - heading "Project Coordinator" [level=3] [ref=f13e250]
+            - paragraph [ref=f13e251]: Keep projects organized with dedicated support for schedules, documentation, purchase orders, change orders, reports, and stakeholder follow-up.
+            - link "Explore Project Coordinators" [ref=f13e252] [cursor=pointer]:
+              - /url: /services/project-coordinator
+        - article [ref=f13e255]:
+          - img "Hands sketching technical drawings" [ref=f13e257]
+          - generic [ref=f13e259]:
+            - heading "CAD Drafter" [level=3] [ref=f13e260]
+            - paragraph [ref=f13e261]: Expand drafting capacity with dedicated AutoCAD, architectural, civil, and construction drafters working to your CAD standards.
+            - link "Explore CAD & Drafting Support" [ref=f13e262] [cursor=pointer]:
+              - /url: /services/offshore-cad-drafting
+        - article [ref=f13e265]:
+          - img "A set of maintenance tools" [ref=f13e267]
+          - generic [ref=f13e269]:
+            - heading "Work Order Coordinator" [level=3] [ref=f13e270]
+            - paragraph [ref=f13e271]: Improve maintenance response and completion with consistent tenant, customer, technician, and vendor coordination.
+            - link "Explore Work Order Coordinators" [ref=f13e272] [cursor=pointer]:
+              - /url: /services/work-order-coordinator
+        - article [ref=f13e275]:
+          - img "Financial charts on a laptop" [ref=f13e277]
+          - generic [ref=f13e279]:
+            - heading "Bookkeeper" [level=3] [ref=f13e280]
+            - paragraph [ref=f13e281]: Maintain accurate and current financial records with support for transactions, reconciliations, receivables, payables, and reporting.
+            - link "Explore Offshore Bookkeepers" [ref=f13e282] [cursor=pointer]:
+              - /url: /services/offshore-bookkeeper
+        - article [ref=f13e285]:
+          - img "A financial reporting dashboard" [ref=f13e287]
+          - generic [ref=f13e289]:
+            - heading "Senior Accountant" [level=3] [ref=f13e290]
+            - paragraph [ref=f13e291]: Strengthen financial controls, reporting, close procedures, reconciliations, and management analysis with an experienced accounting professional.
+            - link "Explore Senior Accountants" [ref=f13e292] [cursor=pointer]:
+              - /url: /services/senior-accountant
+        - article [ref=f13e295]:
+          - img "A team meeting around laptops" [ref=f13e297]
+          - generic [ref=f13e299]:
+            - heading "Executive Assistant" [level=3] [ref=f13e300]
+            - paragraph [ref=f13e301]: Give executives more time to lead with dedicated support for schedules, communication, documents, research, reporting, and follow-up.
+            - link "Explore Executive Assistants" [ref=f13e302] [cursor=pointer]:
+              - /url: /services/executive-assistant
+      - generic [ref=f13e305]:
+        - heading "Don’t See the Role You Need?" [level=3] [ref=f13e306]
+        - paragraph [ref=f13e307]: Tell us about the responsibilities, systems, experience requirements, and outcomes you need. We can help you define and recruit for a customized offshore position.
+        - link "Design a Custom Role" [ref=f13e308] [cursor=pointer]:
+          - /url: /contact
+    - generic [ref=f13e313]:
+      - article [ref=f13e314]:
+        - paragraph [ref=f13e315]: Pricing Snapshot
+        - generic [ref=f13e316]:
+          - generic [ref=f13e317]: $8-$15
+          - generic [ref=f13e318]: per hour
+        - paragraph [ref=f13e319]: Role-dependent. No hidden cost. No overhead.
+        - paragraph [ref=f13e320]: Everything included
+        - list [ref=f13e321]:
+          - listitem [ref=f13e322]: Employee compensation and government mandated benefits
+          - listitem [ref=f13e326]: HMO prepaid healthcare plan for employee and insurance coverage
+          - listitem [ref=f13e330]: Office and computer equipment
+          - listitem [ref=f13e334]: IT infrastructure
+          - listitem [ref=f13e338]: HR and admin support
+      - article [ref=f13e342]:
+        - heading "Cost reduction without compromise." [level=3] [ref=f13e346]
+        - paragraph [ref=f13e347]: Our office extension model bundles staff, workspace, equipment, IT infrastructure, HR, and admin support into one fixed hourly rate — so you pay once and scale predictably.
+        - generic [ref=f13e348]:
+          - generic [ref=f13e349]:
+            - paragraph [ref=f13e350]: Typical U.S. Cost
+            - paragraph [ref=f13e351]: $25-$45+/hr
+          - generic [ref=f13e352]:
+            - paragraph [ref=f13e353]: With CorePathBPO
+            - paragraph [ref=f13e354]: $8-$15/hr
+        - paragraph [ref=f13e355]: 60-70% cost reduction vs. U.S. hiring
+    - generic [ref=f13e362]:
+      - generic [ref=f13e363]:
+        - heading "Not sure which area fits?" [level=2] [ref=f13e364]
+        - paragraph [ref=f13e365]: Tell us what you're scaling and we'll map the roles to it — or tell you honestly if it's outside what we staff.
+      - generic [ref=f13e366]:
+        - link "Book a Free Consultation" [ref=f13e367] [cursor=pointer]:
+          - /url: /contact
+        - link "+1 (281) 545-7685" [ref=f13e370] [cursor=pointer]:
+          - /url: tel:+12815457685
+  - contentinfo [ref=f13e373]:
+    - generic [ref=f13e374]:
+      - generic [ref=f13e375]:
+        - img "CorePathBPO.com" [ref=f13e376]
+        - paragraph [ref=f13e377]: Dedicated, office-based professionals for construction, property management, and home-service companies—working U.S. hours with reliable infrastructure, local management, and full HR support.
+        - generic [ref=f13e378]:
+          - link "CorePathBPO on Facebook" [ref=f13e379] [cursor=pointer]:
+            - /url: https://www.facebook.com/profile.php?id=61579484210731
+          - link "CorePathBPO on LinkedIn" [ref=f13e382] [cursor=pointer]:
+            - /url: https://www.linkedin.com/company/corepathbpo-com-corp/
+      - generic [ref=f13e387]:
+        - generic [ref=f13e388]:
+          - heading "Company" [level=3] [ref=f13e389]
+          - generic [ref=f13e390]:
+            - link "About" [ref=f13e391] [cursor=pointer]:
+              - /url: /about
+            - link "Services" [ref=f13e392] [cursor=pointer]:
+              - /url: /services
+            - link "Careers" [ref=f13e393] [cursor=pointer]:
+              - /url: /careers
+            - link "Blog" [ref=f13e394] [cursor=pointer]:
+              - /url: /blog
+            - link "Life at CorePath" [ref=f13e395] [cursor=pointer]:
+              - /url: /life-at-corepath
+            - link "Wall of Fame" [ref=f13e396] [cursor=pointer]:
+              - /url: /wall-of-fame
+            - link "Employee Spotlight" [ref=f13e397] [cursor=pointer]:
+              - /url: /spotlight
+            - link "Community Services" [ref=f13e398] [cursor=pointer]:
+              - /url: /community-services
+        - generic [ref=f13e399]:
+          - heading "Resources" [level=3] [ref=f13e400]
+          - generic [ref=f13e401]:
+            - link "How It Works" [ref=f13e402] [cursor=pointer]:
+              - /url: /how-it-works
+            - link "Pricing" [ref=f13e403] [cursor=pointer]:
+              - /url: /pricing
+            - link "Security & Compliance" [ref=f13e404] [cursor=pointer]:
+              - /url: /security
+            - link "FAQ" [ref=f13e405] [cursor=pointer]:
+              - /url: /faq
+            - link "Readiness Assessment" [ref=f13e406] [cursor=pointer]:
+              - /url: /offshore-readiness-assessment
+            - link "Savings Calculator" [ref=f13e407] [cursor=pointer]:
+              - /url: /offshore-savings-calculator
+        - generic [ref=f13e408]:
+          - heading "Contact" [level=3] [ref=f13e409]
+          - generic [ref=f13e410]:
+            - link "john@corepathbpo.com" [ref=f13e411] [cursor=pointer]:
+              - /url: mailto:john@corepathbpo.com
+            - link "+1 (281) 545-7685" [ref=f13e412] [cursor=pointer]:
+              - /url: tel:+12815457685
+            - generic [ref=f13e413]: 2/F Pormento Bldg, Fag St, Poblacion II, 7207 Oroquieta City, Philippines
+            - link "Book Consultation" [ref=f13e414] [cursor=pointer]:
+              - /url: /contact
+    - generic [ref=f13e416]:
+      - paragraph [ref=f13e417]: © CorePathBPO.com Corp. All rights reserved.
+      - generic [ref=f13e418]:
+        - paragraph [ref=f13e419]: Dedicated Staff | Office-Based | Fully Supported
+        - link "Cookie Policy" [ref=f13e420] [cursor=pointer]:
+          - /url: /cookie-policy
+        - button "Cookie settings" [ref=f13e421] [cursor=pointer]
+  - button "Scroll to top"

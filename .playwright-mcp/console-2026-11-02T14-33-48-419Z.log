@@ -1,0 +1,12 @@
+[      57ms] [LOG] 🔍 Browser logger active (MCP server detected). Posting to: https://corepath.test/_boost/browser-logs @ https://corepath.test/:66
+[     937ms] [ERROR] Failed to load resource: the server responded with a status of 400 () @ https://aplo-evnt.com/api/v1/intent_pixel/track_request?app_id=6a7bab7953e4cb001869c853:0
+[    8905ms] [ERROR] Failed to load resource: the server responded with a status of 400 () @ https://aplo-evnt.com/api/v1/intent_pixel/track_request?app_id=6a7bab7953e4cb001869c853:0
+[   32105ms] [ERROR] Failed to load resource: the server responded with a status of 400 () @ https://aplo-evnt.com/api/v1/intent_pixel/track_request?app_id=6a7bab7953e4cb001869c853:0
+[   60875ms] [LOG] 🔍 Browser logger active (MCP server detected). Posting to: https://corepath.test/_boost/browser-logs @ https://corepath.test/:66
+[   61636ms] [ERROR] Failed to load resource: the server responded with a status of 400 () @ https://aplo-evnt.com/api/v1/intent_pixel/track_request?app_id=6a7bab7953e4cb001869c853:0
+[  180754ms] [ERROR] Failed to load resource: the server responded with a status of 400 () @ https://aplo-evnt.com/api/v1/intent_pixel/track_request?app_id=6a7bab7953e4cb001869c853:0
+[  187186ms] [ERROR] Failed to load resource: the server responded with a status of 400 () @ https://aplo-evnt.com/api/v1/intent_pixel/track_request?app_id=6a7bab7953e4cb001869c853:0
+[  187903ms] [ERROR] Failed to load resource: the server responded with a status of 400 () @ https://aplo-evnt.com/api/v1/intent_pixel/track_request?app_id=6a7bab7953e4cb001869c853:0
+[  188368ms] [ERROR] Failed to load resource: the server responded with a status of 400 () @ https://aplo-evnt.com/api/v1/intent_pixel/track_request?app_id=6a7bab7953e4cb001869c853:0
+[  189435ms] [ERROR] Failed to load resource: the server responded with a status of 400 () @ https://aplo-evnt.com/api/v1/intent_pixel/track_request?app_id=6a7bab7953e4cb001869c853:0
+[  194940ms] [ERROR] Failed to load resource: the server responded with a status of 400 () @ https://aplo-evnt.com/api/v1/intent_pixel/track_request?app_id=6a7bab7953e4cb001869c853:0

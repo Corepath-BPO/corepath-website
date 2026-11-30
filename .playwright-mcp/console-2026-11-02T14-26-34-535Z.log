@@ -1,0 +1,5 @@
+[      42ms] [ERROR] Failed to load resource: net::ERR_CONNECTION_REFUSED @ http://[::1]:5173/resources/css/app.css:0
+[      42ms] [ERROR] Failed to load resource: net::ERR_CONNECTION_REFUSED @ http://[::1]:5173/@vite/client:0
+[      42ms] [LOG] 🔍 Browser logger active (MCP server detected). Posting to: https://corepath.test/_boost/browser-logs @ https://corepath.test/ibs2027:68
+[      42ms] [ERROR] Failed to load resource: net::ERR_CONNECTION_REFUSED @ http://[::1]:5173/resources/js/pages/public/TradeShow.vue:0
+[      42ms] [ERROR] Failed to load resource: net::ERR_CONNECTION_REFUSED @ http://[::1]:5173/resources/js/app.ts:0

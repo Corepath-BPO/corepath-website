@@ -1,0 +1,613 @@
+- generic [ref=f1e3]:
+  - banner [ref=f1e4]:
+    - generic [ref=f1e5]:
+      - link [ref=f1e6] [cursor=pointer]:
+        - /url: /
+        - img "CorePathBPO.com" [ref=f1e7]
+      - navigation [ref=f1e8]:
+        - list [ref=f1e10]:
+          - listitem [ref=f1e11]:
+            - link "Home" [ref=f1e12] [cursor=pointer]:
+              - /url: /
+          - listitem [ref=f1e13]:
+            - button "About" [ref=f1e14]
+          - listitem [ref=f1e17]:
+            - button "Services" [ref=f1e18]
+          - listitem [ref=f1e21]:
+            - link "Careers" [ref=f1e22] [cursor=pointer]:
+              - /url: /careers
+          - listitem [ref=f1e23]:
+            - link "Blog" [ref=f1e24] [cursor=pointer]:
+              - /url: /blog
+          - listitem [ref=f1e25]:
+            - button "How It Works" [ref=f1e26]
+          - listitem [ref=f1e29]:
+            - link "Pricing" [ref=f1e30] [cursor=pointer]:
+              - /url: /pricing
+          - listitem [ref=f1e31]:
+            - link "FAQ" [ref=f1e32] [cursor=pointer]:
+              - /url: /faq
+          - listitem [ref=f1e33]:
+            - link "Contact" [ref=f1e34] [cursor=pointer]:
+              - /url: /contact
+      - link "Book Consultation" [ref=f1e36] [cursor=pointer]:
+        - /url: /contact
+  - main [ref=f1e40]:
+    - generic [ref=f1e41]:
+      - generic [ref=f1e45]:
+        - heading "Your Dedicated Offshore Team — Full-Time or Part-Time." [level=1] [ref=f1e46]
+        - paragraph [ref=f1e47]: Hire skilled, office-based professionals in the Philippines who work exclusively for your business. Whether you need full-time support or part-time capacity, CorePathBPO helps you build the right staffing arrangement while providing the office, technology, HR, and operational infrastructure.
+        - generic [ref=f1e48]:
+          - link "Build Your Offshore Team" [ref=f1e49] [cursor=pointer]:
+            - /url: /contact
+          - link "+1 (281) 545-7685" [ref=f1e52] [cursor=pointer]:
+            - /url: tel:+12815457685
+        - generic [ref=f1e57]:
+          - generic [ref=f1e58]: Office-Based Staff, Never Work-From-Home
+          - generic [ref=f1e61]: Aligned to Your U.S. Business Hours
+          - generic [ref=f1e64]: Fiber, Starlink Backup & Generator Power
+          - generic [ref=f1e67]: Dedicated Employees You Manage Directly
+      - generic [ref=f1e72]:
+        - generic [ref=f1e78]:
+          - paragraph [ref=f1e79]: 60-70%
+          - paragraph [ref=f1e80]: Cost reduction vs. U.S. hiring
+        - generic [ref=f1e86]:
+          - paragraph [ref=f1e87]: $8-$15
+          - paragraph [ref=f1e88]: Per-hour, all-in fixed rate
+        - generic [ref=f1e94]:
+          - paragraph [ref=f1e95]: 100%
+          - paragraph [ref=f1e96]: Office-based, dedicated team
+        - generic [ref=f1e102]:
+          - paragraph [ref=f1e103]: U.S. Hours
+          - paragraph [ref=f1e104]: EST, CST, or PST shifts
+    - generic [ref=f1e107]:
+      - figure "Michael Carter Michael Carter CEO, Coastal Property Group" [ref=f1e108]:
+        - generic [ref=f1e123]:
+          - blockquote [ref=f1e124]: "“CorePathBPO transformed our operations. We replaced three U.S. positions with a dedicated offshore team and cut $130,000 in annual cost without sacrificing quality, response time, or control. Onboarding was organized from the first week: they learned our property management software, documented every process, and sent daily reports so we always knew where things stood. A year later, the team handles leasing follow-ups, maintenance coordination, and tenant communication, and our U.S. staff finally have time to focus on growth instead of paperwork.”"
+          - button "Read more" [ref=f1e125]
+        - generic [ref=f1e126]:
+          - img "Michael Carter" [ref=f1e127]
+          - generic [ref=f1e128]:
+            - paragraph [ref=f1e129]: Michael Carter
+            - paragraph [ref=f1e130]: CEO, Coastal Property Group
+      - figure "Sarah Mitchell Sarah Mitchell Operations Director, Lone Star Rentals" [ref=f1e131]:
+        - generic [ref=f1e146]:
+          - blockquote [ref=f1e147]: “The team became part of our daily workflow quickly. CorePathBPO gave us reliable office-based support with the structure we could not get from freelance hiring. Before CorePathBPO, we cycled through contractors who disappeared during busy months or worked hours that never overlapped with ours. Now we have a consistent team on our schedule, a supervisor who keeps quality in check, and backup coverage whenever someone is out. Our response times to residents improved within the first month, and they have stayed that way.”
+          - button "Read more" [ref=f1e148]
+        - generic [ref=f1e149]:
+          - img "Sarah Mitchell" [ref=f1e150]
+          - generic [ref=f1e151]:
+            - paragraph [ref=f1e152]: Sarah Mitchell
+            - paragraph [ref=f1e153]: Operations Director, Lone Star Rentals
+      - figure "David Ramirez David Ramirez Managing Partner, Axis Property Services" [ref=f1e154]:
+        - generic [ref=f1e169]:
+          - blockquote [ref=f1e170]: “We scaled customer support and admin coverage without adding office overhead. The reliability, communication, and cost savings have been exactly what we needed. We were hesitant about offshore support because of past experiences with call centers, but this felt like opening a second office. The team joins our meetings, uses our tools, and takes ownership of their work. With fiber, Starlink, and generator backup, we have not lost a single day to outages, and the savings let us reinvest in the parts of the business that matter most.”
+          - button "Read more" [ref=f1e171]
+        - generic [ref=f1e172]:
+          - img "David Ramirez" [ref=f1e173]
+          - generic [ref=f1e174]:
+            - paragraph [ref=f1e175]: David Ramirez
+            - paragraph [ref=f1e176]: Managing Partner, Axis Property Services
+    - generic [ref=f1e178]:
+      - paragraph [ref=f1e181]: Trusted by U.S. Small & Mid-Sized Businesses
+      - generic [ref=f1e184]:
+        - generic [ref=f1e185]:
+          - img "Axis Industries" [ref=f1e187]
+          - img "Crystal Creek Pest Control" [ref=f1e189]
+          - img "Texas Home Maintenance Pros" [ref=f1e191]
+          - link [ref=f1e192] [cursor=pointer]:
+            - /url: https://texasrenters.com
+            - img "TexasRenters.com" [ref=f1e193]
+          - img "Texra Realty" [ref=f1e195]
+          - link [aria-hidden] [ref=f1e202] [cursor=pointer]:
+            - /url: https://texasrenters.com
+          - link [aria-hidden] [ref=f1e212] [cursor=pointer]:
+            - /url: https://texasrenters.com
+        - generic [aria-hidden] [ref=f1e216]:
+          - link [ref=f1e223] [cursor=pointer]:
+            - /url: https://texasrenters.com
+          - link [ref=f1e233] [cursor=pointer]:
+            - /url: https://texasrenters.com
+          - link [ref=f1e243] [cursor=pointer]:
+            - /url: https://texasrenters.com
+    - generic [ref=f1e248]:
+      - generic [ref=f1e249]:
+        - paragraph [ref=f1e250]: Why Choose CorePathBPO
+        - heading "What sets us apart" [level=2] [ref=f1e251]
+      - generic [ref=f1e252]:
+        - article [ref=f1e253]:
+          - heading "Dedicated Employees" [level=3] [ref=f1e260]
+          - paragraph [ref=f1e261]: Exclusive staff who work only for you, integrated into your systems and workflows.
+        - article [ref=f1e262]:
+          - heading "60-70% Cost Reduction" [level=3] [ref=f1e267]
+          - paragraph [ref=f1e268]: Fixed hourly rate of $8-$15 with no hidden cost or office overhead.
+        - article [ref=f1e269]:
+          - heading "Office Extension Model" [level=3] [ref=f1e275]
+          - paragraph [ref=f1e276]: Professional office, equipment, IT, HR, and admin operations included.
+        - article [ref=f1e277]:
+          - heading "Enterprise Infrastructure" [level=3] [ref=f1e283]
+          - paragraph [ref=f1e284]: Fiber internet, Starlink backup, and generator-backed power.
+        - article [ref=f1e285]:
+          - heading "Full Client Control" [level=3] [ref=f1e290]
+          - paragraph [ref=f1e291]: You manage your team. We handle the operations and infrastructure.
+        - article [ref=f1e292]:
+          - heading "Full-Time or Part-Time Staffing" [level=3] [ref=f1e298]
+          - paragraph [ref=f1e299]: Choose full-time coverage or part-time capacity, then scale up as your workload grows, without local hiring cycles.
+    - generic [ref=f1e301]:
+      - generic [ref=f1e302]:
+        - paragraph [ref=f1e303]: Full-Time or Part-Time
+        - heading "Flexible Offshore Staffing Built Around Your Business" [level=2] [ref=f1e304]
+        - paragraph [ref=f1e305]: Whether you need consistent daily support or help with a specific portion of your workload, CorePathBPO can help you explore a staffing arrangement that fits your operations.
+      - generic [ref=f1e306]:
+        - article [ref=f1e307]:
+          - heading "Full-Time Offshore Staffing" [level=3] [ref=f1e311]
+          - paragraph [ref=f1e312]: 40 hours/week
+          - paragraph [ref=f1e313]: Ideal for businesses requiring daily operational coverage, ongoing responsibilities, and a fully integrated team member.
+          - paragraph [ref=f1e314]: Best suited for operations coordinators, accountants, dispatchers, and administrative support.
+        - article [ref=f1e315]:
+          - heading "Part-Time Offshore Staffing" [level=3] [ref=f1e320]
+          - paragraph [ref=f1e321]: Flexible schedule*
+          - paragraph [ref=f1e322]: Ideal for businesses that need recurring professional support without requiring a full-time employee.
+          - paragraph [ref=f1e323]: Potentially suitable for bookkeeping, estimating, CAD and drafting, reporting, and administrative work.
+      - paragraph [ref=f1e324]: "*Part-time schedules are confirmed during your consultation, based on the role, required coverage, and candidate availability."
+    - generic [ref=f1e326]:
+      - generic [ref=f1e327]:
+        - paragraph [ref=f1e328]: About CorePathBPO
+        - heading "Your offshore office, built for you" [level=2] [ref=f1e329]
+        - paragraph [ref=f1e330]: CorePathBPO.com Corp helps U.S. businesses hire and scale dedicated offshore team members while we provide the office, equipment, IT infrastructure, and administrative support. You retain full control of your team. We handle everything else.
+        - list [ref=f1e331]:
+          - listitem [ref=f1e332]: Reduce labor and overhead costs
+          - listitem [ref=f1e336]: Access a global talent pool
+          - listitem [ref=f1e340]: Scale teams quickly and efficiently
+          - listitem [ref=f1e344]: Maintain focus on core business functions
+        - link "Learn More" [ref=f1e348] [cursor=pointer]:
+          - /url: /contact
+      - generic [ref=f1e351]:
+        - img "CorePathBPO team at work" [ref=f1e352]
+        - generic [ref=f1e353]:
+          - paragraph [ref=f1e354]: $130K+
+          - paragraph [ref=f1e355]: Avg. annual savings
+    - generic [ref=f1e357]:
+      - generic [ref=f1e358]:
+        - generic [ref=f1e359]:
+          - generic [ref=f1e360]: ●
+          - text: Dedicated Offshore Teams
+        - generic [ref=f1e361]:
+          - generic [ref=f1e362]: ●
+          - text: Office-Based in Oroqueita City, Philippines
+        - generic [ref=f1e363]:
+          - generic [ref=f1e364]: ●
+          - text: Fiber + Starlink + Generator
+        - generic [ref=f1e365]:
+          - generic [ref=f1e366]: ●
+          - text: 60-70% Cost Savings
+        - generic [ref=f1e367]:
+          - generic [ref=f1e368]: ●
+          - text: U.S. Small Business Focused
+        - generic [ref=f1e369]:
+          - generic [ref=f1e370]: ●
+          - text: Office Extension Model
+        - generic [ref=f1e371]:
+          - generic [ref=f1e372]: ●
+          - text: Fully Supported
+        - generic [ref=f1e373]:
+          - generic [ref=f1e374]: ●
+          - text: Enterprise Reliability
+      - generic [aria-hidden] [ref=f1e375]:
+        - generic [ref=f1e376]:
+          - generic [ref=f1e377]: ●
+          - text: Dedicated Offshore Teams
+        - generic [ref=f1e378]:
+          - generic [ref=f1e379]: ●
+          - text: Office-Based in Oroqueita City, Philippines
+        - generic [ref=f1e380]:
+          - generic [ref=f1e381]: ●
+          - text: Fiber + Starlink + Generator
+        - generic [ref=f1e382]:
+          - generic [ref=f1e383]: ●
+          - text: 60-70% Cost Savings
+        - generic [ref=f1e384]:
+          - generic [ref=f1e385]: ●
+          - text: U.S. Small Business Focused
+        - generic [ref=f1e386]:
+          - generic [ref=f1e387]: ●
+          - text: Office Extension Model
+        - generic [ref=f1e388]:
+          - generic [ref=f1e389]: ●
+          - text: Fully Supported
+        - generic [ref=f1e390]:
+          - generic [ref=f1e391]: ●
+          - text: Enterprise Reliability
+    - generic [ref=f1e393]:
+      - generic [ref=f1e394]:
+        - paragraph [ref=f1e395]: Understanding BPO
+        - heading "From definition to fit — what BPO means for you." [level=2] [ref=f1e396]
+      - generic [ref=f1e397]:
+        - article [ref=f1e398]:
+          - heading "What is Business Process Outsourcing?" [level=3] [ref=f1e403]
+          - paragraph [ref=f1e404]: Business Process Outsourcing (BPO) is the practice of delegating certain business functions — administrative work, customer support, accounting, and operations — to a team outside your local office.
+          - paragraph [ref=f1e405]: Instead of hiring and managing all employees in-house, companies partner with a provider that supplies skilled professionals along with the infrastructure needed to support them.
+        - article [ref=f1e406]:
+          - heading "Why U.S. Businesses Use BPO" [level=3] [ref=f1e410]
+          - paragraph [ref=f1e411]: As companies grow, operational demands increase — but so do the costs of hiring locally.
+          - list [ref=f1e412]:
+            - listitem [ref=f1e413]: Reduce labor and overhead costs
+            - listitem [ref=f1e416]: Access a global talent pool
+            - listitem [ref=f1e419]: Scale teams quickly and efficiently
+            - listitem [ref=f1e422]: Maintain focus on core business functions
+          - paragraph [ref=f1e425]: "Result: More flexibility, lower costs, and faster growth."
+        - article [ref=f1e426]:
+          - heading "Where CorePathBPO.com Corp Fits In" [level=3] [ref=f1e430]
+          - paragraph [ref=f1e431]: CorePathBPO operates as a next-generation BPO provider focused on an Office Extension Model. We hire dedicated employees, provide workspace, equipment, and IT infrastructure, ensure enterprise-grade reliability, and allow you to manage your team directly.
+          - paragraph [ref=f1e432]: You get the control of local hiring with the cost efficiency of offshore staffing.
+    - generic [ref=f1e434]:
+      - generic [ref=f1e435]:
+        - paragraph [ref=f1e436]: How BPO Works
+        - heading "You stay in control. We handle the overhead." [level=2] [ref=f1e437]
+      - generic [ref=f1e438]:
+        - article [ref=f1e439]:
+          - heading "Identify Roles or Functions" [level=3] [ref=f1e444]
+          - paragraph [ref=f1e445]: Construction support, accounting and finance, or customer support and operations.
+        - article [ref=f1e446]:
+          - heading "Partner with a BPO Provider" [level=3] [ref=f1e453]
+          - paragraph [ref=f1e454]: The provider recruits and supports qualified staff.
+        - article [ref=f1e455]:
+          - heading "Team Integration" [level=3] [ref=f1e461]
+          - paragraph [ref=f1e462]: Offshore staff work directly with your systems and processes.
+        - article [ref=f1e463]:
+          - heading "Ongoing Support" [level=3] [ref=f1e467]
+          - paragraph [ref=f1e468]: The provider handles HR, infrastructure, and backend operations.
+    - generic [ref=f1e470]:
+      - generic [ref=f1e471]:
+        - paragraph [ref=f1e472]: Modern BPO vs Traditional Outsourcing
+        - heading "You are not outsourcing your business. You are building your team more efficiently." [level=2] [ref=f1e473]
+        - paragraph [ref=f1e474]: Many business owners associate BPO with outsourcing tasks. Modern BPO has evolved significantly.
+      - generic [ref=f1e475]:
+        - generic [ref=f1e476]:
+          - paragraph [ref=f1e477]: Traditional Outsourcing
+          - list [ref=f1e478]:
+            - listitem [ref=f1e479]: Task-based
+            - listitem [ref=f1e484]: Limited control
+            - listitem [ref=f1e489]: Shared resources
+            - listitem [ref=f1e494]: Minimal integration
+        - generic [ref=f1e499]:
+          - paragraph [ref=f1e500]: Modern BPO — CorePathBPO Model
+          - list [ref=f1e501]:
+            - listitem [ref=f1e502]: Dedicated team members
+            - listitem [ref=f1e506]: Full client control
+            - listitem [ref=f1e510]: Exclusive staff
+            - listitem [ref=f1e514]: Fully integrated workflows
+    - generic [ref=f1e519]:
+      - generic [ref=f1e520]:
+        - paragraph [ref=f1e521]: The CorePathBPO Advantage
+        - heading "Lower overhead, stronger reliability, scalable teams" [level=2] [ref=f1e522]
+      - generic [ref=f1e523]:
+        - article [ref=f1e524]:
+          - paragraph [ref=f1e525]: The Problem
+          - heading "U.S. companies face high labor costs, office overhead, and scalability challenges." [level=3] [ref=f1e526]
+          - list [ref=f1e527]:
+            - listitem [ref=f1e528]: $25-$45+/hr true cost
+            - listitem [ref=f1e533]: Office rent and utilities
+            - listitem [ref=f1e538]: Hiring delays and turnover
+            - listitem [ref=f1e543]: Limited scalability
+        - article [ref=f1e548]:
+          - paragraph [ref=f1e549]: The Solution
+          - heading "CorePathBPO.com provides dedicated offshore staff with full office infrastructure." [level=3] [ref=f1e550]
+          - list [ref=f1e551]:
+            - listitem [ref=f1e552]: Dedicated employees using an office extension model, not outsourcing
+            - listitem [ref=f1e556]: "No overhead cost: office rent, utilities, and computer equipment included"
+            - listitem [ref=f1e560]: "Enterprise-grade infrastructure: fiber internet, Starlink backup, and generator"
+            - listitem [ref=f1e564]: Fixed hourly rate with no hidden cost
+            - listitem [ref=f1e568]: Scalable team model aligned with your growth
+            - listitem [ref=f1e572]: 60-70% cost reduction
+    - generic [ref=f1e577]:
+      - generic [ref=f1e578]:
+        - paragraph [ref=f1e579]: Comparative Analysis
+        - heading "CorePathBPO vs U.S. Hiring vs Direct VA" [level=2] [ref=f1e580]
+      - table [ref=f1e583]:
+        - rowgroup [ref=f1e584]:
+          - row [ref=f1e585]:
+            - columnheader "Category" [ref=f1e586]
+            - columnheader "U.S. Hiring" [ref=f1e587]
+            - columnheader "Direct Virtual Assistant" [ref=f1e588]
+            - columnheader "CorePathBPO.com" [ref=f1e589]
+        - rowgroup [ref=f1e590]:
+          - row [ref=f1e591]:
+            - cell "Hourly Cost" [ref=f1e592]
+            - cell "$25 - $45+" [ref=f1e593]
+            - cell "$7 - $15" [ref=f1e594]
+            - cell "$8 - $15" [ref=f1e595]
+          - row [ref=f1e596]:
+            - cell "Control" [ref=f1e597]
+            - cell "High" [ref=f1e598]
+            - cell "High" [ref=f1e599]
+            - cell "High" [ref=f1e600]
+          - row [ref=f1e601]:
+            - cell "Office Setup" [ref=f1e602]
+            - cell "High Cost" [ref=f1e603]
+            - cell "None" [ref=f1e604]
+            - cell "Included" [ref=f1e605]
+          - row [ref=f1e606]:
+            - cell "Infrastructure" [ref=f1e607]
+            - cell "Variable" [ref=f1e608]
+            - cell "Unreliable" [ref=f1e609]
+            - cell "Enterprise-Grade" [ref=f1e610]
+          - row [ref=f1e611]:
+            - cell "Scalability" [ref=f1e612]
+            - cell "Limited" [ref=f1e613]
+            - cell "Limited" [ref=f1e614]
+            - cell "High" [ref=f1e615]
+          - row [ref=f1e616]:
+            - cell "Continuity" [ref=f1e617]
+            - cell "Medium" [ref=f1e618]
+            - cell "Low" [ref=f1e619]
+            - cell "High" [ref=f1e620]
+      - generic [ref=f1e621]:
+        - article [ref=f1e622]:
+          - generic [ref=f1e623]: "1"
+          - heading "Cost Efficiency Without Compromise" [level=3] [ref=f1e624]
+          - list [ref=f1e625]:
+            - listitem [ref=f1e626]: "U.S. Hiring: Highest cost due to salaries, benefits, and overhead."
+            - listitem [ref=f1e627]: "Direct VA: Lower cost but often inconsistent performance."
+            - listitem [ref=f1e628]: "CorePathBPO.com: Competitive cost with fully bundled infrastructure and support."
+          - paragraph [ref=f1e629]: CorePathBPO.com provides significantly higher reliability and structure, resulting in better long-term ROI.
+        - article [ref=f1e630]:
+          - generic [ref=f1e631]: "2"
+          - heading "Control Remains with the Client" [level=3] [ref=f1e632]
+          - list [ref=f1e633]:
+            - listitem [ref=f1e634]: "U.S. Hiring: Full control but requires internal management and resources."
+            - listitem [ref=f1e635]: "Direct VA: Control exists, but lacks structure and oversight."
+            - listitem [ref=f1e636]: "CorePathBPO.com: Full control within a structured, supported environment."
+          - paragraph [ref=f1e637]: You manage your staff, while infrastructure and support are handled externally.
+        - article [ref=f1e638]:
+          - generic [ref=f1e639]: "3"
+          - heading "Office Setup & Infrastructure Advantage" [level=3] [ref=f1e640]
+          - list [ref=f1e641]:
+            - listitem [ref=f1e642]: "U.S. Hiring: Requires investment in office space, utilities, and IT."
+            - listitem [ref=f1e643]: "Direct VA: No office, but dependent on home setup."
+            - listitem [ref=f1e644]: "CorePathBPO.com: Fully equipped office included with enterprise-grade systems."
+          - paragraph [ref=f1e645]: CorePathBPO.com eliminates capital expenditures while delivering professional-grade working conditions.
+        - article [ref=f1e646]:
+          - generic [ref=f1e647]: "4"
+          - heading "Enterprise-Grade Reliability" [level=3] [ref=f1e648]
+          - list [ref=f1e649]:
+            - listitem [ref=f1e650]: "U.S. Hiring: Generally reliable but tied to physical office and costs."
+            - listitem [ref=f1e651]: "Direct VA: Higher risk from unstable internet, power, and environment."
+            - listitem [ref=f1e652]: "CorePathBPO.com: Fiber, Starlink backup, and generator-backed power."
+          - paragraph [ref=f1e653]: CorePathBPO.com significantly reduces operational risk by supporting business continuity and uptime.
+        - article [ref=f1e654]:
+          - generic [ref=f1e655]: "5"
+          - heading "Scalability for Growth" [level=3] [ref=f1e656]
+          - list [ref=f1e657]:
+            - listitem [ref=f1e658]: "U.S. Hiring: Limited by hiring cycles and overhead costs."
+            - listitem [ref=f1e659]: "Direct VA: Limited capacity because it is individual-based."
+            - listitem [ref=f1e660]: "CorePathBPO.com: Highly scalable team model."
+          - paragraph [ref=f1e661]: CorePath allows companies to scale teams quickly without operational friction.
+    - generic [ref=f1e664]:
+      - generic [ref=f1e665]:
+        - paragraph [ref=f1e666]: Is BPO Right for You?
+        - heading "Ideal for companies that need scale, reliability, and cost control." [level=2] [ref=f1e667]
+      - generic [ref=f1e668]:
+        - generic [ref=f1e669]: Want to reduce operational costs
+        - generic [ref=f1e672]: Need to scale teams quickly
+        - generic [ref=f1e675]: Require reliable back-office support
+        - generic [ref=f1e678]: Prefer to focus on growth and revenue-generating activities
+    - generic [ref=f1e682]:
+      - generic [ref=f1e683]:
+        - paragraph [ref=f1e684]: Talent from the Philippines
+        - heading "A proven workforce for U.S. businesses" [level=2] [ref=f1e685]
+        - paragraph [ref=f1e686]: Companies across the U.S. continue to build teams in the Philippines because of strong alignment with Western business standards — communication, adaptability, and work ethic.
+      - generic [ref=f1e687]:
+        - article [ref=f1e688]:
+          - heading "Strong English Proficiency" [level=3] [ref=f1e689]
+          - list [ref=f1e690]:
+            - listitem [ref=f1e691]: English is one of the official languages of the Philippines.
+            - listitem [ref=f1e693]: Used in education, business, and daily communication.
+            - listitem [ref=f1e695]: Neutral accent and strong comprehension.
+          - paragraph [ref=f1e697]: "What this means: Clear communication with clients, tenants, vendors, and internal teams without language barriers."
+        - article [ref=f1e698]:
+          - heading "Fast Learners & Highly Adaptable" [level=3] [ref=f1e699]
+          - list [ref=f1e700]:
+            - listitem [ref=f1e701]: Strong educational foundation.
+            - listitem [ref=f1e703]: Quick to learn new systems and workflows.
+            - listitem [ref=f1e705]: Comfortable working with U.S.-based tools and processes.
+          - paragraph [ref=f1e707]: "What this means: Faster onboarding, minimal training time, and smoother integration into your operations."
+        - article [ref=f1e708]:
+          - heading "Strong Work Ethic & Accountability" [level=3] [ref=f1e709]
+          - list [ref=f1e710]:
+            - listitem [ref=f1e711]: High level of professionalism and reliability.
+            - listitem [ref=f1e713]: Results-oriented and committed to performance.
+            - listitem [ref=f1e715]: Respectful of deadlines and responsibilities.
+          - paragraph [ref=f1e717]: "What this means: Consistent output and dependable team members you can trust."
+        - article [ref=f1e718]:
+          - heading "Cultural Alignment with U.S. Businesses" [level=3] [ref=f1e719]
+          - list [ref=f1e720]:
+            - listitem [ref=f1e721]: Familiar with Western communication styles.
+            - listitem [ref=f1e723]: Customer-service oriented mindset.
+            - listitem [ref=f1e725]: Experience supporting U.S.-based companies.
+          - paragraph [ref=f1e727]: "What this means: Seamless collaboration with your existing team and clients."
+        - article [ref=f1e728]:
+          - heading "Customer Service Excellence" [level=3] [ref=f1e729]
+          - list [ref=f1e730]:
+            - listitem [ref=f1e731]: Known globally for strong customer support skills.
+            - listitem [ref=f1e733]: Patient, professional, and solution-oriented.
+            - listitem [ref=f1e735]: High empathy and communication clarity.
+          - paragraph [ref=f1e737]: "What this means: Better client interactions, higher satisfaction, and improved retention."
+        - article [ref=f1e738]:
+          - heading "Long-Term Commitment & Team Stability" [level=3] [ref=f1e739]
+          - list [ref=f1e740]:
+            - listitem [ref=f1e741]: Strong preference for stable, long-term employment.
+            - listitem [ref=f1e743]: Lower turnover compared to freelance models.
+            - listitem [ref=f1e745]: High loyalty when working in structured environments.
+          - paragraph [ref=f1e747]: "What this means: Reduced hiring disruption and long-term team continuity."
+    - generic [ref=f1e750]:
+      - generic [ref=f1e751]:
+        - paragraph [ref=f1e752]: Roles We Support
+        - heading "Build the team you need" [level=2] [ref=f1e753]
+        - paragraph [ref=f1e754]: Construction support, accounting and finance, customer support and operations — dedicated employees trained on your systems.
+      - generic [ref=f1e755]:
+        - generic [ref=f1e756]: Construction Estimators
+        - generic [ref=f1e762]: Project Coordinators
+        - generic [ref=f1e768]: Administrative Assistants
+        - generic [ref=f1e774]: Bookkeepers
+        - generic [ref=f1e780]: Staff Accountants
+        - generic [ref=f1e786]: Payroll Specialists
+        - generic [ref=f1e792]: Customer Service Representatives
+        - generic [ref=f1e798]: Dispatchers
+        - generic [ref=f1e804]: Administrative Coordinators
+    - generic [ref=f1e811]:
+      - generic [ref=f1e812]:
+        - paragraph [ref=f1e813]: How We Work
+        - heading "Simple. Structured. Scalable." [level=2] [ref=f1e814]
+      - generic [ref=f1e815]:
+        - article [ref=f1e816]:
+          - generic [ref=f1e817]: "1"
+          - heading "Consultation" [level=3] [ref=f1e818]
+          - paragraph [ref=f1e819]: We identify your roles, workflow requirements, and whether a full-time or part-time schedule fits.
+        - article [ref=f1e820]:
+          - generic [ref=f1e821]: "2"
+          - heading "Recruitment & Screening" [level=3] [ref=f1e822]
+          - paragraph [ref=f1e823]: We source qualified candidates and prepare them for your review.
+        - article [ref=f1e824]:
+          - generic [ref=f1e825]: "3"
+          - heading "Client Interview & Approval" [level=3] [ref=f1e826]
+          - paragraph [ref=f1e827]: You meet the shortlist and choose the staff who fit your team.
+        - article [ref=f1e828]:
+          - generic [ref=f1e829]: "4"
+          - heading "Onboarding & Setup" [level=3] [ref=f1e830]
+          - paragraph [ref=f1e831]: We prepare workspace, equipment, access, and infrastructure.
+        - article [ref=f1e832]:
+          - generic [ref=f1e833]: "5"
+          - heading "Ongoing Support" [level=3] [ref=f1e834]
+          - paragraph [ref=f1e835]: We handle HR, payroll, admin, and infrastructure behind the scenes.
+    - generic [ref=f1e838]:
+      - generic [ref=f1e839]:
+        - heading "Infrastructure Advantage" [level=3] [ref=f1e844]
+        - paragraph [ref=f1e845]: Your team operates in a professional office environment built for reliability.
+        - list [ref=f1e846]:
+          - listitem [ref=f1e847]: Fiber internet connection
+          - listitem [ref=f1e851]: Starlink backup internet
+          - listitem [ref=f1e855]: Backup power generator
+          - listitem [ref=f1e859]: Secure and monitored IT systems
+        - paragraph [ref=f1e863]: No downtime. No interruptions. No risk.
+      - generic [ref=f1e864]:
+        - paragraph [ref=f1e865]: Pricing Snapshot
+        - generic [ref=f1e866]:
+          - generic [ref=f1e867]: $8-$15
+          - generic [ref=f1e868]: per hour
+        - paragraph [ref=f1e869]: Role-dependent. No hidden cost. No overhead.
+        - list [ref=f1e870]:
+          - listitem [ref=f1e871]: Employee compensation and government mandated benefits
+          - listitem [ref=f1e874]: HMO prepaid healthcare plan for employee and insurance coverage
+          - listitem [ref=f1e877]: Office and computer equipment
+          - listitem [ref=f1e880]: IT infrastructure
+          - listitem [ref=f1e883]: HR and admin support
+      - generic [ref=f1e886]:
+        - paragraph [ref=f1e887]: Client Case Study
+        - paragraph [ref=f1e888]: U.S. property management company
+        - generic [ref=f1e889]:
+          - generic [ref=f1e890]:
+            - paragraph [ref=f1e891]: Before
+            - paragraph [ref=f1e892]: $90/hr
+          - generic [ref=f1e893]:
+            - paragraph [ref=f1e894]: After
+            - paragraph [ref=f1e895]: $27/hr
+        - list [ref=f1e896]:
+          - listitem [ref=f1e897]: 70% cost savings — $130K+ annual
+          - listitem [ref=f1e900]: Improved response time
+          - listitem [ref=f1e903]: Scalable team structure
+    - generic [ref=f1e908]:
+      - generic [ref=f1e909]:
+        - paragraph [ref=f1e910]: Frequently Asked Questions
+        - heading "Everything you need to know" [level=2] [ref=f1e911]
+        - paragraph [ref=f1e912]: Have a question we haven't covered? Reach out and our team will respond within one business day.
+        - img "CorePathBPO consultation" [ref=f1e913]
+        - link "Ask a Question" [ref=f1e915] [cursor=pointer]:
+          - /url: /contact
+      - generic [ref=f1e918]:
+        - generic [ref=f1e919]:
+          - button "Is this outsourcing?" [expanded] [ref=f1e920]
+          - generic [ref=f1e924]: No. You get a dedicated employee who works exclusively for your business.
+        - button "Who manages the employee?" [ref=f1e926]
+        - button "What happens if the employee leaves?" [ref=f1e931]
+        - button "What are the working hours?" [ref=f1e936]
+        - button "How do you ensure reliability?" [ref=f1e941]
+    - generic [ref=f1e948]:
+      - generic [ref=f1e949]:
+        - heading "Build your offshore team today." [level=2] [ref=f1e950]
+        - paragraph [ref=f1e951]: Schedule a consultation to plan a full-time or part-time arrangement that fits your workload, and discover how you can reduce costs while scaling your operations.
+      - generic [ref=f1e952]:
+        - link "Book a Free Consultation" [ref=f1e953] [cursor=pointer]:
+          - /url: /contact
+        - link "Get Started" [ref=f1e956] [cursor=pointer]:
+          - /url: /contact
+  - contentinfo [ref=f1e959]:
+    - generic [ref=f1e960]:
+      - generic [ref=f1e961]:
+        - img "CorePathBPO.com" [ref=f1e962]
+        - paragraph [ref=f1e963]: Dedicated, office-based professionals for construction, property management, and home-service companies—working U.S. hours with reliable infrastructure, local management, and full HR support.
+        - generic [ref=f1e964]:
+          - link "CorePathBPO on Facebook" [ref=f1e965] [cursor=pointer]:
+            - /url: https://www.facebook.com/profile.php?id=61579484210731
+          - link "CorePathBPO on LinkedIn" [ref=f1e968] [cursor=pointer]:
+            - /url: https://www.linkedin.com/company/corepathbpo-com-corp/
+      - generic [ref=f1e973]:
+        - generic [ref=f1e974]:
+          - heading "Company" [level=3] [ref=f1e975]
+          - generic [ref=f1e976]:
+            - link "About" [ref=f1e977] [cursor=pointer]:
+              - /url: /about
+            - link "Services" [ref=f1e978] [cursor=pointer]:
+              - /url: /services
+            - link "Careers" [ref=f1e979] [cursor=pointer]:
+              - /url: /careers
+            - link "Blog" [ref=f1e980] [cursor=pointer]:
+              - /url: /blog
+            - link "Life at CorePath" [ref=f1e981] [cursor=pointer]:
+              - /url: /life-at-corepath
+            - link "Wall of Fame" [ref=f1e982] [cursor=pointer]:
+              - /url: /wall-of-fame
+            - link "Employee Spotlight" [ref=f1e983] [cursor=pointer]:
+              - /url: /spotlight
+            - link "Community Services" [ref=f1e984] [cursor=pointer]:
+              - /url: /community-services
+        - generic [ref=f1e985]:
+          - heading "Resources" [level=3] [ref=f1e986]
+          - generic [ref=f1e987]:
+            - link "How It Works" [ref=f1e988] [cursor=pointer]:
+              - /url: /how-it-works
+            - link "Pricing" [ref=f1e989] [cursor=pointer]:
+              - /url: /pricing
+            - link "Security & Compliance" [ref=f1e990] [cursor=pointer]:
+              - /url: /security
+            - link "FAQ" [ref=f1e991] [cursor=pointer]:
+              - /url: /faq
+            - link "Readiness Assessment" [ref=f1e992] [cursor=pointer]:
+              - /url: /offshore-readiness-assessment
+            - link "Savings Calculator" [ref=f1e993] [cursor=pointer]:
+              - /url: /offshore-savings-calculator
+        - generic [ref=f1e994]:
+          - heading "Contact" [level=3] [ref=f1e995]
+          - generic [ref=f1e996]:
+            - link "john@corepathbpo.com" [ref=f1e997] [cursor=pointer]:
+              - /url: mailto:john@corepathbpo.com
+            - link "+1 (281) 545-7685" [ref=f1e998] [cursor=pointer]:
+              - /url: tel:+12815457685
+            - generic [ref=f1e999]: 2/F Pormento Bldg, Fag St, Poblacion II, 7207 Oroquieta City, Philippines
+            - link "Book Consultation" [ref=f1e1000] [cursor=pointer]:
+              - /url: /contact
+    - generic [ref=f1e1002]:
+      - paragraph [ref=f1e1003]: © CorePathBPO.com Corp. All rights reserved.
+      - generic [ref=f1e1004]:
+        - paragraph [ref=f1e1005]: Dedicated Staff | Office-Based | Fully Supported
+        - link "Cookie Policy" [ref=f1e1006] [cursor=pointer]:
+          - /url: /cookie-policy
+        - button "Cookie settings" [ref=f1e1007] [cursor=pointer]
+  - complementary "Trade show" [ref=f1e1008]:
+    - generic [ref=f1e1010]:
+      - button "Close" [ref=f1e1011]
+      - paragraph [ref=f1e1015]: NAHB International Builders' Show (IBS) 2027
+      - paragraph [ref=f1e1019]: Meet us in Las Vegas · February 2–4, 2027 · Booth W4963
+      - link "See the details" [ref=f1e1020] [cursor=pointer]:
+        - /url: /ibs2027
+  - button "Scroll to top"

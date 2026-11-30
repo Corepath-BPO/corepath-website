@@ -1,0 +1,315 @@
+- generic [ref=f3e3]:
+  - banner [ref=f3e4]:
+    - generic [ref=f3e5]:
+      - link [ref=f3e6] [cursor=pointer]:
+        - /url: /
+        - img "CorePathBPO.com" [ref=f3e7]
+      - navigation [ref=f3e8]:
+        - list [ref=f3e10]:
+          - listitem [ref=f3e11]:
+            - link "Home" [ref=f3e12] [cursor=pointer]:
+              - /url: /
+          - listitem [ref=f3e13]:
+            - button "About" [ref=f3e14]
+          - listitem [ref=f3e17]:
+            - button "Services" [ref=f3e18]
+          - listitem [ref=f3e21]:
+            - link "Careers" [ref=f3e22] [cursor=pointer]:
+              - /url: /careers
+          - listitem [ref=f3e23]:
+            - link "Blog" [ref=f3e24] [cursor=pointer]:
+              - /url: /blog
+          - listitem [ref=f3e25]:
+            - button "How It Works" [ref=f3e26]
+          - listitem [ref=f3e29]:
+            - link "Pricing" [ref=f3e30] [cursor=pointer]:
+              - /url: /pricing
+          - listitem [ref=f3e31]:
+            - link "FAQ" [ref=f3e32] [cursor=pointer]:
+              - /url: /faq
+          - listitem [ref=f3e33]:
+            - link "Contact" [ref=f3e34] [cursor=pointer]:
+              - /url: /contact
+      - link "Book Consultation" [ref=f3e36] [cursor=pointer]:
+        - /url: /contact
+  - main [ref=f3e40]:
+    - generic [ref=f3e44]:
+      - navigation "Breadcrumb" [ref=f3e45]:
+        - link "Home" [ref=f3e46] [cursor=pointer]:
+          - /url: /
+        - generic [ref=f3e49]: Pricing
+      - paragraph [ref=f3e50]: Pricing
+      - heading "What a dedicated offshore employee costs." [level=1] [ref=f3e51]
+      - paragraph [ref=f3e53]: One hourly client rate covers the employee and everything it takes to keep them working — the office, the equipment, the connectivity, the payroll, and the people who supervise the floor.
+    - generic [ref=f3e55]:
+      - heading "How CorePathBPO Pricing Works" [level=2] [ref=f3e56]
+      - paragraph [ref=f3e57]: CorePathBPO uses a transparent hourly pricing model based on the position, required experience, technical skills, work schedule, and level of management support.
+      - paragraph [ref=f3e58]: The amount paid by a CorePathBPO client is not the same as the employee’s salary. The client rate includes the employee’s compensation plus the infrastructure, employment administration, and operational support required to maintain a reliable, office-based offshore team.
+      - paragraph [ref=f3e59]: There is no one-size-fits-all rate. Each position is priced according to its actual responsibilities and qualification requirements.
+    - generic [ref=f3e61]:
+      - paragraph [ref=f3e62]: Pricing framework
+      - heading "What is the typical CorePathBPO client rate?" [level=2] [ref=f3e63]
+      - paragraph [ref=f3e64]: "CorePathBPO’s standard client rates generally fall within the following approved ranges:"
+      - table [ref=f3e67]:
+        - rowgroup [ref=f3e68]:
+          - row [ref=f3e69]:
+            - columnheader "Role level" [ref=f3e70]
+            - columnheader "Examples" [ref=f3e71]
+            - columnheader "Client rate" [ref=f3e72]
+        - rowgroup [ref=f3e73]:
+          - row [ref=f3e74]:
+            - cell "Administrative support" [ref=f3e75]
+            - cell "Administrative Assistant, Data Entry Specialist, Customer Support Representative" [ref=f3e76]
+            - cell "$8–$9/hour" [ref=f3e77]
+          - row [ref=f3e78]:
+            - cell "Coordinator" [ref=f3e79]
+            - cell "Work Order Coordinator, Leasing Coordinator, Project Coordinator, Dispatcher" [ref=f3e80]
+            - cell "$9–$10/hour" [ref=f3e81]
+          - row [ref=f3e82]:
+            - cell "Accounting support" [ref=f3e83]
+            - cell "Bookkeeper, AP Specialist, AR Specialist, Payroll Assistant" [ref=f3e84]
+            - cell "$9–$10/hour" [ref=f3e85]
+          - row [ref=f3e86]:
+            - cell "Specialized professional" [ref=f3e87]
+            - cell "Construction Estimator, Digital Marketing Specialist, Automation Specialist" [ref=f3e88]
+            - cell "$12–$13/hour" [ref=f3e89]
+          - row [ref=f3e90]:
+            - cell "Senior professional" [ref=f3e91]
+            - cell "Senior Accountant, Senior Estimator, Executive Assistant, Team Lead" [ref=f3e92]
+            - cell "$13–$15/hour" [ref=f3e93]
+      - paragraph [ref=f3e94]: These ranges are provided for planning purposes. Final pricing depends on the position’s responsibilities, required experience, software knowledge, schedule, employment arrangement, equipment, and service requirements.
+      - link "Request a Role-Specific Estimate" [ref=f3e95] [cursor=pointer]:
+        - /url: "#estimate"
+    - generic [ref=f3e99]:
+      - heading "What the client rate covers" [level=2] [ref=f3e100]
+      - paragraph [ref=f3e101]: The rate a client pays is not the employee’s salary. It is the employee’s compensation plus the employment administration, workplace, and infrastructure required to keep an office-based position running.
+      - generic [ref=f3e102]:
+        - generic [ref=f3e103]:
+          - heading "The employee" [level=3] [ref=f3e104]
+          - list [ref=f3e105]:
+            - listitem [ref=f3e106]: Base salary or hourly compensation
+            - listitem [ref=f3e109]: Night-shift differential, when applicable
+            - listitem [ref=f3e112]: Statutory employer contributions
+            - listitem [ref=f3e115]: 13th-month pay
+            - listitem [ref=f3e118]: Paid leave based on the employment package
+            - listitem [ref=f3e121]: Health or HMO benefits, when included
+        - generic [ref=f3e124]:
+          - heading "The workplace" [level=3] [ref=f3e125]
+          - list [ref=f3e126]:
+            - listitem [ref=f3e127]: Dedicated office workspace
+            - listitem [ref=f3e130]: Standard computer and workstation
+            - listitem [ref=f3e133]: Primary and backup internet access
+            - listitem [ref=f3e136]: Backup power support
+            - listitem [ref=f3e139]: Standard IT and administrative support
+        - generic [ref=f3e142]:
+          - heading "The employer of record" [level=3] [ref=f3e143]
+          - list [ref=f3e144]:
+            - listitem [ref=f3e145]: HR and payroll administration
+            - listitem [ref=f3e148]: Employment compliance administration
+            - listitem [ref=f3e151]: Employee attendance monitoring
+            - listitem [ref=f3e154]: Local workplace supervision
+            - listitem [ref=f3e157]: Account coordination
+      - paragraph [ref=f3e160]: The exact inclusions for a position are identified in the client’s service proposal and agreement. Role-specific expenses or exclusions are disclosed before the engagement begins.
+    - generic [ref=f3e162]:
+      - generic [ref=f3e163]:
+        - heading "Working out a monthly figure" [level=2] [ref=f3e164]
+        - paragraph [ref=f3e165]: "For a full-time or part-time position, the estimated monthly service amount is calculated as:"
+        - paragraph [ref=f3e166]: Hourly client rate × scheduled weekly hours × 52 weeks ÷ 12 months
+        - paragraph [ref=f3e167]: Example using a hypothetical rate
+        - paragraph [ref=f3e168]: $10 per hour × 40 hours × 52 ÷ 12 = approximately $1,733.33 per month
+        - paragraph [ref=f3e169]: The $10 rate demonstrates the calculation only and is not a standard or guaranteed price. Actual invoices vary with scheduled hours, holidays, approved overtime, leave arrangements, and billing terms.
+      - generic [ref=f3e170]:
+        - heading "The commercial terms, in short" [level=2] [ref=f3e171]
+        - generic [ref=f3e172]:
+          - generic [ref=f3e173]:
+            - term [ref=f3e174]: Setup fee
+            - definition [ref=f3e175]: $950 one time, per employee
+          - generic [ref=f3e176]:
+            - term [ref=f3e177]: Minimum engagement
+            - definition [ref=f3e178]: One employee, full-time (40 hours per week) or part-time on an approved schedule
+          - generic [ref=f3e179]:
+            - term [ref=f3e180]: Agreement term
+            - definition [ref=f3e181]: Initial 12 months, renewing unless notice is given
+          - generic [ref=f3e182]:
+            - term [ref=f3e183]: Invoicing
+            - definition [ref=f3e184]: Monthly on approved hours, due 5 days after invoice date
+          - generic [ref=f3e185]:
+            - term [ref=f3e186]: Deposit
+            - definition [ref=f3e187]: Refundable, 1.5× the estimated monthly rate
+    - generic [ref=f3e190]:
+      - heading "The longer answers" [level=2] [ref=f3e191]
+      - paragraph [ref=f3e192]: Setup fees, deposits, software licences, part-time arrangements, invoicing, and how the rate compares with a freelancer or a U.S. hire are all answered in full on the FAQ.
+      - link "Read the pricing questions in full" [ref=f3e193] [cursor=pointer]:
+        - /url: /faq
+    - generic [ref=f3e197]:
+      - generic [ref=f3e198]:
+        - heading "Get a Role-Specific Staffing Estimate" [level=2] [ref=f3e199]
+        - paragraph [ref=f3e200]: Tell us what position you need, the responsibilities involved, the required experience, and your preferred work schedule. We’ll provide a clear estimate showing the hourly client rate, standard inclusions, and any optional costs.
+      - generic [ref=f3e201]:
+        - heading "Request a Customized Staffing Estimate" [level=2] [ref=f3e202]
+        - paragraph [ref=f3e203]: The more you can tell us about the position, the closer the estimate will be to the final proposal.
+        - generic [ref=f3e204]:
+          - generic [ref=f3e205]:
+            - generic [ref=f3e206]:
+              - generic [ref=f3e207]: First Name*
+              - textbox "First Name*" [ref=f3e208]
+            - generic [ref=f3e209]:
+              - generic [ref=f3e210]: Last Name*
+              - textbox "Last Name*" [ref=f3e211]
+            - generic [ref=f3e212]:
+              - generic [ref=f3e213]: Work Email*
+              - textbox "Work Email*" [ref=f3e214]:
+                - /placeholder: you@company.com
+            - generic [ref=f3e215]:
+              - generic [ref=f3e216]: Phone Number
+              - textbox "Phone Number" [ref=f3e217]
+            - generic [ref=f3e218]:
+              - generic [ref=f3e219]: Company Name*
+              - textbox "Company Name*" [ref=f3e220]
+            - generic [ref=f3e221]:
+              - generic [ref=f3e222]: Company Website
+              - textbox "Company Website" [ref=f3e223]:
+                - /placeholder: company.com
+            - generic [ref=f3e224]:
+              - generic [ref=f3e225]: Industry*
+              - combobox "Industry*" [ref=f3e226]:
+                - option "Select your industry" [disabled] [selected]
+                - option "Construction"
+                - option "Property Management"
+                - option "Home Services"
+                - option "Accounting and Finance"
+                - option "Real Estate"
+                - option "Professional Services"
+                - option "Other"
+            - generic [ref=f3e227]:
+              - generic [ref=f3e228]: Position Needed*
+              - textbox "Position Needed*" [ref=f3e229]
+            - generic [ref=f3e230]:
+              - generic [ref=f3e231]: Number of Employees Needed
+              - spinbutton "Number of Employees Needed" [ref=f3e232]
+            - generic [ref=f3e233]:
+              - generic [ref=f3e234]: Preferred Staffing Arrangement
+              - combobox "Preferred Staffing Arrangement" [ref=f3e235]:
+                - option "Full-time (40 hours/week)"
+                - option "Part-time"
+                - option "Not sure — need guidance" [selected]
+            - generic [ref=f3e236]:
+              - generic [ref=f3e237]: Required Years of Experience
+              - spinbutton "Required Years of Experience" [ref=f3e238]
+            - generic [ref=f3e239]:
+              - generic [ref=f3e240]: Preferred Work Schedule
+              - textbox "Preferred Work Schedule" [ref=f3e241]:
+                - /placeholder: 8am–5pm CST, Monday to Friday
+            - generic [ref=f3e242]:
+              - generic [ref=f3e243]: Target Start Date
+              - textbox "Target Start Date" [ref=f3e244]
+            - generic [ref=f3e245]:
+              - generic [ref=f3e246]: Estimated Budget
+              - textbox "Estimated Budget" [ref=f3e247]:
+                - /placeholder: $10–$13 per hour, or a monthly figure
+          - generic [ref=f3e248]:
+            - generic [ref=f3e249]: Required Skills
+            - textbox "Required Skills" [ref=f3e250]
+          - generic [ref=f3e251]:
+            - generic [ref=f3e252]: Required Systems or Software
+            - textbox "Required Systems or Software" [ref=f3e253]
+          - generic [ref=f3e254]:
+            - generic [ref=f3e255]: Additional Responsibilities
+            - textbox "Additional Responsibilities" [ref=f3e256]
+          - generic [ref=f3e257]:
+            - generic [ref=f3e258]: Upload a Job Description
+            - button "Upload a Job Description" [ref=f3e259] [cursor=pointer]
+            - paragraph [ref=f3e260]: PDF or Word, up to 5 MB.
+          - generic [ref=f3e261]:
+            - button "Get My Customized Estimate" [ref=f3e262]
+            - paragraph [ref=f3e266]: By submitting this form, you agree that CorePathBPO may contact you regarding your staffing inquiry. We respect your privacy and will not sell your information.
+    - generic [ref=f3e270]:
+      - generic [ref=f3e271]:
+        - heading "Prefer to talk it through?" [level=2] [ref=f3e272]
+        - paragraph [ref=f3e273]: Tell us the position and the schedule, and we will price it against the actual responsibilities — not a bracket.
+      - generic [ref=f3e274]:
+        - link "Request My Staffing Estimate" [ref=f3e275] [cursor=pointer]:
+          - /url: /contact
+        - link "+1 (281) 545-7685" [ref=f3e278] [cursor=pointer]:
+          - /url: tel:+12815457685
+  - contentinfo [ref=f3e281]:
+    - generic [ref=f3e282]:
+      - generic [ref=f3e283]:
+        - img "CorePathBPO.com" [ref=f3e284]
+        - paragraph [ref=f3e285]: Dedicated, office-based professionals for construction, property management, and home-service companies—working U.S. hours with reliable infrastructure, local management, and full HR support.
+        - generic [ref=f3e286]:
+          - link "CorePathBPO on Facebook" [ref=f3e287] [cursor=pointer]:
+            - /url: https://www.facebook.com/profile.php?id=61579484210731
+          - link "CorePathBPO on LinkedIn" [ref=f3e290] [cursor=pointer]:
+            - /url: https://www.linkedin.com/company/corepathbpo-com-corp/
+      - generic [ref=f3e295]:
+        - generic [ref=f3e296]:
+          - heading "Company" [level=3] [ref=f3e297]
+          - generic [ref=f3e298]:
+            - link "About" [ref=f3e299] [cursor=pointer]:
+              - /url: /about
+            - link "Services" [ref=f3e300] [cursor=pointer]:
+              - /url: /services
+            - link "Careers" [ref=f3e301] [cursor=pointer]:
+              - /url: /careers
+            - link "Blog" [ref=f3e302] [cursor=pointer]:
+              - /url: /blog
+            - link "Life at CorePath" [ref=f3e303] [cursor=pointer]:
+              - /url: /life-at-corepath
+            - link "Wall of Fame" [ref=f3e304] [cursor=pointer]:
+              - /url: /wall-of-fame
+            - link "Employee Spotlight" [ref=f3e305] [cursor=pointer]:
+              - /url: /spotlight
+            - link "Community Services" [ref=f3e306] [cursor=pointer]:
+              - /url: /community-services
+        - generic [ref=f3e307]:
+          - heading "Resources" [level=3] [ref=f3e308]
+          - generic [ref=f3e309]:
+            - link "How It Works" [ref=f3e310] [cursor=pointer]:
+              - /url: /how-it-works
+            - link "Pricing" [ref=f3e311] [cursor=pointer]:
+              - /url: /pricing
+            - link "Security & Compliance" [ref=f3e312] [cursor=pointer]:
+              - /url: /security
+            - link "FAQ" [ref=f3e313] [cursor=pointer]:
+              - /url: /faq
+            - link "Readiness Assessment" [ref=f3e314] [cursor=pointer]:
+              - /url: /offshore-readiness-assessment
+            - link "Savings Calculator" [ref=f3e315] [cursor=pointer]:
+              - /url: /offshore-savings-calculator
+        - generic [ref=f3e316]:
+          - heading "Contact" [level=3] [ref=f3e317]
+          - generic [ref=f3e318]:
+            - link "john@corepathbpo.com" [ref=f3e319] [cursor=pointer]:
+              - /url: mailto:john@corepathbpo.com
+            - link "+1 (281) 545-7685" [ref=f3e320] [cursor=pointer]:
+              - /url: tel:+12815457685
+            - generic [ref=f3e321]: 2/F Pormento Bldg, Fag St, Poblacion II, 7207 Oroquieta City, Philippines
+            - link "Book Consultation" [ref=f3e322] [cursor=pointer]:
+              - /url: /contact
+    - generic [ref=f3e324]:
+      - paragraph [ref=f3e325]: © CorePathBPO.com Corp. All rights reserved.
+      - generic [ref=f3e326]:
+        - paragraph [ref=f3e327]: Dedicated Staff | Office-Based | Fully Supported
+        - link "Cookie Policy" [ref=f3e328] [cursor=pointer]:
+          - /url: /cookie-policy
+        - button "Cookie settings" [ref=f3e329] [cursor=pointer]
+  - complementary "Trade show" [ref=f3e330]:
+    - generic [ref=f3e332]:
+      - button "Close" [ref=f3e333]
+      - paragraph [ref=f3e337]: IBS 2027
+      - paragraph [ref=f3e341]: Meet us in Las Vegas · Feb 2–4, 2027
+      - link "See the details" [ref=f3e342] [cursor=pointer]:
+        - /url: /ibs
+  - button "Scroll to top" [ref=f3e345]
+  - region [ref=f3e348]:
+    - heading "We Value Your Privacy" [level=2] [ref=f3e349]
+    - paragraph [ref=f3e352]:
+      - text: We use cookies to ensure our website functions properly, understand visitor activity, and improve your experience. You can accept all cookies, reject non-essential cookies, or customize your preferences. Read our
+      - link "Cookie Policy" [ref=f3e353] [cursor=pointer]:
+        - /url: /cookie-policy
+      - text: .
+    - generic [ref=f3e357]:
+      - button "Accept All" [ref=f3e358] [cursor=pointer]
+      - button "Reject Optional" [ref=f3e359] [cursor=pointer]
+      - button "Customize" [ref=f3e360] [cursor=pointer]
