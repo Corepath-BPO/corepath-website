@@ -996,9 +996,9 @@
     "semantic_hash": ""
   },
   "app/Http/Controllers/TimeClockController.php": {
-    "mtime": 1789414840.1844049,
-    "seen": 1790797899.721764,
-    "ast_hash": "6474a1e4ec0020bc48d48d8135e10aab",
+    "mtime": 1796047565.1053705,
+    "seen": 1796047606.269459,
+    "ast_hash": "2812858c495520d04ecec007e7d6c18b",
     "semantic_hash": ""
   },
   "app/Http/Controllers/ToolUsageController.php": {
@@ -4176,9 +4176,9 @@
     "semantic_hash": ""
   },
   "resources/js/components/TimeClockCard.vue": {
-    "mtime": 1789414840.1849,
-    "seen": 1790797899.721984,
-    "ast_hash": "687a2a022f0916ae772a4c14696003ec",
+    "mtime": 1796047565.12449,
+    "seen": 1796047606.2698162,
+    "ast_hash": "cd20a0783b88839f4188197833d1e830",
     "semantic_hash": ""
   },
   "resources/js/components/TimeClockToggle.vue": {
@@ -6708,9 +6708,9 @@
     "semantic_hash": ""
   },
   "routes/web.php": {
-    "mtime": 1795558510.6753702,
-    "seen": 1795558562.083339,
-    "ast_hash": "a4632c4d79a85c2b1c3b04ec49ea5746",
+    "mtime": 1796047565.1049554,
+    "seen": 1796047606.270078,
+    "ast_hash": "f961f8ff12ad8bc9b8200ddc27076724",
     "semantic_hash": ""
   },
   "tests/Feature/Admin/UserModuleManagementTest.php": {
@@ -7380,9 +7380,9 @@
     "semantic_hash": ""
   },
   "tests/Feature/Hr/TimeClockTest.php": {
-    "mtime": 1789414840.1854253,
-    "seen": 1790797899.722194,
-    "ast_hash": "c0e11a04f62a0206e0053d5ed33154cb",
+    "mtime": 1796047544.6746752,
+    "seen": 1796047606.270158,
+    "ast_hash": "f41be704a3fbd2df4ab7d454b1234faa",
     "semantic_hash": ""
   },
   "tests/Feature/Hr/TimeEntryDurationTest.php": {
@@ -10287,6 +10287,12 @@
     "mtime": 1795558655.897558,
     "seen": 1795558725.447308,
     "ast_hash": "8230f7cba2f97c8503b84c375be1edb1",
+    "semantic_hash": ""
+  },
+  "resources/js/composables/useServerClock.ts": {
+    "mtime": 1796047585.7206395,
+    "seen": 1796047606.2699578,
+    "ast_hash": "4c4f0ce943ccc341d8b5115d3e2aca79",
     "semantic_hash": ""
   }
 }
