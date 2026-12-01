@@ -24,6 +24,8 @@ declare module '@inertiajs/core' {
                 changeRequests: number;
                 monetizations: number;
                 attendanceRequests: number;
+                overtime: number;
+                overtimeSince: string | null;
                 disciplineReviews: number;
             };
             announcementFeed: {

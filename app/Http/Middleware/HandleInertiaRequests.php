@@ -16,6 +16,7 @@ use App\Models\EmployeeChangeRequest;
 use App\Models\JobApplication;
 use App\Models\LeaveMonetization;
 use App\Models\LeaveRequest;
+use App\Models\OvertimeRequest;
 use App\Models\TimeEntry;
 use App\Notifications\DisciplinaryReplyReceived;
 use App\Support\AnnouncementFeed;
@@ -26,6 +27,7 @@ use App\Support\LeaveApproval;
 use App\Support\OvertimeApproval;
 use App\Support\TradeShow;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Inertia\Middleware;
 
 class HandleInertiaRequests extends Middleware
@@ -395,21 +397,33 @@ class HandleInertiaRequests extends Middleware
      * Discipline is a bare count here, never a name: the bell is read over
      * someone's shoulder, and the list it links to is behind the HR module.
      *
-     * @return array{leaves: int, changeRequests: int, monetizations: int, attendanceRequests: int, disciplineReviews: int}
+     * @return array{leaves: int, changeRequests: int, monetizations: int, attendanceRequests: int, overtime: int, overtimeSince: string|null, disciplineReviews: int}
      */
     private function hrApprovals(Request $request): array
     {
         $user = $request->user();
 
         if ($user === null || ! $user->canAccessModule(Module::Hr)) {
-            return ['leaves' => 0, 'changeRequests' => 0, 'monetizations' => 0, 'attendanceRequests' => 0, 'disciplineReviews' => 0];
+            return ['leaves' => 0, 'changeRequests' => 0, 'monetizations' => 0, 'attendanceRequests' => 0, 'overtime' => 0, 'overtimeSince' => null, 'disciplineReviews' => 0];
         }
+
+        $pendingOvertime = OvertimeRequest::query()
+            ->awaitingDecision()
+            ->selectRaw('count(*) as aggregate, min(work_date) as oldest')
+            ->first();
 
         return [
             'leaves' => LeaveRequest::where('status', LeaveStatus::Pending->value)->count(),
             'changeRequests' => EmployeeChangeRequest::query()->pending()->count(),
             'monetizations' => LeaveMonetization::where('status', LeaveStatus::Pending->value)->count(),
             'attendanceRequests' => AttendanceChangeRequest::query()->pending()->count(),
+            'overtime' => (int) $pendingOvertime?->aggregate,
+            // The admin list opens on the current month, so the bell links from
+            // the oldest undecided request -- otherwise last month's would be
+            // counted here and missing there.
+            'overtimeSince' => $pendingOvertime?->oldest === null
+                ? null
+                : Carbon::parse($pendingOvertime->oldest)->toDateString(),
             'disciplineReviews' => DisciplinaryRecord::query()->awaitingReview()->count(),
         ];
     }

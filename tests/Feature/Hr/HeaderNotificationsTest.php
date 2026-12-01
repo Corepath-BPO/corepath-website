@@ -4,6 +4,7 @@ use App\Enums\ApplicationStatus;
 use App\Models\Issuance;
 use App\Models\JobApplication;
 use App\Models\LeaveRequest;
+use App\Models\OvertimeRequest;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -24,6 +25,23 @@ test('pending approval counts are shared with the header bell on every page', fu
         );
 });
 
+test('pending overtime is counted for HR, and decided overtime is not', function () {
+    $admin = User::factory()->admin()->create();
+    OvertimeRequest::factory()->create(['work_date' => '2026-10-20']);
+    OvertimeRequest::factory()->create(['work_date' => '2026-11-03']);
+    OvertimeRequest::factory()->approved()->create(['work_date' => '2026-09-01']);
+    OvertimeRequest::factory()->rejected()->create(['work_date' => '2026-09-02']);
+
+    $this->actingAs($admin)
+        ->get(route('leaves.index'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('hrApprovals.overtime', 2)
+            // The bell links the admin list from here, so last month's
+            // pending request is on screen rather than only counted.
+            ->where('hrApprovals.overtimeSince', '2026-10-20'),
+        );
+});
+
 test('a staff member sees their own pending agreements in the header bell', function () {
     $staff = User::factory()->staff()->create();
     $employee = $staff->employee()->create([]);
@@ -38,10 +56,12 @@ test('staff without HR access see no approval counts', function () {
     $staff = User::factory()->staff()->create();
     $staff->employee()->create([]);
     LeaveRequest::factory()->count(3)->create();
+    OvertimeRequest::factory()->create();
 
     $this->actingAs($staff)
         ->get(route('leaves.index'))
         ->assertInertia(fn (Assert $page) => $page
+            ->where('hrApprovals.overtime', 0)
             ->where('hrApprovals.leaves', 0)
             ->where('hrApprovals.changeRequests', 0)
             ->where('hrApprovals.monetizations', 0),

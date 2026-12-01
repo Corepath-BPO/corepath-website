@@ -7,12 +7,15 @@ import {
     CalendarClock,
     CircleCheck,
     CircleX,
+    ClipboardCheck,
     FileClock,
     FileSignature,
     Inbox,
     Megaphone,
+    Package,
     Pin,
     ShieldAlert,
+    Timer,
     Trophy,
     UserPlus,
 } from 'lucide-vue-next';
@@ -36,10 +39,15 @@ import * as adminChangeRequests from '@/routes/admin/change-requests';
 import * as adminDisciplinaryReviews from '@/routes/admin/disciplinary-reviews';
 import * as adminLeaveMonetizations from '@/routes/admin/leave-monetizations';
 import * as adminLeaveRequests from '@/routes/admin/leave-requests';
+import * as adminOvertimeRequests from '@/routes/admin/overtime-requests';
 import * as adminRequests from '@/routes/admin/requests';
 import * as announcementRoutes from '@/routes/announcements';
+import * as assetApprovalRoutes from '@/routes/asset-approvals';
+import * as cashAdvanceApprovalRoutes from '@/routes/cash-advances/approvals';
 import * as decisionNotifications from '@/routes/decision-notifications';
 import * as disciplinaryRecords from '@/routes/disciplinary-records';
+import * as leaveApprovalRoutes from '@/routes/leave-approvals';
+import * as overtimeApprovalRoutes from '@/routes/overtime-approvals';
 import * as teamDisciplinaryRecords from '@/routes/team/disciplinary-records';
 
 type Announcement = {
@@ -114,6 +122,8 @@ const approvals = computed(
             changeRequests: 0,
             monetizations: 0,
             attendanceRequests: 0,
+            overtime: 0,
+            overtimeSince: null,
             disciplineReviews: 0,
         },
 );
@@ -151,6 +161,22 @@ const disciplineNeedingAttention = computed<number>(
     () => (page.props.disciplineNeedingAttention as number | undefined) ?? 0,
 );
 
+const leaveApprovalsAwaitingMe = computed<number>(
+    () => (page.props.leaveApprovalsAwaitingMe as number | undefined) ?? 0,
+);
+
+const overtimeApprovalsAwaitingMe = computed<number>(
+    () => (page.props.overtimeApprovalsAwaitingMe as number | undefined) ?? 0,
+);
+
+const assetApprovalsAwaitingMe = computed<number>(
+    () => (page.props.assetApprovalsAwaitingMe as number | undefined) ?? 0,
+);
+
+const cashAdvancesAwaitingMe = computed<number>(
+    () => (page.props.cashAdvancesAwaitingMe as number | undefined) ?? 0,
+);
+
 /** Only the queues with something waiting, so the bell never lists empty work. */
 const approvalItems = computed<ApprovalItem[]>(() => {
     const {
@@ -158,6 +184,8 @@ const approvalItems = computed<ApprovalItem[]>(() => {
         changeRequests,
         monetizations,
         attendanceRequests,
+        overtime,
+        overtimeSince,
         disciplineReviews,
     } = approvals.value;
     const items: ApprovalItem[] = [];
@@ -195,6 +223,53 @@ const approvalItems = computed<ApprovalItem[]>(() => {
         });
     }
 
+    // Queues waiting on this person as a supervisor or named approver -- the
+    // sidebar's Approvals group, which a non-admin otherwise only sees as a
+    // badge when the sidebar is open.
+    const leaveApprovals = leaveApprovalsAwaitingMe.value;
+
+    if (leaveApprovals > 0) {
+        items.push({
+            key: 'leave-approvals',
+            icon: ClipboardCheck,
+            message: `${leaveApprovals} leave ${leaveApprovals === 1 ? 'request' : 'requests'} from your team awaiting your approval.`,
+            href: leaveApprovalRoutes.index().url,
+        });
+    }
+
+    const overtimeApprovals = overtimeApprovalsAwaitingMe.value;
+
+    if (overtimeApprovals > 0) {
+        items.push({
+            key: 'overtime-approvals',
+            icon: Timer,
+            message: `${overtimeApprovals} overtime ${overtimeApprovals === 1 ? 'request' : 'requests'} from your team awaiting your approval.`,
+            href: overtimeApprovalRoutes.index().url,
+        });
+    }
+
+    const assetApprovals = assetApprovalsAwaitingMe.value;
+
+    if (assetApprovals > 0) {
+        items.push({
+            key: 'asset-approvals',
+            icon: Package,
+            message: `${assetApprovals} asset ${assetApprovals === 1 ? 'request' : 'requests'} from your team awaiting your endorsement.`,
+            href: assetApprovalRoutes.index().url,
+        });
+    }
+
+    const cashAdvanceApprovals = cashAdvancesAwaitingMe.value;
+
+    if (cashAdvanceApprovals > 0) {
+        items.push({
+            key: 'cash-advance-approvals',
+            icon: Banknote,
+            message: `${cashAdvanceApprovals} cash advance ${cashAdvanceApprovals === 1 ? 'request' : 'requests'} awaiting your approval.`,
+            href: cashAdvanceApprovalRoutes.index().url,
+        });
+    }
+
     if (leaves > 0) {
         items.push({
             key: 'leaves',
@@ -219,6 +294,20 @@ const approvalItems = computed<ApprovalItem[]>(() => {
             icon: CalendarClock,
             message: `${attendanceRequests} attendance ${attendanceRequests === 1 ? 'correction' : 'corrections'} requested by staff.`,
             href: adminAttendanceRequests.index().url,
+        });
+    }
+
+    // Company-wide, for HR: anything a supervisor has not yet ruled on.
+    if (overtime > 0) {
+        items.push({
+            key: 'overtime',
+            icon: Timer,
+            message: `${overtime} overtime ${overtime === 1 ? 'request' : 'requests'} awaiting a decision.`,
+            // From the oldest undecided one: the list otherwise opens on this
+            // month only, and earlier requests would be counted but not shown.
+            href: adminOvertimeRequests.index(
+                overtimeSince ? { query: { from: overtimeSince } } : undefined,
+            ).url,
         });
     }
 
@@ -429,7 +518,11 @@ const canManageAnnouncements = computed(
             <!-- ANNOUNCEMENTS -->
             <template v-if="announcements.length > 0">
                 <DropdownMenuSeparator
-                    v-if="approvalItems.length > 0 || decisions.length > 0 || award"
+                    v-if="
+                        approvalItems.length > 0 ||
+                        decisions.length > 0 ||
+                        award
+                    "
                 />
                 <DropdownMenuLabel
                     class="flex items-center gap-1.5 text-xs text-muted-foreground"
