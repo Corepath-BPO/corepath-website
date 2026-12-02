@@ -1044,9 +1044,9 @@
     "semantic_hash": ""
   },
   "app/Http/Middleware/HandleInertiaRequests.php": {
-    "mtime": 1796135032.5498617,
-    "seen": 1796135052.1320162,
-    "ast_hash": "2e867c90881fafbd91b759f6ac726570",
+    "mtime": 1796241935.5583475,
+    "seen": 1796242004.761259,
+    "ast_hash": "2e645e180ba00e40950de177e8cf1ed5",
     "semantic_hash": ""
   },
   "app/Http/Middleware/TrackPageView.php": {
@@ -2082,9 +2082,9 @@
     "semantic_hash": ""
   },
   "app/Models/TimeEntry.php": {
-    "mtime": 1791897351.5220501,
-    "seen": 1791897619.012437,
-    "ast_hash": "02373650b7dd85a18b267b90624daf65",
+    "mtime": 1796241935.5580692,
+    "seen": 1796242004.7613828,
+    "ast_hash": "e9fefbac6b27da7996dc07c51310377a",
     "semantic_hash": ""
   },
   "app/Models/ToolUsage.php": {
@@ -5676,9 +5676,9 @@
     "semantic_hash": ""
   },
   "resources/js/layouts/app/AppSidebarLayout.vue": {
-    "mtime": 1792426252.2242582,
-    "seen": 1792426267.9549818,
-    "ast_hash": "b7cefa295c988fcd84618ea0cb20d2ca",
+    "mtime": 1796241955.5501533,
+    "seen": 1796242004.761781,
+    "ast_hash": "318b6207696acabfa7bafdd6ffb2239e",
     "semantic_hash": ""
   },
   "resources/js/layouts/auth/AuthCardLayout.vue": {
@@ -6438,9 +6438,9 @@
     "semantic_hash": ""
   },
   "resources/js/types/global.d.ts": {
-    "mtime": 1796135021.1998012,
-    "seen": 1796135052.132595,
-    "ast_hash": "672348a4d9009d8e2590b8b9412d866a",
+    "mtime": 1796241955.550335,
+    "seen": 1796242004.761861,
+    "ast_hash": "fe7971e211107cfe4caf44bcac9a35fd",
     "semantic_hash": ""
   },
   "resources/js/types/index.ts": {
@@ -7284,9 +7284,9 @@
     "semantic_hash": ""
   },
   "tests/Feature/Hr/MyTimeTest.php": {
-    "mtime": 1781625657.14206,
-    "seen": 1790797899.722187,
-    "ast_hash": "06ec96ac13bc0a51ed4b3abc215e19ef",
+    "mtime": 1796241967.347969,
+    "seen": 1796242004.761962,
+    "ast_hash": "9e06b0d2994d64d5f211f8cce8a92758",
     "semantic_hash": ""
   },
   "tests/Feature/Hr/OnboardingTest.php": {
@@ -10293,6 +10293,12 @@
     "mtime": 1796047585.7206395,
     "seen": 1796047606.2699578,
     "ast_hash": "4c4f0ce943ccc341d8b5115d3e2aca79",
+    "semantic_hash": ""
+  },
+  "resources/js/components/MealBreakTimer.vue": {
+    "mtime": 1796241989.2342365,
+    "seen": 1796242004.761627,
+    "ast_hash": "5ffd0f99d485e254d8227295e85e7a0d",
     "semantic_hash": ""
   }
 }
