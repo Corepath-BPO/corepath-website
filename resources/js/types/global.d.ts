@@ -18,7 +18,10 @@ declare module '@inertiajs/core' {
         sharedPageProps: {
             name: string;
             auth: Auth;
-            timeClock: { status: string } | null;
+            timeClock: {
+                status: string;
+                meal_break?: { started_at: number; allowed_minutes: number };
+            } | null;
             hrApprovals: {
                 leaves: number;
                 changeRequests: number;

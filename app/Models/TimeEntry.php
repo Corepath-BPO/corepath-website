@@ -75,6 +75,25 @@ class TimeEntry extends Model
     }
 
     /**
+     * How long a meal break may run when no shift is assigned for the day.
+     */
+    public const DEFAULT_MEAL_BREAK_MINUTES = 30;
+
+    /**
+     * The minutes of meal break this shift allows.
+     *
+     * The assigned schedule's break when there is one, because that is what
+     * over-break is measured against; the default otherwise.
+     */
+    public function mealBreakAllowanceMinutes(): int
+    {
+        $date = $this->work_date?->toDateString();
+        $shift = $date === null ? null : $this->user?->employee?->shiftOn($date);
+
+        return $shift?->break_minutes ?? self::DEFAULT_MEAL_BREAK_MINUTES;
+    }
+
+    /**
      * The most recent punch recorded on this shift, or null before punch-in.
      */
     public function lastPunchAt(): ?CarbonInterface

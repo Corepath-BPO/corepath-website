@@ -431,7 +431,10 @@ class HandleInertiaRequests extends Middleware
     /**
      * The current user's time-clock status for today, used by the header punch toggle.
      *
-     * @return array{status: string}|null
+     * While on a meal break it also carries when the break began and how long
+     * it may run, for the floating break timer.
+     *
+     * @return array{status: string, meal_break?: array{started_at: int, allowed_minutes: int}}|null
      */
     private function timeClock(Request $request): ?array
     {
@@ -444,6 +447,19 @@ class HandleInertiaRequests extends Middleware
         // Only an open shift counts. A completed one must not linger here: the
         // toggle hides Punch In unless the status is not_started, and staff can
         // now start another shift the same day for overtime or a call-in.
-        return ['status' => TimeEntry::openShiftFor($user)?->status() ?? 'not_started'];
+        $entry = TimeEntry::openShiftFor($user);
+        $status = $entry?->status() ?? 'not_started';
+
+        if ($status !== 'on_break') {
+            return ['status' => $status];
+        }
+
+        return [
+            'status' => $status,
+            'meal_break' => [
+                'started_at' => $entry->meal_break_start_at->getTimestampMs(),
+                'allowed_minutes' => $entry->mealBreakAllowanceMinutes(),
+            ],
+        ];
     }
 }
