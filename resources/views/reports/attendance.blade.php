@@ -58,6 +58,7 @@
         .late { color: #b91c1c; font-weight: bold; }
         .mark { color: #b45309; }
         .ok { color: #6b7a8d; }
+        .ot { color: #1d4ed8; font-weight: bold; }
         /*
            Deliberately no page-break-inside: avoid. An employee with a full
            period of punches is taller than a page, which makes "avoid"
@@ -186,6 +187,9 @@
                                     @foreach ($punch['schedule_marks'] as $i => $mark)
                                         @if ($i > 0) &middot; @endif<span class="{{ $mark['kind'] === 'late' ? 'late' : 'mark' }}">{{ $mark['text'] }}</span>
                                     @endforeach
+                                @endif
+                                @if ($punch['overtime'] !== null)
+                                    <div class="ot">{{ $punch['overtime']['label'] }}</div>
                                 @endif
                             </td>
                             <td>{{ $punch['clock'] }}</td>

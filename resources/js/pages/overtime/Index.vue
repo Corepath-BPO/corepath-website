@@ -145,7 +145,7 @@ defineOptions({
                     >
                         <tr class="text-xs text-muted-foreground">
                             <th class="px-5 py-3 text-left font-semibold">
-                                Date
+                                Overtime date
                             </th>
                             <th class="px-5 py-3 text-left font-semibold">
                                 From
@@ -158,6 +158,9 @@ defineOptions({
                             </th>
                             <th class="px-5 py-3 text-left font-semibold">
                                 Reason
+                            </th>
+                            <th class="px-5 py-3 text-left font-semibold">
+                                Date requested
                             </th>
                             <th class="px-5 py-3 text-left font-semibold">
                                 Status
@@ -198,6 +201,15 @@ defineOptions({
                                     class="mt-1 text-xs text-muted-foreground"
                                 >
                                     Note: {{ row.review_note }}
+                                </p>
+                            </td>
+                            <td class="px-5 py-3 whitespace-nowrap">
+                                {{ row.filed_at_label ?? '—' }}
+                                <p
+                                    v-if="row.filed_at_time"
+                                    class="text-xs text-muted-foreground tabular-nums"
+                                >
+                                    {{ row.filed_at_time }}
                                 </p>
                             </td>
                             <td class="px-5 py-3">

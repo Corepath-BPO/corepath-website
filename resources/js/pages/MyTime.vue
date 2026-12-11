@@ -2,6 +2,7 @@
 import { Head, router } from '@inertiajs/vue3';
 import { ChevronDown, FileDown, PencilLine } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
+import OvertimeMark from '@/components/attendance/OvertimeMark.vue';
 import ScheduleVariance from '@/components/attendance/ScheduleVariance.vue';
 import type { Schedule } from '@/components/attendance/ScheduleVariance.vue';
 import AttendanceCorrectionDialog from '@/components/AttendanceCorrectionDialog.vue';
@@ -22,6 +23,7 @@ import { dashboard, myTime } from '@/routes';
 import * as attendanceRequests from '@/routes/attendance-requests';
 import * as myTimeRoutes from '@/routes/my-time';
 import type { CorrectableShift } from '@/types/attendance';
+import type { ShiftOvertime } from '@/types/overtime';
 
 type Punch = { label: string; date: string; at: string };
 
@@ -32,6 +34,8 @@ type Day = {
      * that already has one. Staff see their own figures the moment HR does.
      */
     schedule: Schedule | null;
+    /** Set when the punches fall inside overtime this person filed. */
+    overtime: ShiftOvertime | null;
     id: number;
     work_date: string;
     end_date: string | null;
@@ -299,6 +303,7 @@ const reportUrl = computed(
                             :schedule="day.schedule"
                             compact
                         />
+                        <OvertimeMark :overtime="day.overtime" />
                         <span class="font-bold tabular-nums">
                             {{ dur(day.worked_minutes) }}
                         </span>

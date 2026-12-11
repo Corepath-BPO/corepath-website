@@ -46,6 +46,8 @@ final class OvertimePayload
             'payroll_processed_by' => $overtime->payrollProcessor?->name,
             'can_withdraw' => $overtime->canBeWithdrawn(),
             'filed_at' => $overtime->created_at?->toDateString(),
+            'filed_at_label' => $overtime->created_at?->format('D M d, Y'),
+            'filed_at_time' => $overtime->created_at?->format('g:i A'),
         ];
     }
 
@@ -105,7 +107,7 @@ final class OvertimePayload
      * The shift span is clipped to the window, then any meal break inside the
      * window is taken back out -- a break is not worked time wherever it falls.
      */
-    private static function coveredSeconds(OvertimeRequest $overtime, TimeEntry $entry): int
+    public static function coveredSeconds(OvertimeRequest $overtime, TimeEntry $entry): int
     {
         if ($entry->clock_in_at === null || $entry->clock_out_at === null) {
             return 0;
@@ -148,7 +150,7 @@ final class OvertimePayload
     /**
      * "9h 12m", dropping a unit that is zero. "0m" when there is nothing.
      */
-    private static function duration(int $seconds): string
+    public static function duration(int $seconds): string
     {
         $parts = Collection::make([
             ['value' => intdiv($seconds, 3600), 'unit' => 'h'],

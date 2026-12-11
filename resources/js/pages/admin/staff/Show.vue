@@ -16,6 +16,7 @@ import {
 } from '@/actions/App/Http/Controllers/Admin/StaffController';
 import AttendanceEditDialog from '@/components/attendance/AttendanceEditDialog.vue';
 import type { EditableTimeEntry } from '@/components/attendance/AttendanceEditDialog.vue';
+import OvertimeMark from '@/components/attendance/OvertimeMark.vue';
 import ScheduleVariance from '@/components/attendance/ScheduleVariance.vue';
 import type { Schedule } from '@/components/attendance/ScheduleVariance.vue';
 import Employee201Form from '@/components/employee-201/Employee201Form.vue';
@@ -72,6 +73,7 @@ import * as adminStaffSalaries from '@/routes/admin/staff/salaries';
 import * as adminStaffShifts from '@/routes/admin/staff/shifts';
 import type { EmployeeProfileData } from '@/types/employee-profile';
 import type { LeaveCredit, LeavePolicy } from '@/types/leave-credits';
+import type { ShiftOvertime } from '@/types/overtime';
 // photo has no leaf route of its own, so Wayfinder emits it as a submodule
 // rather than a named export on the staff index.
 
@@ -269,6 +271,8 @@ const props = defineProps<{
         worked_minutes: number | null;
         /** Null on a day with no shift assigned -- not a day worked perfectly. */
         schedule: Schedule | null;
+        /** Set when the punches fall inside overtime the employee filed. */
+        overtime: ShiftOvertime | null;
     })[];
     /** Every entry in the range below, not just the window sent above. */
     attendanceTotal: number;
@@ -1290,10 +1294,17 @@ const requestTone = (status: string) => {
                                         on three pages.
                                     -->
                                     <td class="py-2 pl-4">
-                                        <ScheduleVariance
-                                            :schedule="e.schedule"
-                                            compact
-                                        />
+                                        <div
+                                            class="flex flex-wrap items-center gap-1.5"
+                                        >
+                                            <ScheduleVariance
+                                                :schedule="e.schedule"
+                                                compact
+                                            />
+                                            <OvertimeMark
+                                                :overtime="e.overtime"
+                                            />
+                                        </div>
                                     </td>
                                     <td class="py-2 text-right">
                                         <Button

@@ -48,8 +48,9 @@ class Timesheet
         // One pass for the whole period: the schedule depends on the work
         // date, so a lookup per shift would be a query per shift.
         $variance = ShiftSchedule::varianceFor($shifts);
+        $overtime = ShiftOvertime::forEntries($shifts);
 
-        $weeks = self::weeks($shifts, $variance);
+        $weeks = self::weeks($shifts, $variance, $overtime);
 
         // Scheduled time is the shift's own span, counted only on the days
         // that had one. Zero across a period nobody was rostered for is the
@@ -64,7 +65,7 @@ class Timesheet
         $breakSeconds = (int) $shifts->sum(fn (TimeEntry $e): int => $e->breakSeconds());
         $netSeconds = (int) $shifts->sum(fn (TimeEntry $e): int => $e->workedSeconds() ?? 0);
 
-        $itemized = self::itemized($shifts, $variance);
+        $itemized = self::itemized($shifts, $variance, $overtime);
 
         $user->loadMissing('employee.pds');
         $user->employee?->setRelation('user', $user);
@@ -114,18 +115,19 @@ class Timesheet
      *
      * @param  Collection<int, TimeEntry>  $shifts
      * @param  array<int, ShiftVariance>  $variance
+     * @param  array<int, array<string, mixed>>  $overtime
      * @return list<array<string, mixed>>
      */
-    private static function weeks(Collection $shifts, array $variance): array
+    private static function weeks(Collection $shifts, array $variance, array $overtime): array
     {
         return $shifts
             ->groupBy(fn (TimeEntry $e): string => $e->work_date->copy()->startOfWeek()->toDateString())
-            ->map(function (Collection $weekShifts) use ($variance): array {
+            ->map(function (Collection $weekShifts) use ($variance, $overtime): array {
                 $net = (int) $weekShifts->sum(fn (TimeEntry $e): int => $e->workedSeconds() ?? 0);
 
                 return [
                     'shifts' => $weekShifts
-                        ->map(fn (TimeEntry $e): array => self::shift($e, $variance[$e->id] ?? null))
+                        ->map(fn (TimeEntry $e): array => self::shift($e, $variance[$e->id] ?? null, $overtime[$e->id] ?? null))
                         ->values()
                         ->all(),
                     'total' => self::duration($net),
@@ -139,9 +141,10 @@ class Timesheet
     /**
      * One shift, and what it cost against the schedule it was meant to keep.
      *
+     * @param  array<string, mixed>|null  $overtime
      * @return array<string, mixed>
      */
-    private static function shift(TimeEntry $entry, ?ShiftVariance $variance): array
+    private static function shift(TimeEntry $entry, ?ShiftVariance $variance, ?array $overtime): array
     {
         $shiftSeconds = $entry->shiftSeconds() ?? 0;
         $netSeconds = $entry->workedSeconds() ?? 0;
@@ -157,6 +160,9 @@ class Timesheet
             // screen's badges and the period report use.
             'against_schedule' => $variance?->summary() ?? 'Unscheduled',
             'against_schedule_marks' => $variance?->marks() ?? [],
+            // Set when the shift's punches fall inside overtime the employee
+            // filed; null when it is not overtime.
+            'overtime' => $overtime,
             'punches' => self::punches($entry),
             'shift' => self::duration($shiftSeconds),
             'break' => self::duration($entry->breakSeconds()),
@@ -248,12 +254,13 @@ class Timesheet
      *
      * @param  Collection<int, TimeEntry>  $shifts
      * @param  array<int, ShiftVariance>  $variance
+     * @param  array<int, array<string, mixed>>  $overtime
      * @return list<array<string, mixed>>
      */
-    private static function itemized(Collection $shifts, array $variance): array
+    private static function itemized(Collection $shifts, array $variance, array $overtime): array
     {
         return $shifts
-            ->map(function (TimeEntry $e) use ($variance): array {
+            ->map(function (TimeEntry $e) use ($variance, $overtime): array {
                 $isOpen = $e->clock_in_at === null || $e->clock_out_at === null;
                 $seconds = $isOpen ? 0 : ($e->workedSeconds() ?? 0);
                 $breakSeconds = $e->breakSeconds();
@@ -276,6 +283,7 @@ class Timesheet
                     // cross-reference the shift blocks above it.
                     'against_schedule' => ($variance[$e->id] ?? null)?->summary() ?? 'Unscheduled',
                     'against_schedule_marks' => ($variance[$e->id] ?? null)?->marks() ?? [],
+                    'overtime' => $overtime[$e->id] ?? null,
                 ];
             })
             ->values()

@@ -12,6 +12,7 @@ import {
 import { computed, ref, watch } from 'vue';
 import AttendanceEditDialog from '@/components/attendance/AttendanceEditDialog.vue';
 import type { EditableTimeEntry } from '@/components/attendance/AttendanceEditDialog.vue';
+import OvertimeMark from '@/components/attendance/OvertimeMark.vue';
 import ScheduleVariance from '@/components/attendance/ScheduleVariance.vue';
 import type { Schedule } from '@/components/attendance/ScheduleVariance.vue';
 import AttendanceDayDetail from '@/components/AttendanceDayDetail.vue';
@@ -31,6 +32,7 @@ import {
 import { useConfirm } from '@/composables/useConfirm';
 import { dashboard } from '@/routes';
 import * as adminAttendance from '@/routes/admin/attendance';
+import type { ShiftOvertime } from '@/types/overtime';
 
 const { confirm } = useConfirm();
 
@@ -52,6 +54,8 @@ type Entry = EditableTimeEntry & {
      * that already has one -- a call-back-in is not a second late arrival.
      */
     schedule: Schedule | null;
+    /** Set when the punches fall inside overtime the employee filed. */
+    overtime: ShiftOvertime | null;
     employee_name: string;
     employee_number: string | null;
     clock_in_at: string | null;
@@ -355,7 +359,14 @@ defineOptions({
                                 {{ formatHours(entry.worked_minutes) }}
                             </td>
                             <td class="px-5 py-3">
-                                <ScheduleVariance :schedule="entry.schedule" />
+                                <div
+                                    class="flex flex-wrap items-center gap-1.5"
+                                >
+                                    <ScheduleVariance
+                                        :schedule="entry.schedule"
+                                    />
+                                    <OvertimeMark :overtime="entry.overtime" />
+                                </div>
                             </td>
                             <td class="px-5 py-3">
                                 <Badge

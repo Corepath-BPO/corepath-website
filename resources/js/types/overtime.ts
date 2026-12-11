@@ -25,6 +25,8 @@ export type OvertimeRow = {
     payroll_processed_by: string | null;
     can_withdraw: boolean;
     filed_at: string | null;
+    filed_at_label: string | null;
+    filed_at_time: string | null;
 };
 
 /**
@@ -45,6 +47,21 @@ export type OvertimeAttendance = {
 
 export type OvertimeApprovalRow = OvertimeRow & {
     attendance: OvertimeAttendance;
+};
+
+/**
+ * A punched shift that falls inside overtime its employee filed, exactly as
+ * App\Support\ShiftOvertime hands it over. Absent (null) on every shift that
+ * is not overtime.
+ */
+export type ShiftOvertime = {
+    status: string;
+    status_label: string;
+    minutes: number;
+    /** "2h 30m" — the punched time inside the requested window. */
+    duration: string;
+    /** "Overtime 2h 30m · Approved", for anything printed. */
+    label: string;
 };
 
 export const overtimeStatusClass = (status: string): string => {

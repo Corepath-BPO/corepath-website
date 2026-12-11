@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\AttendanceChangeRequest;
 use App\Models\TimeEntry;
+use App\Support\ShiftOvertime;
 use App\Support\ShiftSchedule;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -37,6 +38,7 @@ class MyTimeController extends Controller
             ->get();
 
         $variance = ShiftSchedule::varianceFor($days);
+        $overtime = ShiftOvertime::forEntries($days);
 
         return Inertia::render('MyTime', [
             'today' => [
@@ -54,6 +56,9 @@ class MyTimeController extends Controller
                     // own lateness the moment HR does -- a figure somebody is
                     // measured by should not be one they have to ask for.
                     'schedule' => ($variance[$e->id] ?? null)?->toArray(),
+                    // Set when the shift's punches fall inside overtime this
+                    // person filed, with where that request stands.
+                    'overtime' => $overtime[$e->id] ?? null,
                     // Identifies the shift. A date can hold several now, so it
                     // can no longer be the list key.
                     'id' => $e->id,

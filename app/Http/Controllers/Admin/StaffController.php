@@ -55,6 +55,7 @@ use App\Support\LeaveAccrual;
 use App\Support\LeaveCreditPayload;
 use App\Support\LeaveLedger;
 use App\Support\PublicImage;
+use App\Support\ShiftOvertime;
 use App\Support\ShiftSchedule;
 use App\Support\Timesheet;
 use Barryvdh\DomPDF\Facade\Pdf;
@@ -231,6 +232,7 @@ class StaffController extends Controller
         // the attendance screen and the report use, so one employee's
         // lateness cannot be three different numbers on three screens.
         $attendanceVariance = ShiftSchedule::varianceFor($attendance);
+        $attendanceOvertime = ShiftOvertime::forEntries($attendance);
 
         return Inertia::render('admin/staff/Show', [
             'staff' => [
@@ -290,6 +292,7 @@ class StaffController extends Controller
                     // Null on a day with no shift assigned, which the table
                     // says out loud rather than printing zeros.
                     'schedule' => ($attendanceVariance[$e->id] ?? null)?->toArray(),
+                    'overtime' => $attendanceOvertime[$e->id] ?? null,
                 ]),
             'attendanceTotal' => $user->timeEntries()->tap($attendanceRange)->count(),
             'attendanceRange' => [

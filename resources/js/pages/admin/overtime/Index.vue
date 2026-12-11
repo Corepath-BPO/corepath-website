@@ -168,7 +168,10 @@ defineOptions({
                             Employee
                         </th>
                         <th class="px-5 py-3 text-left font-semibold">
-                            Requested
+                            Date requested
+                        </th>
+                        <th class="px-5 py-3 text-left font-semibold">
+                            Overtime date
                         </th>
                         <th class="px-5 py-3 text-right font-semibold">
                             Hours
@@ -190,7 +193,7 @@ defineOptions({
                 <tbody class="divide-y divide-sidebar-border/60">
                     <tr v-if="requests.length === 0">
                         <td
-                            colspan="7"
+                            colspan="8"
                             class="px-5 py-10 text-center text-sm text-muted-foreground"
                         >
                             No overtime filed for this period.
@@ -207,6 +210,15 @@ defineOptions({
                             </p>
                             <p class="text-xs text-muted-foreground">
                                 {{ row.employee_number ?? 'No employee #' }}
+                            </p>
+                        </td>
+                        <td class="px-5 py-3 whitespace-nowrap">
+                            {{ row.filed_at_label ?? '—' }}
+                            <p
+                                v-if="row.filed_at_time"
+                                class="text-xs text-muted-foreground tabular-nums"
+                            >
+                                {{ row.filed_at_time }}
                             </p>
                         </td>
                         <td class="px-5 py-3 whitespace-nowrap">

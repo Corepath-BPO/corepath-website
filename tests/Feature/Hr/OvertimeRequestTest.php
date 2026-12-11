@@ -377,3 +377,17 @@ test('a day with no punches at all says so rather than showing a zero', function
             ->where('requests.0.attendance.has_punches', false)
         );
 });
+
+test('each queue shows when the request was filed, apart from the day it claims for', function () {
+    $supervisor = User::factory()->staff()->create();
+    [$staff] = staffReportingToFor($supervisor);
+
+    $this->travelTo('2026-07-15 09:42:00');
+    OvertimeRequest::factory()->for($staff)->create(['work_date' => '2026-07-13']);
+
+    $this->actingAs($supervisor)->get(route('overtime-approvals.index'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('requests.0.filed_at_label', 'Wed Jul 15, 2026')
+            ->where('requests.0.filed_at_time', '9:42 AM')
+        );
+});

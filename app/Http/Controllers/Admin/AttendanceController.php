@@ -7,6 +7,7 @@ use App\Models\Employee;
 use App\Models\TimeEntry;
 use App\Support\PunchSequence;
 use App\Support\PunchSummary;
+use App\Support\ShiftOvertime;
 use App\Support\ShiftSchedule;
 use App\Support\ShiftVariance;
 use Barryvdh\DomPDF\Facade\Pdf;
@@ -83,10 +84,11 @@ class AttendanceController extends Controller
             ->withQueryString();
 
         $variance = ShiftSchedule::varianceFor(collect($entries->items()));
+        $overtime = ShiftOvertime::forEntries(collect($entries->items()));
 
         $cursors = ['next' => $entries->nextPageUrl(), 'prev' => $entries->previousPageUrl()];
 
-        $entries->through(fn (TimeEntry $entry): array => $this->row($entry, $variance[$entry->id] ?? null));
+        $entries->through(fn (TimeEntry $entry): array => $this->row($entry, $variance[$entry->id] ?? null, $overtime[$entry->id] ?? null));
 
         return Inertia::render('admin/attendance/Index', [
             'date' => $date?->toDateString() ?? '',
@@ -122,14 +124,19 @@ class AttendanceController extends Controller
      * say so rather than print zeros: an unscheduled day is not a day worked
      * perfectly.
      *
+     * The overtime mark is null unless the shift's punches fall inside an
+     * overtime request the employee filed -- see ShiftOvertime.
+     *
+     * @param  array<string, mixed>|null  $overtime
      * @return array<string, mixed>
      */
-    private function row(TimeEntry $entry, ?ShiftVariance $variance = null): array
+    private function row(TimeEntry $entry, ?ShiftVariance $variance = null, ?array $overtime = null): array
     {
         $entry->user->employee?->setRelation('user', $entry->user);
 
         return [
             'schedule' => $variance?->toArray(),
+            'overtime' => $overtime,
             'id' => $entry->id,
             'employee_name' => $entry->user->employee?->displayName() ?? Str::upper($entry->user->name),
             'employee_number' => $entry->user->employee?->employee_number,
@@ -303,10 +310,11 @@ class AttendanceController extends Controller
             ->get();
 
         $variance = ShiftSchedule::varianceFor($all);
+        $overtime = ShiftOvertime::forEntries($all);
 
         return $all
             ->groupBy('user_id')
-            ->map(function (Collection $entries) use ($variance): array {
+            ->map(function (Collection $entries) use ($variance, $overtime): array {
                 $user = $entries->first()->user;
                 $user->employee?->setRelation('user', $user);
                 // Distinct dates rather than rows. A day worked twice is still
@@ -351,7 +359,7 @@ class AttendanceController extends Controller
                     // Each shift carries its own verdict here: the totals
                     // above say six minutes were lost somewhere in a
                     // fortnight, and only these rows say which night.
-                    'punches' => $this->punchesWithSchedule($punches['rows'], $variance),
+                    'punches' => $this->punchesWithSchedule($punches['rows'], $variance, $overtime),
                     'punch_totals' => $punches['totals'],
                 ];
             })
@@ -371,15 +379,18 @@ class AttendanceController extends Controller
      * two must not look alike.
      *
      * @param  list<array<string, mixed>>  $rows
+     *                                            The overtime mark rides on that same opening segment, for the same
+     *                                            reason: one shift, said once.
      * @param  array<int, ShiftVariance>  $variance
+     * @param  array<int, array<string, mixed>>  $overtime
      * @return list<array<string, mixed>>
      */
-    private function punchesWithSchedule(array $rows, array $variance): array
+    private function punchesWithSchedule(array $rows, array $variance, array $overtime): array
     {
         return collect($rows)
-            ->map(function (array $row) use ($variance): array {
+            ->map(function (array $row) use ($variance, $overtime): array {
                 if ($row['starts_shift'] !== true) {
-                    return [...$row, 'schedule' => null, 'schedule_label' => null, 'schedule_marks' => []];
+                    return [...$row, 'schedule' => null, 'schedule_label' => null, 'schedule_marks' => [], 'overtime' => null];
                 }
 
                 $shift = $variance[$row['entry_id']] ?? null;
@@ -392,6 +403,7 @@ class AttendanceController extends Controller
                     // colours lateness, and should not have to read the
                     // sentence back to find it.
                     'schedule_marks' => $shift?->marks() ?? [],
+                    'overtime' => $overtime[$row['entry_id']] ?? null,
                 ];
             })
             ->all();

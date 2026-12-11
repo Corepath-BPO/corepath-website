@@ -64,6 +64,7 @@
         .late { color: #b91c1c; font-weight: bold; }
         .mark { color: #b45309; }
         .ok { color: #6b7a8d; }
+        .ot { color: #1d4ed8; font-weight: bold; }
         .footer { margin-top: 20px; color: #9aa7b5; font-size: 8px; text-align: center; }
     </style>
 </head>
@@ -132,6 +133,9 @@
                             @endif
                         </td>
                     </tr>
+                    @if ($shift['overtime'] !== null)
+                        <tr><td>Overtime</td><td class="v"><span class="ot">{{ $shift['overtime']['duration'] }} &middot; {{ $shift['overtime']['status_label'] }}</span></td></tr>
+                    @endif
                     <tr><td>Net Duration</td><td class="v">{{ $shift['net'] }} ( {{ $shift['net_hours'] }} )</td></tr>
                     <tr><td>Punch Integrity</td><td class="v">{{ $shift['punch_integrity'] }}</td></tr>
                     @if ($shift['device_in'])
@@ -181,6 +185,9 @@
                             @foreach ($row['against_schedule_marks'] as $i => $mark)
                                 @if ($i > 0) &middot; @endif<span class="{{ $mark['kind'] === 'late' ? 'late' : 'mark' }}">{{ $mark['text'] }}</span>
                             @endforeach
+                        @endif
+                        @if ($row['overtime'] !== null)
+                            <div class="ot">{{ $row['overtime']['label'] }}</div>
                         @endif
                     </td>
                 </tr>

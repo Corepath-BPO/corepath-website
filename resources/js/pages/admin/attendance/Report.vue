@@ -2,6 +2,7 @@
 import { Head, router } from '@inertiajs/vue3';
 import { ChevronDown, FileDown } from 'lucide-vue-next';
 import { ref, watch } from 'vue';
+import OvertimeMark from '@/components/attendance/OvertimeMark.vue';
 import type { Schedule } from '@/components/attendance/ScheduleVariance.vue';
 import ScheduleVariance from '@/components/attendance/ScheduleVariance.vue';
 import PageHeader from '@/components/PageHeader.vue';
@@ -10,6 +11,7 @@ import { Input } from '@/components/ui/input';
 import { dashboard } from '@/routes';
 import * as adminAttendance from '@/routes/admin/attendance';
 import * as attendanceReport from '@/routes/admin/attendance/report';
+import type { ShiftOvertime } from '@/types/overtime';
 
 /** One worked stretch. A shift with a meal break yields two. */
 type Punch = {
@@ -23,6 +25,8 @@ type Punch = {
     starts_shift: boolean;
     /** Null on a continuation row, and on a shift with no schedule. */
     schedule: Schedule | null;
+    /** Set on the opening segment of a shift that is filed overtime. */
+    overtime: ShiftOvertime | null;
 };
 
 type Row = {
@@ -455,11 +459,22 @@ defineOptions({
                                                 shift continuing.
                                             -->
                                             <td class="py-2 pr-4">
-                                                <ScheduleVariance
+                                                <div
                                                     v-if="punch.starts_shift"
-                                                    :schedule="punch.schedule"
-                                                    compact
-                                                />
+                                                    class="flex flex-wrap items-center gap-1.5"
+                                                >
+                                                    <ScheduleVariance
+                                                        :schedule="
+                                                            punch.schedule
+                                                        "
+                                                        compact
+                                                    />
+                                                    <OvertimeMark
+                                                        :overtime="
+                                                            punch.overtime
+                                                        "
+                                                    />
+                                                </div>
                                                 <span
                                                     v-else
                                                     class="text-muted-foreground"

@@ -91,7 +91,10 @@ defineOptions({
                             Employee
                         </th>
                         <th class="px-5 py-3 text-left font-semibold">
-                            Requested
+                            Date requested
+                        </th>
+                        <th class="px-5 py-3 text-left font-semibold">
+                            Overtime date
                         </th>
                         <th class="px-5 py-3 text-right font-semibold">
                             Hours
@@ -122,6 +125,15 @@ defineOptions({
                             </p>
                             <p class="text-xs text-muted-foreground">
                                 {{ row.employee_number ?? 'No employee #' }}
+                            </p>
+                        </td>
+                        <td class="px-5 py-3 whitespace-nowrap">
+                            {{ row.filed_at_label ?? '—' }}
+                            <p
+                                v-if="row.filed_at_time"
+                                class="text-xs text-muted-foreground tabular-nums"
+                            >
+                                {{ row.filed_at_time }}
                             </p>
                         </td>
                         <td class="px-5 py-3 whitespace-nowrap">
