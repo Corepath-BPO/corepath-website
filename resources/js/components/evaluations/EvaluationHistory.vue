@@ -20,7 +20,7 @@ export type EvaluationRow = {
     acknowledged_at: string | null;
     released_at: string | null;
     competencies: { id: number; competency_name: string }[];
-    overall_score?: number | null;
+    overall_percent?: number | null;
     overall_band?: string | null;
     recommendation_short?: string | null;
     recommendation_tone?: string | null;
@@ -133,13 +133,10 @@ const recommendationTone = (tone: string | null | undefined) => {
 
                 <div class="text-right">
                     <p
-                        v-if="
-                            evaluation.overall_score !== null &&
-                            evaluation.overall_score !== undefined
-                        "
+                        v-if="evaluation.overall_percent != null"
                         class="text-lg font-bold tabular-nums"
                     >
-                        {{ evaluation.overall_score.toFixed(2) }}
+                        {{ evaluation.overall_percent.toFixed(2) }}%
                     </p>
                     <p class="text-xs text-muted-foreground">
                         {{ evaluation.overall_band ?? 'Not yet released' }}

@@ -11,6 +11,7 @@ use App\Models\EmployeeEligibility;
 use App\Models\EmployeeSkill;
 use App\Models\EmployeeTraining;
 use App\Models\EmployeeWorkExperience;
+use App\Models\PerformanceEvaluation;
 use Carbon\CarbonInterface;
 
 /**
@@ -130,9 +131,11 @@ class EmployeeProfile
             ->inReviewOrder()
             ->first();
 
+        // Either column: appraisals released before the percentage form carry
+        // only the 1-5 score.
         $latestEvaluation = $employee->performanceEvaluations()
             ->where('status', '!=', EvaluationStatus::Draft)
-            ->whereNotNull('overall_score')
+            ->where(fn ($query) => $query->whereNotNull('overall_percent')->orWhereNotNull('overall_score'))
             ->inAppraisalOrder()
             ->first();
 
@@ -140,17 +143,40 @@ class EmployeeProfile
             'tenure' => $employee->tenureForHumans(),
             'schedule' => $shift === null ? null : ['name' => $shift->name, 'window' => $shift->window()],
             'latest_kpi' => $latestKpi === null ? null : self::result($latestKpi->periodLabel(), (float) $latestKpi->overall_score),
-            'latest_evaluation' => $latestEvaluation === null ? null : self::result($latestEvaluation->periodLabel(), (float) $latestEvaluation->overall_score),
+            'latest_evaluation' => $latestEvaluation === null ? null : self::appraisalResult($latestEvaluation),
             'leave_balance' => (float) $employee->leave_balance,
         ];
     }
 
     /**
-     * @return array{period: string, score: float, band: string|null}
+     * @return array{period: string, score: float, band: string|null, display: string}
      */
     private static function result(string $period, float $score): array
     {
-        return ['period' => $period, 'score' => $score, 'band' => KpiScoring::band($score)];
+        return [
+            'period' => $period,
+            'score' => $score,
+            'band' => KpiScoring::band($score),
+            'display' => number_format($score, 2),
+        ];
+    }
+
+    /**
+     * An appraisal reads as a percentage with the form's bands, not on the
+     * monthly 1-5 scale.
+     *
+     * @return array{period: string, score: float, band: string|null, display: string}
+     */
+    private static function appraisalResult(PerformanceEvaluation $evaluation): array
+    {
+        $percent = (float) $evaluation->overallPercent();
+
+        return [
+            'period' => $evaluation->periodLabel(),
+            'score' => $percent,
+            'band' => EvaluationScoring::bandFor($percent)['label'] ?? null,
+            'display' => number_format($percent, 2).'%',
+        ];
     }
 
     /**

@@ -7,16 +7,17 @@ use App\Enums\KpiReviewStatus;
 use App\Models\Employee;
 use App\Models\EvaluationCompetency;
 use App\Models\KpiReview;
+use App\Models\PerformanceEvaluation;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Collection;
 
 /**
- * Turning six months of KPI results and a set of competency ratings into one
- * number for the half.
+ * Turning six months of KPI results and two sets of competency ratings into
+ * one percentage for the half, as COS's semi-annual review form does.
  *
- * The 1-5 scale, the bands and the tones are not restated here -- they are
- * KpiScoring's, and an appraisal that named its grades differently from the
- * monthly reviews feeding it would be indefensible. Only the blend is new.
+ * Ratings are still entered on KpiScoring's 1-5 scale -- the monthly reviews
+ * feeding this are scored on it -- and read here as a share of the five they
+ * could have been. The bands are the form's, in config/performance.php.
  */
 class EvaluationScoring
 {
@@ -61,7 +62,7 @@ class EvaluationScoring
      * yet shown to anybody -- and averaging one into an appraisal would put a
      * number in front of the employee that nobody had decided on.
      *
-     * @return list<array{period: string, label: string, score: float}>
+     * @return list<array{period: string, label: string, score: float, percent: float}>
      */
     public static function kpiBreakdownFor(Employee $employee, CarbonInterface $period): array
     {
@@ -78,6 +79,7 @@ class EvaluationScoring
                 'period' => $review->period->format('Y-m'),
                 'label' => $review->period->format('M'),
                 'score' => (float) $review->overall_score,
+                'percent' => self::toPercent((float) $review->overall_score),
             ])
             ->values()
             ->all();
@@ -102,52 +104,212 @@ class EvaluationScoring
     }
 
     /**
-     * The overall score, and the weights it was actually built from.
+     * A set of 1-5 ratings as a percentage of the most they could score.
+     *
+     * The form's arithmetic: the nine ratings out of a possible 45, so 29
+     * reads 64.44%. Weighted, so a list HR later reweights still averages
+     * correctly; with the equal weights the form uses it is the same figure.
+     * Worked from the unrounded average -- going through competencyScore's two
+     * decimals would turn 3.2222 into 3.22 and 64.44% into 64.40%.
+     *
+     * Null while any row is unrated in that column: a partial average is a
+     * wrong number, not an incomplete one.
+     *
+     * @param  Collection<int, EvaluationCompetency>  $rows
+     * @param  'rating'|'self_rating'  $column
+     */
+    public static function competencyPercent(Collection $rows, string $column = 'rating'): ?float
+    {
+        if ($rows->isEmpty()) {
+            return null;
+        }
+
+        if ($rows->contains(fn (EvaluationCompetency $row): bool => $row->{$column} === null)) {
+            return null;
+        }
+
+        $totalWeight = $rows->sum(fn (EvaluationCompetency $row): float => (float) $row->competency_weight);
+
+        if ($totalWeight <= 0) {
+            return null;
+        }
+
+        $weighted = $rows->sum(
+            fn (EvaluationCompetency $row): float => $row->{$column} * (float) $row->competency_weight
+        );
+
+        return round($weighted / $totalWeight / 5 * 100, 2);
+    }
+
+    /**
+     * The half's KPI average as a percentage, or null when it holds none.
+     *
+     * A monthly review is a 1-5 weighted average, so 4.25 is 85%. Taken from
+     * the unrounded mean of the months for the same reason as above.
+     *
+     * @param  list<array{period: string, label: string, score: float}>  $breakdown
+     */
+    public static function kpiPercent(array $breakdown): ?float
+    {
+        if ($breakdown === []) {
+            return null;
+        }
+
+        return round(collect($breakdown)->avg('score') / 5 * 100, 2);
+    }
+
+    /**
+     * One 1-5 score as a percentage.
+     */
+    public static function toPercent(float $score): float
+    {
+        return round($score / 5 * 100, 2);
+    }
+
+    /**
+     * The overall result, and the weights it was actually built from.
+     *
+     *   overall = KPI% x 75% + average(self%, supervisor%) x 25%
+     *
+     * The employee's self-assessment counts toward the result, as on the
+     * form. One that was never submitted leaves the supervisor's to stand
+     * alone -- an employee who stays silent must not be able to freeze the
+     * cycle, and averaging against a zero they never entered would punish it.
      *
      * When the half holds no released KPI months -- a new hire, or a cycle
-     * nobody released -- the appraisal falls back to competencies at 100% and
-     * says so in the weights it returns, rather than quietly averaging against
-     * a zero the employee never earned.
+     * nobody released -- the behavioural score is the result at 100%, and the
+     * weights returned say so.
      *
-     * @return array{score: float|null, kpi_weight: float, competency_weight: float}
+     * @return array{competency_percent: float|null, overall_percent: float|null, kpi_weight: float, competency_weight: float}
      */
-    public static function blend(?float $kpiAverage, ?float $competencyScore): array
+    public static function result(?float $kpiPercent, ?float $selfPercent, ?float $supervisorPercent): array
     {
-        $kpiWeight = (float) config('performance.kpi_weight', 60);
-        $competencyWeight = (float) config('performance.competency_weight', 40);
+        $kpiWeight = (float) config('performance.kpi_weight', 75);
+        $competencyWeight = (float) config('performance.competency_weight', 25);
 
-        if ($kpiAverage === null) {
+        $competency = match (true) {
+            $supervisorPercent === null => null,
+            $selfPercent === null => $supervisorPercent,
+            // In whole hundredths: 64.44 and 73.33 average to exactly 68.885,
+            // which as a float sits just under it and would round to 68.88.
+            default => (round($selfPercent * 100) + round($supervisorPercent * 100)) / 200,
+        };
+
+        $competencyPercent = $competency === null ? null : round($competency, 2);
+
+        if ($competency === null) {
             return [
-                'score' => $competencyScore,
-                'kpi_weight' => 0.0,
-                'competency_weight' => 100.0,
+                'competency_percent' => null,
+                'overall_percent' => null,
+                'kpi_weight' => $kpiPercent === null ? 0.0 : $kpiWeight,
+                'competency_weight' => $kpiPercent === null ? 100.0 : $competencyWeight,
             ];
         }
 
-        if ($competencyScore === null) {
+        if ($kpiPercent === null) {
             return [
-                'score' => null,
-                'kpi_weight' => $kpiWeight,
-                'competency_weight' => $competencyWeight,
+                'competency_percent' => $competencyPercent,
+                'overall_percent' => $competencyPercent,
+                'kpi_weight' => 0.0,
+                'competency_weight' => 100.0,
             ];
         }
 
         $total = $kpiWeight + $competencyWeight;
 
         if ($total <= 0) {
-            return ['score' => null, 'kpi_weight' => 0.0, 'competency_weight' => 0.0];
+            return [
+                'competency_percent' => $competencyPercent,
+                'overall_percent' => null,
+                'kpi_weight' => 0.0,
+                'competency_weight' => 0.0,
+            ];
         }
 
         // Normalised against the configured total rather than assuming it is
-        // 100, so a misconfigured 70/40 still produces a score on the 1-5
-        // scale instead of one above it.
-        $score = (($kpiAverage * $kpiWeight) + ($competencyScore * $competencyWeight)) / $total;
+        // 100, so a misconfigured 80/40 still lands on the 0-100 scale.
+        $overall = (($kpiPercent * $kpiWeight) + ($competency * $competencyWeight)) / $total;
 
         return [
-            'score' => round($score, 2),
+            'competency_percent' => $competencyPercent,
+            'overall_percent' => round($overall, 2),
             'kpi_weight' => $kpiWeight,
             'competency_weight' => $competencyWeight,
         ];
+    }
+
+    /**
+     * Every figure an appraisal is released with, ready to stamp onto it.
+     *
+     * The 1-5 kpi_average and competency_score are kept alongside the
+     * percentages: they are what HR's ratings actually were, and what the
+     * monthly reviews were scored on. overall_score is not written -- the
+     * result is a percentage now, and a second figure for the same thing on
+     * the same row is one that will eventually be read by mistake.
+     *
+     * @return array<string, mixed>
+     */
+    public static function stampFor(PerformanceEvaluation $evaluation): array
+    {
+        $evaluation->loadMissing(['employee', 'evaluationCompetencies']);
+
+        $rows = $evaluation->evaluationCompetencies;
+        $breakdown = self::kpiBreakdownFor($evaluation->employee, $evaluation->period);
+        $kpiPercent = self::kpiPercent($breakdown);
+        $selfPercent = self::competencyPercent($rows, 'self_rating');
+        $supervisorPercent = self::competencyPercent($rows, 'rating');
+        $result = self::result($kpiPercent, $selfPercent, $supervisorPercent);
+
+        return [
+            'kpi_breakdown' => $breakdown,
+            'kpi_average' => self::kpiAverage($breakdown),
+            'kpi_percent' => $kpiPercent,
+            'kpi_weight' => $result['kpi_weight'],
+            'competency_score' => self::competencyScore($rows),
+            'self_competency_percent' => $selfPercent,
+            'supervisor_competency_percent' => $supervisorPercent,
+            'competency_percent' => $result['competency_percent'],
+            'competency_weight' => $result['competency_weight'],
+            'overall_percent' => $result['overall_percent'],
+        ];
+    }
+
+    /**
+     * The rating bands, best first, as config/performance.php defines them.
+     *
+     * @return list<array{min: float, label: string, tone: string, description: string}>
+     */
+    public static function bands(): array
+    {
+        return array_values(array_map(
+            fn (array $band): array => [
+                'min' => (float) $band['min'],
+                'label' => (string) $band['label'],
+                'tone' => (string) $band['tone'],
+                'description' => (string) $band['description'],
+            ],
+            config('performance.bands', []),
+        ));
+    }
+
+    /**
+     * The band a percentage falls in, or null for no score.
+     *
+     * @return array{min: float, label: string, tone: string, description: string}|null
+     */
+    public static function bandFor(?float $percent): ?array
+    {
+        if ($percent === null) {
+            return null;
+        }
+
+        foreach (self::bands() as $band) {
+            if ($percent >= $band['min']) {
+                return $band;
+            }
+        }
+
+        return null;
     }
 
     /**

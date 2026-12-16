@@ -76,7 +76,7 @@ const glance = computed(() => {
     const result = (value: ProfileResult | null): string | null =>
         value === null
             ? null
-            : `${value.score.toFixed(2)} · ${value.band} (${value.period})`;
+            : `${value.display} · ${value.band} (${value.period})`;
 
     return [
         {

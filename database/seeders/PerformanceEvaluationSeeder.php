@@ -135,19 +135,9 @@ class PerformanceEvaluationSeeder extends Seeder
 
         $evaluation->markSelfAssessed();
 
-        $breakdown = EvaluationScoring::kpiBreakdownFor($evaluation->employee, $evaluation->period);
-        $kpiAverage = EvaluationScoring::kpiAverage($breakdown);
-        $competencyScore = EvaluationScoring::competencyScore($evaluation->evaluationCompetencies);
-        $blend = EvaluationScoring::blend($kpiAverage, $competencyScore);
-
         $evaluation->update([
+            ...EvaluationScoring::stampFor($evaluation->refresh()->load('evaluationCompetencies')),
             'status' => EvaluationStatus::Released,
-            'kpi_breakdown' => $breakdown,
-            'kpi_average' => $kpiAverage,
-            'kpi_weight' => $blend['kpi_weight'],
-            'competency_score' => $competencyScore,
-            'competency_weight' => $blend['competency_weight'],
-            'overall_score' => $blend['score'],
         ]);
 
         $evaluation->forceFill([

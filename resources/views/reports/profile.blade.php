@@ -83,7 +83,7 @@
 
         @php
             $glance = $profile['at_a_glance'];
-            $result = fn (?array $r): string => $r === null ? '—' : number_format($r['score'], 2).' · '.$r['band'].' ('.$r['period'].')';
+            $result = fn (?array $r): string => $r === null ? '—' : $r['display'].' · '.$r['band'].' ('.$r['period'].')';
         @endphp
         <h2>At a Glance</h2>
         <table class="kv">

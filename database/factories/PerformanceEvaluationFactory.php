@@ -44,11 +44,11 @@ class PerformanceEvaluationFactory extends Factory
         );
     }
 
-    public function released(float $overallScore = 4.0): static
+    public function released(float $overallPercent = 80.0): static
     {
         return $this->state(fn (array $attributes) => [
             'status' => EvaluationStatus::Released,
-            'overall_score' => $overallScore,
+            'overall_percent' => $overallPercent,
         ])->afterCreating(
             fn (PerformanceEvaluation $evaluation) => $evaluation
                 ->forceFill(['released_at' => now()])
@@ -56,9 +56,9 @@ class PerformanceEvaluationFactory extends Factory
         );
     }
 
-    public function acknowledged(float $overallScore = 4.0): static
+    public function acknowledged(float $overallPercent = 80.0): static
     {
-        return $this->released($overallScore)->afterCreating(
+        return $this->released($overallPercent)->afterCreating(
             fn (PerformanceEvaluation $evaluation) => $evaluation->acknowledge()
         );
     }

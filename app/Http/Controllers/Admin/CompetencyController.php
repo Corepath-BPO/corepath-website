@@ -30,6 +30,8 @@ class CompetencyController extends Controller
                     'id' => $competency->id,
                     'name' => $competency->name,
                     'description' => $competency->description,
+                    'indicators' => $competency->indicators ?? [],
+                    'levels' => $competency->levels ?? [],
                     'weight' => (float) $competency->weight,
                 ]),
         ]);

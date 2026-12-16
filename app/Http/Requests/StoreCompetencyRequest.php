@@ -29,6 +29,13 @@ class StoreCompetencyRequest extends FormRequest
             // 30 is not yet 100 would make the page impossible to use. The
             // total is shown on screen and left to the person defining them.
             'weight' => ['required', 'numeric', 'min:0', 'max:100'],
+            // What the competency looks like in practice, one line each.
+            'indicators' => ['nullable', 'array', 'max:12'],
+            'indicators.*' => ['required', 'string', 'max:255'],
+            // A name for each rating, 1 first. All five or none: a scale
+            // with gaps would show some ratings as bare numbers.
+            'levels' => ['nullable', 'array', 'size:5'],
+            'levels.*' => ['required', 'string', 'max:100'],
         ];
     }
 
@@ -39,6 +46,8 @@ class StoreCompetencyRequest extends FormRequest
     {
         return [
             'weight.max' => 'A single competency cannot be worth more than the whole set.',
+            'levels.size' => 'Name all five levels, or leave them all blank.',
+            'levels.*.required' => 'Name all five levels, or leave them all blank.',
         ];
     }
 }

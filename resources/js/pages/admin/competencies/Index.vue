@@ -10,7 +10,7 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import {
     Dialog,
-    DialogContent,
+    DialogScrollContent,
     DialogDescription,
     DialogFooter,
     DialogHeader,
@@ -31,6 +31,8 @@ type Competency = {
     id: number;
     name: string;
     description: string | null;
+    indicators: string[];
+    levels: string[];
     weight: number;
 };
 
@@ -52,6 +54,27 @@ const form = useForm({
     name: '',
     description: '',
     weight: '' as string | number,
+    /** One indicator per line, as HR types them. */
+    indicators: '',
+    /** Rating 1 first. */
+    levels: ['', '', '', '', ''],
+});
+
+/**
+ * Lines become the list; a blank level set is sent as none rather than five
+ * empty names, which the server would refuse.
+ */
+const payload = () => ({
+    name: form.name,
+    description: form.description,
+    weight: form.weight,
+    indicators: form.indicators
+        .split('\n')
+        .map((line) => line.trim())
+        .filter((line) => line !== ''),
+    levels: form.levels.every((level) => level.trim() === '')
+        ? null
+        : form.levels.map((level) => level.trim()),
 });
 
 const totalWeight = computed(() =>
@@ -81,6 +104,10 @@ const openEdit = (competency: Competency) => {
     form.name = competency.name;
     form.description = competency.description ?? '';
     form.weight = String(competency.weight);
+    form.indicators = competency.indicators.join('\n');
+    form.levels = [0, 1, 2, 3, 4].map(
+        (index) => competency.levels[index] ?? '',
+    );
     dialogOpen.value = true;
 };
 
@@ -92,6 +119,8 @@ const closeDialog = () => {
 
 const submit = () => {
     const options = { preserveScroll: true, onSuccess: () => closeDialog() };
+
+    form.transform(payload);
 
     if (editingId.value !== null) {
         form.put(adminCompetencies.update.url(editingId.value), options);
@@ -220,6 +249,30 @@ const remove = async (competency: Competency) => {
                         >
                             {{ competency.description }}
                         </p>
+                        <ul
+                            v-if="competency.indicators.length"
+                            class="mt-2 list-disc space-y-0.5 pl-5 text-xs text-muted-foreground"
+                        >
+                            <li
+                                v-for="indicator in competency.indicators"
+                                :key="indicator"
+                            >
+                                {{ indicator }}
+                            </li>
+                        </ul>
+                        <div
+                            v-if="competency.levels.length"
+                            class="mt-2 flex flex-wrap gap-1.5"
+                        >
+                            <Badge
+                                v-for="(level, index) in competency.levels"
+                                :key="index"
+                                variant="outline"
+                                class="font-normal"
+                            >
+                                {{ index + 1 }} — {{ level }}
+                            </Badge>
+                        </div>
                     </div>
 
                     <div class="flex shrink-0 gap-2">
@@ -247,7 +300,7 @@ const remove = async (competency: Competency) => {
         </Card>
 
         <Dialog v-model:open="dialogOpen">
-            <DialogContent>
+            <DialogScrollContent>
                 <DialogHeader>
                     <DialogTitle>
                         {{
@@ -309,6 +362,54 @@ const remove = async (competency: Competency) => {
                         <InputError :message="form.errors.description" />
                     </div>
 
+                    <div class="grid gap-1.5">
+                        <Label for="competency-indicators">
+                            Indicators
+                            <span class="text-muted-foreground">
+                                (one per line)
+                            </span>
+                        </Label>
+                        <Textarea
+                            id="competency-indicators"
+                            v-model="form.indicators"
+                            rows="5"
+                            placeholder="Consistently meets agreed deadlines."
+                        />
+                        <InputError :message="form.errors.indicators" />
+                    </div>
+
+                    <div class="grid gap-1.5">
+                        <Label>
+                            Rating levels
+                            <span class="text-muted-foreground">
+                                (what each rating is called)
+                            </span>
+                        </Label>
+                        <div
+                            v-for="(_, index) in form.levels"
+                            :key="index"
+                            class="flex items-center gap-2"
+                        >
+                            <span
+                                class="w-4 text-sm font-medium text-muted-foreground tabular-nums"
+                            >
+                                {{ index + 1 }}
+                            </span>
+                            <Input
+                                v-model="form.levels[index]"
+                                :aria-label="`Level ${index + 1}`"
+                            />
+                        </div>
+                        <InputError
+                            :message="
+                                form.errors.levels ??
+                                Object.entries(form.errors).find(([key]) =>
+                                    key.startsWith('levels.'),
+                                )?.[1]
+                            "
+                        />
+                    </div>
+
                     <DialogFooter class="gap-2">
                         <Button
                             type="button"
@@ -322,7 +423,7 @@ const remove = async (competency: Competency) => {
                         </Button>
                     </DialogFooter>
                 </form>
-            </DialogContent>
+            </DialogScrollContent>
         </Dialog>
     </div>
 </template>

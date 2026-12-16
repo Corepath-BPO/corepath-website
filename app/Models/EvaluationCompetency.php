@@ -13,6 +13,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
     'competency_id',
     'competency_name',
     'competency_weight',
+    'indicators',
+    'levels',
     'rating',
     'remarks',
     'self_rating',
@@ -30,6 +32,8 @@ class EvaluationCompetency extends Model
     {
         return [
             'competency_weight' => 'decimal:2',
+            'indicators' => 'array',
+            'levels' => 'array',
             'rating' => 'integer',
             'self_rating' => 'integer',
         ];

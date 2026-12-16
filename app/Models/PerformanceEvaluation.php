@@ -28,9 +28,14 @@ use Illuminate\Support\Carbon;
     'kpi_average',
     'kpi_weight',
     'kpi_breakdown',
+    'kpi_percent',
     'competency_score',
+    'self_competency_percent',
+    'supervisor_competency_percent',
+    'competency_percent',
     'competency_weight',
     'overall_score',
+    'overall_percent',
     'recommendation',
     'overall_remarks',
     'development_notes',
@@ -61,6 +66,11 @@ class PerformanceEvaluation extends Model
             'competency_score' => 'decimal:2',
             'competency_weight' => 'decimal:2',
             'overall_score' => 'decimal:2',
+            'kpi_percent' => 'decimal:2',
+            'self_competency_percent' => 'decimal:2',
+            'supervisor_competency_percent' => 'decimal:2',
+            'competency_percent' => 'decimal:2',
+            'overall_percent' => 'decimal:2',
             'self_assessed_at' => 'datetime',
             'released_at' => 'datetime',
             'acknowledged_at' => 'datetime',
@@ -128,6 +138,21 @@ class PerformanceEvaluation extends Model
 
         return $competencies->isNotEmpty()
             && $competencies->every(fn (EvaluationCompetency $row): bool => $row->rating !== null);
+    }
+
+    /**
+     * The overall result as a percentage.
+     *
+     * Appraisals released before the percentage form carry only the 1-5
+     * score, which reads the same way the form reads a rating: out of five.
+     */
+    public function overallPercent(): ?float
+    {
+        if ($this->overall_percent !== null) {
+            return (float) $this->overall_percent;
+        }
+
+        return $this->overall_score === null ? null : round((float) $this->overall_score / 5 * 100, 2);
     }
 
     /**

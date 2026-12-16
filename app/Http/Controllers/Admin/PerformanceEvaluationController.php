@@ -92,13 +92,15 @@ class PerformanceEvaluationController extends Controller
             ? EvaluationScoring::kpiBreakdownFor($evaluation->employee, $evaluation->period)
             : ($evaluation->kpi_breakdown ?? []);
 
+        $payload = EvaluationPayload::for($evaluation, true);
+
         return Inertia::render('admin/performance-evaluations/Show', [
             'evaluation' => [
-                ...EvaluationPayload::for($evaluation, true),
-                'kpi_breakdown' => $breakdown,
-                'kpi_average' => $evaluation->isDraft()
-                    ? EvaluationScoring::kpiAverage($breakdown)
-                    : ($evaluation->kpi_average === null ? null : (float) $evaluation->kpi_average),
+                ...$payload,
+                'kpi_breakdown' => EvaluationPayload::months($breakdown),
+                'kpi_percent' => $evaluation->isDraft()
+                    ? EvaluationScoring::kpiPercent($breakdown)
+                    : $payload['kpi_percent'],
             ],
             'employee' => [
                 'id' => $evaluation->employee->id,
@@ -108,10 +110,20 @@ class PerformanceEvaluationController extends Controller
             ],
             'ratingOptions' => KpiScoring::ratingOptions(),
             'recommendationOptions' => EvaluationScoring::recommendationOptions(),
-            'weights' => [
-                'kpi' => (float) config('performance.kpi_weight', 60),
-                'competency' => (float) config('performance.competency_weight', 40),
-            ],
+            // A released appraisal shows the split it was stamped with; a
+            // draft, the split it will be released on.
+            'weights' => $evaluation->isDraft()
+                ? [
+                    'kpi' => (float) config('performance.kpi_weight', 75),
+                    'competency' => (float) config('performance.competency_weight', 25),
+                ]
+                : [
+                    'kpi' => (float) $evaluation->kpi_weight,
+                    'competency' => (float) $evaluation->competency_weight,
+                ],
+            // The thresholds, so the live result on the page names its band
+            // from the same table the server stamps it with.
+            'bands' => EvaluationScoring::bands(),
         ]);
     }
 
@@ -201,22 +213,12 @@ class PerformanceEvaluationController extends Controller
             'Every competency needs a rating before this can be released.'
         );
 
-        $breakdown = EvaluationScoring::kpiBreakdownFor($evaluation->employee, $evaluation->period);
-        $kpiAverage = EvaluationScoring::kpiAverage($breakdown);
-        $competencyScore = EvaluationScoring::competencyScore($evaluation->evaluationCompetencies);
-        $blend = EvaluationScoring::blend($kpiAverage, $competencyScore);
-
         // Every figure is stamped together, weights included. Reading any of
         // them back off config or off the live KPI reviews would let an edit
         // made next year restate an appraisal already signed.
         $evaluation->update([
+            ...EvaluationScoring::stampFor($evaluation),
             'status' => EvaluationStatus::Released,
-            'kpi_breakdown' => $breakdown,
-            'kpi_average' => $kpiAverage,
-            'kpi_weight' => $blend['kpi_weight'],
-            'competency_score' => $competencyScore,
-            'competency_weight' => $blend['competency_weight'],
-            'overall_score' => $blend['score'],
             'evaluated_by' => $request->user()->id,
         ]);
 

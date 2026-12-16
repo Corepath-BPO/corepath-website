@@ -83,6 +83,27 @@ it('snapshots the competency list when the half is opened', function (): void {
         ->and($craft->rating)->toBeNull();
 });
 
+it('snapshots what each competency looks like and what each rating is called', function (): void {
+    Competency::factory()->create([
+        'name' => 'Reliability First',
+        'indicators' => ['Consistently meets agreed deadlines.'],
+        'levels' => ['Inconsistent', 'Consistent', 'Dependable', 'Builds reliable processes', 'Sets the standard'],
+    ]);
+    $employee = Employee::factory()->create(['employment_status' => EmploymentStatus::Active]);
+
+    $evaluation = openEvaluation($employee);
+
+    // Rewording the definition later must not rename a rating already given.
+    Competency::query()->update(['levels' => ['a', 'b', 'c', 'd', 'e']]);
+
+    $this->actingAs($employee->user)
+        ->get(route('performance-evaluations.index'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('evaluations.0.competencies.0.indicators', ['Consistently meets agreed deadlines.'])
+            ->where('evaluations.0.competencies.0.levels.1', 'Consistent'),
+        );
+});
+
 it('leaves an opened appraisal untouched when a competency is reweighted', function (): void {
     $employee = employeeWithCompetencies();
     $evaluation = openEvaluation($employee);
@@ -163,7 +184,8 @@ it('withholds HR ratings, scores and the recommendation from a draft', function 
         ->assertInertia(fn (Assert $page) => $page
             ->has('evaluations', 1)
             ->where('evaluations.0.status', 'draft')
-            ->missing('evaluations.0.overall_score')
+            ->missing('evaluations.0.overall_percent')
+            ->missing('evaluations.0.supervisor_competency_percent')
             ->missing('evaluations.0.overall_remarks')
             ->missing('evaluations.0.recommendation')
             ->missing('evaluations.0.kpi_average')
@@ -190,12 +212,14 @@ it('shows HR everything on the same draft', function (): void {
 
 // --- The blend -------------------------------------------------------------
 
-it('blends the released KPI months with the competency ratings at release', function (): void {
+it('scores the release as the review form does: KPI at 75%, self and supervisor averaged at 25%', function (): void {
     $employee = employeeWithCompetencies();
     releaseKpiMonths($employee, [4.10, 4.30, 3.90, 4.20, 4.00, 4.40]);
 
     $evaluation = openEvaluation($employee);
     $rows = $evaluation->evaluationCompetencies;
+    $evaluation->evaluationCompetencies()->update(['self_rating' => 5]);
+    $evaluation->markSelfAssessed();
 
     $hr = appraiser();
 
@@ -216,11 +240,18 @@ it('blends the released KPI months with the competency ratings at release', func
 
     $evaluation->refresh();
 
-    // KPI months average 4.15, competencies 4.10, blended 60/40 = 4.13.
+    // KPI months average 4.15 = 83%. Supervisor 4.10 = 82%, self 5 = 100%,
+    // behavioural 91%. 83 x 0.75 + 91 x 0.25 = 62.25 + 22.75 = 85%.
     expect((float) $evaluation->kpi_average)->toBe(4.15)
+        ->and((float) $evaluation->kpi_percent)->toBe(83.0)
         ->and((float) $evaluation->competency_score)->toBe(4.10)
-        ->and((float) $evaluation->overall_score)->toBe(4.13)
-        ->and((float) $evaluation->kpi_weight)->toBe(60.0)
+        ->and((float) $evaluation->supervisor_competency_percent)->toBe(82.0)
+        ->and((float) $evaluation->self_competency_percent)->toBe(100.0)
+        ->and((float) $evaluation->competency_percent)->toBe(91.0)
+        ->and((float) $evaluation->overall_percent)->toBe(85.0)
+        ->and((float) $evaluation->kpi_weight)->toBe(75.0)
+        ->and((float) $evaluation->competency_weight)->toBe(25.0)
+        ->and($evaluation->overall_score)->toBeNull()
         ->and($evaluation->kpi_breakdown)->toHaveCount(6)
         ->and($evaluation->recommendation)->toBe(EvaluationRecommendation::Regularize)
         ->and($evaluation->evaluated_by)->toBe($hr->id);
@@ -234,7 +265,7 @@ it('never restates a released appraisal', function (): void {
 
     $this->actingAs(appraiser())->post(route('admin.performance-evaluations.release', $evaluation));
 
-    expect((float) $evaluation->fresh()->overall_score)->toBe(4.0);
+    expect((float) $evaluation->fresh()->overall_percent)->toBe(80.0);
 
     // None of these may move a figure somebody has already been shown.
     config(['performance.kpi_weight' => 10, 'performance.competency_weight' => 90]);
@@ -243,7 +274,7 @@ it('never restates a released appraisal', function (): void {
 
     $evaluation->refresh();
 
-    expect((float) $evaluation->overall_score)->toBe(4.0)
+    expect((float) $evaluation->overall_percent)->toBe(80.0)
         ->and((float) $evaluation->kpi_average)->toBe(4.0)
         ->and($evaluation->kpi_breakdown)->toHaveCount(2);
 });
@@ -263,7 +294,7 @@ it('falls back to competencies alone for somebody with no released KPI months', 
     expect($evaluation->kpi_average)->toBeNull()
         ->and((float) $evaluation->kpi_weight)->toBe(0.0)
         ->and((float) $evaluation->competency_weight)->toBe(100.0)
-        ->and((float) $evaluation->overall_score)->toBe(3.0);
+        ->and((float) $evaluation->overall_percent)->toBe(60.0);
 });
 
 // --- Release gating --------------------------------------------------------
@@ -476,6 +507,33 @@ it('refuses a competency weight outside a single set', function (float $weight):
         ->post(route('admin.competencies.store'), ['name' => 'Craft', 'weight' => $weight])
         ->assertSessionHasErrors('weight');
 })->with([101, -1]);
+
+it('records a competency with its indicators and five named levels', function (): void {
+    $levels = ['Inconsistent', 'Consistent', 'Dependable', 'Builds reliable processes', 'Sets the standard'];
+
+    $this->actingAs(appraiser())
+        ->post(route('admin.competencies.store'), [
+            'name' => 'Reliability First',
+            'weight' => 11.11,
+            'indicators' => ['Consistently meets agreed deadlines.', 'Requires fewer reminders.'],
+            'levels' => $levels,
+        ])
+        ->assertSessionHasNoErrors();
+
+    expect(Competency::sole()->levels)->toBe($levels)
+        ->and(Competency::sole()->indicators)->toHaveCount(2);
+});
+
+it('refuses a partly named rating scale', function (array $levels): void {
+    $this->actingAs(appraiser())
+        ->post(route('admin.competencies.store'), ['name' => 'Craft', 'weight' => 10, 'levels' => $levels])
+        ->assertSessionHasErrors();
+
+    expect(Competency::count())->toBe(0);
+})->with([
+    'four of five' => [['a', 'b', 'c', 'd']],
+    'one left blank' => [['a', 'b', '', 'd', 'e']],
+]);
 
 // --- The queue -------------------------------------------------------------
 

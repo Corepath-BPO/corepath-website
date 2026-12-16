@@ -21,15 +21,25 @@ test('the seeded competency set totals 100%', function () {
         ->and($competencies->sum(fn (Competency $row): float => (float) $row->weight))->toBe(100.0);
 });
 
-test('the seeded competencies carry the published core values', function () {
+test('the seeded competencies are the nine on the COS review form, each fully described', function () {
     $this->seed(CompetencySeeder::class);
 
-    // Appraising against the values the handbook states is the point of having
-    // stated them -- see CompanyPolicySeeder, which publishes these four.
-    expect(Competency::pluck('name')->all())
-        ->toContain('Ownership', 'Candour', 'Craft', 'Respect');
+    expect(Competency::pluck('name')->all())->toBe([
+        'Reliability First',
+        'Ownership & Accountability',
+        'Communication',
+        'Client-Orientation',
+        'Problem-Solving',
+        'Continuous Improvement',
+        'Collaboration',
+        'Adaptability',
+        'Leadership',
+    ]);
 
-    expect(Competency::query()->whereNull('description')->count())->toBe(0);
+    foreach (Competency::all() as $competency) {
+        expect($competency->levels)->toHaveCount(5)
+            ->and($competency->indicators)->not->toBeEmpty();
+    }
 });
 
 test('the sample appraisals cover every state the screens have to render', function () {
@@ -71,8 +81,8 @@ test('every released sample appraisal carries a result within the scale and a re
     expect($released)->not->toBeEmpty();
 
     foreach ($released as $evaluation) {
-        expect((float) $evaluation->overall_score)->toBeGreaterThanOrEqual(1.0)
-            ->and((float) $evaluation->overall_score)->toBeLessThanOrEqual(5.0)
+        expect((float) $evaluation->overall_percent)->toBeGreaterThanOrEqual(20.0)
+            ->and((float) $evaluation->overall_percent)->toBeLessThanOrEqual(100.0)
             ->and($evaluation->recommendation)->not->toBeNull()
             ->and($evaluation->isFullyRated())->toBeTrue();
     }

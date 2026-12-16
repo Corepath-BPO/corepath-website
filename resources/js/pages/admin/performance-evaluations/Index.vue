@@ -29,7 +29,7 @@ type EvaluationSummary = {
     is_self_assessed: boolean;
     is_acknowledged: boolean;
     is_fully_rated: boolean;
-    overall_score: number | null;
+    overall_percent: number | null;
     overall_band: string | null;
     overall_tone: string | null;
     recommendation_short: string | null;
@@ -321,7 +321,7 @@ const scoreTone = (tone: string | null) => {
                             <template
                                 v-if="
                                     row.evaluation &&
-                                    row.evaluation.overall_score !== null
+                                    row.evaluation.overall_percent !== null
                                 "
                             >
                                 <span
@@ -331,8 +331,10 @@ const scoreTone = (tone: string | null) => {
                                     "
                                 >
                                     {{
-                                        row.evaluation.overall_score.toFixed(2)
-                                    }}
+                                        row.evaluation.overall_percent.toFixed(
+                                            2,
+                                        )
+                                    }}%
                                 </span>
                                 <span
                                     class="ml-1 text-xs text-muted-foreground"

@@ -19,6 +19,8 @@ import {
 } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
+import { levelLabel, levelOptions, percent, toneText } from '@/lib/appraisal';
+import type { KpiMonth } from '@/lib/appraisal';
 import { dashboard } from '@/routes';
 import * as performanceEvaluations from '@/routes/performance-evaluations';
 
@@ -31,6 +33,8 @@ type CompetencyRow = {
     id: number;
     competency_name: string;
     competency_weight: number;
+    indicators: string[];
+    levels: string[];
     self_rating: number | null;
     self_remarks: string | null;
     rating?: number | null;
@@ -50,10 +54,17 @@ type Evaluation = {
     acknowledged_at: string | null;
     released_at: string | null;
     competencies: CompetencyRow[];
-    kpi_breakdown?: { period: string; label: string; score: number }[];
-    kpi_average?: number | null;
-    overall_score?: number | null;
+    kpi_breakdown?: KpiMonth[];
+    kpi_percent?: number | null;
+    kpi_weight?: number;
+    self_competency_percent?: number | null;
+    supervisor_competency_percent?: number | null;
+    competency_percent?: number | null;
+    competency_weight?: number;
+    overall_percent?: number | null;
     overall_band?: string | null;
+    overall_description?: string | null;
+    overall_tone?: string | null;
     overall_remarks?: string | null;
     development_notes?: string | null;
     training_needs?: string | null;
@@ -160,7 +171,7 @@ const statusTone = (tone: string) => {
     <div class="flex flex-1 flex-col gap-6 p-4">
         <PageHeader
             title="My Performance Evaluations"
-            description="Twice a year, weighing your monthly KPI results against how you work. You rate yourself first; HR's ratings and the result appear once the appraisal is released."
+            description="Twice a year: your monthly KPI results count for 75%, and how you work for 25% — the average of your own self-assessment and your supervisor's. You rate yourself first; your supervisor's ratings and the result appear once the appraisal is released."
         />
 
         <Card v-if="owed > 0" class="gap-0 border-amber-500/40 p-5">
@@ -249,13 +260,11 @@ const statusTone = (tone: string) => {
 
                         <div class="text-right">
                             <p
-                                v-if="
-                                    evaluation.overall_score !== null &&
-                                    evaluation.overall_score !== undefined
-                                "
+                                v-if="evaluation.overall_percent != null"
                                 class="text-xl font-bold tabular-nums"
+                                :class="toneText(evaluation.overall_tone)"
                             >
-                                {{ evaluation.overall_score.toFixed(2) }}
+                                {{ percent(evaluation.overall_percent) }}
                             </p>
                             <p class="text-xs text-muted-foreground">
                                 {{
@@ -270,7 +279,7 @@ const statusTone = (tone: string) => {
         </Card>
 
         <Dialog v-model:open="dialogOpen">
-            <DialogScrollContent v-if="reading" class="sm:max-w-lg">
+            <DialogScrollContent v-if="reading" class="sm:max-w-2xl">
                 <DialogHeader>
                     <DialogTitle>{{ reading.period_label }}</DialogTitle>
                     <DialogDescription>
@@ -297,9 +306,9 @@ const statusTone = (tone: string) => {
                         <p
                             class="text-xs font-bold tracking-wider text-muted-foreground uppercase"
                         >
-                            Your monthly KPI results
+                            Performance · {{ reading.kpi_weight }}%
                         </p>
-                        <div class="mt-3 flex flex-wrap gap-3">
+                        <div class="mt-3 grid grid-cols-3 gap-3 sm:grid-cols-6">
                             <div
                                 v-for="month in reading.kpi_breakdown"
                                 :key="month.period"
@@ -309,20 +318,20 @@ const statusTone = (tone: string) => {
                                     {{ month.label }}
                                 </p>
                                 <p class="font-bold tabular-nums">
-                                    {{ month.score.toFixed(2) }}
+                                    {{ percent(month.percent) }}
+                                </p>
+                                <p class="text-[11px] text-muted-foreground">
+                                    {{ month.band }}
                                 </p>
                             </div>
                         </div>
                         <p
-                            v-if="
-                                reading.kpi_average !== null &&
-                                reading.kpi_average !== undefined
-                            "
+                            v-if="reading.kpi_percent != null"
                             class="mt-3 text-sm"
                         >
-                            Average
+                            KPI average
                             <span class="font-semibold tabular-nums">
-                                {{ reading.kpi_average.toFixed(2) }}
+                                {{ percent(reading.kpi_percent) }}
                             </span>
                         </p>
                     </div>
@@ -332,16 +341,20 @@ const statusTone = (tone: string) => {
                         :key="row.id"
                         class="grid gap-2 border-b pb-4 last:border-b-0 last:pb-0"
                     >
-                        <div
-                            class="flex flex-wrap items-start justify-between gap-2"
+                        <p class="text-sm font-medium">
+                            {{ row.competency_name }}
+                        </p>
+                        <ul
+                            v-if="row.indicators.length"
+                            class="list-disc space-y-0.5 pl-4 text-xs text-muted-foreground"
                         >
-                            <p class="text-sm font-medium">
-                                {{ row.competency_name }}
-                            </p>
-                            <Badge variant="secondary" class="tabular-nums">
-                                {{ row.competency_weight }}%
-                            </Badge>
-                        </div>
+                            <li
+                                v-for="indicator in row.indicators"
+                                :key="indicator"
+                            >
+                                {{ indicator }}
+                            </li>
+                        </ul>
 
                         <template v-if="isSelfAssessing">
                             <Label :for="`self-rating-${row.id}`">
@@ -350,7 +363,9 @@ const statusTone = (tone: string) => {
                             <KpiRatingSelect
                                 :id="`self-rating-${row.id}`"
                                 v-model="form.competencies[index].self_rating"
-                                :options="ratingOptions"
+                                :options="
+                                    levelOptions(row.levels, ratingOptions)
+                                "
                             />
                             <InputError
                                 :message="
@@ -368,16 +383,12 @@ const statusTone = (tone: string) => {
 
                         <template v-else>
                             <p class="text-xs text-muted-foreground">
-                                You rated {{ row.self_rating ?? '—' }}
-                                <template
-                                    v-if="
-                                        row.rating !== null &&
-                                        row.rating !== undefined
-                                    "
-                                >
-                                    · HR rated
+                                Self-assessment:
+                                {{ levelLabel(row.levels, row.self_rating) }}
+                                <template v-if="row.rating != null">
+                                    · Supervisor:
                                     <span class="font-semibold text-foreground">
-                                        {{ row.rating }}
+                                        {{ levelLabel(row.levels, row.rating) }}
                                     </span>
                                 </template>
                             </p>
@@ -450,31 +461,73 @@ const statusTone = (tone: string) => {
                     </template>
 
                     <div
-                        v-if="
-                            reading.overall_score !== null &&
-                            reading.overall_score !== undefined
-                        "
-                        class="flex items-end justify-between gap-3 rounded-lg border p-4"
+                        v-if="reading.overall_percent != null"
+                        class="grid gap-3 rounded-lg border p-4"
                     >
-                        <div>
-                            <p class="text-xs text-muted-foreground">
-                                {{ reading.period_label }} result
-                            </p>
-                            <p class="text-3xl font-black tabular-nums">
-                                {{ reading.overall_score.toFixed(2) }}
-                            </p>
+                        <div class="flex items-end justify-between gap-3">
+                            <div>
+                                <p class="text-xs text-muted-foreground">
+                                    {{ reading.period_label }} overall rating
+                                </p>
+                                <p
+                                    class="text-3xl font-black tabular-nums"
+                                    :class="toneText(reading.overall_tone)"
+                                >
+                                    {{ percent(reading.overall_percent) }}
+                                </p>
+                            </div>
+                            <div class="text-right">
+                                <p class="text-sm font-medium">
+                                    {{ reading.overall_band }}
+                                </p>
+                                <p
+                                    v-if="reading.recommendation_label"
+                                    class="mt-1 text-xs text-muted-foreground"
+                                >
+                                    {{ reading.recommendation_label }}
+                                </p>
+                            </div>
                         </div>
-                        <div class="text-right">
-                            <p class="text-sm font-medium">
-                                {{ reading.overall_band }}
-                            </p>
-                            <p
-                                v-if="reading.recommendation_label"
-                                class="mt-1 text-xs text-muted-foreground"
+                        <dl
+                            class="grid grid-cols-2 gap-x-4 gap-y-1 text-xs text-muted-foreground tabular-nums"
+                        >
+                            <template v-if="reading.kpi_percent != null">
+                                <dt>KPI · {{ reading.kpi_weight }}%</dt>
+                                <dd class="text-right">
+                                    {{ percent(reading.kpi_percent) }}
+                                </dd>
+                            </template>
+                            <template
+                                v-if="reading.self_competency_percent != null"
                             >
-                                {{ reading.recommendation_label }}
-                            </p>
-                        </div>
+                                <dt>Your self-assessment</dt>
+                                <dd class="text-right">
+                                    {{
+                                        percent(reading.self_competency_percent)
+                                    }}
+                                </dd>
+                            </template>
+                            <dt>Supervisor's assessment</dt>
+                            <dd class="text-right">
+                                {{
+                                    percent(
+                                        reading.supervisor_competency_percent,
+                                    )
+                                }}
+                            </dd>
+                            <dt>
+                                Behavioral · {{ reading.competency_weight }}%
+                            </dt>
+                            <dd class="text-right">
+                                {{ percent(reading.competency_percent) }}
+                            </dd>
+                        </dl>
+                        <p
+                            v-if="reading.overall_description"
+                            class="text-xs text-muted-foreground"
+                        >
+                            {{ reading.overall_description }}
+                        </p>
                     </div>
                 </div>
 

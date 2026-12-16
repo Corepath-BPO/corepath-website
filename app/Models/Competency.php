@@ -11,6 +11,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 #[Fillable([
     'name',
     'description',
+    'indicators',
+    'levels',
     'weight',
     'created_by',
 ])]
@@ -31,6 +33,8 @@ class Competency extends Model
     {
         return [
             'weight' => 'decimal:2',
+            'indicators' => 'array',
+            'levels' => 'array',
         ];
     }
 

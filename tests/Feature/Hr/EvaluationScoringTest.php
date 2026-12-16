@@ -6,6 +6,7 @@ use App\Models\Employee;
 use App\Models\EvaluationCompetency;
 use App\Models\KpiReview;
 use App\Models\PerformanceEvaluation;
+use App\Support\CompetencyCatalog;
 use App\Support\EvaluationScoring;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
@@ -45,37 +46,83 @@ it('gives no competency score while any is unrated', function (): void {
         ->and(EvaluationScoring::competencyScore(competencies([[0, 4], [0, 5]])))->toBeNull();
 });
 
-it('blends the two halves against the configured split', function (): void {
-    config(['performance.kpi_weight' => 60, 'performance.competency_weight' => 40]);
+it('reproduces the COS review form to the hundredth', function (): void {
+    // The sample sheet: nine competencies, self-assessed 29 of 45 and rated 33
+    // of 45 by the supervisor; six months at 85, 77, 80, 75, 80 and 80 percent.
+    $self = [2, 2, 3, 4, 5, 3, 5, 2, 3];
+    $supervisor = [4, 4, 3, 5, 2, 5, 4, 3, 3];
 
-    // (4.15 x 0.60) + (4.10 x 0.40) = 2.49 + 1.64 = 4.13
-    $result = EvaluationScoring::blend(4.15, 4.10);
+    $rows = collect(CompetencyCatalog::behavioral())->map(fn (array $competency, int $index): EvaluationCompetency => new EvaluationCompetency([
+        'competency_name' => $competency['name'],
+        'competency_weight' => $competency['weight'],
+        'self_rating' => $self[$index],
+        'rating' => $supervisor[$index],
+    ]));
 
-    expect($result['score'])->toBe(4.13)
-        ->and($result['kpi_weight'])->toBe(60.0)
-        ->and($result['competency_weight'])->toBe(40.0);
+    $months = collect([4.25, 3.85, 4.00, 3.75, 4.00, 4.00])
+        ->map(fn (float $score, int $index): array => ['period' => "2026-0{$index}", 'label' => 'M', 'score' => $score])
+        ->all();
+
+    $selfPercent = EvaluationScoring::competencyPercent($rows, 'self_rating');
+    $supervisorPercent = EvaluationScoring::competencyPercent($rows);
+    $kpiPercent = EvaluationScoring::kpiPercent($months);
+    $result = EvaluationScoring::result($kpiPercent, $selfPercent, $supervisorPercent);
+
+    expect($selfPercent)->toBe(64.44)
+        ->and($supervisorPercent)->toBe(73.33)
+        ->and($kpiPercent)->toBe(79.5)
+        ->and($result['competency_percent'])->toBe(68.89)
+        ->and($result['overall_percent'])->toBe(76.85)
+        ->and($result['kpi_weight'])->toBe(75.0)
+        ->and($result['competency_weight'])->toBe(25.0)
+        ->and(EvaluationScoring::bandFor($result['overall_percent'])['label'])->toBe('Requires Improvement');
 });
 
-it('falls back to competencies alone when the half holds no KPI months', function (): void {
+it('names each band at its threshold', function (float $percent, string $label): void {
+    expect(EvaluationScoring::bandFor($percent)['label'])->toBe($label);
+})->with([
+    [95.0, 'Outstanding'],
+    [94.99, 'Very Satisfactory'],
+    [90.0, 'Very Satisfactory'],
+    [85.0, 'Satisfactory'],
+    [84.99, 'Requires Improvement'],
+    [75.01, 'Requires Improvement'],
+    [75.0, 'Unsatisfactory'],
+    [0.0, 'Unsatisfactory'],
+]);
+
+it('lets the supervisor stand alone when the employee never self-assessed', function (): void {
+    // Silence must not freeze the cycle, nor be averaged in as a zero.
+    $result = EvaluationScoring::result(80.0, null, 70.0);
+
+    // 80 x 0.75 + 70 x 0.25 = 60 + 17.5
+    expect($result['competency_percent'])->toBe(70.0)
+        ->and($result['overall_percent'])->toBe(77.5);
+});
+
+it('falls back to the behavioural score alone when the half holds no KPI months', function (): void {
     // A new hire, or a cycle nobody released. The row records what it did
     // rather than quietly averaging against a zero nobody earned.
-    $result = EvaluationScoring::blend(null, 4.10);
+    $result = EvaluationScoring::result(null, 60.0, 80.0);
 
-    expect($result['score'])->toBe(4.1)
+    expect($result['overall_percent'])->toBe(70.0)
         ->and($result['kpi_weight'])->toBe(0.0)
         ->and($result['competency_weight'])->toBe(100.0);
 });
 
-it('gives no overall score while the competencies are unrated', function (): void {
-    expect(EvaluationScoring::blend(4.15, null)['score'])->toBeNull();
+it('gives no overall result while the supervisor has not rated every competency', function (): void {
+    $rows = competencies([[50, 4], [50, null]]);
+
+    expect(EvaluationScoring::competencyPercent($rows))->toBeNull()
+        ->and(EvaluationScoring::result(80.0, 70.0, null)['overall_percent'])->toBeNull();
 });
 
-it('keeps a misconfigured split on the 1-5 scale', function (): void {
-    config(['performance.kpi_weight' => 70, 'performance.competency_weight' => 40]);
+it('keeps a misconfigured split on the percentage scale', function (): void {
+    config(['performance.kpi_weight' => 80, 'performance.competency_weight' => 40]);
 
-    // 110 total. Normalising against the real total rather than assuming 100
-    // keeps this a rating rather than something above the scale.
-    expect(EvaluationScoring::blend(4.0, 4.0)['score'])->toBe(4.0);
+    // 120 total. Normalising against the real total rather than assuming 100
+    // keeps the result a percentage rather than something above 100.
+    expect(EvaluationScoring::result(90.0, 90.0, 90.0)['overall_percent'])->toBe(90.0);
 });
 
 it('reads only released KPI months inside the half', function (): void {

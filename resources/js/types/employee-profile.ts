@@ -5,6 +5,8 @@ export type ProfileResult = {
     period: string;
     score: number;
     band: string | null;
+    /** The score as it should read: "4.10" for a KPI review, "76.85%" for an appraisal. */
+    display: string;
 };
 
 /** HR's staff summary as App\Support\EmployeeProfile builds it. */

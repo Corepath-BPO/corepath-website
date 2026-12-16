@@ -63,6 +63,8 @@ class EvaluationOpener
                         'competency_id' => $competency->id,
                         'competency_name' => $competency->name,
                         'competency_weight' => $competency->weight,
+                        'indicators' => $competency->indicators,
+                        'levels' => $competency->levels,
                     ])->all()
                 );
             }

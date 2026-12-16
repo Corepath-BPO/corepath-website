@@ -34,7 +34,8 @@ class EvaluationPayload
         // HR always sees their own work. The employee sees it once released.
         $showsScores = $asHr || $evaluation->status->revealsScores();
 
-        $overall = $evaluation->overall_score === null ? null : (float) $evaluation->overall_score;
+        $overall = $evaluation->overallPercent();
+        $band = EvaluationScoring::bandFor($overall);
 
         return [
             'id' => $evaluation->id,
@@ -59,16 +60,26 @@ class EvaluationPayload
                 // read off the employee's own KPI reviews, which they can see,
                 // but the average feeding a score they have not been given yet
                 // is not something to put in front of them.
-                'kpi_breakdown' => $evaluation->kpi_breakdown ?? [],
+                'kpi_breakdown' => self::months($evaluation->kpi_breakdown ?? []),
                 'kpi_average' => $evaluation->kpi_average === null ? null : (float) $evaluation->kpi_average,
+                'kpi_percent' => self::percent($evaluation->kpi_percent, $evaluation->kpi_average),
                 'kpi_weight' => (float) $evaluation->kpi_weight,
-                'competency_score' => $evaluation->competency_score === null
+                // Released before the percentage form, an appraisal has only
+                // HR's 1-5 average: that is the supervisor's side, and there
+                // was no self side to count.
+                'self_competency_percent' => $evaluation->self_competency_percent === null
                     ? null
-                    : (float) $evaluation->competency_score,
+                    : (float) $evaluation->self_competency_percent,
+                'supervisor_competency_percent' => self::percent(
+                    $evaluation->supervisor_competency_percent,
+                    $evaluation->competency_score,
+                ),
+                'competency_percent' => self::percent($evaluation->competency_percent, $evaluation->competency_score),
                 'competency_weight' => (float) $evaluation->competency_weight,
-                'overall_score' => $overall,
-                'overall_band' => KpiScoring::band($overall),
-                'overall_tone' => KpiScoring::tone($overall),
+                'overall_percent' => $overall,
+                'overall_band' => $band['label'] ?? null,
+                'overall_description' => $band['description'] ?? null,
+                'overall_tone' => $band['tone'] ?? null,
                 'overall_remarks' => $evaluation->overall_remarks,
                 'development_notes' => $evaluation->development_notes,
                 'training_needs' => $evaluation->training_needs,
@@ -92,6 +103,8 @@ class EvaluationPayload
             // was appraised against that half, whatever the list says today.
             'competency_name' => $row->competency_name,
             'competency_weight' => (float) $row->competency_weight,
+            'indicators' => $row->indicators ?? [],
+            'levels' => $row->levels ?? [],
             'self_rating' => $row->self_rating,
             'self_remarks' => $row->self_remarks,
             ...$showsScores ? [
@@ -99,6 +112,44 @@ class EvaluationPayload
                 'remarks' => $row->remarks,
             ] : [],
         ];
+    }
+
+    /**
+     * The months of a half, each with its percentage and band.
+     *
+     * Breakdowns stamped before the percentage form carry only the 1-5 score.
+     *
+     * @param  list<array<string, mixed>>  $breakdown
+     * @return list<array{period: string, label: string, score: float, percent: float, band: string|null}>
+     */
+    public static function months(array $breakdown): array
+    {
+        return array_values(array_map(function (array $month): array {
+            $percent = isset($month['percent'])
+                ? (float) $month['percent']
+                : EvaluationScoring::toPercent((float) $month['score']);
+
+            return [
+                'period' => (string) $month['period'],
+                'label' => (string) $month['label'],
+                'score' => (float) $month['score'],
+                'percent' => $percent,
+                'band' => EvaluationScoring::bandFor($percent)['label'] ?? null,
+            ];
+        }, $breakdown));
+    }
+
+    /**
+     * A stamped percentage, or the 1-5 figure an older appraisal carries
+     * instead, read out of five.
+     */
+    private static function percent(mixed $percent, mixed $score): ?float
+    {
+        if ($percent !== null) {
+            return (float) $percent;
+        }
+
+        return $score === null ? null : EvaluationScoring::toPercent((float) $score);
     }
 
     /**

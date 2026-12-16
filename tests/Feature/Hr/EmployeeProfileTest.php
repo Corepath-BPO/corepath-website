@@ -161,15 +161,26 @@ it('summarises tenure, today\'s schedule, latest released reviews and leave bala
     KpiReview::factory()->for($employee)->forPeriod(now()->startOfMonth()->subMonth()->toDateString())->released(4.6)->create();
     // A draft is HR's work in progress, never the "latest result".
     KpiReview::factory()->for($employee)->forPeriod(now()->startOfMonth()->toDateString())->create(['overall_score' => 1.0]);
-    PerformanceEvaluation::factory()->for($employee)->released(3.8)->create();
+    PerformanceEvaluation::factory()->for($employee)->released(76.85)->create();
 
     $glance = EmployeeProfile::for($employee->fresh())['at_a_glance'];
 
     expect($glance['tenure'])->toBe('2 years 3 months')
         ->and($glance['schedule'])->toBe(['name' => 'Night', 'window' => '9:00 PM – 6:00 AM'])
         ->and($glance['latest_kpi'])->toMatchArray(['score' => 4.6, 'band' => 'Outstanding'])
-        ->and($glance['latest_evaluation'])->toMatchArray(['score' => 3.8, 'band' => 'Exceeds Expectations'])
+        ->and($glance['latest_evaluation'])->toMatchArray(['score' => 76.85, 'band' => 'Requires Improvement', 'display' => '76.85%'])
         ->and($glance['leave_balance'])->toBe(7.5);
+});
+
+it('reads an appraisal released before the percentage form out of five', function (): void {
+    $employee = Employee::factory()->create();
+    PerformanceEvaluation::factory()->for($employee)->released()->create([
+        'overall_percent' => null,
+        'overall_score' => 4.30,
+    ]);
+
+    expect(EmployeeProfile::for($employee->fresh())['at_a_glance']['latest_evaluation'])
+        ->toMatchArray(['score' => 86.0, 'band' => 'Satisfactory', 'display' => '86.00%']);
 });
 
 it('leaves the glance fields empty for a new hire with no history', function (): void {
