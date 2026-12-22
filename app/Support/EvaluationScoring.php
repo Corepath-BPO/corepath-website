@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use App\Enums\EvaluationRecommendation;
+use App\Enums\EvaluationStatus;
 use App\Enums\KpiReviewStatus;
 use App\Models\Employee;
 use App\Models\EvaluationCompetency;
@@ -169,35 +170,27 @@ class EvaluationScoring
     /**
      * The overall result, and the weights it was actually built from.
      *
-     *   overall = KPI% x 75% + average(self%, supervisor%) x 25%
+     *   overall = KPI% x 75% + supervisor% x 25%
      *
-     * The employee's self-assessment counts toward the result, as on the
-     * form. One that was never submitted leaves the supervisor's to stand
-     * alone -- an employee who stays silent must not be able to freeze the
-     * cycle, and averaging against a zero they never entered would punish it.
+     * The supervisor's competency ratings alone, as on the form's 22 Dec 2026
+     * revision: its competency column is each supervisor rating out of five
+     * (2 reads 0.4), and its 19% Total Competency Score is the supervisor's
+     * 35 of 45 at 25%. The employee's self-assessment is still taken and
+     * shown beside it, but no longer moves the result. Appraisals released
+     * before the revision keep the average they were stamped with.
      *
      * When the half holds no released KPI months -- a new hire, or a cycle
-     * nobody released -- the behavioural score is the result at 100%, and the
+     * nobody released -- the competency score is the result at 100%, and the
      * weights returned say so.
      *
      * @return array{competency_percent: float|null, overall_percent: float|null, kpi_weight: float, competency_weight: float}
      */
-    public static function result(?float $kpiPercent, ?float $selfPercent, ?float $supervisorPercent): array
+    public static function result(?float $kpiPercent, ?float $supervisorPercent): array
     {
         $kpiWeight = (float) config('performance.kpi_weight', 75);
         $competencyWeight = (float) config('performance.competency_weight', 25);
 
-        $competency = match (true) {
-            $supervisorPercent === null => null,
-            $selfPercent === null => $supervisorPercent,
-            // In whole hundredths: 64.44 and 73.33 average to exactly 68.885,
-            // which as a float sits just under it and would round to 68.88.
-            default => (round($selfPercent * 100) + round($supervisorPercent * 100)) / 200,
-        };
-
-        $competencyPercent = $competency === null ? null : round($competency, 2);
-
-        if ($competency === null) {
+        if ($supervisorPercent === null) {
             return [
                 'competency_percent' => null,
                 'overall_percent' => null,
@@ -205,6 +198,8 @@ class EvaluationScoring
                 'competency_weight' => $kpiPercent === null ? 100.0 : $competencyWeight,
             ];
         }
+
+        $competencyPercent = round($supervisorPercent, 2);
 
         if ($kpiPercent === null) {
             return [
@@ -228,13 +223,132 @@ class EvaluationScoring
 
         // Normalised against the configured total rather than assuming it is
         // 100, so a misconfigured 80/40 still lands on the 0-100 scale.
-        $overall = (($kpiPercent * $kpiWeight) + ($competency * $competencyWeight)) / $total;
+        $overall = (($kpiPercent * $kpiWeight) + ($supervisorPercent * $competencyWeight)) / $total;
 
         return [
             'competency_percent' => $competencyPercent,
             'overall_percent' => round($overall, 2),
             'kpi_weight' => $kpiWeight,
             'competency_weight' => $competencyWeight,
+        ];
+    }
+
+    /**
+     * What one part contributes to the overall, in points of a hundred: the
+     * form's "Total Performance Score" (KPI% x 75%) and "Total Competency
+     * Score" (competency% x 25%). Null when the part is.
+     */
+    public static function contribution(?float $percent, float $weight): ?float
+    {
+        return $percent === null ? null : round($percent * $weight / 100, 2);
+    }
+
+    /**
+     * The straight mean of one column of Development Assessment ratings, or
+     * null while any is unrated. Unweighted: the form divides by nine.
+     *
+     * @param  Collection<int, EvaluationCompetency>  $rows
+     * @param  'development_rating'|'development_self_rating'  $column
+     */
+    public static function developmentAverage(Collection $rows, string $column): ?float
+    {
+        if ($rows->isEmpty() || $rows->contains(fn (EvaluationCompetency $row): bool => $row->{$column} === null)) {
+            return null;
+        }
+
+        return round($rows->avg(fn (EvaluationCompetency $row): int => (int) $row->{$column}), 2);
+    }
+
+    /**
+     * The professional levels, 1 first, as config/performance.php defines them.
+     * An unnamed level reads "Level 2".
+     *
+     * @return array<int, array{level: int, name: string, markers: list<string>}>
+     */
+    public static function professionalLevels(): array
+    {
+        $levels = [];
+
+        foreach (config('performance.professional_levels', []) as $level => $definition) {
+            $levels[(int) $level] = [
+                'level' => (int) $level,
+                'name' => (string) ($definition['name'] ?? null ?: 'Level '.$level),
+                'markers' => array_values($definition['markers'] ?? []),
+            ];
+        }
+
+        ksort($levels);
+
+        return $levels;
+    }
+
+    /**
+     * The level an average names: 3.89 rounds to 4, Subject Matter Expert.
+     *
+     * @return array{level: int, name: string, markers: list<string>}|null
+     */
+    public static function professionalLevelFor(?float $average): ?array
+    {
+        if ($average === null) {
+            return null;
+        }
+
+        $level = max(1, min(5, (int) round($average)));
+
+        return self::professionalLevels()[$level] ?? null;
+    }
+
+    /**
+     * The year an appraisal belongs to, as the form's front page shows it:
+     * each half's overall result and the annual rating.
+     *
+     * Released halves only, by the same rule as the KPI months -- a draft is
+     * HR's working copy. The annual rating is the mean of the halves that
+     * have one; a year with only its first half released is that half alone,
+     * and says so through "complete".
+     *
+     * $override puts in a half's figure as the caller has it -- an export of
+     * a draft shows its own half's live figure, keyed "2026-1".
+     *
+     * @param  array<string, float|null>  $override
+     * @return array{year: int, halves: list<array{key: string, label: string, overall_percent: float|null, band: string|null}>, annual_percent: float|null, annual_band: string|null, annual_description: string|null, complete: bool}
+     */
+    public static function yearFor(Employee $employee, int $year, array $override = []): array
+    {
+        $released = PerformanceEvaluation::query()
+            ->where('employee_id', $employee->id)
+            ->whereYear('period', $year)
+            ->whereIn('status', [EvaluationStatus::Released, EvaluationStatus::Acknowledged])
+            ->get()
+            ->keyBy(fn (PerformanceEvaluation $evaluation): int => $evaluation->isSecondHalf() ? 2 : 1);
+
+        $halves = [];
+
+        foreach ([1 => '1st Semi-Annual', 2 => '2nd Semi-Annual'] as $half => $label) {
+            $key = $year.'-'.$half;
+            $percent = array_key_exists($key, $override)
+                ? $override[$key]
+                : $released->get($half)?->overallPercent();
+
+            $halves[] = [
+                'key' => $key,
+                'label' => $label,
+                'overall_percent' => $percent,
+                'band' => self::bandFor($percent)['label'] ?? null,
+            ];
+        }
+
+        $scored = array_filter(array_column($halves, 'overall_percent'), fn (?float $percent): bool => $percent !== null);
+        $annual = $scored === [] ? null : round(array_sum($scored) / count($scored), 2);
+        $band = self::bandFor($annual);
+
+        return [
+            'year' => $year,
+            'halves' => $halves,
+            'annual_percent' => $annual,
+            'annual_band' => $band['label'] ?? null,
+            'annual_description' => $band['description'] ?? null,
+            'complete' => count($scored) === 2,
         ];
     }
 
@@ -258,7 +372,7 @@ class EvaluationScoring
         $kpiPercent = self::kpiPercent($breakdown);
         $selfPercent = self::competencyPercent($rows, 'self_rating');
         $supervisorPercent = self::competencyPercent($rows, 'rating');
-        $result = self::result($kpiPercent, $selfPercent, $supervisorPercent);
+        $result = self::result($kpiPercent, $supervisorPercent);
 
         return [
             'kpi_breakdown' => $breakdown,
@@ -295,6 +409,8 @@ class EvaluationScoring
     /**
      * The band a percentage falls in, or null for no score.
      *
+     * Judged on the whole percent the form prints: 90.4 reads 90, Satisfactory.
+     *
      * @return array{min: float, label: string, tone: string, description: string}|null
      */
     public static function bandFor(?float $percent): ?array
@@ -303,8 +419,10 @@ class EvaluationScoring
             return null;
         }
 
+        $whole = round($percent);
+
         foreach (self::bands() as $band) {
-            if ($percent >= $band['min']) {
+            if ($whole >= $band['min']) {
                 return $band;
             }
         }

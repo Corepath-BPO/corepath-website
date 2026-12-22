@@ -19,7 +19,14 @@ import {
 } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { levelLabel, levelOptions, percent, toneText } from '@/lib/appraisal';
+import {
+    levelLabel,
+    levelOptions,
+    percent,
+    professionalOptions,
+    toneText,
+} from '@/lib/appraisal';
+import type { ProfessionalLevel } from '@/lib/appraisal';
 import type { KpiMonth } from '@/lib/appraisal';
 import { dashboard } from '@/routes';
 import * as performanceEvaluations from '@/routes/performance-evaluations';
@@ -37,8 +44,10 @@ type CompetencyRow = {
     levels: string[];
     self_rating: number | null;
     self_remarks: string | null;
+    development_self_rating: number | null;
     rating?: number | null;
     remarks?: string | null;
+    development_rating?: number | null;
 };
 
 type Evaluation = {
@@ -54,6 +63,12 @@ type Evaluation = {
     acknowledged_at: string | null;
     released_at: string | null;
     competencies: CompetencyRow[];
+    development: {
+        self_average: number | null;
+        self_level: string | null;
+        supervisor_average?: number | null;
+        supervisor_level?: string | null;
+    };
     kpi_breakdown?: KpiMonth[];
     kpi_percent?: number | null;
     kpi_weight?: number;
@@ -77,6 +92,7 @@ const props = defineProps<{
     awaitingSelfAssessment: number;
     awaitingAcknowledgement: number;
     ratingOptions: RatingOption[];
+    professionalLevels: ProfessionalLevel[];
 }>();
 
 defineOptions({
@@ -94,8 +110,20 @@ const form = useForm<{
         id: number;
         self_rating: number | null;
         self_remarks: string;
+        development_self_rating: number | null;
     }[];
 }>({ self_remarks: '', competencies: [] });
+
+const performanceOptions = computed(() =>
+    professionalOptions(props.professionalLevels),
+);
+
+const markersFor = (rating: number | null | undefined): string =>
+    rating == null
+        ? ''
+        : (props.professionalLevels
+              .find((level) => level.level === rating)
+              ?.markers.join(', ') ?? '');
 
 /** A draft nobody has submitted yet is the only editable state. */
 const isSelfAssessing = computed(
@@ -113,12 +141,18 @@ const open = (evaluation: Evaluation) => {
         id: row.id,
         self_rating: row.self_rating,
         self_remarks: row.self_remarks ?? '',
+        development_self_rating: row.development_self_rating,
     }));
     dialogOpen.value = true;
 };
 
 const unrated = computed(
-    () => form.competencies.filter((row) => row.self_rating === null).length,
+    () =>
+        form.competencies.filter(
+            (row) =>
+                row.self_rating === null ||
+                row.development_self_rating === null,
+        ).length,
 );
 
 const submitSelfAssessment = () => {
@@ -171,7 +205,7 @@ const statusTone = (tone: string) => {
     <div class="flex flex-1 flex-col gap-6 p-4">
         <PageHeader
             title="My Performance Evaluations"
-            description="Twice a year: your monthly KPI results count for 75%, and how you work for 25% — the average of your own self-assessment and your supervisor's. You rate yourself first; your supervisor's ratings and the result appear once the appraisal is released."
+            description="Twice a year: your monthly KPI results count for 75%, and your supervisor's rating of nine core competencies for 25%. You also rate yourself, and give each competency a development level that names your professional level; neither counts toward the score. You rate yourself first; your supervisor's ratings and the result appear once the appraisal is released."
         />
 
         <Card v-if="owed > 0" class="gap-0 border-amber-500/40 p-5">
@@ -363,6 +397,37 @@ const statusTone = (tone: string) => {
                             <KpiRatingSelect
                                 :id="`self-rating-${row.id}`"
                                 v-model="form.competencies[index].self_rating"
+                                :options="performanceOptions"
+                            />
+                            <p
+                                v-if="
+                                    form.competencies[index].self_rating !==
+                                    null
+                                "
+                                class="text-xs text-muted-foreground"
+                            >
+                                {{
+                                    markersFor(
+                                        form.competencies[index].self_rating,
+                                    )
+                                }}
+                            </p>
+                            <InputError
+                                :message="
+                                    form.errors[
+                                        `competencies.${index}.self_rating`
+                                    ]
+                                "
+                            />
+                            <Label :for="`development-${row.id}`">
+                                Your development level
+                            </Label>
+                            <KpiRatingSelect
+                                :id="`development-${row.id}`"
+                                v-model="
+                                    form.competencies[index]
+                                        .development_self_rating
+                                "
                                 :options="
                                     levelOptions(row.levels, ratingOptions)
                                 "
@@ -370,7 +435,7 @@ const statusTone = (tone: string) => {
                             <InputError
                                 :message="
                                     form.errors[
-                                        `competencies.${index}.self_rating`
+                                        `competencies.${index}.development_self_rating`
                                     ]
                                 "
                             />
@@ -384,11 +449,38 @@ const statusTone = (tone: string) => {
                         <template v-else>
                             <p class="text-xs text-muted-foreground">
                                 Self-assessment:
-                                {{ levelLabel(row.levels, row.self_rating) }}
+                                {{
+                                    row.self_rating == null
+                                        ? '—'
+                                        : `${row.self_rating} of 5`
+                                }}
                                 <template v-if="row.rating != null">
                                     · Supervisor:
                                     <span class="font-semibold text-foreground">
-                                        {{ levelLabel(row.levels, row.rating) }}
+                                        {{ row.rating }} of 5
+                                    </span>
+                                </template>
+                            </p>
+                            <p
+                                v-if="row.development_self_rating != null"
+                                class="text-xs text-muted-foreground"
+                            >
+                                Development level:
+                                {{
+                                    levelLabel(
+                                        row.levels,
+                                        row.development_self_rating,
+                                    )
+                                }}
+                                <template v-if="row.development_rating != null">
+                                    · Supervisor:
+                                    <span class="font-semibold text-foreground">
+                                        {{
+                                            levelLabel(
+                                                row.levels,
+                                                row.development_rating,
+                                            )
+                                        }}
                                     </span>
                                 </template>
                             </p>
@@ -500,7 +592,7 @@ const statusTone = (tone: string) => {
                             <template
                                 v-if="reading.self_competency_percent != null"
                             >
-                                <dt>Your self-assessment</dt>
+                                <dt>Your self-assessment (not counted)</dt>
                                 <dd class="text-right">
                                     {{
                                         percent(reading.self_competency_percent)
@@ -516,11 +608,26 @@ const statusTone = (tone: string) => {
                                 }}
                             </dd>
                             <dt>
-                                Behavioral · {{ reading.competency_weight }}%
+                                Core competencies ·
+                                {{ reading.competency_weight }}%
                             </dt>
                             <dd class="text-right">
                                 {{ percent(reading.competency_percent) }}
                             </dd>
+                            <template v-if="reading.development.self_level">
+                                <dt>Your professional level</dt>
+                                <dd class="text-right">
+                                    {{ reading.development.self_level }}
+                                </dd>
+                            </template>
+                            <template
+                                v-if="reading.development.supervisor_level"
+                            >
+                                <dt>Supervisor's view of your level</dt>
+                                <dd class="text-right">
+                                    {{ reading.development.supervisor_level }}
+                                </dd>
+                            </template>
                         </dl>
                         <p
                             v-if="reading.overall_description"

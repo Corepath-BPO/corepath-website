@@ -63,13 +63,13 @@ export function competencyPercent(
 }
 
 /**
- * The behavioural score and the overall result. A self-assessment that was
- * never submitted leaves the supervisor's to stand alone; a half with no KPI
- * months is the behavioural score at 100%.
+ * The competency score and the overall result. Since the form's 22 Dec 2026
+ * revision the competency score is the supervisor's alone; the employee's
+ * self-assessment is shown beside it but not counted. A half with no KPI
+ * months is the competency score at 100%.
  */
 export function appraisalResult(
     kpiPercent: number | null,
-    selfPercent: number | null,
     supervisorPercent: number | null,
     weights: { kpi: number; competency: number },
 ): { competency: number | null; overall: number | null } {
@@ -77,29 +77,23 @@ export function appraisalResult(
         return { competency: null, overall: null };
     }
 
-    const competency =
-        selfPercent === null
-            ? supervisorPercent
-            : // In whole hundredths, as the server does: 68.885 as a float
-              // sits just under itself and would round down.
-              (Math.round(selfPercent * 100) +
-                  Math.round(supervisorPercent * 100)) /
-              200;
+    const competency = round2(supervisorPercent);
 
     if (kpiPercent === null) {
-        return { competency: round2(competency), overall: round2(competency) };
+        return { competency, overall: competency };
     }
 
     const total = weights.kpi + weights.competency;
 
     if (total <= 0) {
-        return { competency: round2(competency), overall: null };
+        return { competency, overall: null };
     }
 
     return {
-        competency: round2(competency),
+        competency,
         overall: round2(
-            (kpiPercent * weights.kpi + competency * weights.competency) /
+            (kpiPercent * weights.kpi +
+                supervisorPercent * weights.competency) /
                 total,
         ),
     };
@@ -110,7 +104,11 @@ export function bandFor(bands: Band[], percent: number | null): Band | null {
         return null;
     }
 
-    return bands.find((band) => percent >= band.min) ?? null;
+    // Judged on the whole percent the form prints, as the server does:
+    // 90.4 reads 90, Satisfactory; 90.5 reads 91, Very Satisfactory.
+    const whole = Math.round(Number(percent.toPrecision(12)));
+
+    return bands.find((band) => whole >= band.min) ?? null;
 }
 
 /**
@@ -159,4 +157,53 @@ export function toneText(tone: string | null | undefined): string {
     }
 
     return 'text-amber-600';
+}
+
+export type ProfessionalLevel = {
+    level: number;
+    name: string;
+    markers: string[];
+};
+
+/**
+ * The straight mean of a column of 1-5 development ratings, or null while
+ * any is unrated. The form divides by nine, unweighted.
+ */
+export function developmentAverage(
+    ratings: (number | null | undefined)[],
+): number | null {
+    if (ratings.length === 0 || ratings.some((rating) => rating == null)) {
+        return null;
+    }
+
+    return round2(
+        ratings.reduce<number>((sum, rating) => sum + (rating ?? 0), 0) /
+            ratings.length,
+    );
+}
+
+/** The level an average names: 3.89 rounds to 4, Subject Matter Expert. */
+export function professionalLevelFor(
+    levels: ProfessionalLevel[],
+    average: number | null,
+): ProfessionalLevel | null {
+    if (average === null) {
+        return null;
+    }
+
+    const level = Math.min(5, Math.max(1, Math.round(average)));
+
+    return levels.find((candidate) => candidate.level === level) ?? null;
+}
+
+/** "4 — Subject Matter Expert", best first, for the performance rating. */
+export function professionalOptions(
+    levels: ProfessionalLevel[],
+): RatingOption[] {
+    return [...levels]
+        .sort((a, b) => b.level - a.level)
+        .map((level) => ({
+            value: level.level,
+            label: `${level.level} — ${level.name}`,
+        }));
 }

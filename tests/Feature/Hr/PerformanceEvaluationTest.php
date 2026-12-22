@@ -212,7 +212,7 @@ it('shows HR everything on the same draft', function (): void {
 
 // --- The blend -------------------------------------------------------------
 
-it('scores the release as the review form does: KPI at 75%, self and supervisor averaged at 25%', function (): void {
+it('scores the release as the review form does: KPI at 75%, the supervisor alone at 25%', function (): void {
     $employee = employeeWithCompetencies();
     releaseKpiMonths($employee, [4.10, 4.30, 3.90, 4.20, 4.00, 4.40]);
 
@@ -227,12 +227,14 @@ it('scores the release as the review form does: KPI at 75%, self and supervisor 
         ->put(route('admin.performance-evaluations.update', $evaluation), [
             'recommendation' => EvaluationRecommendation::Regularize->value,
             'competencies' => [
-                ['id' => $rows->firstWhere('competency_name', 'Ownership')->id, 'rating' => 4],
-                ['id' => $rows->firstWhere('competency_name', 'Craft')->id, 'rating' => 5],
+                ['id' => $rows->firstWhere('competency_name', 'Ownership')->id, 'rating' => 4, 'development_rating' => 3],
+                ['id' => $rows->firstWhere('competency_name', 'Craft')->id, 'rating' => 5, 'development_rating' => 4],
                 ['id' => $rows->firstWhere('competency_name', 'Candour')->id, 'rating' => 3],
             ],
         ])
         ->assertRedirect();
+
+    expect($evaluation->evaluationCompetencies()->pluck('development_rating')->all())->toBe([3, 4, null]);
 
     $this->actingAs($hr)
         ->post(route('admin.performance-evaluations.release', $evaluation))
@@ -240,15 +242,16 @@ it('scores the release as the review form does: KPI at 75%, self and supervisor 
 
     $evaluation->refresh();
 
-    // KPI months average 4.15 = 83%. Supervisor 4.10 = 82%, self 5 = 100%,
-    // behavioural 91%. 83 x 0.75 + 91 x 0.25 = 62.25 + 22.75 = 85%.
+    // KPI months average 4.15 = 83%. Supervisor 4.10 = 82%; the self 100% is
+    // stamped beside it but not counted. 83 x 0.75 + 82 x 0.25 = 62.25 + 20.5.
+    // Saving the ratings records the supervisor's development levels too.
     expect((float) $evaluation->kpi_average)->toBe(4.15)
         ->and((float) $evaluation->kpi_percent)->toBe(83.0)
         ->and((float) $evaluation->competency_score)->toBe(4.10)
         ->and((float) $evaluation->supervisor_competency_percent)->toBe(82.0)
         ->and((float) $evaluation->self_competency_percent)->toBe(100.0)
-        ->and((float) $evaluation->competency_percent)->toBe(91.0)
-        ->and((float) $evaluation->overall_percent)->toBe(85.0)
+        ->and((float) $evaluation->competency_percent)->toBe(82.0)
+        ->and((float) $evaluation->overall_percent)->toBe(82.75)
         ->and((float) $evaluation->kpi_weight)->toBe(75.0)
         ->and((float) $evaluation->competency_weight)->toBe(25.0)
         ->and($evaluation->overall_score)->toBeNull()
@@ -351,6 +354,7 @@ it('lets the employee rate themselves once', function (): void {
                 'id' => $row->id,
                 'self_rating' => 4,
                 'self_remarks' => 'Held my own.',
+                'development_self_rating' => 3,
             ])->all(),
     ];
 
@@ -362,7 +366,8 @@ it('lets the employee rate themselves once', function (): void {
     $submittedAt = $evaluation->self_assessed_at;
 
     expect($submittedAt)->not->toBeNull()
-        ->and($evaluation->self_remarks)->toBe('A good half.');
+        ->and($evaluation->self_remarks)->toBe('A good half.')
+        ->and($evaluation->evaluationCompetencies()->pluck('development_self_rating')->unique()->all())->toBe([3]);
 
     $this->travel(1)->hours();
 
@@ -381,7 +386,7 @@ it('requires every competency to be rated in a self-assessment', function (): vo
         ->put(route('performance-evaluations.self-assessment', $evaluation), [
             'competencies' => [['id' => $evaluation->evaluationCompetencies->first()->id, 'self_rating' => null]],
         ])
-        ->assertSessionHasErrors('competencies.0.self_rating');
+        ->assertSessionHasErrors(['competencies.0.self_rating', 'competencies.0.development_self_rating']);
 });
 
 it('releases without the employee ever self-assessing', function (): void {
@@ -464,6 +469,8 @@ it('keeps an admin without HR access out of the appraisal and competency routes'
 
     $this->actingAs($stranger)->get(route('admin.performance-evaluations.index'))->assertForbidden();
     $this->actingAs($stranger)->get(route('admin.performance-evaluations.show', $evaluation))->assertForbidden();
+    $this->actingAs($stranger)->get(route('admin.performance-evaluations.pdf', $evaluation))->assertForbidden();
+    $this->actingAs($stranger)->get(route('admin.performance-evaluations.excel', $evaluation))->assertForbidden();
     $this->actingAs($stranger)->get(route('admin.competencies.index'))->assertForbidden();
     $this->actingAs($stranger)
         ->post(route('admin.competencies.store'), ['name' => 'Sneaky', 'weight' => 10])
@@ -475,6 +482,13 @@ it('keeps staff out of the admin routes', function (): void {
 
     $this->actingAs($employee->user)
         ->get(route('admin.performance-evaluations.index'))
+        ->assertForbidden();
+
+    // Their own appraisal included: the export is HR's, like the scoring page.
+    $evaluation = openEvaluation($employee);
+
+    $this->actingAs($employee->user)
+        ->get(route('admin.performance-evaluations.pdf', $evaluation))
         ->assertForbidden();
 
     $this->actingAs($employee->user)

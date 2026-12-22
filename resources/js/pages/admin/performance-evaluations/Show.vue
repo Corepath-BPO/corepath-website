@@ -1,6 +1,12 @@
 <script setup lang="ts">
 import { Head, Link, router, useForm } from '@inertiajs/vue3';
-import { ArrowLeft, Send, Trash2 } from 'lucide-vue-next';
+import {
+    ArrowLeft,
+    FileSpreadsheet,
+    FileText,
+    Send,
+    Trash2,
+} from 'lucide-vue-next';
 import { computed } from 'vue';
 import InputError from '@/components/InputError.vue';
 import KpiRatingSelect from '@/components/kpis/KpiRatingSelect.vue';
@@ -23,12 +29,15 @@ import {
     appraisalResult,
     bandFor,
     competencyPercent,
+    developmentAverage,
     levelLabel,
     levelOptions,
     percent,
+    professionalLevelFor,
+    professionalOptions,
     toneText,
 } from '@/lib/appraisal';
-import type { Band, KpiMonth } from '@/lib/appraisal';
+import type { Band, KpiMonth, ProfessionalLevel } from '@/lib/appraisal';
 import { dashboard } from '@/routes';
 import * as adminHr from '@/routes/admin/hr';
 import * as adminPerformanceEvaluations from '@/routes/admin/performance-evaluations';
@@ -45,6 +54,8 @@ type CompetencyRow = {
     remarks: string | null;
     self_rating: number | null;
     self_remarks: string | null;
+    development_self_rating: number | null;
+    development_rating: number | null;
 };
 
 const props = defineProps<{
@@ -83,6 +94,7 @@ const props = defineProps<{
     recommendationOptions: { value: string; label: string }[];
     weights: { kpi: number; competency: number };
     bands: Band[];
+    professionalLevels: ProfessionalLevel[];
 }>();
 
 defineOptions({
@@ -101,7 +113,12 @@ const form = useForm<{
     development_notes: string;
     training_needs: string;
     recommendation: string;
-    competencies: { id: number; rating: number | null; remarks: string }[];
+    competencies: {
+        id: number;
+        rating: number | null;
+        remarks: string;
+        development_rating: number | null;
+    }[];
 }>({
     overall_remarks: props.evaluation.overall_remarks ?? '',
     development_notes: props.evaluation.development_notes ?? '',
@@ -111,6 +128,7 @@ const form = useForm<{
         id: row.id,
         rating: row.rating,
         remarks: row.remarks ?? '',
+        development_rating: row.development_rating,
     })),
 });
 
@@ -120,8 +138,8 @@ const unrated = computed(
 
 /**
  * A draft is recomputed as HR rates; a released appraisal shows exactly what
- * it was stamped with. Those released before the percentage form had no self
- * side counted, and recomputing them would restate a signed result.
+ * it was stamped with. Recomputing one would restate a signed result -- those
+ * released before 22 Dec 2026 averaged in the self-assessment, and keep it.
  */
 const selfPercent = computed(() =>
     isDraft.value
@@ -145,7 +163,6 @@ const result = computed(() =>
     isDraft.value
         ? appraisalResult(
               props.evaluation.kpi_percent,
-              selfPercent.value,
               supervisorPercent.value,
               props.weights,
           )
@@ -156,6 +173,15 @@ const result = computed(() =>
 );
 
 const overall = computed(() => result.value.overall);
+
+/** Released on the earlier form, which averaged the self-assessment in. */
+const averagedSelf = computed(
+    () =>
+        !isDraft.value &&
+        props.evaluation.competency_percent !== null &&
+        props.evaluation.competency_percent !==
+            props.evaluation.supervisor_competency_percent,
+);
 
 const band = computed(() => bandFor(props.bands, overall.value));
 
@@ -174,8 +200,49 @@ const competencyWeight = computed(() =>
 const contribution = (value: number | null, weight: number): string =>
     value === null ? '—' : percent((value * weight) / 100);
 
-const optionsFor = (row: CompetencyRow) =>
+const performanceOptions = computed(() =>
+    professionalOptions(props.professionalLevels),
+);
+
+const markersFor = (rating: number | null | undefined): string =>
+    rating == null
+        ? ''
+        : (props.professionalLevels
+              .find((level) => level.level === rating)
+              ?.markers.join(', ') ?? '');
+
+const developmentOptionsFor = (row: CompetencyRow) =>
     levelOptions(row.levels, props.ratingOptions);
+
+const selfDevelopment = computed(() => {
+    const average = developmentAverage(
+        props.evaluation.competencies.map((row) => row.development_self_rating),
+    );
+
+    return {
+        average,
+        level: professionalLevelFor(props.professionalLevels, average),
+    };
+});
+
+const supervisorDevelopment = computed(() => {
+    const average = developmentAverage(
+        form.competencies.map((row) => row.development_rating),
+    );
+
+    return {
+        average,
+        level: professionalLevelFor(props.professionalLevels, average),
+    };
+});
+
+const exportPdf = computed(() =>
+    adminPerformanceEvaluations.pdf.url(props.evaluation.id),
+);
+
+const exportExcel = computed(() =>
+    adminPerformanceEvaluations.excel.url(props.evaluation.id),
+);
 
 const save = () => {
     form.put(adminPerformanceEvaluations.update.url(props.evaluation.id), {
@@ -279,6 +346,37 @@ const statusTone = (tone: string) => {
                 </p>
             </div>
 
+            <div class="flex flex-wrap gap-2">
+                <!-- Plain links, not Inertia visits: they are file downloads.
+                     An unsaved change is not in the file until it is saved. -->
+                <Button as-child variant="outline" size="sm">
+                    <a
+                        :href="exportPdf"
+                        :title="
+                            form.isDirty
+                                ? 'Save first — the file shows what is saved'
+                                : 'Download as PDF'
+                        "
+                    >
+                        <FileText class="h-4 w-4" />
+                        PDF
+                    </a>
+                </Button>
+                <Button as-child variant="outline" size="sm">
+                    <a
+                        :href="exportExcel"
+                        :title="
+                            form.isDirty
+                                ? 'Save first — the file shows what is saved'
+                                : 'Download as Excel'
+                        "
+                    >
+                        <FileSpreadsheet class="h-4 w-4" />
+                        Excel
+                    </a>
+                </Button>
+            </div>
+
             <div class="text-right">
                 <p
                     class="text-3xl font-black tabular-nums"
@@ -301,8 +399,8 @@ const statusTone = (tone: string) => {
                 {{ employee.name }} has not submitted a self-assessment.
             </p>
             <p class="mt-1 text-xs text-muted-foreground">
-                You can appraise and release without it — the behavioural score
-                is then your assessment alone.
+                You can appraise and release without it. Only your assessment
+                counts toward the score either way.
             </p>
         </Card>
 
@@ -312,17 +410,18 @@ const statusTone = (tone: string) => {
                 <h2
                     class="text-xs font-bold tracking-wider text-muted-foreground uppercase"
                 >
-                    Behavioral and adaptability · {{ competencyWeight }}%
+                    Core competencies · {{ competencyWeight }}%
                 </h2>
                 <p class="text-xs text-muted-foreground tabular-nums">
-                    Self-assessment
-                    <span class="font-semibold text-foreground">
-                        {{ percent(selfPercent) }}
-                    </span>
-                    · Supervisor
+                    Supervisor
                     <span class="font-semibold text-foreground">
                         {{ percent(supervisorPercent) }}
                     </span>
+                    · Self-assessment
+                    <span class="font-semibold text-foreground">
+                        {{ percent(selfPercent) }}
+                    </span>
+                    (not counted)
                 </p>
             </div>
 
@@ -356,11 +455,14 @@ const statusTone = (tone: string) => {
                                 {{
                                     row.self_rating === null
                                         ? 'Not submitted'
-                                        : levelLabel(
-                                              row.levels,
-                                              row.self_rating,
-                                          )
+                                        : `${row.self_rating} of 5`
                                 }}
+                            </p>
+                            <p
+                                v-if="row.self_rating !== null"
+                                class="text-xs text-muted-foreground"
+                            >
+                                {{ markersFor(row.self_rating) }}
                             </p>
                             <p
                                 v-if="row.self_remarks"
@@ -380,9 +482,17 @@ const statusTone = (tone: string) => {
                             <KpiRatingSelect
                                 :id="`rating-${row.id}`"
                                 v-model="form.competencies[index].rating"
-                                :options="optionsFor(row)"
+                                :options="performanceOptions"
                                 :disabled="!isDraft"
                             />
+                            <p
+                                v-if="form.competencies[index].rating !== null"
+                                class="text-xs text-muted-foreground"
+                            >
+                                {{
+                                    markersFor(form.competencies[index].rating)
+                                }}
+                            </p>
                             <InputError
                                 :message="
                                     form.errors[`competencies.${index}.rating`]
@@ -392,13 +502,93 @@ const statusTone = (tone: string) => {
                                 v-model="form.competencies[index].remarks"
                                 :disabled="!isDraft"
                                 rows="2"
-                                placeholder="Remarks (optional)"
+                                placeholder="Evidence (optional)"
+                            />
+                        </div>
+
+                        <div class="grid gap-1.5 border-t pt-3">
+                            <p
+                                class="text-xs font-semibold text-muted-foreground"
+                            >
+                                Development level
+                            </p>
+                            <p class="text-xs">
+                                <span class="text-muted-foreground">Self:</span>
+                                {{
+                                    row.development_self_rating === null
+                                        ? 'Not submitted'
+                                        : levelLabel(
+                                              row.levels,
+                                              row.development_self_rating,
+                                          )
+                                }}
+                            </p>
+                            <Label
+                                :for="`development-${row.id}`"
+                                class="text-xs text-muted-foreground"
+                            >
+                                Supervisor's development level
+                            </Label>
+                            <KpiRatingSelect
+                                :id="`development-${row.id}`"
+                                v-model="
+                                    form.competencies[index].development_rating
+                                "
+                                :options="developmentOptionsFor(row)"
+                                :disabled="!isDraft"
+                            />
+                            <InputError
+                                :message="
+                                    form.errors[
+                                        `competencies.${index}.development_rating`
+                                    ]
+                                "
                             />
                         </div>
                     </div>
                 </Card>
             </div>
         </section>
+
+        <!-- DEVELOPMENT ASSESSMENT -->
+        <Card class="gap-0 p-5">
+            <h2
+                class="text-xs font-bold tracking-wider text-muted-foreground uppercase"
+            >
+                Development assessment · professional level
+            </h2>
+            <p class="mt-1 text-xs text-muted-foreground">
+                The average of each side's development levels, rounded. Not
+                counted toward the score.
+            </p>
+            <div class="mt-4 grid gap-3 sm:grid-cols-2">
+                <div
+                    v-for="side in [
+                        { label: 'Self-assessment', value: selfDevelopment },
+                        {
+                            label: `Supervisor's assessment`,
+                            value: supervisorDevelopment,
+                        },
+                    ]"
+                    :key="side.label"
+                    class="rounded-lg border px-4 py-3"
+                >
+                    <p class="text-xs text-muted-foreground">
+                        {{ side.label }}
+                    </p>
+                    <p class="text-lg font-bold">
+                        {{ side.value.level?.name ?? '—' }}
+                    </p>
+                    <p class="text-xs text-muted-foreground tabular-nums">
+                        {{
+                            side.value.average === null
+                                ? 'Not every competency is rated yet'
+                                : `Average ${side.value.average.toFixed(2)}`
+                        }}
+                    </p>
+                </div>
+            </div>
+        </Card>
 
         <Card v-if="evaluation.self_remarks" class="gap-0 p-5">
             <h2
@@ -439,7 +629,7 @@ const statusTone = (tone: string) => {
                 class="mt-4 rounded-lg bg-muted/50 p-4 text-sm text-muted-foreground"
             >
                 No released monthly KPI reviews fall in this half, so this
-                appraisal is the behavioural score alone, at 100%.
+                appraisal is the competency score alone, at 100%.
             </p>
 
             <div
@@ -498,14 +688,13 @@ const statusTone = (tone: string) => {
                     </tr>
                     <tr>
                         <td class="py-2">
-                            Behavioral
+                            Core competencies
                             <span class="text-xs text-muted-foreground">
-                                <template v-if="selfPercent !== null">
-                                    (average of self
-                                    {{ percent(selfPercent) }} and supervisor
-                                    {{ percent(supervisorPercent) }})
-                                </template>
-                                <template v-else> (supervisor only) </template>
+                                {{
+                                    averagedSelf
+                                        ? '(average of self and supervisor, as released before 22 Dec 2026)'
+                                        : "(supervisor's assessment)"
+                                }}
                             </span>
                         </td>
                         <td class="py-2 text-right">

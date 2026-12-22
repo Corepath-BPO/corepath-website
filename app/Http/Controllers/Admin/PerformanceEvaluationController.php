@@ -9,16 +9,21 @@ use App\Http\Requests\StoreEvaluationRatingsRequest;
 use App\Models\Competency;
 use App\Models\Employee;
 use App\Models\PerformanceEvaluation;
+use App\Support\AppraisalForm;
+use App\Support\AppraisalSpreadsheet;
 use App\Support\EvaluationOpener;
 use App\Support\EvaluationPayload;
 use App\Support\EvaluationScoring;
 use App\Support\KpiScoring;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response as HttpResponse;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
  * HR's side of the semi-annual appraisal.
@@ -124,7 +129,31 @@ class PerformanceEvaluationController extends Controller
             // The thresholds, so the live result on the page names its band
             // from the same table the server stamps it with.
             'bands' => EvaluationScoring::bands(),
+            'professionalLevels' => array_values(EvaluationScoring::professionalLevels()),
         ]);
+    }
+
+    /**
+     * The appraisal as COS's review form, on paper. A draft prints marked as
+     * one, with the figures release would stamp today.
+     */
+    public function pdf(PerformanceEvaluation $evaluation): HttpResponse
+    {
+        $this->authorize('view', $evaluation);
+
+        return Pdf::loadView('reports.appraisal', ['form' => AppraisalForm::for($evaluation)])
+            ->setPaper('a4', 'landscape')
+            ->download(AppraisalForm::fileName($evaluation).'.pdf');
+    }
+
+    /**
+     * The same appraisal as an Excel workbook.
+     */
+    public function excel(PerformanceEvaluation $evaluation): StreamedResponse
+    {
+        $this->authorize('view', $evaluation);
+
+        return AppraisalSpreadsheet::download($evaluation);
     }
 
     /**
@@ -175,6 +204,7 @@ class PerformanceEvaluationController extends Controller
                 $row->update([
                     'rating' => $submitted['rating'] ?? null,
                     'remarks' => $submitted['remarks'] ?? null,
+                    'development_rating' => $submitted['development_rating'] ?? null,
                 ]);
             }
 

@@ -9,7 +9,8 @@ namespace App\Support;
  * replaced the original six on a live one, so both land on the same list.
  *
  * The indicators are the form's, word for word. The form names only the
- * levels somebody was actually rated at in the sample; the rest were written
+ * levels somebody was actually rated at in its Development Assessment
+ * (the 22 Dec 2026 revision named eight more); the rest were written
  * to fit the same progression (1 is below the standard, 5 shapes it for
  * others) and HR can reword any of them on the Competencies page.
  *
@@ -19,6 +20,35 @@ namespace App\Support;
  */
 class CompetencyCatalog
 {
+    /**
+     * The form's three headings, each over three competencies, in the form's
+     * order. A competency HR adds later under another name falls under
+     * OTHER, so nothing on the appraisal goes missing from an export.
+     *
+     * @var array<string, list<string>>
+     */
+    public const GROUPS = [
+        'Professional Accountability' => ['Reliability First', 'Ownership & Accountability', 'Adaptability'],
+        'Organizational Contribution' => ['Client-Orientation', 'Leadership', 'Continuous Improvement'],
+        'Workplace Effectiveness' => ['Collaboration', 'Problem-Solving', 'Communication'],
+    ];
+
+    public const OTHER = 'Other Competencies';
+
+    /**
+     * The heading a competency sits under on the form.
+     */
+    public static function groupFor(string $name): string
+    {
+        foreach (self::GROUPS as $group => $names) {
+            if (in_array($name, $names, true)) {
+                return $group;
+            }
+        }
+
+        return self::OTHER;
+    }
+
     /**
      * @return list<array{name: string, weight: float, description: string, indicators: list<string>, levels: list<string>}>
      */
@@ -35,7 +65,7 @@ class CompetencyCatalog
                     'Communicates issues before they become missed commitments.',
                     'Demonstrates consistent performance throughout the development period.',
                 ],
-                'levels' => ['Inconsistent', 'Consistent', 'Dependable', 'Builds reliable processes', 'Sets the standard for reliability'],
+                'levels' => ['Inconsistent', 'Consistent', 'Dependable', 'Builds reliable processes', 'Creates accountability'],
             ],
             [
                 'name' => 'Ownership & Accountability',
@@ -47,7 +77,7 @@ class CompetencyCatalog
                     'Accepts responsibility for mistakes.',
                     'Demonstrates increased independence.',
                 ],
-                'levels' => ['Needs direction', 'Owns outcomes', 'Works independently', 'Drives accountability', 'Builds a culture of ownership'],
+                'levels' => ['Needs direction', 'Owns outcomes', 'Resolves issues', 'Drives accountability', 'Builds a culture of ownership'],
             ],
             [
                 'name' => 'Communication',
@@ -59,7 +89,7 @@ class CompetencyCatalog
                     'Important information is communicated on time.',
                     'Employee communicates concerns professionally.',
                 ],
-                'levels' => ['Unclear or late', 'Communicates clearly', 'Handles complex communication', 'Influences through communication', 'Sets the communication standard'],
+                'levels' => ['Unclear or late', 'Clear & professional', 'Handles complex communication', 'Coaches others', 'Sets the communication standard'],
             ],
             [
                 'name' => 'Client-Orientation',
@@ -71,7 +101,7 @@ class CompetencyCatalog
                     'Provides timely updates.',
                     'Reduces avoidable client complaints or service errors.',
                 ],
-                'levels' => ['Reactive to clients', 'Meets client needs', 'Anticipates client needs', 'Improves client processes', 'Builds client confidence'],
+                'levels' => ['Reactive to clients', 'Meets client needs', 'Anticipates needs', 'Improves client processes', 'Builds client confidence'],
             ],
             [
                 'name' => 'Problem-Solving',
@@ -83,7 +113,7 @@ class CompetencyCatalog
                     'Escalates complex issues appropriately.',
                     'Reduces recurrence of previously identified problems.',
                 ],
-                'levels' => ['Needs help with routine issues', 'Resolves routine issues', 'Solves complex issues', 'Prevents recurring problems', 'Leads strategic problem-solving'],
+                'levels' => ['Needs help with routine issues', 'Resolves routine issues', 'Solves complex issues', 'Develops solutions', 'Leads strategic problem-solving'],
             ],
             [
                 'name' => 'Continuous Improvement',
@@ -95,7 +125,7 @@ class CompetencyCatalog
                     'Demonstrates measurable or observable improvement.',
                     'Shares lessons learned.',
                 ],
-                'levels' => ['Follows existing methods', 'Suggests improvements', 'Drives improvements', 'Delivers measurable improvements', 'Creates improvement culture'],
+                'levels' => ['Follows existing methods', 'Suggests improvements', 'Drives improvements', 'Develops best practices', 'Creates improvement culture'],
             ],
             [
                 'name' => 'Collaboration',
@@ -107,7 +137,7 @@ class CompetencyCatalog
                     'Supports team objectives.',
                     'Demonstrates respect for different perspectives.',
                 ],
-                'levels' => ['Works in isolation', 'Cooperates when asked', 'Collaborates effectively', 'Builds knowledge-sharing', 'Builds high-performing teams'],
+                'levels' => ['Works in isolation', 'Cooperates when asked', 'Facilitates teamwork', 'Builds knowledge-sharing', 'Builds high-performing teams'],
             ],
             [
                 'name' => 'Adaptability',

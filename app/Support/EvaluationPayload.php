@@ -55,6 +55,7 @@ class EvaluationPayload
                 ->map(fn (EvaluationCompetency $row): array => self::competency($row, $showsScores))
                 ->values()
                 ->all(),
+            'development' => self::development($evaluation, $showsScores),
             ...$showsScores ? [
                 // The months are HR's working material until release: they are
                 // read off the employee's own KPI reviews, which they can see,
@@ -105,13 +106,42 @@ class EvaluationPayload
             'competency_weight' => (float) $row->competency_weight,
             'indicators' => $row->indicators ?? [],
             'levels' => $row->levels ?? [],
+            'group' => CompetencyCatalog::groupFor($row->competency_name),
             'self_rating' => $row->self_rating,
             'self_remarks' => $row->self_remarks,
+            'development_self_rating' => $row->development_self_rating,
             ...$showsScores ? [
                 'rating' => $row->rating,
                 'remarks' => $row->remarks,
+                'development_rating' => $row->development_rating,
             ] : [],
         ];
+    }
+
+    /**
+     * The Development Assessment's two averages and the professional level
+     * each names. The supervisor's side is withheld with the other scores.
+     *
+     * @return array{self_average: float|null, self_level: string|null, supervisor_average?: float|null, supervisor_level?: string|null}
+     */
+    private static function development(PerformanceEvaluation $evaluation, bool $showsScores): array
+    {
+        $rows = $evaluation->evaluationCompetencies;
+        $selfAverage = EvaluationScoring::developmentAverage($rows, 'development_self_rating');
+
+        $development = [
+            'self_average' => $selfAverage,
+            'self_level' => EvaluationScoring::professionalLevelFor($selfAverage)['name'] ?? null,
+        ];
+
+        if ($showsScores) {
+            $supervisorAverage = EvaluationScoring::developmentAverage($rows, 'development_rating');
+
+            $development['supervisor_average'] = $supervisorAverage;
+            $development['supervisor_level'] = EvaluationScoring::professionalLevelFor($supervisorAverage)['name'] ?? null;
+        }
+
+        return $development;
     }
 
     /**

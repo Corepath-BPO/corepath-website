@@ -40,6 +40,7 @@ class StoreEvaluationRatingsRequest extends FormRequest
             'competencies.*.id' => ['required', 'integer'],
             'competencies.*.rating' => ['nullable', 'integer', 'between:1,5'],
             'competencies.*.remarks' => ['nullable', 'string', 'max:2000'],
+            'competencies.*.development_rating' => ['nullable', 'integer', 'between:1,5'],
         ];
     }
 
@@ -50,6 +51,7 @@ class StoreEvaluationRatingsRequest extends FormRequest
     {
         return [
             'competencies.*.rating.between' => 'A rating runs from 1 to 5.',
+            'competencies.*.development_rating.between' => 'A rating runs from 1 to 5.',
         ];
     }
 }

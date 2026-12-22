@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\SubmitEvaluationSelfAssessmentRequest;
 use App\Models\PerformanceEvaluation;
 use App\Support\EvaluationPayload;
+use App\Support\EvaluationScoring;
 use App\Support\KpiScoring;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -40,6 +41,7 @@ class PerformanceEvaluationController extends Controller
                 ->filter(fn (array $row): bool => $row['status'] === 'released' && ! $row['is_acknowledged'])
                 ->count(),
             'ratingOptions' => KpiScoring::ratingOptions(),
+            'professionalLevels' => array_values(EvaluationScoring::professionalLevels()),
         ]);
     }
 
@@ -68,6 +70,7 @@ class PerformanceEvaluationController extends Controller
                 $row->update([
                     'self_rating' => $submitted['self_rating'],
                     'self_remarks' => $submitted['self_remarks'] ?? null,
+                    'development_self_rating' => $submitted['development_self_rating'],
                 ]);
             }
 

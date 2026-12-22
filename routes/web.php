@@ -653,6 +653,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::get('performance-evaluations', [AdminPerformanceEvaluationController::class, 'index'])->name('performance-evaluations.index');
             Route::post('performance-evaluations/open', [AdminPerformanceEvaluationController::class, 'open'])->name('performance-evaluations.open');
             Route::get('performance-evaluations/{evaluation}', [AdminPerformanceEvaluationController::class, 'show'])->name('performance-evaluations.show');
+            Route::get('performance-evaluations/{evaluation}/pdf', [AdminPerformanceEvaluationController::class, 'pdf'])->name('performance-evaluations.pdf');
+            Route::get('performance-evaluations/{evaluation}/excel', [AdminPerformanceEvaluationController::class, 'excel'])->name('performance-evaluations.excel');
             Route::put('performance-evaluations/{evaluation}', [AdminPerformanceEvaluationController::class, 'update'])->name('performance-evaluations.update');
             Route::post('performance-evaluations/{evaluation}/release', [AdminPerformanceEvaluationController::class, 'release'])->name('performance-evaluations.release');
             Route::delete('performance-evaluations/{evaluation}', [AdminPerformanceEvaluationController::class, 'destroy'])->name('performance-evaluations.destroy');

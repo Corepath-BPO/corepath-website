@@ -19,6 +19,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
     'remarks',
     'self_rating',
     'self_remarks',
+    'development_self_rating',
+    'development_rating',
 ])]
 class EvaluationCompetency extends Model
 {
@@ -36,6 +38,8 @@ class EvaluationCompetency extends Model
             'levels' => 'array',
             'rating' => 'integer',
             'self_rating' => 'integer',
+            'development_self_rating' => 'integer',
+            'development_rating' => 'integer',
         ];
     }
 

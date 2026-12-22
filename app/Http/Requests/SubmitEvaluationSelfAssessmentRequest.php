@@ -34,6 +34,7 @@ class SubmitEvaluationSelfAssessmentRequest extends FormRequest
             'competencies.*.id' => ['required', 'integer'],
             'competencies.*.self_rating' => ['required', 'integer', 'between:1,5'],
             'competencies.*.self_remarks' => ['nullable', 'string', 'max:2000'],
+            'competencies.*.development_self_rating' => ['required', 'integer', 'between:1,5'],
         ];
     }
 
@@ -45,6 +46,8 @@ class SubmitEvaluationSelfAssessmentRequest extends FormRequest
         return [
             'competencies.*.self_rating.required' => 'Rate every competency before submitting — this cannot be changed afterwards.',
             'competencies.*.self_rating.between' => 'A rating runs from 1 to 5.',
+            'competencies.*.development_self_rating.required' => 'Give every competency a development level before submitting.',
+            'competencies.*.development_self_rating.between' => 'A rating runs from 1 to 5.',
         ];
     }
 }
