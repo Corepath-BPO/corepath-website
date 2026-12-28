@@ -143,10 +143,17 @@ class TimeEntry extends Model
     /**
      * When the afternoon break takes over from the morning one, or null before
      * the punch-in.
+     *
+     * Coming back from the meal break opens it, however early that was. The
+     * hours are for a shift whose meal break is late or never taken.
      */
     public function restBreakSwitchAt(): ?CarbonInterface
     {
-        return $this->clock_in_at?->copy()->addHours(RestBreak::SWITCH_AFTER_HOURS);
+        $afterHours = $this->clock_in_at?->copy()->addHours(RestBreak::SWITCH_AFTER_HOURS);
+
+        return $afterHours !== null && $this->meal_break_end_at?->lessThan($afterHours)
+            ? $this->meal_break_end_at
+            : $afterHours;
     }
 
     /**

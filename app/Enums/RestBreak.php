@@ -6,9 +6,10 @@ namespace App\Enums;
  * The two paid rest breaks a shift allows beside its meal break.
  *
  * Both are optional and both stay inside worked hours, unlike the meal break,
- * which is docked. The morning break is offered for the first hours of a shift
- * and the afternoon break after them, counted from the punch-in rather than the
- * clock: a night shift has no morning. One not taken in its window is forgone.
+ * which is docked. The morning break is offered until the meal break is over and
+ * the afternoon break from then on. A shift without a meal break yet switches a
+ * few hours after the punch-in, never by the time of day: a night shift has no
+ * morning. One not taken in its window is forgone.
  */
 enum RestBreak: string
 {
@@ -19,7 +20,7 @@ enum RestBreak: string
 
     /**
      * Hours after the punch-in at which the afternoon break replaces the
-     * morning one.
+     * morning one, when no meal break has ended before then.
      */
     public const SWITCH_AFTER_HOURS = 4;
 

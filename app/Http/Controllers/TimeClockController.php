@@ -167,8 +167,8 @@ class TimeClockController extends Controller
 
             if (! $entry->offersRestBreak($restBreak)) {
                 return $this->error($restBreak === RestBreak::Morning
-                    ? __('The morning break is only available in the first :hours hours of your shift.', ['hours' => RestBreak::SWITCH_AFTER_HOURS])
-                    : __('Your afternoon break opens at :time.', ['time' => $entry->restBreakSwitchAt()->format('g:i A')]));
+                    ? __('The morning break is only available before your meal break ends, in the first :hours hours of your shift.', ['hours' => RestBreak::SWITCH_AFTER_HOURS])
+                    : __('Your afternoon break opens after your meal break, or at :time.', ['time' => $entry->restBreakSwitchAt()->format('g:i A')]));
             }
 
             if ($this->isRepeat($entry->lastPunchAt())) {

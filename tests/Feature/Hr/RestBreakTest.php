@@ -132,6 +132,31 @@ it('offers the morning break for four hours from punch-in, then the afternoon br
     'night shift' => ['2026-06-04 21:00:00', '2026-06-05 00:59:59', '2026-06-05 01:00:00'],
 ]);
 
+it('swaps the morning break for the afternoon one once the meal break ends', function (): void {
+    $staff = User::factory()->staff()->create();
+    $entry = dayShift($staff, [
+        'meal_break_start_at' => '2026-06-04 11:00:00',
+        'meal_break_end_at' => '2026-06-04 12:00:00',
+        'clock_out_at' => null,
+    ]);
+
+    Carbon::setTestNow('2026-06-04 12:05:00');
+    $this->actingAs($staff)->post(route('time-clock.rest-break.start', RestBreak::Morning));
+    expect($entry->fresh()->morning_break_start_at)->toBeNull();
+
+    $this->actingAs($staff)->post(route('time-clock.rest-break.start', RestBreak::Afternoon));
+    expect($entry->fresh()->afternoon_break_start_at?->toDateTimeString())->toBe('2026-06-04 12:05:00');
+});
+
+it('opens the afternoon break at the fourth hour when the meal break ends later', function (): void {
+    $entry = dayShift(User::factory()->staff()->create(), [
+        'meal_break_start_at' => '2026-06-04 14:00:00',
+        'meal_break_end_at' => '2026-06-04 15:00:00',
+    ]);
+
+    expect($entry->restBreakSwitchAt()->toDateTimeString())->toBe('2026-06-04 13:00:00');
+});
+
 it('lets a morning break already running finish after the fourth hour', function (): void {
     $staff = User::factory()->staff()->create();
     $entry = TimeEntry::create([
