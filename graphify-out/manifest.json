@@ -372,15 +372,15 @@
     "semantic_hash": ""
   },
   "app/Http/Controllers/Admin/AttendanceChangeRequestController.php": {
-    "mtime": 1794431010.2465072,
-    "seen": 1794494372.7881868,
-    "ast_hash": "2042fc7e4f6778679a4d6141426594ea",
+    "mtime": 1798056980.5707433,
+    "seen": 1798057327.409578,
+    "ast_hash": "9f427c660d98ec573de3eab8da44b573",
     "semantic_hash": ""
   },
   "app/Http/Controllers/Admin/AttendanceController.php": {
-    "mtime": 1797008026.0764718,
-    "seen": 1797008129.611434,
-    "ast_hash": "1d4f7bf989efa210b22617010cb6dfbf",
+    "mtime": 1798057765.4353297,
+    "seen": 1798057890.571666,
+    "ast_hash": "3e462e18b402ac1796be4e8a9776b16f",
     "semantic_hash": ""
   },
   "app/Http/Controllers/Admin/AwardController.php": {
@@ -600,9 +600,9 @@
     "semantic_hash": ""
   },
   "app/Http/Controllers/Admin/StaffController.php": {
-    "mtime": 1797008025.7148595,
-    "seen": 1797008129.6114612,
-    "ast_hash": "a4ab13cf5eb7d2b6992fe835211ae7db",
+    "mtime": 1798057765.4361305,
+    "seen": 1798057890.571695,
+    "ast_hash": "da823950e6b60a41a094d16f7f1a4715",
     "semantic_hash": ""
   },
   "app/Http/Controllers/Admin/TestimonialController.php": {
@@ -732,9 +732,9 @@
     "semantic_hash": ""
   },
   "app/Http/Controllers/DashboardController.php": {
-    "mtime": 1789397601.0629058,
-    "seen": 1790797899.721747,
-    "ast_hash": "c683f85f34481ea7517c0b0831158d1c",
+    "mtime": 1798057765.434682,
+    "seen": 1798057890.5717099,
+    "ast_hash": "e9d90dfb22c61338305c29d37450b89a",
     "semantic_hash": ""
   },
   "app/Http/Controllers/DisciplinaryRecordController.php": {
@@ -744,9 +744,9 @@
     "semantic_hash": ""
   },
   "app/Http/Controllers/Employee/AttendanceChangeRequestController.php": {
-    "mtime": 1791899235.1130302,
-    "seen": 1791899385.845435,
-    "ast_hash": "c2d3a948565ce3024de8480f1de4b96c",
+    "mtime": 1798056980.5708914,
+    "seen": 1798057327.4096231,
+    "ast_hash": "8f46dcea14ecd5c50456c2f67152704c",
     "semantic_hash": ""
   },
   "app/Http/Controllers/Employee/EmployeeChangeRequestController.php": {
@@ -906,9 +906,9 @@
     "semantic_hash": ""
   },
   "app/Http/Controllers/MyTimeController.php": {
-    "mtime": 1797008025.714501,
-    "seen": 1797008129.611493,
-    "ast_hash": "479d1e28cf7921e38cd4f809e4bce5c3",
+    "mtime": 1798057765.4349928,
+    "seen": 1798057890.57173,
+    "ast_hash": "caa747cf0145ea7d63a159a9ff90abf6",
     "semantic_hash": ""
   },
   "app/Http/Controllers/OnboardingController.php": {
@@ -996,9 +996,9 @@
     "semantic_hash": ""
   },
   "app/Http/Controllers/TimeClockController.php": {
-    "mtime": 1796047565.1053705,
-    "seen": 1796047606.269459,
-    "ast_hash": "2812858c495520d04ecec007e7d6c18b",
+    "mtime": 1798058239.7398937,
+    "seen": 1798058267.248644,
+    "ast_hash": "cb4d3cd451b496c4df2496d77a0c8511",
     "semantic_hash": ""
   },
   "app/Http/Controllers/ToolUsageController.php": {
@@ -1044,9 +1044,9 @@
     "semantic_hash": ""
   },
   "app/Http/Middleware/HandleInertiaRequests.php": {
-    "mtime": 1796241935.5583475,
-    "seen": 1796242004.761259,
-    "ast_hash": "2e645e180ba00e40950de177e8cf1ed5",
+    "mtime": 1798058239.7400007,
+    "seen": 1798058267.248649,
+    "ast_hash": "42cbc638c823ac16f32ea14c5f969e16",
     "semantic_hash": ""
   },
   "app/Http/Middleware/TrackPageView.php": {
@@ -1170,9 +1170,9 @@
     "semantic_hash": ""
   },
   "app/Http/Requests/StoreAttendanceChangeRequestRequest.php": {
-    "mtime": 1791899234.815328,
-    "seen": 1791899385.8454762,
-    "ast_hash": "d7468f260a25b8ecdad98daa69ea3cac",
+    "mtime": 1798056980.5711951,
+    "seen": 1798057327.409672,
+    "ast_hash": "4d04e57a7e08d66c8ad844d18fdf51d9",
     "semantic_hash": ""
   },
   "app/Http/Requests/StoreAwardRequest.php": {
@@ -1746,9 +1746,9 @@
     "semantic_hash": ""
   },
   "app/Models/AttendanceChangeRequest.php": {
-    "mtime": 1789076620.6640823,
-    "seen": 1790797899.721812,
-    "ast_hash": "bc4730b62b0babc93c727e7289f6a6c4",
+    "mtime": 1798056980.5704043,
+    "seen": 1798057327.409738,
+    "ast_hash": "0486ad5be87a0a13d8c893022d8c9c55",
     "semantic_hash": ""
   },
   "app/Models/Award.php": {
@@ -2082,9 +2082,9 @@
     "semantic_hash": ""
   },
   "app/Models/TimeEntry.php": {
-    "mtime": 1796241935.5580692,
-    "seen": 1796242004.7613828,
-    "ast_hash": "e9fefbac6b27da7996dc07c51310377a",
+    "mtime": 1798058239.7398138,
+    "seen": 1798058267.248767,
+    "ast_hash": "ff05947f28eac5be38759934b04fd130",
     "semantic_hash": ""
   },
   "app/Models/ToolUsage.php": {
@@ -2268,9 +2268,9 @@
     "semantic_hash": ""
   },
   "app/Support/AttendanceReport.php": {
-    "mtime": 1785249987.2806904,
-    "seen": 1790797899.721846,
-    "ast_hash": "bbd79ec19499420aa6fe09655f4a7c3d",
+    "mtime": 1798057765.436254,
+    "seen": 1798057890.571894,
+    "ast_hash": "0055aea96d92073728ed1e0ad16ba83a",
     "semantic_hash": ""
   },
   "app/Support/AwardFeed.php": {
@@ -2490,9 +2490,9 @@
     "semantic_hash": ""
   },
   "app/Support/ShiftVariance.php": {
-    "mtime": 1789404056.764323,
-    "seen": 1790797899.7218602,
-    "ast_hash": "611998d4ca1d06976f17867280a6b305",
+    "mtime": 1798056980.5720723,
+    "seen": 1798057327.409837,
+    "ast_hash": "15bf6da1fbd9e7620f626eb47678297e",
     "semantic_hash": ""
   },
   "app/Support/SignatureStorage.php": {
@@ -2502,9 +2502,9 @@
     "semantic_hash": ""
   },
   "app/Support/Timesheet.php": {
-    "mtime": 1797008073.0348246,
-    "seen": 1797008129.611666,
-    "ast_hash": "cd6692104b13f3b3c97cd3f70868935a",
+    "mtime": 1798056980.5722697,
+    "seen": 1798057327.409838,
+    "ast_hash": "48cf5850c5462521efa9a76e01e45bc3",
     "semantic_hash": ""
   },
   "app/Support/TrustDefaults.php": {
@@ -4014,15 +4014,15 @@
     "semantic_hash": ""
   },
   "resources/js/components/AttendanceCorrectionDialog.vue": {
-    "mtime": 1791899330.3687558,
-    "seen": 1791899385.8457558,
-    "ast_hash": "7ca6bd495f8d572bed164a6c23194b70",
+    "mtime": 1798057271.9401567,
+    "seen": 1798057327.410014,
+    "ast_hash": "f8c397ff096e99171ceff355e69d7a40",
     "semantic_hash": ""
   },
   "resources/js/components/AttendanceDayDetail.vue": {
-    "mtime": 1786649033.3331656,
-    "seen": 1790797899.721969,
-    "ast_hash": "2e37fd4ec254c494f8648d7459ad42cf",
+    "mtime": 1798057105.1797364,
+    "seen": 1798057327.4100149,
+    "ast_hash": "1e5cc7b08158eacaaa79f3310236a975",
     "semantic_hash": ""
   },
   "resources/js/components/BirthdateInput.vue": {
@@ -4176,9 +4176,9 @@
     "semantic_hash": ""
   },
   "resources/js/components/TimeClockCard.vue": {
-    "mtime": 1796047565.12449,
-    "seen": 1796047606.2698162,
-    "ast_hash": "cd20a0783b88839f4188197833d1e830",
+    "mtime": 1798058239.740276,
+    "seen": 1798058267.2490392,
+    "ast_hash": "2ad2ae4f49813861f232f6cada47b4ea",
     "semantic_hash": ""
   },
   "resources/js/components/TimeClockToggle.vue": {
@@ -4260,9 +4260,9 @@
     "semantic_hash": ""
   },
   "resources/js/components/attendance/ScheduleVariance.vue": {
-    "mtime": 1789160889.2433758,
-    "seen": 1790797899.7219899,
-    "ast_hash": "becc0dec1422b8f5fef46d5e05db4954",
+    "mtime": 1798058239.7404196,
+    "seen": 1798058267.249048,
+    "ast_hash": "c66ee5988a7d7d17526ddfc8ccbb573c",
     "semantic_hash": ""
   },
   "resources/js/components/company-policies/PolicyAttachmentList.vue": {
@@ -5676,9 +5676,9 @@
     "semantic_hash": ""
   },
   "resources/js/layouts/app/AppSidebarLayout.vue": {
-    "mtime": 1796241955.5501533,
-    "seen": 1796242004.761781,
-    "ast_hash": "318b6207696acabfa7bafdd6ffb2239e",
+    "mtime": 1798058239.7401707,
+    "seen": 1798058267.2491982,
+    "ast_hash": "a8bf8c77f3b9f4de998b65e526095ff9",
     "semantic_hash": ""
   },
   "resources/js/layouts/auth/AuthCardLayout.vue": {
@@ -5790,9 +5790,9 @@
     "semantic_hash": ""
   },
   "resources/js/pages/MyTime.vue": {
-    "mtime": 1797008075.367917,
-    "seen": 1797008129.612006,
-    "ast_hash": "348afd1e308916a6b1ee06250499aaea",
+    "mtime": 1798057765.4373577,
+    "seen": 1798057890.5722811,
+    "ast_hash": "f61da0053b62a4b8611cba36a85b7b56",
     "semantic_hash": ""
   },
   "resources/js/pages/Onboarding.vue": {
@@ -5838,21 +5838,21 @@
     "semantic_hash": ""
   },
   "resources/js/pages/admin/attendance-requests/Index.vue": {
-    "mtime": 1791899289.4451022,
-    "seen": 1791899385.84593,
-    "ast_hash": "484c5b8687f0fab7ecf3ee5c10e38b6d",
+    "mtime": 1798057104.470504,
+    "seen": 1798057327.410205,
+    "ast_hash": "2116c0a336eb453d84231376ac3f3405",
     "semantic_hash": ""
   },
   "resources/js/pages/admin/attendance/Index.vue": {
-    "mtime": 1797008075.367915,
-    "seen": 1797008129.61201,
-    "ast_hash": "13f53bbc392ca6225bf16e4c29af4c1e",
+    "mtime": 1798057765.4414718,
+    "seen": 1798057890.572286,
+    "ast_hash": "ec7dde8c0b6bd8ff51a5aae7571e6595",
     "semantic_hash": ""
   },
   "resources/js/pages/admin/attendance/Report.vue": {
-    "mtime": 1797008075.3679523,
-    "seen": 1797008129.612011,
-    "ast_hash": "d8e2e62f89f15ca1b3a5f2c33a9f522a",
+    "mtime": 1798058239.740367,
+    "seen": 1798058267.249216,
+    "ast_hash": "604e94e52c1b389056ce7ebfc325924a",
     "semantic_hash": ""
   },
   "resources/js/pages/admin/awards/Index.vue": {
@@ -6114,9 +6114,9 @@
     "semantic_hash": ""
   },
   "resources/js/pages/admin/staff/Show.vue": {
-    "mtime": 1797008075.3679144,
-    "seen": 1797008129.612038,
-    "ast_hash": "91deedd429fd863f4b2524dd13fc31c5",
+    "mtime": 1798057765.4432588,
+    "seen": 1798057890.5723221,
+    "ast_hash": "77af0d6b158374be0145f974840adc29",
     "semantic_hash": ""
   },
   "resources/js/pages/admin/testimonials/Index.vue": {
@@ -6414,15 +6414,15 @@
     "semantic_hash": ""
   },
   "resources/js/pages/staff/Dashboard.vue": {
-    "mtime": 1789397673.642553,
-    "seen": 1790797899.7221298,
-    "ast_hash": "924f7118e68fd215cca09a1732f0834e",
+    "mtime": 1798057765.438172,
+    "seen": 1798057890.5723572,
+    "ast_hash": "5f324a1b6cbc1b622be5f84d46e36fd9",
     "semantic_hash": ""
   },
   "resources/js/types/attendance.ts": {
-    "mtime": 1791897882.796903,
-    "seen": 1791898470.226173,
-    "ast_hash": "f169b4ce9c0e50218e7b504fa78a31fd",
+    "mtime": 1798058239.740118,
+    "seen": 1798058267.249281,
+    "ast_hash": "fc18c0acefaf7a6ee999e03bc1c3f61c",
     "semantic_hash": ""
   },
   "resources/js/types/auth.ts": {
@@ -6438,9 +6438,9 @@
     "semantic_hash": ""
   },
   "resources/js/types/global.d.ts": {
-    "mtime": 1796241955.550335,
-    "seen": 1796242004.761861,
-    "ast_hash": "fe7971e211107cfe4caf44bcac9a35fd",
+    "mtime": 1798058239.740063,
+    "seen": 1798058267.249284,
+    "ast_hash": "50f7bb469ec20436363522058a573599",
     "semantic_hash": ""
   },
   "resources/js/types/index.ts": {
@@ -6546,9 +6546,9 @@
     "semantic_hash": ""
   },
   "resources/views/reports/attendance.blade.php": {
-    "mtime": 1797008052.5896845,
-    "seen": 1797008129.612084,
-    "ast_hash": "6922ad8b0cc6474484378eaa5e8b97b7",
+    "mtime": 1798056980.5730677,
+    "seen": 1798057327.410288,
+    "ast_hash": "46e119c636f77dc7b9bf1f5884666d8b",
     "semantic_hash": ""
   },
   "resources/views/reports/issuance-agreement.blade.php": {
@@ -6564,15 +6564,15 @@
     "semantic_hash": ""
   },
   "resources/views/reports/staff-attendance.blade.php": {
-    "mtime": 1781625657.1387599,
-    "seen": 1790797899.722139,
-    "ast_hash": "e4780df87f91f81dae14e1369e843fce",
+    "mtime": 1798057765.4364877,
+    "seen": 1798057890.572375,
+    "ast_hash": "e3863283e8ece0dd6108171fa36a499d",
     "semantic_hash": ""
   },
   "resources/views/reports/timesheet.blade.php": {
-    "mtime": 1797008073.0349658,
-    "seen": 1797008129.612086,
-    "ast_hash": "394a5d82527b25c923ae60db47a931fa",
+    "mtime": 1798056980.5728989,
+    "seen": 1798057327.41029,
+    "ast_hash": "d14e5b5bfae59d2bf6868308e0fd3673",
     "semantic_hash": ""
   },
   "resources/views/sitemap.blade.php": {
@@ -6708,9 +6708,9 @@
     "semantic_hash": ""
   },
   "routes/web.php": {
-    "mtime": 1797950272.0516715,
-    "seen": 1797950563.899462,
-    "ast_hash": "2584b17f9590daede82187238860d185",
+    "mtime": 1798056980.5696714,
+    "seen": 1798057327.4103029,
+    "ast_hash": "0e72632213ef7cdf3edc3419d291e20c",
     "semantic_hash": ""
   },
   "tests/Feature/Admin/UserModuleManagementTest.php": {
@@ -7368,9 +7368,9 @@
     "semantic_hash": ""
   },
   "tests/Feature/Hr/StaffShowTest.php": {
-    "mtime": 1791897580.7690036,
-    "seen": 1791897619.012972,
-    "ast_hash": "9d2275e5e8c149fecc74dda987552e80",
+    "mtime": 1798057765.444131,
+    "seen": 1798057890.572468,
+    "ast_hash": "fb7e1468ee3e9897decbf2570f002a95",
     "semantic_hash": ""
   },
   "tests/Feature/Hr/StaffTest.php": {
@@ -7392,9 +7392,9 @@
     "semantic_hash": ""
   },
   "tests/Feature/Hr/TimesheetTest.php": {
-    "mtime": 1790797831.3899784,
-    "seen": 1790797899.722194,
-    "ast_hash": "f8dad8b09eed5cb2a4ed2e4ae52dadb9",
+    "mtime": 1798056980.5732841,
+    "seen": 1798057327.410381,
+    "ast_hash": "ec279ce710ebb7492d5af66e3befd3e0",
     "semantic_hash": ""
   },
   "tests/Feature/Hr/UserManagementTest.php": {
@@ -7812,9 +7812,9 @@
     "semantic_hash": ""
   },
   ".ai/rules/support.md": {
-    "mtime": 1793044304.8664186,
-    "seen": 1793044526.17049,
-    "ast_hash": "e4a73ae95afcf60ff744ae70a8eecdb7",
+    "mtime": 1798058239.7404706,
+    "seen": 1798058267.2494452,
+    "ast_hash": "15a5c014e07e034583a9350cc1525f81",
     "semantic_hash": ""
   },
   ".claude/skills/fortify-development/SKILL.md": {
@@ -8568,9 +8568,9 @@
     "semantic_hash": ""
   },
   "resources/js/components/attendance/AttendanceEditDialog.vue": {
-    "mtime": 1791897392.502255,
-    "seen": 1791897619.01265,
-    "ast_hash": "723fb9ff05567a56a35b56a1ac04edea",
+    "mtime": 1798057765.4433622,
+    "seen": 1798057890.572117,
+    "ast_hash": "0e4821734f58116f97aaef24f2ece505",
     "semantic_hash": ""
   },
   "app/Enums/Generation.php": {
@@ -10295,12 +10295,6 @@
     "ast_hash": "4c4f0ce943ccc341d8b5115d3e2aca79",
     "semantic_hash": ""
   },
-  "resources/js/components/MealBreakTimer.vue": {
-    "mtime": 1796241989.2342365,
-    "seen": 1796242004.761627,
-    "ast_hash": "5ffd0f99d485e254d8227295e85e7a0d",
-    "semantic_hash": ""
-  },
   "app/Support/ShiftOvertime.php": {
     "mtime": 1797008025.6962883,
     "seen": 1797008129.611663,
@@ -10356,9 +10350,9 @@
     "semantic_hash": ""
   },
   "app/Support/AppraisalSpreadsheet.php": {
-    "mtime": 1797950261.0766819,
-    "seen": 1797950563.898975,
-    "ast_hash": "2aa10ece75e88243dc7bab09e6815db1",
+    "mtime": 1797950619.2817047,
+    "seen": 1798057327.409804,
+    "ast_hash": "fde7b9eac7e2dc0a1376b9af2ccaaf87",
     "semantic_hash": ""
   },
   "database/migrations/2026_12_22_090000_add_development_assessment_to_appraisals.php": {
@@ -10374,9 +10368,39 @@
     "semantic_hash": ""
   },
   "tests/Feature/Hr/AppraisalExportTest.php": {
-    "mtime": 1797950531.2325432,
-    "seen": 1797950563.899484,
-    "ast_hash": "c4bbb86ec5c271bec21304d64e88a297",
+    "mtime": 1797950619.5765316,
+    "seen": 1798057327.4103281,
+    "ast_hash": "9b9116fa21a4d31fde4a8d67eca18e83",
+    "semantic_hash": ""
+  },
+  "app/Enums/RestBreak.php": {
+    "mtime": 1798058239.7397296,
+    "seen": 1798058267.248563,
+    "ast_hash": "98897057185a66a79112269e288c369b",
+    "semantic_hash": ""
+  },
+  "app/Support/RestBreakPunches.php": {
+    "mtime": 1798056980.5495157,
+    "seen": 1798057327.409833,
+    "ast_hash": "a7a90f5b86010659ab805d6dabca8b65",
+    "semantic_hash": ""
+  },
+  "database/migrations/2026_12_24_090000_add_rest_breaks_to_attendance.php": {
+    "mtime": 1798056980.5474126,
+    "seen": 1798057327.409993,
+    "ast_hash": "cc54ab51a2b9b9f1ae903d835b03e763",
+    "semantic_hash": ""
+  },
+  "resources/js/components/BreakTimer.vue": {
+    "mtime": 1798058239.7402256,
+    "seen": 1798058267.249022,
+    "ast_hash": "c17cd2fefc5a13ce1b2bfc5d138c8d12",
+    "semantic_hash": ""
+  },
+  "tests/Feature/Hr/RestBreakTest.php": {
+    "mtime": 1798058239.7405326,
+    "seen": 1798058267.249386,
+    "ast_hash": "48a5280952106cb3174447ed887d08f4",
     "semantic_hash": ""
   }
 }
