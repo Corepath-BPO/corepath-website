@@ -54,7 +54,7 @@ test('the time clock status is shared for the header toggle', function () {
         );
 });
 
-test('the meal break timer is shared only while on break, with a 30 minute default', function () {
+test('the meal break timer is shared only while on break, with a one hour default', function () {
     $staff = User::factory()->staff()->create();
     $startedAt = now()->subMinutes(10)->startOfSecond();
 
@@ -70,7 +70,7 @@ test('the meal break timer is shared only while on break, with a 30 minute defau
         ->assertInertia(fn (Assert $page) => $page
             ->where('timeClock.status', 'on_break')
             ->where('timeClock.meal_break.started_at', $startedAt->getTimestampMs())
-            ->where('timeClock.meal_break.allowed_minutes', TimeEntry::DEFAULT_MEAL_BREAK_MINUTES),
+            ->where('timeClock.meal_break.allowed_minutes', 60),
         );
 
     $this->actingAs($staff)->post(route('time-clock.break-end'));

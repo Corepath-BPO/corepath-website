@@ -86,7 +86,7 @@ class TimeEntry extends Model
     /**
      * How long a meal break may run when no shift is assigned for the day.
      */
-    public const DEFAULT_MEAL_BREAK_MINUTES = 30;
+    public const DEFAULT_MEAL_BREAK_MINUTES = 60;
 
     /**
      * The minutes of meal break this shift allows.
