@@ -996,9 +996,9 @@
     "semantic_hash": ""
   },
   "app/Http/Controllers/TimeClockController.php": {
-    "mtime": 1798058239.7398937,
-    "seen": 1798058267.248644,
-    "ast_hash": "cb4d3cd451b496c4df2496d77a0c8511",
+    "mtime": 1798473226.7747626,
+    "seen": 1798473235.9130828,
+    "ast_hash": "c731081bf313876bd4788afe28fa17c7",
     "semantic_hash": ""
   },
   "app/Http/Controllers/ToolUsageController.php": {
@@ -2082,9 +2082,9 @@
     "semantic_hash": ""
   },
   "app/Models/TimeEntry.php": {
-    "mtime": 1798473177.0566425,
-    "seen": 1798473183.4468899,
-    "ast_hash": "53fe12063a3b36daaf4690f49d877d4a",
+    "mtime": 1798473226.7742143,
+    "seen": 1798473235.913203,
+    "ast_hash": "d59c3e9ea6ea372ee9dad12f51414028",
     "semantic_hash": ""
   },
   "app/Models/ToolUsage.php": {
@@ -7812,9 +7812,9 @@
     "semantic_hash": ""
   },
   ".ai/rules/support.md": {
-    "mtime": 1798058239.7404706,
-    "seen": 1798058267.2494452,
-    "ast_hash": "15a5c014e07e034583a9350cc1525f81",
+    "mtime": 1798473226.7748919,
+    "seen": 1798473235.913863,
+    "ast_hash": "e18201b9b0cdac67951ae21147ca8694",
     "semantic_hash": ""
   },
   ".claude/skills/fortify-development/SKILL.md": {
@@ -10374,9 +10374,9 @@
     "semantic_hash": ""
   },
   "app/Enums/RestBreak.php": {
-    "mtime": 1798058239.7397296,
-    "seen": 1798058267.248563,
-    "ast_hash": "98897057185a66a79112269e288c369b",
+    "mtime": 1798473226.7744715,
+    "seen": 1798473235.91301,
+    "ast_hash": "18a25a33b5dced02a47634fdb079b09b",
     "semantic_hash": ""
   },
   "app/Support/RestBreakPunches.php": {
@@ -10398,9 +10398,9 @@
     "semantic_hash": ""
   },
   "tests/Feature/Hr/RestBreakTest.php": {
-    "mtime": 1798058239.7405326,
-    "seen": 1798058267.249386,
-    "ast_hash": "48a5280952106cb3174447ed887d08f4",
+    "mtime": 1798473226.7749949,
+    "seen": 1798473235.9138088,
+    "ast_hash": "0066eba996aa74d7e2ff4cb414fcfec8",
     "semantic_hash": ""
   }
 }

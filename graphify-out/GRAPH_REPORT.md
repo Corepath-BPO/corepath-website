@@ -1,7 +1,7 @@
-# Graph Report - corepath-website  (2026-12-24)
+# Graph Report - corepath-website  (2026-12-28)
 
 ## Corpus Check
-- 1613 files · ~1,105,333 words
+- 1613 files · ~1,105,491 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 113 file(s) not represented in the graph (top: .log 39, .avif 30, (none) 20)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `ce01905a`
+- Built from commit: `c1eaf856`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -1394,11 +1394,11 @@ Nodes (7): Add context to exception classes, Choose where to report and render e
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `Task 5: Manage document types` connect `Review Focus` to `JobApplication`, `Illuminate\Http\RedirectResponse`, `Module`, `confirm`, `Employee`?**
-  _High betweenness centrality (0.189) - this node is a cross-community bridge._
+  _High betweenness centrality (0.193) - this node is a cross-community bridge._
 - **Why does `useConfirm()` connect `confirm` to `consultations/Show.vue`, `DisciplinaryRecords.vue`, `awards/Index.vue`, `staff/Show.vue`, `resources_js_components_ui_dialog_index_dialogtitle`, `trust/Index.vue`, `positions/Index.vue`, `document-types/Index.vue`, `consultations/Index.vue`, `performance-evaluations/Show.vue`, `assets/Index.vue`, `resources_js_components_ui_card_index_card`, `button/index.ts`, `Review Focus`, `spotlights/Index.vue`, `resources_js_components_ui_button_index_button`, `careers/Index.vue`, `PostForm.vue`, `attendance/Index.vue`, `admin/announcements/Index.vue`, `resources_js_routes_index_dashboard`?**
-  _High betweenness centrality (0.180) - this node is a cross-community bridge._
+  _High betweenness centrality (0.183) - this node is a cross-community bridge._
 - **Why does `vue` connect `vue` to `consultations/Show.vue`, `FileHistory.vue`, `DisciplinaryRecords.vue`, `@vueuse/core`, `AppHeader.vue`, `staff/Show.vue`, `awards/Index.vue`, `resources_js_components_ui_dialog_index_dialogtitle`, `IndustryStaffing.vue`, `AppSidebar.vue`, `MyAssets.vue`, `trust/Index.vue`, `positions/Index.vue`, `SignaturePad.vue`, `careers/Show.vue`, `marketing/SavingsCalculator.vue`, `document-types/Index.vue`, `consultations/Index.vue`, `TwoFactorSetupModal.vue`, `AppSidebarLayout.vue`, `reka-ui`, `staff/Index.vue`, `performance-evaluations/Show.vue`, `dialog/index.ts`, `MarketingLayout.vue`, `Contact.vue`, `AlbumShow.vue`, `navigation-menu/index.ts`, `marketing/ReadinessAssessment.vue`, `package.json`, `CookieConsent.vue`, `Blog/Index.vue`, `Apply.vue`, `Welcome.vue`, `TimeClockCard.vue`, `lucide-vue-next`, `Toggle.vue`, `select/index.ts`, `assets/Index.vue`, `resources_js_components_ui_card_index_card`, `Layout.vue`, `Careers/Index.vue`, `Tailwind CSS development`, `button/index.ts`, `RichTextEditor.vue`, `BookingManage.vue`, `Checkbox.vue`, `spotlights/Index.vue`, `SidebarMenuButton.vue`, `Book.vue`, `settings/Security.vue`, `NavUser.vue`, `resources_js_components_ui_button_index_button`, `PopoverContent.vue`, `usePunch.ts`, `careers/Index.vue`, `useAppearance.ts`, `SidebarProvider.vue`, `table/utils.ts`, `InputOTPSlot.vue`, `TradeShow.vue`, `confirm`, `PostForm.vue`, `BarChart.vue`, `BookingSlotPicker.vue`, `AudiencePicker.vue`, `attendance/Index.vue`, `Faq.vue`, `admin/announcements/Index.vue`, `ConsultationBoard.vue`, `CelebrationBanner.vue`, `Sidebar.vue`, `ConsultationGroups.vue`, `resources_js_routes_index_dashboard`, `tabs/index.ts`, `Spotlight.vue`?**
-  _High betweenness centrality (0.154) - this node is a cross-community bridge._
+  _High betweenness centrality (0.150) - this node is a cross-community bridge._
 - **What connects `php`, `$schema`, `style` to the rest of the system?**
   _2502 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `consultations/Show.vue` be split into smaller, more focused modules?**

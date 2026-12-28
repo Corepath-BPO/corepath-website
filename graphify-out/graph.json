@@ -5383,7 +5383,7 @@
       "file_type": "code",
       "norm_label": "restbreak",
       "source_file": "app/Enums/RestBreak.php",
-      "source_location": "L13"
+      "source_location": "L14"
     },
     {
       "id": "app_models_posttag_posttag",
@@ -24777,7 +24777,7 @@
       "file_type": "code",
       "norm_label": ".enddate()",
       "source_file": "app/Models/TimeEntry.php",
-      "source_location": "L267"
+      "source_location": "L274"
     },
     {
       "id": "database_factories_userfactory_userfactory_admin",
@@ -29673,7 +29673,7 @@
       "file_type": "code",
       "norm_label": ".endfield()",
       "source_file": "app/Enums/RestBreak.php",
-      "source_location": "L45"
+      "source_location": "L46"
     },
     {
       "id": "app_enums_restbreak_restbreak_fields",
@@ -29685,7 +29685,7 @@
       "file_type": "code",
       "norm_label": ".fields()",
       "source_file": "app/Enums/RestBreak.php",
-      "source_location": "L55"
+      "source_location": "L56"
     },
     {
       "id": "app_enums_restbreak_restbreak_label",
@@ -29697,7 +29697,7 @@
       "file_type": "code",
       "norm_label": ".label()",
       "source_file": "app/Enums/RestBreak.php",
-      "source_location": "L26"
+      "source_location": "L27"
     },
     {
       "id": "app_enums_restbreak_restbreak_startfield",
@@ -29709,7 +29709,7 @@
       "file_type": "code",
       "norm_label": ".startfield()",
       "source_file": "app/Enums/RestBreak.php",
-      "source_location": "L37"
+      "source_location": "L38"
     },
     {
       "id": "app_http_requests_storeattendancechangerequestrequest_storeattendancechangerequestrequest_rules",
@@ -52221,7 +52221,7 @@
       "file_type": "code",
       "norm_label": ".breakminutes()",
       "source_file": "app/Models/TimeEntry.php",
-      "source_location": "L393"
+      "source_location": "L400"
     },
     {
       "id": "app_models_timeentry_timeentry_breakseconds",
@@ -52233,7 +52233,7 @@
       "file_type": "code",
       "norm_label": ".breakseconds()",
       "source_file": "app/Models/TimeEntry.php",
-      "source_location": "L381"
+      "source_location": "L388"
     },
     {
       "id": "app_models_timeentry_timeentry_calculateworkedminutes",
@@ -52245,7 +52245,7 @@
       "file_type": "code",
       "norm_label": ".calculateworkedminutes()",
       "source_file": "app/Models/TimeEntry.php",
-      "source_location": "L318"
+      "source_location": "L325"
     },
     {
       "id": "app_models_timeentry_timeentry_casts",
@@ -52269,7 +52269,7 @@
       "file_type": "code",
       "norm_label": ".editorvalues()",
       "source_file": "app/Models/TimeEntry.php",
-      "source_location": "L279"
+      "source_location": "L286"
     },
     {
       "id": "app_models_timeentry_timeentry_lastpunchat",
@@ -52305,7 +52305,7 @@
       "file_type": "code",
       "norm_label": ".mealbreakspan()",
       "source_file": "app/Models/TimeEntry.php",
-      "source_location": "L218"
+      "source_location": "L225"
     },
     {
       "id": "app_models_timeentry_timeentry_offersrestbreak",
@@ -52317,7 +52317,7 @@
       "file_type": "code",
       "norm_label": ".offersrestbreak()",
       "source_file": "app/Models/TimeEntry.php",
-      "source_location": "L158"
+      "source_location": "L165"
     },
     {
       "id": "app_models_timeentry_timeentry_openshiftfor",
@@ -52341,7 +52341,7 @@
       "file_type": "code",
       "norm_label": ".overrestbreakminutes()",
       "source_file": "app/Models/TimeEntry.php",
-      "source_location": "L195"
+      "source_location": "L202"
     },
     {
       "id": "app_models_timeentry_timeentry_punches",
@@ -52353,7 +52353,7 @@
       "file_type": "code",
       "norm_label": ".punches()",
       "source_file": "app/Models/TimeEntry.php",
-      "source_location": "L431"
+      "source_location": "L438"
     },
     {
       "id": "app_models_timeentry_timeentry_punchintegrity",
@@ -52365,7 +52365,7 @@
       "file_type": "code",
       "norm_label": ".punchintegrity()",
       "source_file": "app/Models/TimeEntry.php",
-      "source_location": "L407"
+      "source_location": "L414"
     },
     {
       "id": "app_models_timeentry_timeentry_restbreakcount",
@@ -52377,7 +52377,7 @@
       "file_type": "code",
       "norm_label": ".restbreakcount()",
       "source_file": "app/Models/TimeEntry.php",
-      "source_location": "L171"
+      "source_location": "L178"
     },
     {
       "id": "app_models_timeentry_timeentry_restbreakend",
@@ -52401,7 +52401,7 @@
       "file_type": "code",
       "norm_label": ".restbreakoptions()",
       "source_file": "app/Models/TimeEntry.php",
-      "source_location": "L237"
+      "source_location": "L244"
     },
     {
       "id": "app_models_timeentry_timeentry_restbreakseconds",
@@ -52413,7 +52413,7 @@
       "file_type": "code",
       "norm_label": ".restbreakseconds()",
       "source_file": "app/Models/TimeEntry.php",
-      "source_location": "L183"
+      "source_location": "L190"
     },
     {
       "id": "app_models_timeentry_timeentry_restbreakspan",
@@ -52425,7 +52425,7 @@
       "file_type": "code",
       "norm_label": ".restbreakspan()",
       "source_file": "app/Models/TimeEntry.php",
-      "source_location": "L210"
+      "source_location": "L217"
     },
     {
       "id": "app_models_timeentry_timeentry_restbreakstart",
@@ -52449,7 +52449,7 @@
       "file_type": "code",
       "norm_label": ".restbreakswitchat()",
       "source_file": "app/Models/TimeEntry.php",
-      "source_location": "L147"
+      "source_location": "L150"
     },
     {
       "id": "app_models_timeentry_timeentry_secondsofrestbreak",
@@ -52461,7 +52461,7 @@
       "file_type": "code",
       "norm_label": ".secondsofrestbreak()",
       "source_file": "app/Models/TimeEntry.php",
-      "source_location": "L249"
+      "source_location": "L256"
     },
     {
       "id": "app_models_timeentry_timeentry_shiftminutes",
@@ -52473,7 +52473,7 @@
       "file_type": "code",
       "norm_label": ".shiftminutes()",
       "source_file": "app/Models/TimeEntry.php",
-      "source_location": "L336"
+      "source_location": "L343"
     },
     {
       "id": "app_models_timeentry_timeentry_shiftseconds",
@@ -52485,7 +52485,7 @@
       "file_type": "code",
       "norm_label": ".shiftseconds()",
       "source_file": "app/Models/TimeEntry.php",
-      "source_location": "L369"
+      "source_location": "L376"
     },
     {
       "id": "app_models_timeentry_timeentry_span",
@@ -52497,7 +52497,7 @@
       "file_type": "code",
       "norm_label": ".span()",
       "source_file": "app/Models/TimeEntry.php",
-      "source_location": "L223"
+      "source_location": "L230"
     },
     {
       "id": "app_models_timeentry_timeentry_status",
@@ -52509,7 +52509,7 @@
       "file_type": "code",
       "norm_label": ".status()",
       "source_file": "app/Models/TimeEntry.php",
-      "source_location": "L302"
+      "source_location": "L309"
     },
     {
       "id": "app_models_timeentry_timeentry_user",
@@ -52533,7 +52533,7 @@
       "file_type": "code",
       "norm_label": ".workedseconds()",
       "source_file": "app/Models/TimeEntry.php",
-      "source_location": "L351"
+      "source_location": "L358"
     },
     {
       "id": "app_models_workshift_workshift_casts",
@@ -111019,7 +111019,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "app/Enums/RestBreak.php",
-      "source_location": "L58",
+      "source_location": "L59",
       "weight": 1.0
     },
     {
@@ -111031,7 +111031,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "app/Enums/RestBreak.php",
-      "source_location": "L58",
+      "source_location": "L59",
       "weight": 1.0
     },
     {
@@ -122575,7 +122575,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "app/Models/TimeEntry.php",
-      "source_location": "L160",
+      "source_location": "L167",
       "weight": 1.0
     },
     {
@@ -122587,7 +122587,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "app/Models/TimeEntry.php",
-      "source_location": "L197",
+      "source_location": "L204",
       "weight": 1.0
     },
     {
@@ -122599,7 +122599,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "app/Models/TimeEntry.php",
-      "source_location": "L203",
+      "source_location": "L210",
       "weight": 1.0
     },
     {
@@ -122611,7 +122611,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "app/Models/TimeEntry.php",
-      "source_location": "L438",
+      "source_location": "L445",
       "weight": 1.0
     },
     {
@@ -122623,7 +122623,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "app/Models/TimeEntry.php",
-      "source_location": "L439",
+      "source_location": "L446",
       "weight": 1.0
     },
     {
@@ -122635,7 +122635,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "app/Models/TimeEntry.php",
-      "source_location": "L419",
+      "source_location": "L426",
       "weight": 1.0
     },
     {
@@ -122647,7 +122647,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "app/Models/TimeEntry.php",
-      "source_location": "L174",
+      "source_location": "L181",
       "weight": 1.0
     },
     {
@@ -122659,7 +122659,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "app/Models/TimeEntry.php",
-      "source_location": "L242",
+      "source_location": "L249",
       "weight": 1.0
     },
     {
@@ -122671,7 +122671,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "app/Models/TimeEntry.php",
-      "source_location": "L243",
+      "source_location": "L250",
       "weight": 1.0
     },
     {
@@ -122683,7 +122683,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "app/Models/TimeEntry.php",
-      "source_location": "L244",
+      "source_location": "L251",
       "weight": 1.0
     },
     {
@@ -122695,7 +122695,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "app/Models/TimeEntry.php",
-      "source_location": "L186",
+      "source_location": "L193",
       "weight": 1.0
     },
     {
@@ -122707,7 +122707,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "app/Models/TimeEntry.php",
-      "source_location": "L212",
+      "source_location": "L219",
       "weight": 1.0
     },
     {
@@ -122719,7 +122719,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "app/Models/TimeEntry.php",
-      "source_location": "L212",
+      "source_location": "L219",
       "weight": 1.0
     },
     {
@@ -122731,7 +122731,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "app/Models/TimeEntry.php",
-      "source_location": "L251",
+      "source_location": "L258",
       "weight": 1.0
     },
     {
@@ -122743,7 +122743,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "app/Models/TimeEntry.php",
-      "source_location": "L252",
+      "source_location": "L259",
       "weight": 1.0
     },
     {
@@ -122755,7 +122755,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "app/Models/TimeEntry.php",
-      "source_location": "L307",
+      "source_location": "L314",
       "weight": 1.0
     },
     {
@@ -266578,7 +266578,7 @@
       "confidence_score": 1.0,
       "context": "parameter_type",
       "source_file": "app/Models/TimeEntry.php",
-      "source_location": "L210",
+      "source_location": "L217",
       "weight": 1.0
     },
     {
@@ -266602,7 +266602,7 @@
       "confidence_score": 1.0,
       "context": "parameter_type",
       "source_file": "app/Models/TimeEntry.php",
-      "source_location": "L249",
+      "source_location": "L256",
       "weight": 1.0
     },
     {
@@ -266614,7 +266614,7 @@
       "confidence_score": 1.0,
       "context": "parameter_type",
       "source_file": "app/Models/TimeEntry.php",
-      "source_location": "L223",
+      "source_location": "L230",
       "weight": 1.0
     },
     {
@@ -271750,7 +271750,7 @@
       "confidence_score": 1.0,
       "context": "parameter_type",
       "source_file": "app/Models/TimeEntry.php",
-      "source_location": "L163",
+      "source_location": "L170",
       "weight": 1.0
     },
     {
@@ -280018,7 +280018,7 @@
       "confidence_score": 1.0,
       "context": "return_type",
       "source_file": "app/Models/TimeEntry.php",
-      "source_location": "L147",
+      "source_location": "L150",
       "weight": 1.0
     },
     {
@@ -287066,7 +287066,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "app/Enums/RestBreak.php",
-      "source_location": "L13",
+      "source_location": "L14",
       "weight": 1.0
     },
     {
@@ -341043,7 +341043,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "app/Enums/RestBreak.php",
-      "source_location": "L26",
+      "source_location": "L27",
       "weight": 1.0
     },
     {
@@ -341054,7 +341054,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "app/Enums/RestBreak.php",
-      "source_location": "L37",
+      "source_location": "L38",
       "weight": 1.0
     },
     {
@@ -341065,7 +341065,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "app/Enums/RestBreak.php",
-      "source_location": "L45",
+      "source_location": "L46",
       "weight": 1.0
     },
     {
@@ -341076,7 +341076,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "app/Enums/RestBreak.php",
-      "source_location": "L55",
+      "source_location": "L56",
       "weight": 1.0
     },
     {
@@ -357169,7 +357169,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "app/Models/TimeEntry.php",
-      "source_location": "L147",
+      "source_location": "L150",
       "weight": 1.0
     },
     {
@@ -357180,7 +357180,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "app/Models/TimeEntry.php",
-      "source_location": "L158",
+      "source_location": "L165",
       "weight": 1.0
     },
     {
@@ -357191,7 +357191,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "app/Models/TimeEntry.php",
-      "source_location": "L171",
+      "source_location": "L178",
       "weight": 1.0
     },
     {
@@ -357202,7 +357202,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "app/Models/TimeEntry.php",
-      "source_location": "L183",
+      "source_location": "L190",
       "weight": 1.0
     },
     {
@@ -357213,7 +357213,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "app/Models/TimeEntry.php",
-      "source_location": "L195",
+      "source_location": "L202",
       "weight": 1.0
     },
     {
@@ -357224,7 +357224,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "app/Models/TimeEntry.php",
-      "source_location": "L210",
+      "source_location": "L217",
       "weight": 1.0
     },
     {
@@ -357235,7 +357235,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "app/Models/TimeEntry.php",
-      "source_location": "L218",
+      "source_location": "L225",
       "weight": 1.0
     },
     {
@@ -357246,7 +357246,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "app/Models/TimeEntry.php",
-      "source_location": "L223",
+      "source_location": "L230",
       "weight": 1.0
     },
     {
@@ -357257,7 +357257,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "app/Models/TimeEntry.php",
-      "source_location": "L237",
+      "source_location": "L244",
       "weight": 1.0
     },
     {
@@ -357268,7 +357268,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "app/Models/TimeEntry.php",
-      "source_location": "L249",
+      "source_location": "L256",
       "weight": 1.0
     },
     {
@@ -357279,7 +357279,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "app/Models/TimeEntry.php",
-      "source_location": "L267",
+      "source_location": "L274",
       "weight": 1.0
     },
     {
@@ -357290,7 +357290,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "app/Models/TimeEntry.php",
-      "source_location": "L279",
+      "source_location": "L286",
       "weight": 1.0
     },
     {
@@ -357301,7 +357301,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "app/Models/TimeEntry.php",
-      "source_location": "L302",
+      "source_location": "L309",
       "weight": 1.0
     },
     {
@@ -357312,7 +357312,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "app/Models/TimeEntry.php",
-      "source_location": "L318",
+      "source_location": "L325",
       "weight": 1.0
     },
     {
@@ -357323,7 +357323,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "app/Models/TimeEntry.php",
-      "source_location": "L336",
+      "source_location": "L343",
       "weight": 1.0
     },
     {
@@ -357334,7 +357334,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "app/Models/TimeEntry.php",
-      "source_location": "L351",
+      "source_location": "L358",
       "weight": 1.0
     },
     {
@@ -357345,7 +357345,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "app/Models/TimeEntry.php",
-      "source_location": "L369",
+      "source_location": "L376",
       "weight": 1.0
     },
     {
@@ -357356,7 +357356,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "app/Models/TimeEntry.php",
-      "source_location": "L381",
+      "source_location": "L388",
       "weight": 1.0
     },
     {
@@ -357367,7 +357367,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "app/Models/TimeEntry.php",
-      "source_location": "L393",
+      "source_location": "L400",
       "weight": 1.0
     },
     {
@@ -357378,7 +357378,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "app/Models/TimeEntry.php",
-      "source_location": "L407",
+      "source_location": "L414",
       "weight": 1.0
     },
     {
@@ -357400,7 +357400,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "app/Models/TimeEntry.php",
-      "source_location": "L431",
+      "source_location": "L438",
       "weight": 1.0
     },
     {
@@ -368147,7 +368147,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "app/Models/TimeEntry.php",
-      "source_location": "L203",
+      "source_location": "L210",
       "weight": 1.0
     },
     {
@@ -368158,7 +368158,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "app/Models/TimeEntry.php",
-      "source_location": "L244",
+      "source_location": "L251",
       "weight": 1.0
     },
     {
@@ -368169,7 +368169,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "app/Models/TimeEntry.php",
-      "source_location": "L149",
+      "source_location": "L152",
       "weight": 1.0
     },
     {
@@ -369391,7 +369391,7 @@
       "confidence_score": 0.85,
       "context": "call",
       "source_file": "app/Models/TimeEntry.php",
-      "source_location": "L163",
+      "source_location": "L170",
       "weight": 1.0
     },
     {
@@ -375072,5 +375072,5 @@
     }
   ],
   "hyperedges": [],
-  "built_at_commit": "ce01905a7593b8c841e962e95e9a3ec7b78eee06"
+  "built_at_commit": "c1eaf8565b29e8d549b50ee2b8cce73b1382d15f"
 }
