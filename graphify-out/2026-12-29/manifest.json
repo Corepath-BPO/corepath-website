@@ -2082,9 +2082,9 @@
     "semantic_hash": ""
   },
   "app/Models/TimeEntry.php": {
-    "mtime": 1798481621.320251,
-    "seen": 1798481691.432011,
-    "ast_hash": "8886b5f02ece5bd8a0f59bc76dcff615",
+    "mtime": 1798485714.317822,
+    "seen": 1798485760.278813,
+    "ast_hash": "86d6a2a82a3550473de4e8206e45e527",
     "semantic_hash": ""
   },
   "app/Models/ToolUsage.php": {
@@ -4176,9 +4176,9 @@
     "semantic_hash": ""
   },
   "resources/js/components/TimeClockCard.vue": {
-    "mtime": 1798481621.3218727,
-    "seen": 1798481691.432271,
-    "ast_hash": "d0546bc3e5733aed899b304f8e88a56e",
+    "mtime": 1798485737.4861774,
+    "seen": 1798485760.2790568,
+    "ast_hash": "e50b7e7f816a32251c516552b510131e",
     "semantic_hash": ""
   },
   "resources/js/components/TimeClockToggle.vue": {
@@ -6420,9 +6420,9 @@
     "semantic_hash": ""
   },
   "resources/js/types/attendance.ts": {
-    "mtime": 1798481621.3211517,
-    "seen": 1798481691.432511,
-    "ast_hash": "41735d1d0a396552ba967902ad3b867b",
+    "mtime": 1798485714.3179505,
+    "seen": 1798485760.2792919,
+    "ast_hash": "7349294f8e43c13dc0de5ab412f38882",
     "semantic_hash": ""
   },
   "resources/js/types/auth.ts": {
@@ -10392,15 +10392,21 @@
     "semantic_hash": ""
   },
   "resources/js/components/BreakTimer.vue": {
-    "mtime": 1798058239.7402256,
-    "seen": 1798058267.249022,
-    "ast_hash": "c17cd2fefc5a13ce1b2bfc5d138c8d12",
+    "mtime": 1798485714.3185275,
+    "seen": 1798485760.279042,
+    "ast_hash": "ef572a0e32df66b9d05bfede3fbd1cd0",
     "semantic_hash": ""
   },
   "tests/Feature/Hr/RestBreakTest.php": {
     "mtime": 1798481603.2156246,
     "seen": 1798481691.432616,
     "ast_hash": "4db060da3be8dfbd1da6078833e47f0c",
+    "semantic_hash": ""
+  },
+  "resources/js/lib/breakStyles.ts": {
+    "mtime": 1798485714.2983563,
+    "seen": 1798485760.279217,
+    "ast_hash": "2b95c9aff8b7c7338a7811806250ad3f",
     "semantic_hash": ""
   }
 }
