@@ -996,9 +996,9 @@
     "semantic_hash": ""
   },
   "app/Http/Controllers/TimeClockController.php": {
-    "mtime": 1798473226.7747626,
-    "seen": 1798473235.9130828,
-    "ast_hash": "c731081bf313876bd4788afe28fa17c7",
+    "mtime": 1798481621.32079,
+    "seen": 1798481691.43188,
+    "ast_hash": "39d989ef91e576fc4b6dcdbba2ae586d",
     "semantic_hash": ""
   },
   "app/Http/Controllers/ToolUsageController.php": {
@@ -2082,9 +2082,9 @@
     "semantic_hash": ""
   },
   "app/Models/TimeEntry.php": {
-    "mtime": 1798473226.7742143,
-    "seen": 1798473235.913203,
-    "ast_hash": "d59c3e9ea6ea372ee9dad12f51414028",
+    "mtime": 1798485714.317822,
+    "seen": 1798485760.278813,
+    "ast_hash": "86d6a2a82a3550473de4e8206e45e527",
     "semantic_hash": ""
   },
   "app/Models/ToolUsage.php": {
@@ -4176,9 +4176,9 @@
     "semantic_hash": ""
   },
   "resources/js/components/TimeClockCard.vue": {
-    "mtime": 1798058239.740276,
-    "seen": 1798058267.2490392,
-    "ast_hash": "2ad2ae4f49813861f232f6cada47b4ea",
+    "mtime": 1798485737.4861774,
+    "seen": 1798485760.2790568,
+    "ast_hash": "e50b7e7f816a32251c516552b510131e",
     "semantic_hash": ""
   },
   "resources/js/components/TimeClockToggle.vue": {
@@ -6420,9 +6420,9 @@
     "semantic_hash": ""
   },
   "resources/js/types/attendance.ts": {
-    "mtime": 1798058239.740118,
-    "seen": 1798058267.249281,
-    "ast_hash": "fc18c0acefaf7a6ee999e03bc1c3f61c",
+    "mtime": 1798485714.3179505,
+    "seen": 1798485760.2792919,
+    "ast_hash": "7349294f8e43c13dc0de5ab412f38882",
     "semantic_hash": ""
   },
   "resources/js/types/auth.ts": {
@@ -7812,9 +7812,9 @@
     "semantic_hash": ""
   },
   ".ai/rules/support.md": {
-    "mtime": 1798473226.7748919,
-    "seen": 1798473235.913863,
-    "ast_hash": "e18201b9b0cdac67951ae21147ca8694",
+    "mtime": 1798481621.3221483,
+    "seen": 1798481691.4326699,
+    "ast_hash": "1f5f995a74bcc92ff499c866477c5dd5",
     "semantic_hash": ""
   },
   ".claude/skills/fortify-development/SKILL.md": {
@@ -10374,9 +10374,9 @@
     "semantic_hash": ""
   },
   "app/Enums/RestBreak.php": {
-    "mtime": 1798473226.7744715,
-    "seen": 1798473235.91301,
-    "ast_hash": "18a25a33b5dced02a47634fdb079b09b",
+    "mtime": 1798481621.3206701,
+    "seen": 1798481691.431794,
+    "ast_hash": "a0432a0775ccc7b8d897718a25695294",
     "semantic_hash": ""
   },
   "app/Support/RestBreakPunches.php": {
@@ -10392,15 +10392,21 @@
     "semantic_hash": ""
   },
   "resources/js/components/BreakTimer.vue": {
-    "mtime": 1798058239.7402256,
-    "seen": 1798058267.249022,
-    "ast_hash": "c17cd2fefc5a13ce1b2bfc5d138c8d12",
+    "mtime": 1798485714.3185275,
+    "seen": 1798485760.279042,
+    "ast_hash": "ef572a0e32df66b9d05bfede3fbd1cd0",
     "semantic_hash": ""
   },
   "tests/Feature/Hr/RestBreakTest.php": {
-    "mtime": 1798473226.7749949,
-    "seen": 1798473235.9138088,
-    "ast_hash": "0066eba996aa74d7e2ff4cb414fcfec8",
+    "mtime": 1798481603.2156246,
+    "seen": 1798481691.432616,
+    "ast_hash": "4db060da3be8dfbd1da6078833e47f0c",
+    "semantic_hash": ""
+  },
+  "resources/js/lib/breakStyles.ts": {
+    "mtime": 1798485714.2983563,
+    "seen": 1798485760.279217,
+    "ast_hash": "2b95c9aff8b7c7338a7811806250ad3f",
     "semantic_hash": ""
   }
 }
