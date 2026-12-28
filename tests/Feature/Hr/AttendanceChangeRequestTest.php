@@ -126,6 +126,42 @@ test('a correction filed on the morning a night shift ended lands on that shift'
         ->and($correction->requested_clock_out_at->toDateTimeString())->toBe('2026-06-02 06:00:00');
 });
 
+test('a missed night shift can be filed when the night before ended that morning', function (array $punches) {
+    $this->travelTo('2026-12-29 10:00:00');
+    $staff = User::factory()->staff()->create();
+    $nightBefore = TimeEntry::factory()->for($staff)->create([
+        'work_date' => '2026-12-16',
+        'clock_in_at' => '2026-12-16 22:00:00',
+        'clock_out_at' => '2026-12-17 07:00:00',
+    ]);
+
+    $this->actingAs($staff)
+        ->post(route('attendance-requests.store'), [
+            'time_entry_id' => null,
+            'work_date' => '2026-12-17',
+            'clock_in_date' => '2026-12-17',
+            'clock_out_date' => '2026-12-18',
+            'reason' => 'forgot to punch-in and out',
+            ...$punches,
+        ])
+        ->assertSessionHasNoErrors();
+
+    $changeRequest = AttendanceChangeRequest::sole();
+
+    expect($changeRequest->time_entry_id)->toBeNull()
+        ->and($changeRequest->work_date->toDateString())->toBe('2026-12-17');
+
+    $this->actingAs(User::factory()->admin()->create())
+        ->put(route('admin.attendance-requests.update', $changeRequest), ['status' => 'approved'])
+        ->assertRedirect();
+
+    expect($nightBefore->fresh()->clock_out_at->toDateTimeString())->toBe('2026-12-17 07:00:00')
+        ->and(TimeEntry::whereDate('work_date', '2026-12-17')->sole()->clock_out_at->toDateTimeString())->toBe('2026-12-18 07:00:00');
+})->with([
+    'both punches missed' => [['clock_in' => '22:00', 'clock_out' => '07:00']],
+    'only the punch-out given, dated the morning after' => [['clock_in' => '', 'clock_out' => '07:00']],
+]);
+
 test('a shift begun on the chosen date is preferred to one that merely ended on it', function () {
     $staff = User::factory()->staff()->create();
     TimeEntry::factory()->for($staff)->create([

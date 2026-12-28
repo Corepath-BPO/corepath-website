@@ -11,6 +11,8 @@ Shifts here are a night roster (9 PM–6 AM) and `work_date` is the date the shi
 
 `shiftsOnWorkDate()` therefore matches shifts that started on the chosen date first, and only when there are none falls back to the shift that *ended* on it. The fallback must stay a fallback: on a night roster every date is the morning after something, and a shift already begun that evening is what "today" means.
 
+The fallback is skipped when the posted punch dates say the shift began on the chosen date (`punchesBeginOn()`: a dated time-in on it, or any punch the day after). Otherwise a missed night could never be filed when the night before had ended that morning: the request was bound to the earlier shift and refused with "Time in has to be on the date worked."
+
 Once a shift is resolved *from the date*, `StoreAttendanceChangeRequestRequest::anchorDate()` re-anchors both the request's `work_date` and the punches to that shift's `work_date`. A shift the form *named* (opened from its row, date prefilled) takes the posted date as given: a different date there is the employee asking for the shift to be moved, and approval sets the shift's `work_date` to the request's. `PunchSequence::build()` builds forward from the date it is given, so anchoring a day late puts every requested punch a day late — silently, since the times still look right.
 
 ## A half day covers one date, and both filing screens enforce it identically

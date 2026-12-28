@@ -316,7 +316,7 @@ class StoreAttendanceChangeRequestRequest extends FormRequest
             ->orderBy('clock_in_at')
             ->get();
 
-        if ($started->isNotEmpty()) {
+        if ($started->isNotEmpty() || $this->punchesBeginOn($workDate)) {
             return $this->shiftsOnWorkDate = $started;
         }
 
@@ -332,6 +332,25 @@ class StoreAttendanceChangeRequestRequest extends FormRequest
             ->whereDate('clock_out_at', $workDate)
             ->orderBy('clock_in_at')
             ->get();
+    }
+
+    /**
+     * Whether the dated punches describe a shift that began on this date: a
+     * punch-in on it, or any punch the day after.
+     *
+     * Neither can belong to a shift that ended on the date, so the request is
+     * about a night never punched and not about the one before it.
+     */
+    private function punchesBeginOn(CarbonInterface $workDate): bool
+    {
+        $date = $workDate->toDateString();
+
+        if ($this->filled('clock_in') && $this->input('clock_in_date') === $date) {
+            return true;
+        }
+
+        return collect(['clock_in', 'meal_break_start', 'meal_break_end', 'clock_out', ...RestBreak::fields()])
+            ->contains(fn (string $punch): bool => $this->filled($punch) && $this->input("{$punch}_date") > $date);
     }
 
     /**
