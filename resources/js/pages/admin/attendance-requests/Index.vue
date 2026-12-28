@@ -28,6 +28,10 @@ import { dashboard } from '@/routes';
 import * as adminAttendanceRequests from '@/routes/admin/attendance-requests';
 
 type Punches = {
+    morning_break_start: string | null;
+    morning_break_end: string | null;
+    afternoon_break_start: string | null;
+    afternoon_break_end: string | null;
     clock_in: string | null;
     meal_break_start: string | null;
     meal_break_end: string | null;
@@ -121,8 +125,12 @@ const dur = (minutes: number | null) =>
 
 const punchRows = [
     { key: 'clock_in', label: 'Time In' },
-    { key: 'meal_break_start', label: 'Break Start' },
-    { key: 'meal_break_end', label: 'Break End' },
+    { key: 'morning_break_start', label: 'Morning Break Start' },
+    { key: 'morning_break_end', label: 'Morning Break End' },
+    { key: 'meal_break_start', label: 'Meal Break Start' },
+    { key: 'meal_break_end', label: 'Meal Break End' },
+    { key: 'afternoon_break_start', label: 'Afternoon Break Start' },
+    { key: 'afternoon_break_end', label: 'Afternoon Break End' },
     { key: 'clock_out', label: 'Time Out' },
 ] as const;
 
@@ -228,7 +236,7 @@ defineOptions({
                 <!--
                     The shift as it stands beside the shift as asked for. A
                     reviewer's whole question is "what would this change", and
-                    four times on their own do not answer it.
+                    the times on their own do not answer it.
                 -->
                 <div class="overflow-x-auto">
                     <table class="w-full min-w-md text-sm">

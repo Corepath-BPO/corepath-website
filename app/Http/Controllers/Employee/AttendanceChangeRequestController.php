@@ -7,7 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreAttendanceChangeRequestRequest;
 use App\Models\AttendanceChangeRequest;
 use App\Models\TimeEntry;
-use App\Support\PunchSequence;
+use Carbon\CarbonInterface;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -36,21 +36,12 @@ class AttendanceChangeRequestController extends Controller
 
         $workDate = $request->anchorDate();
 
-        $punches = ['clock_in', 'meal_break_start', 'meal_break_end', 'clock_out'];
-
-        [$clockIn, $breakStart, $breakEnd, $clockOut] = PunchSequence::build(
-            $workDate,
-            array_map(fn (string $punch): ?string => $validated[$punch] ?? null, $punches),
-            array_map(fn (string $punch): ?string => $validated["{$punch}_date"] ?? null, $punches),
-        );
-
         $request->user()->attendanceChangeRequests()->create([
             'time_entry_id' => $entry?->id,
             'work_date' => $workDate->toDateString(),
-            'requested_clock_in_at' => $clockIn,
-            'requested_meal_break_start_at' => $breakStart,
-            'requested_meal_break_end_at' => $breakEnd,
-            'requested_clock_out_at' => $clockOut,
+            ...collect([...$request->shiftPunches(), ...$request->restBreakPunches()])
+                ->mapWithKeys(fn (?CarbonInterface $at, string $punch): array => ["requested_{$punch}_at" => $at])
+                ->all(),
             'reason' => $validated['reason'],
             'status' => AttendanceRequestStatus::Pending,
         ]);

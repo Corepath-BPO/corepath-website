@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Enums\RestBreak;
 use App\Models\TimeEntry;
 use Illuminate\Support\Carbon;
 
@@ -32,8 +33,9 @@ class AttendanceReport
             // the day it started.
             'end_date' => $e->endDate(),
             'clock_in' => $e->clock_in_at?->format('h:i A'),
-            'break_out' => $e->meal_break_start_at?->format('h:i A'),
-            'break_in' => $e->meal_break_end_at?->format('h:i A'),
+            'meal_break' => $e->mealBreakSpan(),
+            'morning_break' => $e->restBreakSpan(RestBreak::Morning),
+            'afternoon_break' => $e->restBreakSpan(RestBreak::Afternoon),
             'clock_out' => $e->clock_out_at?->format('h:i A'),
             'worked_minutes' => (int) ($e->worked_minutes ?? $e->calculateWorkedMinutes()),
         ])->all();

@@ -2,11 +2,13 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Enums\RestBreak;
 use App\Http\Controllers\Controller;
 use App\Models\Employee;
 use App\Models\TimeEntry;
 use App\Support\PunchSequence;
 use App\Support\PunchSummary;
+use App\Support\RestBreakPunches;
 use App\Support\ShiftOvertime;
 use App\Support\ShiftSchedule;
 use App\Support\ShiftVariance;
@@ -143,8 +145,9 @@ class AttendanceController extends Controller
             'work_date' => $entry->work_date->toDateString(),
             'end_date' => $entry->endDate(),
             'clock_in_at' => $entry->clock_in_at?->format('g:i A'),
-            'meal_break_start_at' => $entry->meal_break_start_at?->format('g:i A'),
-            'meal_break_end_at' => $entry->meal_break_end_at?->format('g:i A'),
+            'meal_break' => $entry->mealBreakSpan(),
+            'morning_break' => $entry->restBreakSpan(RestBreak::Morning),
+            'afternoon_break' => $entry->restBreakSpan(RestBreak::Afternoon),
             'clock_out_at' => $entry->clock_out_at?->format('g:i A'),
             'worked_minutes' => $entry->worked_minutes ?? $entry->calculateWorkedMinutes(),
             'status' => $entry->status(),
@@ -161,7 +164,9 @@ class AttendanceController extends Controller
                 'shift_seconds' => $entry->shiftSeconds(),
                 'break_seconds' => $entry->breakSeconds(),
                 'meal_breaks' => $entry->meal_break_start_at !== null ? 1 : 0,
-                'rest_breaks' => 0,
+                'rest_breaks' => $entry->restBreakCount(),
+                'rest_break_seconds' => $entry->restBreakSeconds(),
+                'over_rest_break_minutes' => $entry->overRestBreakMinutes(),
                 'punch_integrity' => $entry->punchIntegrity(),
                 'geo_integrity' => null,
                 'punches' => $entry->punches(),
@@ -173,7 +178,7 @@ class AttendanceController extends Controller
     {
         $punches = ['clock_in', 'meal_break_start', 'meal_break_end', 'clock_out'];
 
-        $validated = $request->validate(collect($punches)
+        $validated = $request->validate(collect([...$punches, ...RestBreak::fields()])
             ->flatMap(fn (string $punch): array => [
                 $punch => ['nullable', 'date_format:H:i'],
                 "{$punch}_date" => ['nullable', 'date_format:Y-m-d'],
@@ -186,7 +191,15 @@ class AttendanceController extends Controller
             array_map(fn (string $punch): ?string => $validated["{$punch}_date"] ?? null, $punches),
         );
 
-        $this->ensureChronological(array_combine($punches, $times));
+        $shiftPunches = array_combine($punches, $times);
+        $this->ensureChronological($shiftPunches);
+
+        $restBreaks = RestBreakPunches::build($timeEntry->work_date, $shiftPunches['clock_in'], $validated);
+        $problems = RestBreakPunches::problems($shiftPunches, $restBreaks);
+
+        if ($problems !== []) {
+            throw ValidationException::withMessages($problems);
+        }
 
         [
             $timeEntry->clock_in_at,
@@ -194,6 +207,10 @@ class AttendanceController extends Controller
             $timeEntry->meal_break_end_at,
             $timeEntry->clock_out_at,
         ] = $times;
+
+        foreach ($restBreaks as $punch => $at) {
+            $timeEntry->{"{$punch}_at"} = $at;
+        }
 
         // The time clock dates a shift by the day it was punched in, so a
         // punch-in moved to another day takes the shift with it.
@@ -351,6 +368,7 @@ class AttendanceController extends Controller
                     'scheduled_days' => $judged->count(),
                     'late_minutes' => (int) $judged->sum(fn (ShiftVariance $v): int => $v->lateMinutes),
                     'over_break_minutes' => (int) $judged->sum(fn (ShiftVariance $v): int => $v->overBreakMinutes ?? 0),
+                    'over_rest_break_minutes' => (int) $judged->sum(fn (ShiftVariance $v): int => $v->overRestBreakMinutes ?? 0),
                     'undertime_minutes' => (int) $judged->sum(fn (ShiftVariance $v): int => $v->undertimeMinutes ?? 0),
                     'days_late' => $judged->filter(fn (ShiftVariance $v): bool => $v->lateMinutes > 0)->count(),
                     'avg_minutes' => $daysPresent > 0 ? (int) round($worked / $daysPresent) : 0,
@@ -422,6 +440,7 @@ class AttendanceController extends Controller
             'scheduled_days' => (int) $rows->sum('scheduled_days'),
             'late_minutes' => (int) $rows->sum('late_minutes'),
             'over_break_minutes' => (int) $rows->sum('over_break_minutes'),
+            'over_rest_break_minutes' => (int) $rows->sum('over_rest_break_minutes'),
             'undertime_minutes' => (int) $rows->sum('undertime_minutes'),
             'days_late' => (int) $rows->sum('days_late'),
         ];

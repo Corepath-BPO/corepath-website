@@ -9,10 +9,12 @@ use Carbon\CarbonInterface;
 /**
  * What one punched shift cost against the schedule it was meant to keep.
  *
- * Three separate figures, never one. Folding them together would answer "how
+ * Separate figures, never one. Folding them together would answer "how
  * much time was lost" and lose the only question HR actually asks next --
- * whether the person arrived late, ate long, or left early, which are three
- * different conversations.
+ * whether the person arrived late, ate long, or left early, which are
+ * different conversations. Rest breaks are judged apart from the meal break
+ * for the same reason, and because they are paid: running over one is noted,
+ * never docked.
  *
  * Minutes are whole and always rounded down, so a punch at 9:05:59 against a
  * 9:00 shift is five minutes late rather than six. Time is counted once it
@@ -29,6 +31,8 @@ final class ShiftVariance
         public readonly int $lateMinutes,
         /** Null while the employee is still on break -- it is not over yet. */
         public readonly ?int $overBreakMinutes,
+        /** Null while a rest break is running, for the same reason. */
+        public readonly ?int $overRestBreakMinutes,
         /** Null until the punch-out: an open shift is not yet short. */
         public readonly ?int $undertimeMinutes,
     ) {}
@@ -56,6 +60,7 @@ final class ShiftVariance
             scheduledEnd: $end,
             lateMinutes: self::minutesAfter($start, $entry->clock_in_at),
             overBreakMinutes: self::overBreak($entry, $shift),
+            overRestBreakMinutes: $entry->overRestBreakMinutes(),
             undertimeMinutes: $entry->clock_out_at === null
                 ? null
                 : self::minutesAfter($entry->clock_out_at, $end),
@@ -102,7 +107,8 @@ final class ShiftVariance
     }
 
     /**
-     * The three figures added up, for a column that totals a period.
+     * Late, over meal break and undertime added up, for a column that totals a
+     * period. Rest-break overage is left out: that time is paid.
      *
      * Figures still open count as nothing rather than as unknown: a running
      * shift has lost no time yet.
@@ -115,10 +121,10 @@ final class ShiftVariance
     }
 
     /**
-     * The same three figures as a phrase, for a report that is read rather
+     * The same figures as a phrase, for a report that is read rather
      * than filtered: "10m late &middot; 6m over break".
      *
-     * Still three, never a total -- the words are the ones the attendance
+     * Still separate, never a total -- the words are the ones the attendance
      * screen's badges use, and the two must stay in step (see
      * resources/js/components/attendance/ScheduleVariance.vue).
      *
@@ -146,11 +152,12 @@ final class ShiftVariance
         return collect([
             ['late', $this->lateMinutes],
             ['over break', $this->overBreakMinutes],
+            ['over rest break', $this->overRestBreakMinutes],
             ['short', $this->undertimeMinutes],
         ])
             ->filter(fn (array $mark): bool => $mark[1] !== null && $mark[1] > 0)
             ->map(fn (array $mark): array => [
-                // 'late', 'over break', 'short' -- the same three words the
+                // 'late', 'over break', 'over rest break', 'short' -- the words the
                 // attendance badges use.
                 'kind' => $mark[0],
                 'text' => self::duration((int) $mark[1]).' '.$mark[0],
@@ -188,6 +195,7 @@ final class ShiftVariance
             'break_minutes' => $this->shift->break_minutes,
             'late_minutes' => $this->lateMinutes,
             'over_break_minutes' => $this->overBreakMinutes,
+            'over_rest_break_minutes' => $this->overRestBreakMinutes,
             'undertime_minutes' => $this->undertimeMinutes,
             'lost_minutes' => $this->lostMinutes(),
         ];

@@ -44,10 +44,10 @@ class MyTimeController extends Controller
             'today' => [
                 'status' => $entry->status(),
                 'clock_in_at' => $entry->clock_in_at?->format('g:i A'),
-                'meal_break_start_at' => $entry->meal_break_start_at?->format('g:i A'),
-                'meal_break_end_at' => $entry->meal_break_end_at?->format('g:i A'),
+                'meal_break' => $entry->mealBreakSpan(),
                 'clock_out_at' => $entry->clock_out_at?->format('g:i A'),
                 'worked_minutes' => $entry->worked_minutes,
+                'rest_breaks' => $entry->restBreakOptions(),
             ],
             'days' => $days
                 ->map(fn (TimeEntry $e): array => [
@@ -77,7 +77,9 @@ class MyTimeController extends Controller
                     'shift_seconds' => $e->shiftSeconds(),
                     'break_seconds' => $e->breakSeconds(),
                     'meal_breaks' => $e->meal_break_start_at !== null ? 1 : 0,
-                    'rest_breaks' => 0,
+                    'rest_breaks' => $e->restBreakCount(),
+                    'rest_break_seconds' => $e->restBreakSeconds(),
+                    'over_rest_break_minutes' => $e->overRestBreakMinutes(),
                     'punch_integrity' => $e->punchIntegrity(),
                     'geo_integrity' => null,
                     'punches' => $e->punches(),
@@ -98,6 +100,7 @@ class MyTimeController extends Controller
                     'meal_break_start' => $correction->requested_meal_break_start_at?->format('g:i A'),
                     'meal_break_end' => $correction->requested_meal_break_end_at?->format('g:i A'),
                     'clock_out' => $correction->requested_clock_out_at?->format('g:i A'),
+                    'rest_breaks' => $correction->requestedRestBreaks(),
                     'reason' => $correction->reason,
                     'status' => $correction->status->value,
                     'status_label' => $correction->status->label(),

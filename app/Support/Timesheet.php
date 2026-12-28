@@ -23,12 +23,17 @@ use Illuminate\Support\Str;
 class Timesheet
 {
     /**
-     * Punch wording, in the order the events occur within a shift.
+     * Punch wording. The meal break is named as one now that a shift can hold
+     * paid rest breaks beside it.
      */
     private const PUNCH_LABELS = [
         'clock_in_at' => 'Punched In',
-        'meal_break_start_at' => 'Rest Break',
-        'meal_break_end_at' => 'Break Ended',
+        'meal_break_start_at' => 'Meal Break',
+        'meal_break_end_at' => 'Meal Break Ended',
+        'morning_break_start_at' => 'Morning Break',
+        'morning_break_end_at' => 'Morning Break Ended',
+        'afternoon_break_start_at' => 'Afternoon Break',
+        'afternoon_break_end_at' => 'Afternoon Break Ended',
         'clock_out_at' => 'Punched Out',
     ];
 
@@ -84,6 +89,7 @@ class Timesheet
             'overview' => [
                 'worked' => self::duration($workedSeconds),
                 'break' => self::duration($breakSeconds),
+                'rest_break' => self::duration((int) $shifts->sum(fn (TimeEntry $e): int => $e->restBreakSeconds())),
                 'scheduled' => self::duration((int) $scheduledSeconds),
                 'net' => self::duration($netSeconds),
                 'net_hours' => self::decimalHours($netSeconds),
@@ -166,6 +172,7 @@ class Timesheet
             'punches' => self::punches($entry),
             'shift' => self::duration($shiftSeconds),
             'break' => self::duration($entry->breakSeconds()),
+            'rest_break' => $entry->restBreakCount() > 0 ? self::duration($entry->restBreakSeconds()) : '—',
             'scheduled' => self::duration(
                 $variance === null ? 0 : $variance->shift->spanMinutes($workDate) * 60
             ),
@@ -233,11 +240,13 @@ class Timesheet
     private static function punches(TimeEntry $entry): array
     {
         return collect(self::PUNCH_LABELS)
-            ->map(fn (string $label, string $field): ?array => $entry->{$field} === null ? null : [
+            ->filter(fn (string $label, string $field): bool => $entry->{$field} !== null)
+            // Rest breaks may fall either side of the meal break.
+            ->sortBy(fn (string $label, string $field): int => $entry->{$field}->getTimestamp())
+            ->map(fn (string $label, string $field): array => [
                 'at' => $entry->{$field}->format('D M-d-y h:i:sA'),
                 'label' => $label,
             ])
-            ->filter()
             ->values()
             ->all();
     }
@@ -324,6 +333,7 @@ class Timesheet
             ],
             'break' => [
                 'Break Count' => $withBreak->count(),
+                'Paid Rest Break Count' => (int) $shifts->sum(fn (TimeEntry $e): int => $e->restBreakCount()),
                 // Needs a roster to know a break was due, so it cannot be
                 // anything but zero here.
                 'Missed Break Count' => 0,

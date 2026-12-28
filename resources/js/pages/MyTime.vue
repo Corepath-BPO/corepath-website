@@ -22,13 +22,17 @@ import {
 import { dashboard, myTime } from '@/routes';
 import * as attendanceRequests from '@/routes/attendance-requests';
 import * as myTimeRoutes from '@/routes/my-time';
-import type { CorrectableShift } from '@/types/attendance';
+import type {
+    CorrectableShift,
+    RestBreakOption,
+    RestBreakValues,
+} from '@/types/attendance';
 import type { ShiftOvertime } from '@/types/overtime';
 
 type Punch = { label: string; date: string; at: string };
 
 /** One shift — a time-in/time-out pair. A date may hold more than one. */
-type Day = {
+type Day = RestBreakValues & {
     /**
      * Null on a day with no shift assigned, and on the extra shifts of a day
      * that already has one. Staff see their own figures the moment HR does.
@@ -58,6 +62,8 @@ type Day = {
     break_seconds: number;
     meal_breaks: number;
     rest_breaks: number;
+    rest_break_seconds: number;
+    over_rest_break_minutes: number | null;
     punch_integrity: number;
     geo_integrity: number | null;
     punches: Punch[];
@@ -72,6 +78,8 @@ type Correction = {
     meal_break_start: string | null;
     meal_break_end: string | null;
     clock_out: string | null;
+    /** Each as one phrase: "Morning Break 10:00 AM – 10:15 AM". */
+    rest_breaks: string[];
     reason: string;
     status: 'pending' | 'approved' | 'declined';
     status_label: string;
@@ -84,10 +92,10 @@ const props = defineProps<{
     today: {
         status: 'not_started' | 'working' | 'on_break' | 'completed';
         clock_in_at: string | null;
-        meal_break_start_at: string | null;
-        meal_break_end_at: string | null;
+        meal_break: string | null;
         clock_out_at: string | null;
         worked_minutes: number | null;
+        rest_breaks: RestBreakOption[];
     };
     days: Day[];
     corrections: Correction[];
@@ -162,6 +170,14 @@ const openCorrection = (day: Day | null) => {
                   meal_break_start_date: day.meal_break_start_date,
                   meal_break_end_date: day.meal_break_end_date,
                   clock_out_date: day.clock_out_date,
+                  morning_break_start_time: day.morning_break_start_time,
+                  morning_break_start_date: day.morning_break_start_date,
+                  morning_break_end_time: day.morning_break_end_time,
+                  morning_break_end_date: day.morning_break_end_date,
+                  afternoon_break_start_time: day.afternoon_break_start_time,
+                  afternoon_break_start_date: day.afternoon_break_start_date,
+                  afternoon_break_end_time: day.afternoon_break_end_time,
+                  afternoon_break_end_date: day.afternoon_break_end_date,
               };
     correctionOpen.value = true;
 };
@@ -381,6 +397,12 @@ const reportUrl = computed(
 
                     <p class="mt-1 text-sm text-muted-foreground tabular-nums">
                         {{ correctionTimes(correction) }}
+                    </p>
+                    <p
+                        v-if="correction.rest_breaks.length > 0"
+                        class="mt-1 text-xs text-muted-foreground tabular-nums"
+                    >
+                        {{ correction.rest_breaks.join('  ·  ') }}
                     </p>
 
                     <p class="mt-2 text-sm whitespace-pre-line">

@@ -280,6 +280,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::post('time-clock/punch-in', [TimeClockController::class, 'punchIn'])->name('time-clock.punch-in');
         Route::post('time-clock/break-start', [TimeClockController::class, 'startMealBreak'])->name('time-clock.break-start');
         Route::post('time-clock/break-end', [TimeClockController::class, 'endMealBreak'])->name('time-clock.break-end');
+        Route::post('time-clock/rest-break/{restBreak}/start', [TimeClockController::class, 'startRestBreak'])->name('time-clock.rest-break.start');
+        Route::post('time-clock/rest-break/{restBreak}/end', [TimeClockController::class, 'endRestBreak'])->name('time-clock.rest-break.end');
         Route::post('time-clock/punch-out', [TimeClockController::class, 'punchOut'])->name('time-clock.punch-out');
 
         // Personal time clock (available to every authenticated user, admins included).

@@ -21,6 +21,12 @@ declare module '@inertiajs/core' {
             timeClock: {
                 status: string;
                 meal_break?: { started_at: number; allowed_minutes: number };
+                rest_break?: {
+                    key: string;
+                    label: string;
+                    started_at: number;
+                    allowed_minutes: number;
+                };
             } | null;
             hrApprovals: {
                 leaves: number;

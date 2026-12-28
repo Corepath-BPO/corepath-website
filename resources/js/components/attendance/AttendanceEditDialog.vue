@@ -13,9 +13,10 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import * as adminAttendance from '@/routes/admin/attendance';
+import type { RestBreakValues } from '@/types/attendance';
 
 /** A shift as the editor needs it: TimeEntry::editorValues() plus its id. */
-export type EditableTimeEntry = {
+export type EditableTimeEntry = RestBreakValues & {
     id: number;
     work_date: string;
     clock_in_date: string | null;
@@ -45,13 +46,35 @@ const form = useForm({
     meal_break_end: '',
     clock_out_date: '',
     clock_out: '',
+    morning_break_start_date: '',
+    morning_break_start: '',
+    morning_break_end_date: '',
+    morning_break_end: '',
+    afternoon_break_start_date: '',
+    afternoon_break_start: '',
+    afternoon_break_end_date: '',
+    afternoon_break_end: '',
 });
 
-/** The punches in the order they happen, which is the order they must stay in. */
+const restBreakKeys = [
+    'morning_break_start',
+    'morning_break_end',
+    'afternoon_break_start',
+    'afternoon_break_end',
+] as const;
+
+/**
+ * Clock in, meal break and clock out must stay in this order. The two paid
+ * rest breaks may fall anywhere in the shift, clear of the other breaks.
+ */
 const punchFields = [
     { key: 'clock_in', label: 'Clock In' },
-    { key: 'meal_break_start', label: 'Break Out' },
-    { key: 'meal_break_end', label: 'Break In' },
+    { key: 'morning_break_start', label: 'Morning Break Start' },
+    { key: 'morning_break_end', label: 'Morning Break End' },
+    { key: 'meal_break_start', label: 'Meal Break Start' },
+    { key: 'meal_break_end', label: 'Meal Break End' },
+    { key: 'afternoon_break_start', label: 'Afternoon Break Start' },
+    { key: 'afternoon_break_end', label: 'Afternoon Break End' },
     { key: 'clock_out', label: 'Clock Out' },
 ] as const;
 
@@ -75,6 +98,11 @@ watch(
         form.meal_break_end = entry.meal_break_end_time ?? '';
         form.clock_out_date = entry.clock_out_date ?? form.meal_break_end_date;
         form.clock_out = entry.clock_out_time ?? '';
+
+        for (const key of restBreakKeys) {
+            form[`${key}_date`] = entry[`${key}_date`] ?? form.clock_in_date;
+            form[key] = entry[`${key}_time`] ?? '';
+        }
     },
     { immediate: true },
 );

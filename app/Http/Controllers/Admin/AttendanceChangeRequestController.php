@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Enums\AttendanceRequestStatus;
+use App\Enums\RestBreak;
 use App\Http\Controllers\Controller;
 use App\Models\AttendanceChangeRequest;
 use App\Models\TimeEntry;
@@ -76,6 +77,7 @@ class AttendanceChangeRequestController extends Controller
                 'meal_break_start' => $this->punchLabel($entry?->meal_break_start_at, $changeRequest),
                 'meal_break_end' => $this->punchLabel($entry?->meal_break_end_at, $changeRequest),
                 'clock_out' => $this->punchLabel($entry?->clock_out_at, $changeRequest),
+                ...$this->restBreakLabels($entry, '', $changeRequest),
                 'worked_minutes' => $entry?->worked_minutes ?? $entry?->calculateWorkedMinutes(),
             ],
             'requested' => [
@@ -83,6 +85,7 @@ class AttendanceChangeRequestController extends Controller
                 'meal_break_start' => $this->punchLabel($changeRequest->requested_meal_break_start_at, $changeRequest),
                 'meal_break_end' => $this->punchLabel($changeRequest->requested_meal_break_end_at, $changeRequest),
                 'clock_out' => $this->punchLabel($changeRequest->requested_clock_out_at, $changeRequest),
+                ...$this->restBreakLabels($changeRequest, 'requested_', $changeRequest),
                 'worked_minutes' => $this->requestedWorkedMinutes($changeRequest),
             ],
             // What the correction replaced, once it has replaced it. Null
@@ -95,6 +98,7 @@ class AttendanceChangeRequestController extends Controller
                 'meal_break_start' => $this->punchLabel($changeRequest->previous_meal_break_start_at, $changeRequest),
                 'meal_break_end' => $this->punchLabel($changeRequest->previous_meal_break_end_at, $changeRequest),
                 'clock_out' => $this->punchLabel($changeRequest->previous_clock_out_at, $changeRequest),
+                ...$this->restBreakLabels($changeRequest, 'previous_', $changeRequest),
                 'worked_minutes' => $changeRequest->previous_worked_minutes,
             ] : null,
             // A correction that created the shift replaced no punches at all,
@@ -131,6 +135,20 @@ class AttendanceChangeRequestController extends Controller
             : $at->format('g:i A · D, M j');
     }
 
+    /**
+     * The rest break punches off a shift or a request, labelled for the card.
+     *
+     * @return array<string, ?string>
+     */
+    private function restBreakLabels(TimeEntry|AttendanceChangeRequest|null $source, string $prefix, AttendanceChangeRequest $changeRequest): array
+    {
+        return collect(RestBreak::fields())
+            ->mapWithKeys(fn (string $field): array => [
+                $field => $this->punchLabel($source?->{"{$prefix}{$field}_at"}, $changeRequest),
+            ])
+            ->all();
+    }
+
     private function requestedWorkedMinutes(AttendanceChangeRequest $changeRequest): ?int
     {
         if ($changeRequest->requested_clock_out_at === null) {
@@ -151,6 +169,10 @@ class AttendanceChangeRequestController extends Controller
             $entry->meal_break_end_at,
             $entry->clock_out_at,
         ] = $changeRequest->requestedPunches();
+
+        foreach (RestBreak::fields() as $field) {
+            $entry->{"{$field}_at"} = $changeRequest->{"requested_{$field}_at"};
+        }
 
         return $entry;
     }
@@ -287,6 +309,9 @@ class AttendanceChangeRequestController extends Controller
             'previous_meal_break_start_at' => $entry->meal_break_start_at,
             'previous_meal_break_end_at' => $entry->meal_break_end_at,
             'previous_clock_out_at' => $entry->clock_out_at,
+            ...collect(RestBreak::fields())
+                ->mapWithKeys(fn (string $field): array => ["previous_{$field}_at" => $entry->{"{$field}_at"}])
+                ->all(),
             'previous_worked_minutes' => $entry->worked_minutes,
             'previous_captured_at' => now(),
         ];

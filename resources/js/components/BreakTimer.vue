@@ -1,15 +1,19 @@
 <script setup lang="ts">
-import { Coffee, Utensils } from 'lucide-vue-next';
+import { Coffee, Play, Utensils } from 'lucide-vue-next';
 import { computed } from 'vue';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 import { usePunch } from '@/composables/usePunch';
 import { useServerClock } from '@/composables/useServerClock';
-import * as timeClock from '@/routes/time-clock';
 
 const props = defineProps<{
     startedAt: number;
     allowedMinutes: number;
+    /** "Meal break", "Morning Break" — which break is running. */
+    label: string;
+    /** Where ending this break is posted. */
+    endUrl: string;
+    isMeal?: boolean;
 }>();
 
 const { now } = useServerClock();
@@ -77,13 +81,14 @@ const tone = computed(() => {
             <div
                 class="flex size-9 shrink-0 items-center justify-center rounded-full bg-amber-500/10 text-amber-600"
             >
-                <Utensils class="size-4" />
+                <Utensils v-if="isMeal" class="size-4" />
+                <Coffee v-else class="size-4" />
             </div>
             <div class="min-w-0 flex-1">
                 <p
                     class="text-[11px] font-bold tracking-wider text-muted-foreground uppercase"
                 >
-                    {{ isOver ? 'Break over by' : 'Meal break left' }}
+                    {{ isOver ? `${label} over by` : `${label} left` }}
                 </p>
                 <p
                     class="font-mono text-xl leading-tight font-black tabular-nums"
@@ -95,11 +100,11 @@ const tone = computed(() => {
             <Button
                 size="sm"
                 :disabled="punching"
-                title="End meal break"
-                @click="punch(timeClock.breakEnd().url)"
+                :title="`End ${label.toLowerCase()}`"
+                @click="punch(endUrl)"
             >
                 <Spinner v-if="punching" />
-                <Coffee v-else class="size-4" />
+                <Play v-else class="size-4" />
                 End
             </Button>
         </div>

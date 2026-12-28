@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\RestBreak;
 use Carbon\CarbonInterface;
 use Database\Factories\TimeEntryFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -18,6 +19,10 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
     'clock_in_ip',
     'meal_break_start_at',
     'meal_break_end_at',
+    'morning_break_start_at',
+    'morning_break_end_at',
+    'afternoon_break_start_at',
+    'afternoon_break_end_at',
     'clock_out_at',
     'clock_out_device_type',
     'clock_out_device',
@@ -41,6 +46,10 @@ class TimeEntry extends Model
             'clock_in_at' => 'datetime',
             'meal_break_start_at' => 'datetime',
             'meal_break_end_at' => 'datetime',
+            'morning_break_start_at' => 'datetime',
+            'morning_break_end_at' => 'datetime',
+            'afternoon_break_start_at' => 'datetime',
+            'afternoon_break_end_at' => 'datetime',
             'clock_out_at' => 'datetime',
             'worked_minutes' => 'integer',
         ];
@@ -102,8 +111,149 @@ class TimeEntry extends Model
             $this->clock_in_at,
             $this->meal_break_start_at,
             $this->meal_break_end_at,
+            $this->morning_break_start_at,
+            $this->morning_break_end_at,
+            $this->afternoon_break_start_at,
+            $this->afternoon_break_end_at,
             $this->clock_out_at,
         ])->filter()->max();
+    }
+
+    public function restBreakStart(RestBreak $restBreak): ?CarbonInterface
+    {
+        return $this->{$restBreak->startField().'_at'};
+    }
+
+    public function restBreakEnd(RestBreak $restBreak): ?CarbonInterface
+    {
+        return $this->{$restBreak->endField().'_at'};
+    }
+
+    /**
+     * The rest break running right now, or null.
+     */
+    public function activeRestBreak(): ?RestBreak
+    {
+        return collect(RestBreak::cases())->first(
+            fn (RestBreak $restBreak): bool => $this->restBreakStart($restBreak) !== null
+                && $this->restBreakEnd($restBreak) === null,
+        );
+    }
+
+    /**
+     * When the afternoon break takes over from the morning one, or null before
+     * the punch-in.
+     */
+    public function restBreakSwitchAt(): ?CarbonInterface
+    {
+        return $this->clock_in_at?->copy()->addHours(RestBreak::SWITCH_AFTER_HOURS);
+    }
+
+    /**
+     * Whether this break may be started now.
+     *
+     * Only the time clock asks. Corrections and admin edits record what
+     * happened, whenever it did.
+     */
+    public function offersRestBreak(RestBreak $restBreak): bool
+    {
+        $switchAt = $this->restBreakSwitchAt();
+
+        return $switchAt !== null && match ($restBreak) {
+            RestBreak::Morning => now()->lessThan($switchAt),
+            RestBreak::Afternoon => now()->greaterThanOrEqualTo($switchAt),
+        };
+    }
+
+    /**
+     * How many of the two rest breaks were taken.
+     */
+    public function restBreakCount(): int
+    {
+        return collect(RestBreak::cases())
+            ->filter(fn (RestBreak $restBreak): bool => $this->restBreakStart($restBreak) !== null)
+            ->count();
+    }
+
+    /**
+     * Total finished rest-break time, in whole seconds.
+     *
+     * Paid, so it is reported beside worked time and never taken out of it.
+     */
+    public function restBreakSeconds(): int
+    {
+        return (int) collect(RestBreak::cases())
+            ->sum(fn (RestBreak $restBreak): int => $this->secondsOfRestBreak($restBreak));
+    }
+
+    /**
+     * Whole minutes the rest breaks ran past their allowance.
+     *
+     * Each is judged on its own: a short morning break does not buy a longer
+     * afternoon one. Null while one is running -- it is not over yet.
+     */
+    public function overRestBreakMinutes(): ?int
+    {
+        if ($this->activeRestBreak() !== null) {
+            return null;
+        }
+
+        return (int) collect(RestBreak::cases())->sum(fn (RestBreak $restBreak): int => max(
+            0,
+            intdiv($this->secondsOfRestBreak($restBreak), 60) - RestBreak::ALLOWED_MINUTES,
+        ));
+    }
+
+    /**
+     * "10:00 AM – 10:15 AM", or null when the break was not taken.
+     */
+    public function restBreakSpan(RestBreak $restBreak): ?string
+    {
+        return self::span($this->restBreakStart($restBreak), $this->restBreakEnd($restBreak));
+    }
+
+    /**
+     * "12:00 PM – 1:00 PM", or null when no meal break was taken.
+     */
+    public function mealBreakSpan(): ?string
+    {
+        return self::span($this->meal_break_start_at, $this->meal_break_end_at);
+    }
+
+    private static function span(?CarbonInterface $start, ?CarbonInterface $end): ?string
+    {
+        return $start === null && $end === null
+            ? null
+            : ($start?->format('g:i A') ?? '…').' – '.($end?->format('g:i A') ?? '…');
+    }
+
+    /**
+     * Both rest breaks as the time clock card offers them.
+     *
+     * The window goes with each so a card left open switches buttons on time.
+     *
+     * @return list<array{key: string, label: string, span: ?string, active: bool, opens_at: ?int, closes_at: ?int}>
+     */
+    public function restBreakOptions(): array
+    {
+        return array_map(fn (RestBreak $restBreak): array => [
+            'key' => $restBreak->value,
+            'label' => $restBreak->label(),
+            'span' => $this->restBreakSpan($restBreak),
+            'active' => $this->activeRestBreak() === $restBreak,
+            'opens_at' => $restBreak === RestBreak::Afternoon ? $this->restBreakSwitchAt()?->getTimestampMs() : null,
+            'closes_at' => $restBreak === RestBreak::Morning ? $this->restBreakSwitchAt()?->getTimestampMs() : null,
+        ], RestBreak::cases());
+    }
+
+    private function secondsOfRestBreak(RestBreak $restBreak): int
+    {
+        $start = $this->restBreakStart($restBreak);
+        $end = $this->restBreakEnd($restBreak);
+
+        return $start === null || $end === null
+            ? 0
+            : max(0, $end->getTimestamp() - $start->getTimestamp());
     }
 
     /**
@@ -124,7 +274,7 @@ class TimeEntry extends Model
     /**
      * The punches as the admin attendance editor's date and time fields take them.
      *
-     * @return array{clock_in_date: ?string, clock_in_time: ?string, meal_break_start_date: ?string, meal_break_start_time: ?string, meal_break_end_date: ?string, meal_break_end_time: ?string, clock_out_date: ?string, clock_out_time: ?string}
+     * @return array<string, ?string> a {punch}_date and a {punch}_time for every punch
      */
     public function editorValues(): array
     {
@@ -137,6 +287,10 @@ class TimeEntry extends Model
             'meal_break_end_time' => $this->meal_break_end_at?->format('H:i'),
             'clock_out_date' => $this->clock_out_at?->toDateString(),
             'clock_out_time' => $this->clock_out_at?->format('H:i'),
+            ...collect(RestBreak::fields())->flatMap(fn (string $field): array => [
+                "{$field}_date" => $this->{"{$field}_at"}?->toDateString(),
+                "{$field}_time" => $this->{"{$field}_at"}?->format('H:i'),
+            ])->all(),
         ];
     }
 
@@ -150,6 +304,7 @@ class TimeEntry extends Model
         return match (true) {
             $this->clock_out_at !== null => 'completed',
             $this->meal_break_start_at !== null && $this->meal_break_end_at === null => 'on_break',
+            $this->activeRestBreak() !== null => 'on_break',
             $this->clock_in_at !== null => 'working',
             default => 'not_started',
         };
@@ -157,6 +312,8 @@ class TimeEntry extends Model
 
     /**
      * Calculate worked minutes from clock in/out minus the meal break.
+     *
+     * Rest breaks are paid and stay in.
      */
     public function calculateWorkedMinutes(): int
     {
@@ -259,7 +416,7 @@ class TimeEntry extends Model
             $score -= 50;
         }
 
-        if ($this->meal_break_start_at !== null && $this->meal_break_end_at === null) {
+        if (($this->meal_break_start_at !== null && $this->meal_break_end_at === null) || $this->activeRestBreak() !== null) {
             $score -= 25;
         }
 
@@ -277,11 +434,17 @@ class TimeEntry extends Model
             ['label' => 'Punch In', 'at' => $this->clock_in_at],
             ['label' => 'Meal Break', 'at' => $this->meal_break_start_at],
             ['label' => 'Punch In', 'at' => $this->meal_break_end_at],
+            ...collect(RestBreak::cases())->flatMap(fn (RestBreak $restBreak): array => [
+                ['label' => $restBreak->label(), 'at' => $this->restBreakStart($restBreak)],
+                ['label' => $restBreak->label().' Ended', 'at' => $this->restBreakEnd($restBreak)],
+            ])->all(),
             ['label' => 'Punch Out', 'at' => $this->clock_out_at],
         ];
 
         return collect($events)
             ->filter(fn (array $event): bool => $event['at'] !== null)
+            // Rest breaks may fall either side of the meal break.
+            ->sortBy(fn (array $event): int => $event['at']->getTimestamp())
             ->map(fn (array $event): array => [
                 'label' => $event['label'],
                 'date' => $event['at']->toDateString(),

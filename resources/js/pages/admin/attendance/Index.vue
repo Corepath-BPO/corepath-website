@@ -43,6 +43,8 @@ type Detail = {
     break_seconds: number;
     meal_breaks: number;
     rest_breaks: number;
+    rest_break_seconds: number;
+    over_rest_break_minutes: number | null;
     punch_integrity: number;
     geo_integrity: number | null;
     punches: { label: string; date: string; at: string }[];
@@ -59,8 +61,10 @@ type Entry = EditableTimeEntry & {
     employee_name: string;
     employee_number: string | null;
     clock_in_at: string | null;
-    meal_break_start_at: string | null;
-    meal_break_end_at: string | null;
+    meal_break: string | null;
+    /** "10:00 AM – 10:15 AM", or null when the break was not taken. */
+    morning_break: string | null;
+    afternoon_break: string | null;
     clock_out_at: string | null;
     worked_minutes: number | null;
     status: string;
@@ -295,10 +299,13 @@ defineOptions({
                         </th>
                         <th class="px-5 py-3 text-left font-semibold">In</th>
                         <th class="px-5 py-3 text-left font-semibold">
-                            Break Out
+                            Morning Break
                         </th>
                         <th class="px-5 py-3 text-left font-semibold">
-                            Break In
+                            Meal Break
+                        </th>
+                        <th class="px-5 py-3 text-left font-semibold">
+                            Afternoon Break
                         </th>
                         <th class="px-5 py-3 text-left font-semibold">Out</th>
                         <th class="px-5 py-3 text-left font-semibold">Hours</th>
@@ -347,10 +354,13 @@ defineOptions({
                                 {{ entry.clock_in_at ?? '—' }}
                             </td>
                             <td class="px-5 py-3">
-                                {{ entry.meal_break_start_at ?? '—' }}
+                                {{ entry.morning_break ?? '—' }}
                             </td>
                             <td class="px-5 py-3">
-                                {{ entry.meal_break_end_at ?? '—' }}
+                                {{ entry.meal_break ?? '—' }}
+                            </td>
+                            <td class="px-5 py-3">
+                                {{ entry.afternoon_break ?? '—' }}
                             </td>
                             <td class="px-5 py-3">
                                 {{ entry.clock_out_at ?? '—' }}
@@ -398,7 +408,7 @@ defineOptions({
                             </td>
                         </tr>
                         <tr v-if="expanded.has(entry.id)">
-                            <td colspan="8" class="bg-muted/10 px-5 py-4">
+                            <td colspan="10" class="bg-muted/10 px-5 py-4">
                                 <AttendanceDayDetail :day="entry.detail" />
                             </td>
                         </tr>

@@ -41,6 +41,14 @@ const form = useForm({
     meal_break_start_date: '',
     meal_break_end_date: '',
     clock_out_date: '',
+    morning_break_start: '',
+    morning_break_start_date: '',
+    morning_break_end: '',
+    morning_break_end_date: '',
+    afternoon_break_start: '',
+    afternoon_break_start_date: '',
+    afternoon_break_end: '',
+    afternoon_break_end_date: '',
     reason: '',
 });
 
@@ -68,12 +76,23 @@ const movesShift = computed(
     () => props.shift !== null && form.work_date !== props.shift.work_date,
 );
 
+const restBreakKeys = [
+    'morning_break_start',
+    'morning_break_end',
+    'afternoon_break_start',
+    'afternoon_break_end',
+] as const;
+
 /** Every punch dated to the date worked, for a day with no shift on it. */
 const datePunchesTo = (date: string) => {
     form.clock_in_date = date;
     form.meal_break_start_date = date;
     form.meal_break_end_date = date;
     form.clock_out_date = date;
+
+    for (const key of restBreakKeys) {
+        form[`${key}_date`] = date;
+    }
 };
 
 /** The date worked the punch dates were last set against. */
@@ -84,12 +103,16 @@ const punchDateKeys = [
     'meal_break_start_date',
     'meal_break_end_date',
     'clock_out_date',
+    'morning_break_start_date',
+    'morning_break_end_date',
+    'afternoon_break_start_date',
+    'afternoon_break_end_date',
 ] as const;
 
 /**
  * Reset on every open, prefilled with the shift as it reads today: a
- * correction is almost always one punch out of four, and retyping the other
- * three is how a second mistake gets made.
+ * correction is almost always one punch, and retyping the others is how a
+ * second mistake gets made.
  */
 watch(
     () => [props.open, props.shift] as const,
@@ -107,6 +130,10 @@ watch(
         form.clock_out = shift?.clock_out_time ?? '';
         datePunchesTo(form.work_date);
 
+        for (const key of restBreakKeys) {
+            form[key] = shift?.[`${key}_time`] ?? '';
+        }
+
         if (shift) {
             // Each punch keeps the day it was recorded on; one not yet made
             // takes the day of the punch before it.
@@ -117,6 +144,11 @@ watch(
                 shift.meal_break_end_date ?? form.meal_break_start_date;
             form.clock_out_date =
                 shift.clock_out_date ?? form.meal_break_end_date;
+
+            for (const key of restBreakKeys) {
+                form[`${key}_date`] =
+                    shift[`${key}_date`] ?? form.clock_in_date;
+            }
         }
 
         form.reason = '';
@@ -157,8 +189,12 @@ const submit = () => {
 
 const fields = [
     { key: 'clock_in', label: 'Time In' },
-    { key: 'meal_break_start', label: 'Break Start' },
-    { key: 'meal_break_end', label: 'Break End' },
+    { key: 'morning_break_start', label: 'Morning Break Start (optional)' },
+    { key: 'morning_break_end', label: 'Morning Break End' },
+    { key: 'meal_break_start', label: 'Meal Break Start' },
+    { key: 'meal_break_end', label: 'Meal Break End' },
+    { key: 'afternoon_break_start', label: 'Afternoon Break Start (optional)' },
+    { key: 'afternoon_break_end', label: 'Afternoon Break End' },
     { key: 'clock_out', label: 'Time Out' },
 ] as const;
 </script>
@@ -236,7 +272,12 @@ const fields = [
                         </div>
                         <InputError
                             class="mt-1"
-                            :message="form.errors[`${field.key}_date`]"
+                            :message="
+                                form.errors[`${field.key}_date`] ??
+                                (field.key === 'clock_in'
+                                    ? undefined
+                                    : form.errors[field.key])
+                            "
                         />
                     </div>
                 </div>

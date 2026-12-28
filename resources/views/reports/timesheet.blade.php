@@ -98,7 +98,8 @@
     <h2>Overview</h2>
     <table class="kv">
         <tr><td>Duration Worked</td><td class="v">{{ $sheet['overview']['worked'] }}</td></tr>
-        <tr><td>Duration On Break</td><td class="v">{{ $sheet['overview']['break'] }}</td></tr>
+        <tr><td>Duration On Meal Break</td><td class="v">{{ $sheet['overview']['break'] }}</td></tr>
+        <tr><td>Paid Rest Breaks</td><td class="v">{{ $sheet['overview']['rest_break'] }}</td></tr>
         <tr><td>Duration Scheduled</td><td class="v">{{ $sheet['overview']['scheduled'] }}</td></tr>
         <tr><td>Net Hours</td><td class="v">{{ $sheet['overview']['net'] }} ( {{ $sheet['overview']['net_hours'] }} )</td></tr>
         <tr><td>Punch Integrity</td><td class="v">{{ $sheet['overview']['punch_integrity'] }}</td></tr>
@@ -119,7 +120,8 @@
                 </table>
                 <table class="sums">
                     <tr><td>Shift Duration</td><td class="v">{{ $shift['shift'] }}</td></tr>
-                    <tr><td>Break Duration</td><td class="v">{{ $shift['break'] }}</td></tr>
+                    <tr><td>Meal Break Duration</td><td class="v">{{ $shift['break'] }}</td></tr>
+                    <tr><td>Paid Rest Breaks</td><td class="v">{{ $shift['rest_break'] }}</td></tr>
                     <tr><td>Scheduled Duration</td><td class="v">{{ $shift['scheduled'] }}</td></tr>
                     <tr>
                         <td>Against Schedule</td>

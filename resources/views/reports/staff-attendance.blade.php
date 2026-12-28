@@ -59,8 +59,9 @@
             <tr>
                 <th>Date</th>
                 <th>In</th>
-                <th>Break Out</th>
-                <th>Break In</th>
+                <th>Morning Break</th>
+                <th>Meal Break</th>
+                <th>Afternoon Break</th>
                 <th>Out</th>
                 <th class="num">Hours</th>
             </tr>
@@ -70,17 +71,18 @@
                 <tr>
                     <td>{{ $fmtDate($row['work_date']) }}</td>
                     <td>{{ $row['clock_in'] ?? '—' }}</td>
-                    <td>{{ $row['break_out'] ?? '—' }}</td>
-                    <td>{{ $row['break_in'] ?? '—' }}</td>
+                    <td>{{ $row['morning_break'] ?? '—' }}</td>
+                    <td>{{ $row['meal_break'] ?? '—' }}</td>
+                    <td>{{ $row['afternoon_break'] ?? '—' }}</td>
                     <td>{{ $row['clock_out'] ?? '—' }}</td>
                     <td class="num">{{ $fmt($row['worked_minutes']) }}</td>
                 </tr>
             @empty
-                <tr><td colspan="6" style="text-align:center;color:#6b7a8d;">No attendance records for this period.</td></tr>
+                <tr><td colspan="7" style="text-align:center;color:#6b7a8d;">No attendance records for this period.</td></tr>
             @endforelse
             @if (count($rows) > 0)
                 <tr class="totals">
-                    <td colspan="5">Total ({{ $totals['days'] }} days)</td>
+                    <td colspan="6">Total ({{ $totals['days'] }} days)</td>
                     <td class="num">{{ $fmt($totals['minutes']) }}</td>
                 </tr>
             @endif

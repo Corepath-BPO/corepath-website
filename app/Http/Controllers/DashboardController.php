@@ -37,10 +37,10 @@ class DashboardController extends Controller
             'today' => [
                 'status' => $entry->status(),
                 'clock_in_at' => $entry->clock_in_at?->format('g:i A'),
-                'meal_break_start_at' => $entry->meal_break_start_at?->format('g:i A'),
-                'meal_break_end_at' => $entry->meal_break_end_at?->format('g:i A'),
+                'meal_break' => $entry->mealBreakSpan(),
                 'clock_out_at' => $entry->clock_out_at?->format('g:i A'),
                 'worked_minutes' => $entry->worked_minutes,
+                'rest_breaks' => $entry->restBreakOptions(),
             ],
             'leaveSummary' => [
                 'pending' => $user->leaveRequests()->where('status', LeaveStatus::Pending->value)->count(),

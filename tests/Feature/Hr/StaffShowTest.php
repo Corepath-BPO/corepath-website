@@ -206,8 +206,7 @@ test('the attendance tab narrows to a date range and carries what the editor nee
             ->has('recentAttendance', 1)
             ->where('attendanceTotal', 1)
             ->where('attendanceRange', ['from' => '2026-10-05', 'to' => '2026-10-10'])
-            ->where('recentAttendance.0.meal_break_start_at', '1:00 AM')
-            ->where('recentAttendance.0.meal_break_end_at', '2:00 AM')
+            ->where('recentAttendance.0.meal_break', '1:00 AM – 2:00 AM')
             ->where('recentAttendance.0.end_date', '2026-10-08')
             ->where('recentAttendance.0.clock_out_date', '2026-10-08')
             ->where('recentAttendance.0.clock_out_time', '06:00'),

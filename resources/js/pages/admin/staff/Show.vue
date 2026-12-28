@@ -265,8 +265,10 @@ const props = defineProps<{
         /** Set only when the shift ran past midnight. */
         end_date: string | null;
         clock_in_at: string | null;
-        meal_break_start_at: string | null;
-        meal_break_end_at: string | null;
+        meal_break: string | null;
+        /** "10:00 AM – 10:15 AM", or null when the break was not taken. */
+        morning_break: string | null;
+        afternoon_break: string | null;
         clock_out_at: string | null;
         worked_minutes: number | null;
         /** Null on a day with no shift assigned -- not a day worked perfectly. */
@@ -1240,10 +1242,13 @@ const requestTone = (status: string) => {
                                         In
                                     </th>
                                     <th class="pb-2 text-left font-medium">
-                                        Break Out
+                                        Morning Break
                                     </th>
                                     <th class="pb-2 text-left font-medium">
-                                        Break In
+                                        Meal Break
+                                    </th>
+                                    <th class="pb-2 text-left font-medium">
+                                        Afternoon Break
                                     </th>
                                     <th class="pb-2 text-left font-medium">
                                         Out
@@ -1268,10 +1273,13 @@ const requestTone = (status: string) => {
                                         {{ e.clock_in_at ?? '—' }}
                                     </td>
                                     <td class="py-2">
-                                        {{ e.meal_break_start_at ?? '—' }}
+                                        {{ e.morning_break ?? '—' }}
                                     </td>
                                     <td class="py-2">
-                                        {{ e.meal_break_end_at ?? '—' }}
+                                        {{ e.meal_break ?? '—' }}
+                                    </td>
+                                    <td class="py-2">
+                                        {{ e.afternoon_break ?? '—' }}
                                     </td>
                                     <td class="py-2">
                                         {{ e.clock_out_at ?? '—' }}

@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\AttendanceRequestStatus;
+use App\Enums\RestBreak;
 use Database\Factories\AttendanceChangeRequestFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
@@ -19,10 +20,18 @@ use Illuminate\Support\Carbon;
     'requested_meal_break_start_at',
     'requested_meal_break_end_at',
     'requested_clock_out_at',
+    'requested_morning_break_start_at',
+    'requested_morning_break_end_at',
+    'requested_afternoon_break_start_at',
+    'requested_afternoon_break_end_at',
     'previous_clock_in_at',
     'previous_meal_break_start_at',
     'previous_meal_break_end_at',
     'previous_clock_out_at',
+    'previous_morning_break_start_at',
+    'previous_morning_break_end_at',
+    'previous_afternoon_break_start_at',
+    'previous_afternoon_break_end_at',
     'previous_worked_minutes',
     'previous_captured_at',
     'reason',
@@ -47,10 +56,18 @@ class AttendanceChangeRequest extends Model
             'requested_meal_break_start_at' => 'datetime',
             'requested_meal_break_end_at' => 'datetime',
             'requested_clock_out_at' => 'datetime',
+            'requested_morning_break_start_at' => 'datetime',
+            'requested_morning_break_end_at' => 'datetime',
+            'requested_afternoon_break_start_at' => 'datetime',
+            'requested_afternoon_break_end_at' => 'datetime',
             'previous_clock_in_at' => 'datetime',
             'previous_meal_break_start_at' => 'datetime',
             'previous_meal_break_end_at' => 'datetime',
             'previous_clock_out_at' => 'datetime',
+            'previous_morning_break_start_at' => 'datetime',
+            'previous_morning_break_end_at' => 'datetime',
+            'previous_afternoon_break_start_at' => 'datetime',
+            'previous_afternoon_break_end_at' => 'datetime',
             'previous_worked_minutes' => 'integer',
             'previous_captured_at' => 'datetime',
             'status' => AttendanceRequestStatus::class,
@@ -105,6 +122,22 @@ class AttendanceChangeRequest extends Model
             $this->requested_meal_break_end_at,
             $this->requested_clock_out_at,
         ];
+    }
+
+    /**
+     * The rest breaks asked for, each as one phrase: "Morning Break 10:00 AM – 10:15 AM".
+     *
+     * @return list<string>
+     */
+    public function requestedRestBreaks(): array
+    {
+        return collect(RestBreak::cases())
+            ->filter(fn (RestBreak $restBreak): bool => $this->{"requested_{$restBreak->startField()}_at"} !== null)
+            ->map(fn (RestBreak $restBreak): string => $restBreak->label().' '
+                .$this->{"requested_{$restBreak->startField()}_at"}->format('g:i A').' – '
+                .($this->{"requested_{$restBreak->endField()}_at"}?->format('g:i A') ?? '…'))
+            ->values()
+            ->all();
     }
 
     /**

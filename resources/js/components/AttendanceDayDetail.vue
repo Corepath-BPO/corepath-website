@@ -9,6 +9,9 @@ defineProps<{
         break_seconds: number;
         meal_breaks: number;
         rest_breaks: number;
+        rest_break_seconds: number;
+        /** Null while a rest break is still running. */
+        over_rest_break_minutes: number | null;
         punch_integrity: number;
         geo_integrity: number | null;
         punches: Punch[];
@@ -55,9 +58,17 @@ const dur = (seconds: number | null) => {
                 <p
                     class="text-[11px] tracking-wide text-muted-foreground uppercase"
                 >
-                    {{ day.rest_breaks }} Rest Breaks
+                    {{ day.rest_breaks }} Rest Breaks (paid)
                 </p>
-                <p class="mt-0.5 font-bold">0h 0m</p>
+                <p class="mt-0.5 font-bold">
+                    {{ dur(day.rest_break_seconds) }}
+                </p>
+                <p
+                    v-if="day.over_rest_break_minutes"
+                    class="text-xs text-amber-700 dark:text-amber-400"
+                >
+                    {{ day.over_rest_break_minutes }}m over
+                </p>
             </div>
             <div>
                 <p

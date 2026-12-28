@@ -8,6 +8,7 @@ use App\Enums\IssuanceStatus;
 use App\Enums\KpiReviewStatus;
 use App\Enums\LeaveStatus;
 use App\Enums\Module;
+use App\Enums\RestBreak;
 use App\Models\AssetRequest;
 use App\Models\AttendanceChangeRequest;
 use App\Models\CashAdvance;
@@ -431,10 +432,10 @@ class HandleInertiaRequests extends Middleware
     /**
      * The current user's time-clock status for today, used by the header punch toggle.
      *
-     * While on a meal break it also carries when the break began and how long
-     * it may run, for the floating break timer.
+     * While on a break it also carries when the break began and how long it
+     * may run, for the floating break timer.
      *
-     * @return array{status: string, meal_break?: array{started_at: int, allowed_minutes: int}}|null
+     * @return array{status: string, meal_break?: array{started_at: int, allowed_minutes: int}, rest_break?: array{key: string, label: string, started_at: int, allowed_minutes: int}}|null
      */
     private function timeClock(Request $request): ?array
     {
@@ -452,6 +453,18 @@ class HandleInertiaRequests extends Middleware
 
         if ($status !== 'on_break') {
             return ['status' => $status];
+        }
+
+        if (($restBreak = $entry->activeRestBreak()) !== null) {
+            return [
+                'status' => $status,
+                'rest_break' => [
+                    'key' => $restBreak->value,
+                    'label' => $restBreak->label(),
+                    'started_at' => $entry->restBreakStart($restBreak)->getTimestampMs(),
+                    'allowed_minutes' => RestBreak::ALLOWED_MINUTES,
+                ],
+            ];
         }
 
         return [

@@ -24,15 +24,16 @@ import { formatDays } from '@/lib/leave-credits';
 import { dashboard, wallOfFame } from '@/routes';
 import * as announcementRoutes from '@/routes/announcements';
 import * as leaves from '@/routes/leaves';
+import type { RestBreakOption } from '@/types/attendance';
 
 const props = defineProps<{
     today: {
         status: 'not_started' | 'working' | 'on_break' | 'completed';
         clock_in_at: string | null;
-        meal_break_start_at: string | null;
-        meal_break_end_at: string | null;
+        meal_break: string | null;
         clock_out_at: string | null;
         worked_minutes: number | null;
+        rest_breaks: RestBreakOption[];
     };
     leaveSummary: { pending: number; approvedUpcoming: number };
     recentLeaves: {

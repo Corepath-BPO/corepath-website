@@ -39,6 +39,7 @@ type Row = {
     scheduled_days: number;
     late_minutes: number;
     over_break_minutes: number;
+    over_rest_break_minutes: number;
     undertime_minutes: number;
     days_late: number;
     punches: Punch[];
@@ -56,6 +57,7 @@ const props = defineProps<{
         scheduled_days: number;
         late_minutes: number;
         over_break_minutes: number;
+        over_rest_break_minutes: number;
         undertime_minutes: number;
         days_late: number;
     };
@@ -173,7 +175,7 @@ defineOptions({
         </div>
 
         <!-- Summary tiles -->
-        <div class="grid gap-4 sm:grid-cols-3">
+        <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <Card class="gap-0 p-5">
                 <p
                     class="text-xs font-bold tracking-wider text-muted-foreground uppercase"
@@ -205,11 +207,11 @@ defineOptions({
         </div>
 
         <!--
-            Three figures, never one. A total that folded lateness, over-break
+            Separate figures, never one. A total that folded lateness, over-break
             and undertime together would answer "how much time was lost" and
-            lose the only question asked next -- which of the three it was.
+            lose the only question asked next -- which one it was.
         -->
-        <div class="grid gap-4 sm:grid-cols-3">
+        <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <Card class="gap-0 p-5">
                 <p
                     class="text-xs font-bold tracking-wider text-muted-foreground uppercase"
@@ -241,6 +243,19 @@ defineOptions({
                 <p
                     class="text-xs font-bold tracking-wider text-muted-foreground uppercase"
                 >
+                    Over Rest Break
+                </p>
+                <p class="mt-2 text-3xl font-black">
+                    {{ minutes(totals.over_rest_break_minutes) }}
+                </p>
+                <p class="mt-1 text-xs text-muted-foreground">
+                    beyond 15 minutes each; paid, not deducted
+                </p>
+            </Card>
+            <Card class="gap-0 p-5">
+                <p
+                    class="text-xs font-bold tracking-wider text-muted-foreground uppercase"
+                >
                     Undertime
                 </p>
                 <p class="mt-2 text-3xl font-black">
@@ -263,8 +278,8 @@ defineOptions({
             <p class="mt-1 text-xs text-muted-foreground">
                 Lateness, over-break and undertime are measured against an
                 employee's shift. Until one is assigned on their record, these
-                three figures read zero because there was nothing to measure,
-                not because nothing was lost.
+                figures read zero because there was nothing to measure, not
+                because nothing was lost.
             </p>
         </Card>
 
@@ -292,6 +307,9 @@ defineOptions({
                             Over Break
                         </th>
                         <th class="px-5 py-3 text-right font-semibold">
+                            Over Rest Break
+                        </th>
+                        <th class="px-5 py-3 text-right font-semibold">
                             Undertime
                         </th>
                     </tr>
@@ -299,7 +317,7 @@ defineOptions({
                 <tbody class="divide-y divide-sidebar-border/60">
                     <tr v-if="rows.length === 0">
                         <td
-                            colspan="8"
+                            colspan="9"
                             class="px-5 py-10 text-center text-sm text-muted-foreground"
                         >
                             No attendance records for this period.
@@ -362,6 +380,16 @@ defineOptions({
                             <td
                                 class="px-5 py-3 text-right tabular-nums"
                                 :class="
+                                    row.over_rest_break_minutes > 0
+                                        ? 'text-amber-600 dark:text-amber-400'
+                                        : ''
+                                "
+                            >
+                                {{ variance(row, row.over_rest_break_minutes) }}
+                            </td>
+                            <td
+                                class="px-5 py-3 text-right tabular-nums"
+                                :class="
                                     row.undertime_minutes > 0
                                         ? 'text-amber-600 dark:text-amber-400'
                                         : ''
@@ -373,7 +401,7 @@ defineOptions({
 
                         <!-- Punch detail: one row per worked stretch. -->
                         <tr v-if="expanded.has(rowKey(row))">
-                            <td colspan="8" class="bg-muted/20 px-5 py-4">
+                            <td colspan="9" class="bg-muted/20 px-5 py-4">
                                 <p
                                     v-if="row.punches.length === 0"
                                     class="text-sm text-muted-foreground"

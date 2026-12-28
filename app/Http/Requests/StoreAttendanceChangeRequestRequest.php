@@ -2,8 +2,11 @@
 
 namespace App\Http\Requests;
 
+use App\Enums\RestBreak;
 use App\Models\AttendanceChangeRequest;
 use App\Models\TimeEntry;
+use App\Support\PunchSequence;
+use App\Support\RestBreakPunches;
 use Carbon\CarbonInterface;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -78,6 +81,10 @@ class StoreAttendanceChangeRequestRequest extends FormRequest
             'meal_break_start_date' => ['nullable', 'date_format:Y-m-d'],
             'meal_break_end_date' => ['nullable', 'date_format:Y-m-d'],
             'clock_out_date' => ['nullable', 'date_format:Y-m-d'],
+            ...collect(RestBreak::fields())->flatMap(fn (string $punch): array => [
+                $punch => ['nullable', 'date_format:H:i'],
+                "{$punch}_date" => ['nullable', 'date_format:Y-m-d'],
+            ])->all(),
             'reason' => ['required', 'string', 'min:10', 'max:2000'],
         ];
     }
@@ -97,6 +104,7 @@ class StoreAttendanceChangeRequestRequest extends FormRequest
         return [
             $this->atLeastOnePunch(...),
             $this->datesStayWithinTheShift(...),
+            $this->restBreaksFitTheShift(...),
             $this->theShiftIsNamedWhenTheDayHasSeveral(...),
             $this->noOpenRequestForTheSameShift(...),
         ];
@@ -127,6 +135,7 @@ class StoreAttendanceChangeRequestRequest extends FormRequest
                 $this->input('meal_break_start'),
                 $this->input('meal_break_end'),
                 $this->input('clock_out'),
+                ...array_map(fn (string $punch): mixed => $this->input($punch), RestBreak::fields()),
             ],
             fn (mixed $time): bool => $time !== null && $time !== '',
         );
@@ -209,6 +218,56 @@ class StoreAttendanceChangeRequestRequest extends FormRequest
 
             $previous = $at;
         }
+    }
+
+    /**
+     * Rest breaks are not in the ordered list above, since either may be taken
+     * before or after the meal break. They have to sit inside the shift and
+     * clear of each other instead.
+     */
+    private function restBreaksFitTheShift(Validator $validator): void
+    {
+        if ($this->anchorDate() === null || $validator->errors()->isNotEmpty()) {
+            return;
+        }
+
+        $latest = $this->anchorDate()->copy()->addDays(2);
+
+        foreach ($this->restBreakPunches() as $punch => $at) {
+            if ($at !== null && ($at->lessThan($this->anchorDate()) || $at->greaterThanOrEqualTo($latest))) {
+                $validator->errors()->add("{$punch}_date", 'This has to be on the date worked or the morning after.');
+
+                return;
+            }
+        }
+
+        foreach (RestBreakPunches::problems($this->shiftPunches(), $this->restBreakPunches()) as $punch => $message) {
+            $validator->errors()->add($punch, $message);
+        }
+    }
+
+    /**
+     * The shift's own punches as timestamps, in the order they were worked.
+     *
+     * @return array{clock_in: ?CarbonInterface, meal_break_start: ?CarbonInterface, meal_break_end: ?CarbonInterface, clock_out: ?CarbonInterface}
+     */
+    public function shiftPunches(): array
+    {
+        $punches = ['clock_in', 'meal_break_start', 'meal_break_end', 'clock_out'];
+
+        return array_combine($punches, PunchSequence::build(
+            $this->anchorDate(),
+            array_map(fn (string $punch): ?string => $this->input($punch), $punches),
+            array_map(fn (string $punch): ?string => $this->input("{$punch}_date"), $punches),
+        ));
+    }
+
+    /**
+     * @return array<string, CarbonInterface|null>
+     */
+    public function restBreakPunches(): array
+    {
+        return RestBreakPunches::build($this->anchorDate(), $this->shiftPunches()['clock_in'], $this->all());
     }
 
     /**

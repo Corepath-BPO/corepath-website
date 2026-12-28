@@ -74,8 +74,8 @@ it('formats a shift with a break', function (): void {
         ->and($s['net'])->toBe('6h 46m 52s')
         ->and($s['net_hours'])->toBe('6.781hrs')
         ->and($s['punches'])->toHaveCount(4)
-        ->and($s['punches'][1]['label'])->toBe('Rest Break')
-        ->and($s['punches'][2]['label'])->toBe('Break Ended');
+        ->and($s['punches'][1]['label'])->toBe('Meal Break')
+        ->and($s['punches'][2]['label'])->toBe('Meal Break Ended');
 });
 
 it('drops zero units from a duration', function (): void {

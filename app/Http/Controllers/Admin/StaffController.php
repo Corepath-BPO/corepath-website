@@ -13,6 +13,7 @@ use App\Enums\ProbablePenalty;
 use App\Enums\ProbableViolation;
 use App\Enums\ReplyOutcome;
 use App\Enums\RequestItemKind;
+use App\Enums\RestBreak;
 use App\Enums\SalaryChangeType;
 use App\Enums\SuspensionLength;
 use App\Enums\UserRole;
@@ -283,8 +284,9 @@ class StaffController extends Controller
                     'work_date' => $e->work_date->toDateString(),
                     'end_date' => $e->endDate(),
                     'clock_in_at' => $e->clock_in_at?->format('g:i A'),
-                    'meal_break_start_at' => $e->meal_break_start_at?->format('g:i A'),
-                    'meal_break_end_at' => $e->meal_break_end_at?->format('g:i A'),
+                    'meal_break' => $e->mealBreakSpan(),
+                    'morning_break' => $e->restBreakSpan(RestBreak::Morning),
+                    'afternoon_break' => $e->restBreakSpan(RestBreak::Afternoon),
                     'clock_out_at' => $e->clock_out_at?->format('g:i A'),
                     'worked_minutes' => $e->worked_minutes,
                     // Dates and 24-hour times for the edit form.

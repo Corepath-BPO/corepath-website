@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\RestBreak;
 use App\Models\TimeEntry;
 use App\Models\User;
 use App\Support\PunchDevice;
@@ -12,6 +13,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Inertia\Inertia;
 
 class TimeClockController extends Controller
@@ -102,6 +104,10 @@ class TimeClockController extends Controller
                 return $this->error(__('You have already started your meal break.'));
             }
 
+            if (($active = $entry->activeRestBreak()) !== null) {
+                return $this->error(__('End your :break first.', ['break' => Str::lower($active->label())]));
+            }
+
             if ($this->isRepeat($entry->lastPunchAt())) {
                 return $this->repeat($entry->lastPunchAt());
             }
@@ -133,6 +139,73 @@ class TimeClockController extends Controller
         });
     }
 
+    /**
+     * Start one of the two paid rest breaks.
+     *
+     * Optional, once each per shift, and each in its own part of the shift: see
+     * RestBreak.
+     */
+    public function startRestBreak(Request $request, RestBreak $restBreak): RedirectResponse
+    {
+        $user = $request->user();
+
+        return $this->oneAtATime($user, function () use ($user, $restBreak): RedirectResponse {
+            $entry = TimeEntry::openShiftFor($user);
+            $name = Str::lower($restBreak->label());
+
+            if ($entry === null) {
+                return $this->error(__('You need to be punched in to start a break.'));
+            }
+
+            if ($entry->restBreakStart($restBreak) !== null) {
+                return $this->error(__('You have already taken your :break.', ['break' => $name]));
+            }
+
+            if ($entry->status() === 'on_break') {
+                return $this->error(__('End the break you are on first.'));
+            }
+
+            if (! $entry->offersRestBreak($restBreak)) {
+                return $this->error($restBreak === RestBreak::Morning
+                    ? __('The morning break is only available in the first :hours hours of your shift.', ['hours' => RestBreak::SWITCH_AFTER_HOURS])
+                    : __('Your afternoon break opens at :time.', ['time' => $entry->restBreakSwitchAt()->format('g:i A')]));
+            }
+
+            if ($this->isRepeat($entry->lastPunchAt())) {
+                return $this->repeat($entry->lastPunchAt());
+            }
+
+            $entry->update([$restBreak->startField().'_at' => now()]);
+
+            return $this->success(__(':break started. You have :minutes minutes.', [
+                'break' => $restBreak->label(),
+                'minutes' => RestBreak::ALLOWED_MINUTES,
+            ]));
+        });
+    }
+
+    public function endRestBreak(Request $request, RestBreak $restBreak): RedirectResponse
+    {
+        $user = $request->user();
+
+        return $this->oneAtATime($user, function () use ($user, $restBreak): RedirectResponse {
+            $entry = TimeEntry::openShiftFor($user);
+            $name = Str::lower($restBreak->label());
+
+            if ($entry?->activeRestBreak() !== $restBreak) {
+                return $this->error(__('No :break is currently in progress.', ['break' => $name]));
+            }
+
+            if ($this->isRepeat($entry->lastPunchAt())) {
+                return $this->repeat($entry->lastPunchAt());
+            }
+
+            $entry->update([$restBreak->endField().'_at' => now()]);
+
+            return $this->success(__('Welcome back from your :break.', ['break' => $name]));
+        });
+    }
+
     public function punchOut(Request $request): RedirectResponse
     {
         $user = $request->user();
@@ -151,6 +224,10 @@ class TimeClockController extends Controller
             // Auto-close an open meal break on punch out.
             if ($entry->meal_break_start_at !== null && $entry->meal_break_end_at === null) {
                 $entry->meal_break_end_at = now();
+            }
+
+            if (($active = $entry->activeRestBreak()) !== null) {
+                $entry->{$active->endField().'_at'} = now();
             }
 
             $device = PunchDevice::from($request);

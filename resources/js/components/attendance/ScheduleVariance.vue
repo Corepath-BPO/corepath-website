@@ -5,8 +5,8 @@ import { Badge } from '@/components/ui/badge';
 /**
  * What one punched shift cost against the schedule it was meant to keep.
  *
- * Three figures, never one. Lateness, an over-long break and an early
- * punch-out are three different conversations, and a single "lost time" total
+ * Separate figures, never one. Lateness, an over-long break and an early
+ * punch-out are different conversations, and a single "lost time" total
  * answers none of them.
  */
 export type Schedule = {
@@ -18,6 +18,8 @@ export type Schedule = {
     late_minutes: number;
     /** Null while the employee is still on break — it is not over yet. */
     over_break_minutes: number | null;
+    /** Past the two paid 15-minute breaks. Noted, never docked. */
+    over_rest_break_minutes: number | null;
     /** Null until the punch-out: an open shift is not yet short. */
     undertime_minutes: number | null;
     lost_minutes: number;
@@ -58,6 +60,11 @@ const marks = computed(() => {
             key: 'break',
             label: 'over break',
             value: schedule.over_break_minutes,
+        },
+        {
+            key: 'rest',
+            label: 'over rest break',
+            value: schedule.over_rest_break_minutes,
         },
         {
             key: 'under',

@@ -78,7 +78,7 @@ One exception, deliberate: the `department` metric ignores the department filter
 ## A punch is judged against the shift in force on its work date
 `WorkShift` is the schedule (TimeEntry already calls one punched period a "shift"). `work_shift_assignments` is dated and append-only: a change is a new row from a date, never an edit, because the old row is what days already worked were judged against. Editing one in place rewrites lateness already reported — that is the whole reason the DST switch (9PM→10PM shift) is a second shift plus a new assignment, not an edit.
 
-`ShiftVariance::for()` returns three separate figures and never one total: `lateMinutes`, `overBreakMinutes`, `undertimeMinutes`. Folding them together loses the only question asked next. No grace period — 9:05 PM against 9:00 is 5 minutes late — and every figure floors seconds, so 9:05:59 is still 5. A short break earns nothing back; work past the scheduled end is neither undertime nor credit (overtime is filed, not inferred).
+`ShiftVariance::for()` returns separate figures and never one total: `lateMinutes`, `overBreakMinutes` (meal), `overRestBreakMinutes`, `undertimeMinutes`. Folding them together loses the only question asked next. No grace period — 9:05 PM against 9:00 is 5 minutes late — and every figure floors seconds, so 9:05:59 is still 5. A short break earns nothing back; work past the scheduled end is neither undertime nor credit (overtime is filed, not inferred).
 
 Null is load-bearing throughout: null variance = no shift assigned (or an extra shift on a day that already has one), null `overBreakMinutes` = still on break, null `undertimeMinutes` = not punched out. The UI must render these as "Unscheduled"/"—", never as zeros — a day nothing was measured on is not a day worked perfectly.
 
@@ -89,7 +89,10 @@ An overnight shift is `ends_at <= starts_at`, with no separate flag — the time
 ## Against Schedule reads the same on four screens
 Lateness, over-break and undertime are shown in four places: the attendance list, the period report (Report.vue + reports/attendance.blade.php), the staff Attendance tab, and the per-employee timesheet PDF. All four read ShiftSchedule::varianceFor() — resolved once per page, never per row — so one person's six minutes cannot read three ways.
 
-Wording lives in two places that must stay in step: ShiftVariance::summary() for anything printed ("6m late · 20m over break", "On time") and ScheduleVariance.vue for the badges. Same three words: late / over break / short. Still three figures, never a total.
+Wording lives in two places that must stay in step: ShiftVariance::summary() for anything printed ("6m late · 20m over break", "On time") and ScheduleVariance.vue for the badges. Same words: late / over break / over rest break / short. Still separate figures, never a total.
+
+## Rest breaks are paid; only the meal break is docked
+A shift allows two optional 15-minute breaks (`App\Enums\RestBreak`: morning, afternoon) beside the meal break. They stay inside worked hours, so `calculateWorkedMinutes()`, `PunchSummary` and `OvertimePayload` must keep ignoring them. Overage is shown and never deducted. Not taking one is opting out, not a missing punch. The time clock offers the morning break for the first 4 hours after the punch-in (`RestBreak::SWITCH_AFTER_HOURS`) and the afternoon break from then on -- counted from the punch-in, never the time of day, because night shifts have no morning. Corrections and admin edits are not held to that window. Either break may fall before or after the meal break: run posted times through `RestBreakPunches`, never through the shift's four-punch `PunchSequence`.
 
 In the report's punch detail only the segment that opened the shift carries a verdict (PunchSummary sets starts_shift); the row after a meal break is the same shift continuing, and repeating the figures reads as a second late arrival. An unscheduled shift says "Unscheduled" — a blank cell there means "continuation", and the two must not look alike.
 
