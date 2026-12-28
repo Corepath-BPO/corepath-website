@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { Coffee, Play, Utensils } from 'lucide-vue-next';
+import { Play } from 'lucide-vue-next';
 import { computed } from 'vue';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 import { usePunch } from '@/composables/usePunch';
 import { useServerClock } from '@/composables/useServerClock';
+import { breakStyles } from '@/lib/breakStyles';
 
 const props = defineProps<{
     startedAt: number;
@@ -18,6 +19,8 @@ const props = defineProps<{
 
 const { now } = useServerClock();
 const { punching, punch } = usePunch();
+
+const style = computed(() => breakStyles[props.isMeal ? 'meal' : 'coffee']);
 
 const allowedMs = computed(() => props.allowedMinutes * 60_000);
 const elapsedMs = computed(() =>
@@ -79,10 +82,10 @@ const tone = computed(() => {
     >
         <div class="flex items-center gap-3 p-3">
             <div
-                class="flex size-9 shrink-0 items-center justify-center rounded-full bg-amber-500/10 text-amber-600"
+                class="flex size-9 shrink-0 items-center justify-center rounded-full"
+                :class="style.badge"
             >
-                <Utensils v-if="isMeal" class="size-4" />
-                <Coffee v-else class="size-4" />
+                <component :is="style.icon" class="size-4" />
             </div>
             <div class="min-w-0 flex-1">
                 <p

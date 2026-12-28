@@ -17,10 +17,9 @@ export type RestBreakOption = {
     /** "10:00 AM – 10:15 AM", or null when it has not been taken. */
     span: string | null;
     active: boolean;
-    /** Server time in ms the break can first be started; null when unbounded. */
-    opens_at: number | null;
-    /** Server time in ms from which it can no longer be started. */
-    closes_at: number | null;
+    /** Whether this part of the shift allows it: morning until the meal break ends, afternoon after. */
+    offered: boolean;
+    allowed_minutes: number;
 };
 
 /**

@@ -141,34 +141,17 @@ class TimeEntry extends Model
     }
 
     /**
-     * When the afternoon break takes over from the morning one, or null before
-     * the punch-in.
-     *
-     * Coming back from the meal break opens it, however early that was. The
-     * hours are for a shift whose meal break is late or never taken.
-     */
-    public function restBreakSwitchAt(): ?CarbonInterface
-    {
-        $afterHours = $this->clock_in_at?->copy()->addHours(RestBreak::SWITCH_AFTER_HOURS);
-
-        return $afterHours !== null && $this->meal_break_end_at?->lessThan($afterHours)
-            ? $this->meal_break_end_at
-            : $afterHours;
-    }
-
-    /**
-     * Whether this break may be started now.
+     * Whether this break may be started now: the morning one until the meal
+     * break ends, the afternoon one only after it.
      *
      * Only the time clock asks. Corrections and admin edits record what
      * happened, whenever it did.
      */
     public function offersRestBreak(RestBreak $restBreak): bool
     {
-        $switchAt = $this->restBreakSwitchAt();
-
-        return $switchAt !== null && match ($restBreak) {
-            RestBreak::Morning => now()->lessThan($switchAt),
-            RestBreak::Afternoon => now()->greaterThanOrEqualTo($switchAt),
+        return $this->clock_in_at !== null && match ($restBreak) {
+            RestBreak::Morning => $this->meal_break_end_at === null,
+            RestBreak::Afternoon => $this->meal_break_end_at !== null,
         };
     }
 
@@ -237,9 +220,7 @@ class TimeEntry extends Model
     /**
      * Both rest breaks as the time clock card offers them.
      *
-     * The window goes with each so a card left open switches buttons on time.
-     *
-     * @return list<array{key: string, label: string, span: ?string, active: bool, opens_at: ?int, closes_at: ?int}>
+     * @return list<array{key: string, label: string, span: ?string, active: bool, offered: bool, allowed_minutes: int}>
      */
     public function restBreakOptions(): array
     {
@@ -248,8 +229,8 @@ class TimeEntry extends Model
             'label' => $restBreak->label(),
             'span' => $this->restBreakSpan($restBreak),
             'active' => $this->activeRestBreak() === $restBreak,
-            'opens_at' => $restBreak === RestBreak::Afternoon ? $this->restBreakSwitchAt()?->getTimestampMs() : null,
-            'closes_at' => $restBreak === RestBreak::Morning ? $this->restBreakSwitchAt()?->getTimestampMs() : null,
+            'offered' => $this->offersRestBreak($restBreak),
+            'allowed_minutes' => RestBreak::ALLOWED_MINUTES,
         ], RestBreak::cases());
     }
 

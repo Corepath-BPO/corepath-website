@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { Clock, Coffee, LogIn, LogOut, Utensils } from 'lucide-vue-next';
+import { Clock, LogIn, LogOut } from 'lucide-vue-next';
 import { computed } from 'vue';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 import { usePunch } from '@/composables/usePunch';
 import { useServerClock } from '@/composables/useServerClock';
+import { breakStyles } from '@/lib/breakStyles';
 import * as timeClock from '@/routes/time-clock';
 import * as restBreakRoutes from '@/routes/time-clock/rest-break';
 import type { RestBreakOption } from '@/types/attendance';
@@ -53,20 +54,16 @@ const activeRestBreak = computed(
 
 /**
  * The breaks that can be started now, in the order a day usually runs. The
- * morning break gives way to the afternoon one partway through the shift, and
- * reading the ticking clock makes the buttons switch without a reload.
+ * morning break gives way to the afternoon one when the meal break ends.
  */
 const availableBreaks = computed(() => {
-    const time = now.value.getTime();
     const [morning, afternoon] = props.today.rest_breaks.map((rest) => ({
         key: rest.key,
         label: rest.label,
-        icon: Coffee,
+        hint: `Coffee break · ${rest.allowed_minutes} min, paid`,
+        style: breakStyles.coffee,
         url: restBreakRoutes.start(rest.key).url,
-        available:
-            rest.span === null &&
-            (rest.opens_at === null || time >= rest.opens_at) &&
-            (rest.closes_at === null || time < rest.closes_at),
+        available: rest.span === null && rest.offered,
     }));
 
     return [
@@ -74,7 +71,8 @@ const availableBreaks = computed(() => {
         {
             key: 'meal',
             label: 'Meal Break',
-            icon: Utensils,
+            hint: 'Meal · unpaid',
+            style: breakStyles.meal,
             url: timeClock.breakStart().url,
             available: props.today.meal_break === null,
         },
@@ -110,7 +108,8 @@ const statusMeta = computed(() => {
                 label: activeRestBreak.value
                     ? `On ${activeRestBreak.value.label.toLowerCase()}`
                     : 'On meal break',
-                tone: 'text-amber-600 bg-amber-500/10',
+                tone: breakStyles[activeRestBreak.value ? 'coffee' : 'meal']
+                    .badge,
             };
         case 'completed':
             return {
@@ -191,16 +190,24 @@ const formatHours = (minutes: number | null) => {
                     :key="option.key"
                     size="lg"
                     variant="outline"
+                    class="h-auto py-2"
+                    :class="option.style.button"
                     :disabled="punching"
                     @click="punch(option.url)"
                 >
-                    <Spinner v-if="punching" />
-                    <component :is="option.icon" v-else class="h-4 w-4" />
-                    Start {{ option.label }}
+                    <Spinner v-if="punching" class="size-5" />
+                    <component :is="option.style.icon" v-else class="size-5" />
+                    <span class="text-left leading-tight">
+                        <span class="block">Start {{ option.label }}</span>
+                        <span class="block text-xs font-normal">
+                            {{ option.hint }}
+                        </span>
+                    </span>
                 </Button>
                 <Button
                     size="lg"
                     variant="destructive"
+                    class="h-auto min-h-10"
                     :disabled="punching"
                     @click="punch(timeClock.punchOut().url)"
                 >
@@ -213,22 +220,30 @@ const formatHours = (minutes: number | null) => {
             <Button
                 v-else-if="activeRestBreak"
                 size="lg"
+                variant="outline"
+                :class="breakStyles.coffee.button"
                 :disabled="punching"
                 @click="punch(restBreakRoutes.end(activeRestBreak.key).url)"
             >
                 <Spinner v-if="punching" />
-                <Coffee v-else class="h-4 w-4" />
+                <component
+                    :is="breakStyles.coffee.icon"
+                    v-else
+                    class="h-4 w-4"
+                />
                 End {{ activeRestBreak.label }}
             </Button>
 
             <Button
                 v-else-if="today.status === 'on_break'"
                 size="lg"
+                variant="outline"
+                :class="breakStyles.meal.button"
                 :disabled="punching"
                 @click="punch(timeClock.breakEnd().url)"
             >
                 <Spinner v-if="punching" />
-                <Coffee v-else class="h-4 w-4" />
+                <component :is="breakStyles.meal.icon" v-else class="h-4 w-4" />
                 End Meal Break
             </Button>
 

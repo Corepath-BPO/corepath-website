@@ -111,25 +111,23 @@ it('refuses a rest break during the meal break or without a punch-in', function 
     expect($entry->fresh()->morning_break_start_at)->toBeNull();
 });
 
-it('offers the morning break for four hours from punch-in, then the afternoon break', function (string $clockIn, string $lastMorningMoment, string $switch): void {
+it('keeps offering the morning break until the meal break is taken, however long the shift has run', function (string $clockIn, string $sixHoursIn): void {
     $staff = User::factory()->staff()->create();
     $entry = TimeEntry::create(['user_id' => $staff->id, 'work_date' => substr($clockIn, 0, 10), 'clock_in_at' => $clockIn]);
-    $start = fn (RestBreak $restBreak) => $this->actingAs($staff)->post(route('time-clock.rest-break.start', $restBreak));
+    Carbon::setTestNow($sixHoursIn);
 
-    Carbon::setTestNow($lastMorningMoment);
-    $start(RestBreak::Afternoon);
-    expect($entry->fresh()->afternoon_break_start_at)->toBeNull()
-        ->and($entry->offersRestBreak(RestBreak::Morning))->toBeTrue();
+    $this->actingAs($staff)->get(route('my-time'))->assertInertia(fn (Assert $page) => $page
+        ->where('today.rest_breaks.0.offered', true)
+        ->where('today.rest_breaks.1.offered', false));
 
-    Carbon::setTestNow($switch);
-    $start(RestBreak::Morning);
-    expect($entry->fresh()->morning_break_start_at)->toBeNull();
+    $this->actingAs($staff)->post(route('time-clock.rest-break.start', RestBreak::Afternoon));
+    expect($entry->fresh()->afternoon_break_start_at)->toBeNull();
 
-    $start(RestBreak::Afternoon);
-    expect($entry->fresh()->afternoon_break_start_at?->toDateTimeString())->toBe($switch);
+    $this->actingAs($staff)->post(route('time-clock.rest-break.start', RestBreak::Morning));
+    expect($entry->fresh()->morning_break_start_at?->toDateTimeString())->toBe($sixHoursIn);
 })->with([
-    'day shift' => ['2026-06-04 09:00:00', '2026-06-04 12:59:59', '2026-06-04 13:00:00'],
-    'night shift' => ['2026-06-04 21:00:00', '2026-06-05 00:59:59', '2026-06-05 01:00:00'],
+    'day shift' => ['2026-06-04 09:00:00', '2026-06-04 15:00:00'],
+    'night shift' => ['2026-06-04 21:00:00', '2026-06-05 03:00:00'],
 ]);
 
 it('swaps the morning break for the afternoon one once the meal break ends', function (): void {
@@ -148,13 +146,16 @@ it('swaps the morning break for the afternoon one once the meal break ends', fun
     expect($entry->fresh()->afternoon_break_start_at?->toDateTimeString())->toBe('2026-06-04 12:05:00');
 });
 
-it('opens the afternoon break at the fourth hour when the meal break ends later', function (): void {
-    $entry = dayShift(User::factory()->staff()->create(), [
+it('keeps the afternoon break closed while a late meal break is running', function (): void {
+    $staff = User::factory()->staff()->create();
+    $entry = dayShift($staff, [
         'meal_break_start_at' => '2026-06-04 14:00:00',
-        'meal_break_end_at' => '2026-06-04 15:00:00',
+        'meal_break_end_at' => null,
+        'clock_out_at' => null,
     ]);
+    Carbon::setTestNow('2026-06-04 14:30:00');
 
-    expect($entry->restBreakSwitchAt()->toDateTimeString())->toBe('2026-06-04 13:00:00');
+    expect($entry->offersRestBreak(RestBreak::Afternoon))->toBeFalse();
 });
 
 it('lets a morning break already running finish after the fourth hour', function (): void {
@@ -209,8 +210,7 @@ it('gives the page the running rest break and its fifteen minutes', function ():
         ->missing('timeClock.meal_break')
         ->where('today.rest_breaks.0.span', null)
         ->where('today.rest_breaks.1.active', true)
-        ->where('today.rest_breaks.0.closes_at', Carbon::parse('2026-06-04 13:00:00')->getTimestampMs())
-        ->where('today.rest_breaks.1.opens_at', Carbon::parse('2026-06-04 13:00:00')->getTimestampMs())
+        ->where('today.rest_breaks.0.offered', false)
         ->where('today.meal_break', '12:00 PM – 1:00 PM'));
 });
 
